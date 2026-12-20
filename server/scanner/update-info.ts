@@ -100,7 +100,9 @@ export type UpdateInfo = { transport: string; repo?: string; tag?: string; patte
 /** `gh-releases-zsync|owner|repo|tag|file.zsync` names a GitHub repository; other transports do not */
 export function parseUpdateInfo(info: string): UpdateInfo {
   const [transport = "", owner, repo, tag, pattern] = info.split("|");
-  const valid = (part?: string) => part !== undefined && /^[A-Za-z0-9_.-]+$/.test(part);
+  // `.` and `..` are no GitHub names; as a path segment they would lead out of ~/Applications
+  const valid = (part?: string) =>
+    part !== undefined && part !== "." && part !== ".." && /^[A-Za-z0-9_.-]+$/.test(part);
   return transport === "gh-releases-zsync" && valid(owner) && valid(repo)
     ? { transport, repo: `${owner}/${repo}`, tag, pattern }
     : { transport };

@@ -20,6 +20,8 @@ import { hasAppImageMagic } from "./update-info.ts";
  */
 
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+/** An id names a folder in ~/Applications and the desktop file: no separators, no leading dot (`.`, `..`) */
+const ID = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
 
 export type AdoptOptions = { repo?: string; id?: string; version?: string };
 
@@ -51,6 +53,7 @@ export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}
     options.id ??
     entry?.id ??
     (repo ? repoId(ctx, repo) : stem.join("-").replace(/[^a-z0-9-]/g, "") || "app");
+  if (!ID.test(id)) return fail("invalid_input", { id });
   return {
     path,
     id,
