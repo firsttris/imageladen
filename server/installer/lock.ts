@@ -6,6 +6,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -34,6 +35,26 @@ const holderOf = (file: string) => {
   }
 };
 
+/** How long a lock without a holder written is taken as one being made, not as left by a crash */
+const UNWRITTEN_GRACE_MS = 10_000;
+
+const young = (file: string) => {
+  try {
+    return Date.now() - statSync(file).mtimeMs < UNWRITTEN_GRACE_MS;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Whether a lock is held: its process lives. A lock is made in two steps (created, then the pid written), so
+ * one without a holder is held while it is young, else a taker between the steps would take it too.
+ */
+const held = (file: string) => {
+  const holder = holderOf(file);
+  return holder === undefined ? young(file) : alive(holder);
+};
+
 /**
  * Moves a stale lock out of the way. Reading the holder and deleting the file are two steps, so two takers
  * could both see the same dead holder and the slower one would delete the lock the faster one just made: the
@@ -41,16 +62,14 @@ const holderOf = (file: string) => {
  * by mistake is linked back, which fails without harm when a new lock is already in its place.
  */
 export function takeOverStale(file: string, pid = process.pid): boolean {
-  const holder = holderOf(file);
-  if (holder !== undefined && alive(holder)) return false;
+  if (held(file)) return false;
   const aside = `${file}.${pid}.stale`;
   try {
     renameSync(file, aside);
   } catch {
     return true;
   }
-  const moved = holderOf(aside);
-  const live = moved !== undefined && alive(moved);
+  const live = held(aside);
   if (live) {
     try {
       linkSync(aside, file);

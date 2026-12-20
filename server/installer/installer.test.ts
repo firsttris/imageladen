@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -131,6 +131,10 @@ describe("lock", () => {
     const dir = temp();
     writeFileSync(join(dir, "app.lock"), "");
     expect(acquireLock(dir, "app", 4321)).toBeUndefined();
+    // One left empty by a crash between the two steps is taken over once it is old
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(join(dir, "app.lock"), old, old);
+    expect(acquireLock(dir, "app", 4321)).toBeDefined();
   });
 });
 
