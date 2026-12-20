@@ -10,6 +10,8 @@ import { failure, type Io, type Outcome } from "./output.ts";
 export const EXIT_OF: Record<string, ExitCode> = {
   not_found: EXIT.notFound,
   not_installed: EXIT.notFound,
+  version_not_on_disk: EXIT.notFound,
+  invalid_input: EXIT.usage,
   version_not_found: EXIT.notFound,
   no_release: EXIT.notFound,
   no_matching_asset: EXIT.notFound,
@@ -40,6 +42,9 @@ export const MESSAGES: Record<string, (params: Record<string, string | number>) 
   pinned: (p) =>
     `${p.app} is pinned to ${p.version}; unpin it with: laden version ${p.app} ${p.version} --unpin`,
   version_not_on_disk: (p) => `${p.app} ${p.version} is no longer on disk`,
+  not_appimage: (p) => `${p.path} is not an AppImage`,
+  already_installed: (p) => `${p.app} ${p.version} is already installed`,
+  invalid_input: (p) => `not a GitHub repository: ${p.repo ?? p.url}`,
 };
 
 export const fromFailure = (result: Failure): Outcome => {

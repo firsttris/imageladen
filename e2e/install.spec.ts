@@ -50,3 +50,53 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.getByRole("button", { name: "Really remove Kapitän?" }).click();
   await expect(page.getByText("No apps installed yet.")).toBeVisible();
 });
+
+test("add a repository outside the catalog from its GitHub link", async ({ page }) => {
+  await page.goto(`/?token=${token}`);
+  await page.getByRole("button", { name: "+ Add from GitHub" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add from GitHub" });
+  await dialog.getByLabel("Repository link").fill("https://github.com/matrose/logbuch");
+  await dialog.getByRole("button", { name: "Check" }).click();
+  await expect(dialog.getByText("matrose/logbuch · 1,240 stars")).toBeVisible();
+  await expect(dialog.getByText("AppImage found in the newest release")).toBeVisible();
+  await expect(dialog.getByText("Not in the catalog and checked by nobody")).toBeVisible();
+  await expect(dialog.getByRole("radio", { name: /Logbuch-0\.9\.2-x86_64\.AppImage/ })).toBeChecked();
+  expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
+  await dialog.getByRole("button", { name: "Add and install" }).click();
+  await expect(dialog.getByText("v0.9.2 installed, you'll find it in the start menu")).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+
+  await page.goto(`/installed?token=${token}`);
+  await expect(page.getByRole("link", { name: "logbuch" })).toHaveAttribute(
+    "href",
+    "https://github.com/matrose/logbuch",
+  );
+  await page.getByRole("button", { name: "Remove" }).first().click();
+  await page.getByRole("button", { name: "Really remove logbuch?" }).click();
+  await expect(page.getByRole("link", { name: "logbuch" })).toHaveCount(0);
+});
+
+test("a GitHub link pasted into the search opens the dialog, which leads a catalog app to its page", async ({
+  page,
+}) => {
+  await page.goto(`/browse?token=${token}`);
+  await page.getByRole("searchbox").fill("https://github.com/seefahrt/kapitaen");
+  const dialog = page.getByRole("dialog", { name: "Add from GitHub" });
+  await expect(dialog.getByText("Kapitän is in the catalog.")).toBeVisible();
+  await dialog.getByRole("link", { name: "Open its page" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Kapitän" })).toBeVisible();
+});
+
+test("adopt an AppImage found in the downloads", async ({ page }) => {
+  await page.goto(`/installed?token=${token}`);
+  await expect(page.getByText("1 AppImages found that are not managed yet")).toBeVisible();
+  await page.getByRole("button", { name: "Review and adopt" }).click();
+  const dialog = page.getByRole("dialog", { name: "Adopt AppImages" });
+  await expect(dialog.getByText("No repository known, gets no updates")).toBeVisible();
+  expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
+  await dialog.getByRole("button", { name: "Adopt werkzeug.AppImage" }).click();
+  await expect(dialog.getByText("Nothing left to adopt.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("Werkzeug", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 AppImages found")).toHaveCount(0);
+});

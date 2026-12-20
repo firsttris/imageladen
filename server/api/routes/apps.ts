@@ -3,6 +3,7 @@ import type { ApiError } from "../../../shared/errors.ts";
 import { ensureCatalog, getEntry } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
 import { fetchReadme, fetchReleases, type GithubFailure } from "../../github/index.ts";
+import { getInstalled } from "../../registry/index.ts";
 
 /** A failure of the github module as an API error with its status */
 export const githubError = (failure: GithubFailure) => {
@@ -25,11 +26,15 @@ export const githubError = (failure: GithubFailure) => {
   }
 };
 
-/** README and releases of a catalog app (PLAN.md, "Part 3: API") */
+/** README and releases of a catalog app, or of an installed app from a repository outside it (PLAN.md, "Part 3: API") */
 export const appRoutes = (ctx: Context) => {
   const entryOf = async (id: string) => {
     await ensureCatalog(ctx.catalog).catch(() => undefined);
-    return getEntry(ctx.db, id);
+    const installed = getInstalled(ctx.db, id);
+    return (
+      getEntry(ctx.db, id) ??
+      (installed?.repo ? { repo: installed.repo, defaultBranch: "HEAD", readmePath: null } : undefined)
+    );
   };
   const notFound = { code: "not_found" } satisfies ApiError;
 

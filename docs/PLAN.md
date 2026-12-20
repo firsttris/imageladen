@@ -202,6 +202,15 @@ All testable without the interface.
 - The update mode decides only what the daily timer (step 6) does: `auto` installs, `notify` tells, `manual` does nothing. `laden mode <id> <auto|notify|manual>` sets it on the command line.
 - API additions: `POST /api/updates/check {force?}` (the statuses), `POST /api/updates` (starts a job for every pending update). `POST /api/installed/:id/version` answers 200 at once for a version on disk and 202 with a job for one it downloads; `POST /api/installed/:id/update` answers 200 with `version: null` when the app is up to date. New error codes: `pinned`, `version_not_on_disk`.
 
+**Settled in step 5**
+- "Add from GitHub" (`POST /api/sources/github/preview`) costs two API requests, the repository (stars, description, default branch) and its releases; the README check reads raw.githubusercontent.com. A repository in the catalog is answered from the catalog without a request, and the dialog leads to its page. Installing takes the file chosen in the dialog (`asset`), so the dialog settles what `ambiguous_asset` would otherwise ask.
+- An installed app added from GitHub has no detail page; its name links to the repository, and README and releases (`/api/apps/:id/readme`, `/releases`, used by "Switch version") resolve its id through the registry.
+- The scanner reads only bytes, it never runs a file: the update information from the ELF section `.upd_info` (type 2) or offset 33651 (type 1), as the AppImage specification places it (`AppImage/AppImageSpec`, `draft.md`, "Update information"). Only `gh-releases-zsync|owner|repo|…` names a repository. Without one, the catalog app whose id the file name starts with (the words before the version or the architecture) gives it. The version is the first dotted number standing on its own in the file name.
+- Scanned: `~/Downloads` (top level) and `~/Applications` (one folder deep), files ending in `.AppImage`, minus the files of installed apps.
+- Adopting moves the file to `~/Applications/<id>/<version>.AppImage` (copy and delete across file systems) and sets it up like an install, with its SHA-256 as digest. The id is the catalog id, else the repository's id as for "Add from GitHub", else the file name's words. A file name without a version takes `X-AppImage-Version` from the AppImage's own entry, else `unknown`, which the next update check replaces. Without a repository the app is `source: local`: never checked, never updated, switching only between versions on disk.
+- The API adopts only a file the scan lists (`not_scanned` otherwise), so the interface cannot make the service move and run any file; `laden adopt <path>` takes any path. New error codes: `not_appimage`, `already_installed`, `not_scanned`.
+- A file the kernel cannot run (`ENOEXEC`, a broken AppImage) no longer throws during extraction; it gets the minimal entry.
+
 **Layout on disk**
 ```
 ~/Applications/<id>/<version>.AppImage
@@ -300,7 +309,7 @@ laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden mode <id> <auto|notify|manual>
 laden scan
-laden adopt <path>
+laden adopt <path> [--repo owner/repo] [--id id] [--version v]
 laden open            (starts the service and opens the interface)
 laden serve           (the service only)
 ```

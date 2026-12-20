@@ -114,6 +114,8 @@ type Found = { latest: string | null; newer: boolean; releases?: Release[] };
  * asked only when the feed shows another version than the active one, to get the files.
  */
 async function newest(ctx: Context, app: InstalledApp): Promise<Found | Failure> {
+  // An app adopted without a repository has nowhere to look
+  if (app.repo === "") return { latest: null, newer: false };
   if (!ctx.github.token()) {
     const [top] = (await fetchFeed(ctx.github, app.repo)) ?? [];
     if (top && sameTag(top.tag, app.activeVersion)) return { latest: app.activeVersion, newer: false };
@@ -265,6 +267,8 @@ async function download(
   app: InstalledApp,
   options: SwitchOptions,
 ): Promise<InstalledApp | Failure> {
+  // An app adopted without a repository has only what is on disk
+  if (app.repo === "") return fail("version_not_on_disk", { app: app.id, version: options.version });
   const result = await fetchReleases(ctx.github, app.repo);
   if (!result.ok)
     return fail(

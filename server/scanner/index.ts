@@ -1,0 +1,102 @@
+import { readdirSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
+import type { CatalogEntry } from "../../shared/catalog.ts";
+import type { ScanItem } from "../../shared/scan.ts";
+import { isAppImage } from "../assets/index.ts";
+import { findByRepo, getEntry } from "../catalog/index.ts";
+import type { Context } from "../context.ts";
+import { listInstalled } from "../registry/index.ts";
+import { parseUpdateInfo, readUpdateInfo } from "./update-info.ts";
+
+/**
+ * Finds AppImages Imageladen does not manage yet (PLAN.md, module `scanner`): in `~/Downloads` and
+ * `~/Applications`, one folder deep there, files ending in `.AppImage`. The repository comes from the embedded
+ * update information, else from a catalog app whose id the file name starts with.
+ */
+
+const ARCH_WORDS = new Set([
+  "x86",
+  "x86_64",
+  "amd64",
+  "x64",
+  "aarch64",
+  "arm64",
+  "armhf",
+  "i686",
+  "linux",
+  "linux64",
+]);
+
+/** The leading words of a file name before the version or the architecture: `Bruno_1.2.3_x86_64` → `bruno` */
+export function nameStem(fileName: string): string[] {
+  const words = fileName.replace(/\.appimage$/i, "").split(/[-_ .]+/);
+  // A version word is all digits (`2` of `2.3.0`, `v2`); `0ad` or `v2rayN` are names
+  const end = words.findIndex((word) => /^v?\d+$/i.test(word) || ARCH_WORDS.has(word.toLowerCase()));
+  return words.slice(0, end === -1 ? words.length : end).map((word) => word.toLowerCase());
+}
+
+/** The first dotted number in the file name, with what directly belongs to it: `App-v2.1.0-beta.1-x86_64` → `2.1.0-beta.1` */
+export function versionOf(fileName: string): string | undefined {
+  const match = /(?:^|[-_ ])v?(\d+(?:\.\d+)+(?:-(?:alpha|beta|rc)[.\d]*)?)(?=[-_ .]|$)/i.exec(
+    fileName.replace(/\.appimage$/i, ""),
+  );
+  return match?.[1];
+}
+
+/** The catalog app a file belongs to: by its repository when it names one, else by the words its name starts with */
+export function matchCatalog(ctx: Context, fileName: string, repo?: string): CatalogEntry | undefined {
+  if (repo) return findByRepo(ctx.db, repo);
+  const stem = nameStem(fileName);
+  if (stem.length === 0) return undefined;
+  return getEntry(ctx.db, stem.join("-")) ?? getEntry(ctx.db, stem.join(""));
+}
+
+function appImagesIn(folder: string, depth: number): string[] {
+  const entries = (() => {
+    try {
+      return readdirSync(folder, { withFileTypes: true });
+    } catch {
+      return [];
+    }
+  })();
+  return entries.flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory() && depth > 0 && !entry.name.startsWith(".")) return appImagesIn(path, depth - 1);
+    return entry.isFile() && isAppImage(entry.name) ? [path] : [];
+  });
+}
+
+/** What one file is: its update information, repository, catalog app and version */
+export function describeFile(ctx: Context, path: string): ScanItem {
+  const name = basename(path);
+  const stat = statSync(path);
+  const updateInfo = readUpdateInfo(path) ?? null;
+  const fromInfo = updateInfo ? parseUpdateInfo(updateInfo).repo : undefined;
+  const entry = matchCatalog(ctx, name, fromInfo);
+  return {
+    path,
+    name,
+    size: stat.size,
+    modifiedAt: stat.mtime.toISOString(),
+    updateInfo,
+    repo: fromInfo ?? entry?.repo ?? null,
+    app: entry ? { id: entry.id, name: entry.name } : null,
+    version: versionOf(name) ?? null,
+  };
+}
+
+/** The AppImages in the scanned folders that no installed app holds */
+export function scan(ctx: Context, folders = defaultFolders(ctx)): ScanItem[] {
+  const managed = new Set(
+    listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => version.file)),
+  );
+  return folders
+    .flatMap(({ path, depth }) => appImagesIn(path, depth))
+    .filter((path) => !managed.has(path))
+    .map((path) => describeFile(ctx, path));
+}
+
+export const defaultFolders = (ctx: Context) => [
+  { path: join(ctx.paths.home, "Downloads"), depth: 0 },
+  { path: ctx.paths.applications, depth: 1 },
+];

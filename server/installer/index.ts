@@ -135,10 +135,10 @@ export function planFrom(
   };
 }
 
-type SetUp = { id: string; name: string; category: Category; version: string; file: string };
+export type SetUp = { id: string; name: string; category: Category; version: string; file: string };
 
 /** Extracts the entry and icon of a file on disk and writes them, replacing the app's previous icons */
-async function setUp(ctx: Context, target: SetUp, onProgress: (progress: Progress) => void) {
+export async function setUp(ctx: Context, target: SetUp, onProgress: (progress: Progress) => void) {
   onProgress({ phase: "setup", app: target.id, step: "extract" });
   chmodSync(target.file, 0o755);
   const workDir = join(ctx.paths.data, "tmp");

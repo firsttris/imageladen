@@ -71,3 +71,38 @@ export const kapitaenReleases = [
   kapitaenRelease("1.2.0", "2026-12-18T10:00:00Z", "- Bigger ships\n- Fixed the [harbour](docs/harbour.md)"),
   kapitaenRelease("1.1.0", "2026-11-02T10:00:00Z", "- Smaller ships"),
 ];
+
+/** A repository outside the catalog for "Add from GitHub" */
+export const logbuchRepo = {
+  full_name: "matrose/logbuch",
+  description: "Notes at sea",
+  stargazers_count: 1240,
+  default_branch: "main",
+};
+
+export const logbuchReleases = [
+  {
+    tag_name: "v0.9.2",
+    name: "Logbuch 0.9.2",
+    published_at: "2026-12-14T10:00:00Z",
+    prerelease: false,
+    draft: false,
+    body: "- First release",
+    html_url: "https://github.com/matrose/logbuch/releases/tag/v0.9.2",
+    assets: ["x86_64", "aarch64"].map((arch) => ({
+      name: `Logbuch-0.9.2-${arch}.AppImage`,
+      size: kapitaenAppImage.length,
+      browser_download_url: `${mockGithub}/download/logbuch/v0.9.2/Logbuch-0.9.2-${arch}.AppImage`,
+      digest: sha256Of(kapitaenAppImage),
+    })),
+  },
+];
+
+/** An AppImage already in ~/Downloads when the e2e service starts, without a repository */
+export const werkzeugAppImage = fakeAppImage({
+  files: {
+    "werkzeug.desktop":
+      "[Desktop Entry]\nType=Application\nName=Werkzeug\nExec=AppRun\nIcon=werkzeug\nX-AppImage-Version=3.0\n",
+    "werkzeug.png": pngHeader(64),
+  },
+});

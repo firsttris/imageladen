@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ScanBanner } from "@/components/adopt-dialog";
 import { AppIcon } from "@/components/app-icon";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
@@ -99,6 +100,28 @@ function ModeSelect({ app }: { app: InstalledApp }) {
   );
 }
 
+/** A catalog app links to its page, an app added from GitHub to its repository, an adopted one to nothing */
+function AppName({ app }: { app: InstalledApp }) {
+  const className = "text-[15px] font-semibold text-foreground";
+  if (app.source === "catalog")
+    return (
+      <Link to="/apps/$id" params={{ id: app.id }} className={className}>
+        {app.name}
+      </Link>
+    );
+  if (app.repo === "") return <span className={className}>{app.name}</span>;
+  return (
+    <a
+      href={`https://github.com/${app.repo}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {app.name}
+    </a>
+  );
+}
+
 function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const open = useOpen();
   const update = useUpdate();
@@ -110,9 +133,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
     <li className="flex flex-wrap items-center gap-4 border-b border-border py-4">
       <AppIcon id={app.id} name={app.name} icon="" />
       <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
-        <Link to="/apps/$id" params={{ id: app.id }} className="text-[15px] font-semibold text-foreground">
-          {app.name}
-        </Link>
+        <AppName app={app} />
         <div aria-live="polite" className={`text-[13px] ${refused ? "text-danger" : status.tone}`}>
           {refused ? errorText(refused) : running && progress ? progressText(progress) : status.text}
         </div>
@@ -192,6 +213,7 @@ function Installed() {
           ))}
         </ul>
       )}
+      <ScanBanner />
       {dialogApp && <VersionDialog app={dialogApp} onClose={() => setSwitching(undefined)} />}
     </>
   );

@@ -40,6 +40,12 @@ export function errorText(error: ApiError): string {
       return m.error_pinned({ version: String(error.params?.version ?? "") });
     case "version_not_on_disk":
       return m.error_version_not_on_disk();
+    case "not_appimage":
+      return m.error_not_appimage();
+    case "already_installed":
+      return m.error_already_installed();
+    case "not_scanned":
+      return m.error_not_scanned();
     default:
       return m.error_generic();
   }

@@ -41,7 +41,7 @@ export const installedApps = sqliteTable("installed_apps", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   repo: text("repo").notNull(),
-  /** `catalog` or `github` (added by link, step 5) */
+  /** `catalog`, `github` (added by link) or `local` (adopted without a repository) */
   source: text("source").notNull(),
   activeVersion: text("active_version").notNull(),
   /** Update mode: `auto`, `notify` or `manual` (step 4) */

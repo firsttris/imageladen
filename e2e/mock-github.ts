@@ -1,4 +1,12 @@
-import { kapitaenAppImage, kapitaenReadme, kapitaenReleases, MOCK_GITHUB_PORT, PNG } from "./fixtures.ts";
+import {
+  kapitaenAppImage,
+  kapitaenReadme,
+  kapitaenReleases,
+  logbuchReleases,
+  logbuchRepo,
+  MOCK_GITHUB_PORT,
+  PNG,
+} from "./fixtures.ts";
 
 /*
  * A fake GitHub for the e2e run (PLAN.md, "Part 5: Tests and CI"): raw files, the REST API and the web pages on
@@ -9,12 +17,15 @@ const routes: Record<string, () => Response> = {
   "/raw/seefahrt/kapitaen/main/docs/screenshot.png": () =>
     new Response(PNG, { headers: { "content-type": "image/png" } }),
   "/api/repos/seefahrt/kapitaen/releases": () => Response.json(kapitaenReleases),
+  "/api/repos/matrose/logbuch": () => Response.json(logbuchRepo),
+  "/api/repos/matrose/logbuch/releases": () => Response.json(logbuchReleases),
+  "/raw/matrose/logbuch/main/README.md": () => new Response("# Logbuch\n\nNotes at sea."),
   "/web/seefahrt/kapitaen/blob/main/docs/manual.md": () => new Response("manual"),
 };
 
 /** Every release of the fixture serves the same stand-in AppImage */
 const download = (pathname: string) =>
-  /^\/download\/kapitaen\/v[\d.]+\/Kapitaen-[\d.]+-x86_64\.AppImage$/.test(pathname)
+  /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.test(pathname)
     ? new Response(kapitaenAppImage as Uint8Array<ArrayBuffer>)
     : undefined;
 

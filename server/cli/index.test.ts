@@ -70,3 +70,13 @@ describe("laden search", () => {
     expect(JSON.parse(out[0] ?? "")).toMatchObject({ error: { code: "catalog_unavailable" } });
   });
 });
+
+describe("laden with an unknown command", () => {
+  it("treats names of Object.prototype as unknown commands", async () => {
+    const { run, out } = setup();
+    for (const command of ["constructor", "toString", "hasOwnProperty"]) {
+      expect(await run(command, "--json")).toBe(2);
+      expect(JSON.parse(out.at(-1) ?? "null")).toMatchObject({ error: { code: "invalid_input" } });
+    }
+  });
+});

@@ -21,11 +21,19 @@ export function appImageType(head: Uint8Array): 1 | 2 | undefined {
 /** Runs the AppImage with a clean environment, so no setting of ours (a token, say) reaches it */
 function runExtract(file: string, pattern: string, cwd: string, timeoutMs: number): Promise<boolean> {
   return new Promise((resolve) => {
-    const child = spawn(file, ["--appimage-extract", pattern], {
-      cwd,
-      stdio: "ignore",
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: cwd, LANG: "C.UTF-8" },
-    });
+    // A file the kernel cannot run (ENOEXEC) throws right away in Bun instead of emitting "error"
+    const child = (() => {
+      try {
+        return spawn(file, ["--appimage-extract", pattern], {
+          cwd,
+          stdio: "ignore",
+          env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: cwd, LANG: "C.UTF-8" },
+        });
+      } catch {
+        return undefined;
+      }
+    })();
+    if (!child) return resolve(false);
     const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
     child.on("error", () => resolve(false));
     child.on("close", (code) => {

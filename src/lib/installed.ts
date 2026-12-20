@@ -1,6 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type { ApiError } from "../../shared/errors.ts";
 import {
   type InstalledApp,
   type Progress,
@@ -9,15 +8,7 @@ import {
   type UpdateStatus,
   type VersionRequest,
 } from "../../shared/installed.ts";
-import { type Answer, api, eventsUrl } from "./api.ts";
-
-async function answer<T>(response: Promise<{ ok: boolean; json(): Promise<unknown> }>): Promise<Answer<T>> {
-  const res = await response;
-  const body = await res.json().catch(() => undefined);
-  return res.ok
-    ? { ok: true, data: body as T }
-    : { ok: false, error: (body as ApiError) ?? { code: "internal" } };
-}
+import { answer, api, eventsUrl } from "./api.ts";
 
 export const installedQuery = queryOptions({
   queryKey: ["installed"],
