@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { pendingUpdate } from "../../shared/installed.ts";
 import { atomFeed } from "../github/testing.ts";
 import { appImage, binary, DOWNLOAD, RELEASES, release, setup } from "./testing.ts";
 
@@ -152,6 +153,20 @@ describe("laden version and pinning", () => {
     const pinned = json().app.versions.filter((item: { pinned: boolean }) => item.pinned);
     expect(pinned.map((item: { version: string }) => item.version)).toEqual(["v1.1.0"]);
     expect([onDisk("v1.1.0"), onDisk("v1.2.0"), onDisk("v1.3.0")]).toEqual([true, true, false]);
+  });
+
+  it("offers no update to an older version after switching past the one the last check found", async () => {
+    const { run, json, routes } = kapitaen();
+    expect(await run("install", "kapitaen", "--version", "v1.1.0")).toBe(0);
+    expect(await run("list", "--updates", "--json")).toBe(0);
+    expect(json()).toMatchObject([{ current: "v1.1.0", latest: "v1.2.0", available: true }]);
+
+    publish(routes, ["v1.3.0", "v1.2.0", "v1.1.0"]);
+    expect(await run("version", "kapitaen", "v1.3.0")).toBe(0);
+    expect(await run("list", "--json")).toBe(0);
+    const app = json()[0];
+    expect(app.activeVersion).toBe("v1.3.0");
+    expect(pendingUpdate(app)).toBeUndefined();
   });
 
   it("sets the update mode", async () => {
