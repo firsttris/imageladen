@@ -23,6 +23,11 @@ describe("API security", () => {
     expect(res.status).toBe(401);
   });
 
+  it("refuses a token of the right length with non-ASCII characters as unauthorized", async () => {
+    const res = await app.request(`/api/version?token=${encodeURIComponent("secreä")}`, { headers: host });
+    expect(res.status).toBe(401);
+  });
+
   it("accepts the token in the query for Server-Sent Events", async () => {
     const res = await app.request("/api/version?token=secret", { headers: host });
     expect(res.status).toBe(200);
