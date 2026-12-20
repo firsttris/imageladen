@@ -4,4 +4,12 @@ export const migrations: { tag: string; sql: string }[] = [
     tag: "0000_init",
     sql: "CREATE TABLE `settings` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text NOT NULL\n);\n",
   },
+  {
+    tag: "0001_catalog",
+    sql: "CREATE TABLE `catalog_entries` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`summary` text NOT NULL,\n\t`repo` text NOT NULL,\n\t`category` text NOT NULL,\n\t`stars` integer NOT NULL,\n\t`last_release` text,\n\t`data` text NOT NULL\n);\n--> statement-breakpoint\nCREATE INDEX `catalog_category` ON `catalog_entries` (`category`);--> statement-breakpoint\nCREATE INDEX `catalog_repo` ON `catalog_entries` (`repo`);--> statement-breakpoint\nCREATE TABLE `catalog_meta` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text NOT NULL\n);\n",
+  },
+  {
+    tag: "0002_catalog_fts",
+    sql: "-- Full-text search over name, description and repository (PLAN.md, \"Search\"); filled by server/catalog/store.ts\nCREATE VIRTUAL TABLE `catalog_fts` USING fts5(`id` UNINDEXED, `name`, `summary`, `repo`, tokenize = 'unicode61 remove_diacritics 2');\n",
+  },
 ];

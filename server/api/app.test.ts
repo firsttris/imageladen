@@ -1,8 +1,20 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { sampleCatalog } from "../catalog/testing.ts";
+import { createContext } from "../context.ts";
 import { createApp } from "./app.ts";
 
+const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
+writeFileSync(join(home, "catalog.json"), JSON.stringify(sampleCatalog));
+writeFileSync(
+  join(home, "featured.json"),
+  JSON.stringify({ appOfTheWeek: { id: "postbote", text: { en: "x" } }, collections: [] }),
+);
+const ctx = createContext({ env: { HOME: home, IMAGELADEN_CATALOG: join(home, "catalog.json") } });
 const port = 47000;
-const app = createApp({ token: "secret", port });
+const app = createApp({ token: "secret", port, ctx });
 const host = { host: `127.0.0.1:${port}` };
 
 describe("API security", () => {
@@ -49,5 +61,45 @@ describe("API security", () => {
 
   it("answers the health check without the token", async () => {
     expect((await app.request("/healthz")).status).toBe(200);
+  });
+});
+
+const authed = { ...host, authorization: "Bearer secret" };
+
+describe("catalog API", () => {
+  it("searches", async () => {
+    const res = await app.request("/api/catalog?q=api&category=development&sort=popular", {
+      headers: authed,
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.entries.map((entry: { id: string }) => entry.id)).toEqual(["rohrpost", "postbote"]);
+    expect(body.entries[0].icon).toBe("/catalog-files/icons/rohrpost.webp");
+  });
+
+  it("refuses an invalid query with a code", async () => {
+    const res = await app.request("/api/catalog?category=nonsense", { headers: authed });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "invalid_input" });
+  });
+
+  it("gives one app, the categories and the featured apps", async () => {
+    expect((await app.request("/api/apps/kapitaen", { headers: authed })).status).toBe(200);
+    expect((await app.request("/api/apps/nope", { headers: authed })).status).toBe(404);
+    expect(await (await app.request("/api/categories", { headers: authed })).json()).toMatchObject({
+      development: 2,
+    });
+    const featured = await (await app.request("/api/featured", { headers: authed })).json();
+    expect(featured.appOfTheWeek.id).toBe("postbote");
+    expect(featured.apps.map((entry: { id: string }) => entry.id)).toEqual(["postbote"]);
+  });
+
+  it("serves icons of a local catalog, and nothing outside its folder", async () => {
+    writeFileSync(join(home, "icon.webp"), "x");
+    expect((await app.request("/catalog-files/icon.webp", { headers: host })).status).toBe(200);
+    expect((await app.request("/catalog-files/../../etc/passwd", { headers: host })).status).toBe(404);
+    expect(
+      (await app.request("/catalog-files/icon.webp", { headers: { host: "evil.example" } })).status,
+    ).toBe(403);
   });
 });

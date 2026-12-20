@@ -40,6 +40,14 @@ jobs:
       - run: bun run build:binary
       - run: ./dist-bin/laden --version
 
+  # Temporary: measures whether 304 answers without a token count against the rate limit (step 1)
+  verify-304:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/verify-304.sh
+
   image:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest

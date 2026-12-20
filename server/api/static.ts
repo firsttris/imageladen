@@ -12,3 +12,11 @@ export function diskFiles(root: string): StaticFiles {
     return (await index.exists()) ? new Response(index) : undefined;
   };
 }
+
+/** The interface embedded in the compiled binary: URL path to the path Bun gives an embedded file */
+export function embeddedFiles(files: Record<string, string>): StaticFiles {
+  return async (path) => {
+    const embedded = files[path] ?? files["/index.html"];
+    return embedded ? new Response(Bun.file(embedded)) : undefined;
+  };
+}

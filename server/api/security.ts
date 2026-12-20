@@ -24,6 +24,16 @@ const sameToken = (a: string | undefined, b: string): boolean => {
   return given.length === expected.length && timingSafeEqual(given, expected);
 };
 
+/** Only the service's own Host; for files that carry no token (icons in <img>) */
+export function hostGuard(port: number): MiddlewareHandler {
+  const hosts = allowedHosts(port);
+  return async (c, next) => {
+    const host = c.req.header("host");
+    if (!host || !hosts.includes(host)) return c.json({ code: "forbidden_origin" } satisfies ApiError, 403);
+    await next();
+  };
+}
+
 export function guard(token: string, port: number): MiddlewareHandler {
   const hosts = allowedHosts(port);
   const origins = hosts.map((host) => `http://${host}`);
