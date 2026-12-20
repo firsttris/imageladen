@@ -52,6 +52,15 @@ const BADGE_HOSTS =
 const NOT_A_SCREENSHOT =
   /badge|shield|logo|icon|banner|sponsor|donat|kofi|ko-fi|paypal|patreon|liberapay|opencollective|discord|star-history|contributors|download|get-it|getit|flathub|snapcraft|appimage-?button|store|avatar|emoji|qr/i;
 
+/** A file name with its escapes decoded; a stray "%" that is no escape leaves it as it is */
+const decodeName = (name: string): string => {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+};
+
 /**
  * Whether an image of the README can go into the gallery: no SVG (badges, logos, diagrams), no badge services,
  * nothing named like a logo or button, nothing set smaller than 200 px.
@@ -67,10 +76,7 @@ export function isGalleryImage(src: string, alt: string, width?: string, height?
   if (!url) return false;
   if (/\.svg$/i.test(url.pathname) || url.pathname.includes("/workflows/")) return false;
   if (BADGE_HOSTS.test(url.hostname)) return false;
-  if (
-    NOT_A_SCREENSHOT.test(decodeURIComponent(url.pathname.split("/").pop() ?? "")) ||
-    NOT_A_SCREENSHOT.test(alt)
-  )
+  if (NOT_A_SCREENSHOT.test(decodeName(url.pathname.split("/").pop() ?? "")) || NOT_A_SCREENSHOT.test(alt))
     return false;
   // Only a size in pixels (a bare number or "px") says the picture is small; a percentage scales with the page
   const tooSmall = (value?: string) =>
