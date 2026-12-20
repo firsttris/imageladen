@@ -7,7 +7,8 @@ agents.
 
 Status: in development, see the order of work in the plan. Working so far: the catalog, browsing by
 category, search, collections, the detail page with README, screenshots and releases, installing
-and removing apps with a start menu entry, and the list of installed apps.
+and removing apps with a start menu entry, the list of installed apps, updates, switching to
+another version and pinning one.
 
 ## Command line
 
@@ -17,11 +18,16 @@ laden info <id|owner/repo>        # what the catalog knows about an app
 laden readme <id|owner/repo>      # the project's README as text
 laden releases <id|owner/repo>    # releases with their files
 laden install <id|owner/repo|github-url> [--version v] [--asset name] [--dry-run]
-laden list                        # installed apps
+laden list [--updates]            # installed apps; --updates checks and lists the updates
+laden update [<id>] [--check] [--dry-run]   # installs updates, pinned apps left alone
+laden version <id> <version> [--pin | --unpin]   # switches version, from disk when it is there
+laden mode <id> <auto|notify|manual>   # what the daily update check does with an app
 laden remove <id> [--dry-run]     # removes the files, the start menu entry and the icon
 ```
 
-Apps go to `~/Applications/<id>/`, their start menu entry to `~/.local/share/applications/`.
+Apps go to `~/Applications/<id>/`, their start menu entry to `~/.local/share/applications/`. The
+current and the previous version stay on disk, a pinned one always; older ones are downloaded again
+when needed.
 
 Every command takes `--json` (one JSON document on stdout) and `--help`. Exit codes: 0 success,
 1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit. Without a token

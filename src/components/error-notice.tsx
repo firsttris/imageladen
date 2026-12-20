@@ -36,6 +36,10 @@ export function errorText(error: ApiError): string {
       return m.error_not_installed();
     case "cancelled":
       return m.error_cancelled();
+    case "pinned":
+      return m.error_pinned({ version: String(error.params?.version ?? "") });
+    case "version_not_on_disk":
+      return m.error_version_not_on_disk();
     default:
       return m.error_generic();
   }

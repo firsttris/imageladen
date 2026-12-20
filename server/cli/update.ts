@@ -1,0 +1,168 @@
+import { EXIT } from "../../shared/exit-codes.ts";
+import {
+  type InstalledApp,
+  installedAppSchema,
+  type UpdateStatus,
+  updateModes,
+} from "../../shared/installed.ts";
+import type { Context } from "../context.ts";
+import { getInstalled, setMode } from "../registry/index.ts";
+import { checkUpdates, planUpdate, switchVersion, type Updated, update } from "../updater/index.ts";
+import { fromFailure, isFailure, progressPrinter } from "./failure.ts";
+import { type Io, type Outcome, success, usage } from "./output.ts";
+
+export const updateHelp = `usage: laden update [<id>] [--check] [--dry-run] [--json]
+
+Installs the newest version of one app, or of every app with an update. The new version goes next to the
+running one and the start menu entry switches to it; the previous version stays on disk. Pinned apps are
+left alone; naming a pinned app ends with the error "pinned".
+--check only looks for updates, --dry-run shows what would be installed.
+
+examples:
+  laden update
+  laden update bruno --dry-run --json
+  laden update --check`;
+
+export const versionHelp = `usage: laden version <id> <version> [--pin | --unpin] [--asset name] [--json]
+
+Switches an app to a version: from disk when it is still there, else downloaded again. --pin keeps the app on
+it (updates leave it alone), --unpin lets updates in again. Without either, a pinned app stays pinned to the
+version it switches to.
+
+examples:
+  laden version bruno v2.2.0 --pin
+  laden version bruno v2.2.0 --unpin`;
+
+export const modeHelp = `usage: laden mode <id> <auto|notify|manual> [--json]
+
+Sets what the daily update check does with an app: auto installs updates, notify only tells, manual does
+nothing until you update it yourself.
+
+examples:
+  laden mode bruno notify`;
+
+const statusLine = (status: UpdateStatus) =>
+  `${status.app.padEnd(28)} ${status.current} → ${status.latest}${status.pinned ? " (pinned)" : ""}`;
+
+/** `laden list --updates`: checks now and lists the apps with a newer version */
+export async function updatesCommand(ctx: Context): Promise<Outcome> {
+  const found = (await checkUpdates(ctx)).filter((status) => status.latest !== null || status.error);
+  const text = found
+    .map((status) =>
+      status.error ? `${status.app.padEnd(28)} check failed: ${status.error}` : statusLine(status),
+    )
+    .join("\n");
+  return success(found, text || "everything is up to date");
+}
+
+const updatedJson = (result: Updated) => ({
+  app: installedAppSchema.parse(result.app),
+  from: result.from,
+  to: result.to,
+  removed: result.removed,
+});
+
+const updatedText = (result: Updated) =>
+  result.to === null
+    ? `${result.app.name} ${result.from} is up to date`
+    : `${result.app.name} ${result.from} → ${result.to}`;
+
+export type UpdateArgs = { ref: string[]; check?: boolean; dryRun?: boolean };
+
+export async function updateCommand(ctx: Context, io: Io, args: UpdateArgs): Promise<Outcome> {
+  if (args.ref.length > 1) return usage(`names at most one app\n\n${updateHelp}`);
+  const [id] = args.ref;
+  if (id !== undefined && !getInstalled(ctx.db, id))
+    return fromFailure({ ok: false, code: "not_installed", params: { app: id } });
+  if (args.check) {
+    const statuses = await checkUpdates(ctx, id ? { ids: [id] } : {});
+    return success(
+      statuses,
+      statuses
+        .map((status) =>
+          status.latest ? statusLine(status) : `${status.app.padEnd(28)} ${status.current} · up to date`,
+        )
+        .join("\n"),
+    );
+  }
+  if (id !== undefined) return updateOne(ctx, io, id, args.dryRun);
+  return updateAll(ctx, io, args.dryRun);
+}
+
+async function updateOne(ctx: Context, io: Io, id: string, dryRun?: boolean): Promise<Outcome> {
+  if (dryRun) {
+    const plan = await planUpdate(ctx, id);
+    if (plan !== null && isFailure(plan)) return fromFailure(plan);
+    const json = { dryRun: true, id, version: plan?.release.tag ?? null, asset: plan?.asset.name ?? null };
+    return success(
+      json,
+      plan ? `would update ${id} to ${plan.release.tag} (${plan.asset.name})` : `${id} is up to date`,
+    );
+  }
+  const result = await update(ctx, id, { onProgress: progressPrinter(io) });
+  return isFailure(result) ? fromFailure(result) : success(updatedJson(result), updatedText(result));
+}
+
+/** Every app with an update, pinned ones left out; one failing app does not stop the others */
+async function updateAll(ctx: Context, io: Io, dryRun?: boolean): Promise<Outcome> {
+  const statuses = await checkUpdates(ctx);
+  const due = statuses.filter((status) => status.available);
+  if (dryRun)
+    return success(
+      { dryRun: true, updates: due },
+      due.length > 0 ? `would update:\n${due.map(statusLine).join("\n")}` : "everything is up to date",
+    );
+  const results = [];
+  for (const status of due) {
+    io.err(`updating ${status.app}`);
+    const result = await update(ctx, status.app, { onProgress: progressPrinter(io) });
+    results.push(
+      isFailure(result)
+        ? { app: status.app, error: result.code, params: result.params }
+        : updatedJson(result),
+    );
+  }
+  const failed = results.filter((result) => "error" in result);
+  const text = [
+    ...results.map((result) =>
+      "error" in result
+        ? `${result.app}: ${result.error}`
+        : `${result.app.name} ${result.from} → ${result.to}`,
+    ),
+  ].join("\n");
+  if (failed.length > 0)
+    return { ok: false, code: "update_failed", exit: EXIT.error, message: text, details: { results } };
+  return success({ updated: results }, text || "everything is up to date");
+}
+
+export type VersionArgs = { ref: string[]; pin?: boolean; unpin?: boolean; asset?: string };
+
+export async function versionCommand(ctx: Context, io: Io, args: VersionArgs): Promise<Outcome> {
+  const [id, version] = args.ref;
+  if (args.ref.length !== 2 || !id || !version) return usage(`needs an app and a version\n\n${versionHelp}`);
+  if (args.pin && args.unpin) return usage(`--pin and --unpin exclude each other\n\n${versionHelp}`);
+  const pin = args.pin ? true : args.unpin ? false : undefined;
+  const result = await switchVersion(ctx, id, {
+    version,
+    pin,
+    asset: args.asset,
+    onProgress: progressPrinter(io),
+  });
+  if (isFailure(result)) return fromFailure(result);
+  const pinned = result.app.versions.find((item) => item.pinned)?.version;
+  return success(
+    updatedJson(result),
+    `${result.app.name} ${result.app.activeVersion} is active${pinned ? `, pinned to ${pinned}` : ""}`,
+  );
+}
+
+export function modeCommand(ctx: Context, args: { ref: string[] }): Outcome {
+  const [id, mode] = args.ref;
+  if (args.ref.length !== 2 || !id || !mode) return usage(`needs an app and a mode\n\n${modeHelp}`);
+  const known = updateModes.find((item) => item === mode);
+  if (!known) return usage(`unknown mode ${mode}; one of ${updateModes.join(", ")}\n\n${modeHelp}`);
+  if (!getInstalled(ctx.db, id))
+    return fromFailure({ ok: false, code: "not_installed", params: { app: id } });
+  const app: InstalledApp = setMode(ctx.db, id, known);
+  return success(installedAppSchema.parse(app), `${app.name}: updates ${known}`);
+}

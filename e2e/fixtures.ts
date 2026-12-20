@@ -49,22 +49,25 @@ export const kapitaenAppImage = fakeAppImage({
   links: { ".DirIcon": "kapitaen.png" },
 });
 
+const kapitaenRelease = (version: string, publishedAt: string, body: string) => ({
+  tag_name: `v${version}`,
+  name: `Kapitän ${version}`,
+  published_at: publishedAt,
+  prerelease: false,
+  draft: false,
+  body,
+  html_url: `https://github.com/seefahrt/kapitaen/releases/tag/v${version}`,
+  assets: [
+    {
+      name: `Kapitaen-${version}-x86_64.AppImage`,
+      size: kapitaenAppImage.length,
+      browser_download_url: `${mockGithub}/download/kapitaen/v${version}/Kapitaen-${version}-x86_64.AppImage`,
+      digest: sha256Of(kapitaenAppImage),
+    },
+  ],
+});
+
 export const kapitaenReleases = [
-  {
-    tag_name: "v1.2.0",
-    name: "Kapitän 1.2.0",
-    published_at: "2026-12-18T10:00:00Z",
-    prerelease: false,
-    draft: false,
-    body: "- Bigger ships\n- Fixed the [harbour](docs/harbour.md)",
-    html_url: "https://github.com/seefahrt/kapitaen/releases/tag/v1.2.0",
-    assets: [
-      {
-        name: "Kapitaen-1.2.0-x86_64.AppImage",
-        size: kapitaenAppImage.length,
-        browser_download_url: `${mockGithub}/download/kapitaen/v1.2.0/Kapitaen-1.2.0-x86_64.AppImage`,
-        digest: sha256Of(kapitaenAppImage),
-      },
-    ],
-  },
+  kapitaenRelease("1.2.0", "2026-12-18T10:00:00Z", "- Bigger ships\n- Fixed the [harbour](docs/harbour.md)"),
+  kapitaenRelease("1.1.0", "2026-11-02T10:00:00Z", "- Smaller ships"),
 ];

@@ -11,7 +11,7 @@ import type { Progress } from "../../shared/installed.ts";
 const megabytes = (bytes: number) => formatNumber(Math.round(bytes / 1024 / 1024));
 
 /** The status line under the app's name while installing (mockup: Installation) */
-function statusOf(progress: Progress): string {
+export function progressText(progress: Progress): string {
   switch (progress.phase) {
     case "download":
       return progress.total
@@ -75,7 +75,7 @@ export function InstallControl({ id }: { id: string }) {
                 failed ? "text-danger" : progress.phase === "done" ? "text-success" : "text-muted-foreground"
               }
             >
-              {statusOf(progress)}
+              {progressText(progress)}
             </span>
             {running && <Bar progress={progress} />}
           </>

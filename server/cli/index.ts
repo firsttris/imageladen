@@ -6,6 +6,15 @@ import { info, infoHelp, readme, readmeHelp, releases, releasesHelp } from "./ap
 import { installCommand, installHelp, listCommand, listHelp, removeCommand, removeHelp } from "./install.ts";
 import { type Io, print, usage } from "./output.ts";
 import { search, searchHelp } from "./search.ts";
+import {
+  modeCommand,
+  modeHelp,
+  updateCommand,
+  updateHelp,
+  updatesCommand,
+  versionCommand,
+  versionHelp,
+} from "./update.ts";
 
 /*
  * The command line (PLAN.md, "Command line (also for agents)"). Every command takes --json and --help, never
@@ -20,7 +29,10 @@ commands:
   readme <app>    the project's README
   releases <app>  the releases with their files
   install <app>   install an app (id, owner/repo or GitHub link)
-  list            the installed apps
+  list            the installed apps (--updates: check now, list the updates)
+  update [<id>]   install updates (--check: only look)
+  version <id> <v>  switch to a version (--pin, --unpin)
+  mode <id> <m>   update mode: auto, notify or manual
   remove <id>     remove an app with its start menu entry
   open            start the service and open the interface
   serve           the service only
@@ -40,6 +52,9 @@ const HELP: Record<string, string> = {
   install: installHelp,
   list: listHelp,
   remove: removeHelp,
+  update: updateHelp,
+  version: versionHelp,
+  mode: modeHelp,
 };
 
 export type CliDeps = { io: Io; context: () => Context };
@@ -68,6 +83,10 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
           version: { type: "string" },
           asset: { type: "string" },
           "dry-run": { type: "boolean" },
+          updates: { type: "boolean" },
+          check: { type: "boolean" },
+          pin: { type: "boolean" },
+          unpin: { type: "boolean" },
         },
       });
     } catch (error) {
@@ -108,7 +127,26 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
         }),
       );
     case "list":
-      return print(io, json, listCommand(context()));
+      return print(io, json, values.updates ? await updatesCommand(context()) : listCommand(context()));
+    case "update":
+      return print(
+        io,
+        json,
+        await updateCommand(context(), io, { ref: rest, check: values.check, dryRun: values["dry-run"] }),
+      );
+    case "version":
+      return print(
+        io,
+        json,
+        await versionCommand(context(), io, {
+          ref: rest,
+          pin: values.pin,
+          unpin: values.unpin,
+          asset: values.asset,
+        }),
+      );
+    case "mode":
+      return print(io, json, modeCommand(context(), { ref: rest }));
     case "remove":
       return print(io, json, removeCommand(context(), { ref: rest, dryRun: values["dry-run"] }));
     default:

@@ -192,6 +192,16 @@ All testable without the interface.
 - Installs in the service run as background jobs; `GET /api/events` sends their progress (`download`, `setup`, `done`, `error`), `GET /api/jobs` the current state, `DELETE /api/jobs/:app` cancels. `POST /api/installed/:id/open` starts the active version detached, without the `IMAGELADEN_*` variables.
 - Tests replace the AppImage with a shell script that answers `--appimage-extract <pattern>` like the runtime (`server/installer/testing.ts`), since a real one needs FUSE or a built runtime.
 
+**Settled in step 4**
+- "Previous version" is the one made active last before the current one (`installed_versions.activated_at`, set on install and on every switch). After an update or a switch, cleanup deletes every version that is neither active, previous nor pinned.
+- An app holds at most one pin, on a version. `laden version <id> <v> --pin` pins `v`, `--unpin` takes the pin away; switching without either keeps a pinned app pinned, to the version it switched to. A pinned app gets no update: `laden update <id>` ends with `pinned`, `laden update` and "Update all" leave it out; the interface still shows the newer version ("pinned, newer version … available").
+- Switching to a version on disk needs no network: the entry and icon are written again from that file. A version no longer on disk is downloaded again like an install of that version. Installing a version that is on disk but not active makes it active.
+- "Newer" goes by the order of the releases GitHub lists (newest first), not by parsing versions: an active version missing from the list counts as older, an active pre-release newer than the newest stable release is not downgraded.
+- When a newer release offers several AppImages for this machine, the name of the installed file with its version replaced by a wildcard settles which one (in place of `--asset`).
+- The update check stores the newest version found and when it ran (`installed_apps.latest_version`, `checked_at`). The interface checks when the Installed page opens; the service answers from the stored check when it is younger than a day, the "Check for updates" button forces a new one. `laden list --updates` and `laden update --check` always check.
+- The update mode decides only what the daily timer (step 6) does: `auto` installs, `notify` tells, `manual` does nothing. `laden mode <id> <auto|notify|manual>` sets it on the command line.
+- API additions: `POST /api/updates/check {force?}` (the statuses), `POST /api/updates` (starts a job for every pending update). `POST /api/installed/:id/version` answers 200 at once for a version on disk and 202 with a job for one it downloads; `POST /api/installed/:id/update` answers 200 with `version: null` when the app is up to date. New error codes: `pinned`, `version_not_on_disk`.
+
 **Layout on disk**
 ```
 ~/Applications/<id>/<version>.AppImage
@@ -259,8 +269,10 @@ GET    /api/installed
 POST   /api/installed                {id | repo, version?, asset?}
 DELETE /api/installed/:id
 POST   /api/installed/:id/update
-POST   /api/installed/:id/version    {version, pin}
+POST   /api/installed/:id/version    {version, pin?, asset?}
 PATCH  /api/installed/:id            {mode}
+POST   /api/updates/check            {force?}
+POST   /api/updates                  (every pending update, as jobs)
 POST   /api/sources/github/preview   {url}
 GET    /api/scan
 POST   /api/scan/adopt               {path}
@@ -286,6 +298,7 @@ laden remove <id>
 laden list [--updates]
 laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
+laden mode <id> <auto|notify|manual>
 laden scan
 laden adopt <path>
 laden open            (starts the service and opens the interface)

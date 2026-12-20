@@ -1,86 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { installedAppSchema } from "../../shared/installed.ts";
-import { sampleCatalog } from "../catalog/testing.ts";
-import { createContext } from "../context.ts";
-import { apiRelease, fakeFetcher, type Route } from "../github/testing.ts";
-import { fakeAppImage, pngHeader, sha256Of } from "../installer/testing.ts";
-import { runCli } from "./index.ts";
+import { sha256Of } from "../installer/testing.ts";
+import { appImage, binary, RELEASES, release, setup } from "./testing.ts";
 
 /*
  * Acceptance of step 3 (PLAN.md): `laden install`, `laden list` and `laden remove` with a temporary HOME, GitHub
  * replaced by a fake, and the start menu entry checked with desktop-file-validate where it is installed.
  */
-
-const RELEASES = "https://api.github.com/repos/seefahrt/kapitaen/releases?per_page=20";
-const DOWNLOAD = "https://github.com/seefahrt/kapitaen/releases/download";
-
-const appImage = fakeAppImage({
-  files: {
-    "kapitaen.desktop":
-      "[Desktop Entry]\nType=Application\nName=Kapitän\nExec=AppRun %U\nIcon=kapitaen\nCategories=Game;\n",
-    "usr/share/icons/hicolor/256x256/apps/kapitaen.png": pngHeader(256),
-    "kapitaen.png": pngHeader(256),
-  },
-  links: { ".DirIcon": "kapitaen.png" },
-});
-
-const release = (tag: string, overrides: Record<string, unknown> = {}) =>
-  apiRelease(tag, {
-    assets: [
-      {
-        name: `Kapitaen-${tag}-x86_64.AppImage`,
-        size: appImage.length,
-        browser_download_url: `${DOWNLOAD}/${tag}/k.AppImage`,
-        digest: sha256Of(appImage),
-      },
-      {
-        name: `Kapitaen-${tag}-aarch64.AppImage`,
-        size: 1,
-        browser_download_url: `${DOWNLOAD}/${tag}/arm.AppImage`,
-        digest: null,
-      },
-      {
-        name: `Kapitaen-${tag}-x86_64.AppImage.zsync`,
-        size: 1,
-        browser_download_url: `${DOWNLOAD}/${tag}/z`,
-        digest: null,
-      },
-    ],
-    ...overrides,
-  });
-
-const binary = (body: Uint8Array): Route => ({ body: body as unknown as string });
-
-function setup(routes: Record<string, Route> = {}) {
-  const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
-  writeFileSync(join(home, "catalog.json"), JSON.stringify(sampleCatalog));
-  const { fetcher, calls } = fakeFetcher({
-    [RELEASES]: {
-      body: JSON.stringify([
-        release("v1.3.0-rc1", { prerelease: true }),
-        release("v1.2.0"),
-        release("v1.1.0"),
-      ]),
-    },
-    [`${DOWNLOAD}/v1.2.0/k.AppImage`]: binary(appImage),
-    [`${DOWNLOAD}/v1.1.0/k.AppImage`]: binary(appImage),
-    ...routes,
-  });
-  const out: string[] = [];
-  const err: string[] = [];
-  const env = { HOME: home, IMAGELADEN_CATALOG: join(home, "catalog.json") };
-  const run = (...argv: string[]) =>
-    runCli(argv, {
-      io: { out: (text) => out.push(text), err: (text) => err.push(text) },
-      context: () => createContext({ env, fetcher: fetcher as typeof fetch }),
-    });
-  const json = () => JSON.parse(out.at(-1) ?? "null");
-  return { run, out, err, json, home, calls };
-}
 
 const validator = spawnSync("desktop-file-validate", ["--help"]).error === undefined;
 

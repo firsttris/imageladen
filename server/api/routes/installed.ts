@@ -5,33 +5,11 @@ import type { ApiError } from "../../../shared/errors.ts";
 import { installRequestSchema } from "../../../shared/installed.ts";
 import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
-import { type Failure, install, planInstall, remove } from "../../installer/index.ts";
+import { install, planInstall, remove } from "../../installer/index.ts";
 import { openApp } from "../../installer/open.ts";
 import type { Jobs } from "../../jobs.ts";
 import { getInstalled, listInstalled } from "../../registry/index.ts";
-
-/** HTTP status for the installer's error codes */
-const STATUS: Record<string, 400 | 404 | 409 | 429 | 502> = {
-  not_found: 404,
-  not_installed: 404,
-  version_not_found: 404,
-  no_release: 404,
-  no_matching_asset: 404,
-  ambiguous_asset: 409,
-  busy: 409,
-  rate_limited: 429,
-  github_unavailable: 502,
-};
-
-const apiError = (failure: Failure) => {
-  const params = {
-    ...failure.params,
-    ...(failure.candidates ? { candidates: failure.candidates.join("\n") } : {}),
-  };
-  return { code: failure.code, ...(Object.keys(params).length > 0 ? { params } : {}) } as ApiError;
-};
-
-const isFailure = (value: object): value is Failure => "ok" in value && value.ok === false;
+import { apiError, isFailure, STATUS } from "./failure.ts";
 
 /** Installed apps, installs with progress, removal and starting (PLAN.md, "Part 3: API") */
 export const installedRoutes = (ctx: Context, jobs: Jobs) =>

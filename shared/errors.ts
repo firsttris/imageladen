@@ -23,6 +23,8 @@ export const errorCodes = [
   "busy",
   "not_installed",
   "cancelled",
+  "pinned",
+  "version_not_on_disk",
 ] as const;
 
 export const apiErrorSchema = z.object({

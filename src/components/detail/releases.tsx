@@ -1,12 +1,49 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-import { ErrorNotice } from "@/components/error-notice";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import { ErrorNotice, errorText } from "@/components/error-notice";
+import { useAppProgress } from "@/components/progress-provider";
+import { Button } from "@/components/ui/button";
 import type { Answer } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
+import { installedQuery, useInstall, useSwitchVersion } from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
 import type { ReleasesResult } from "../../../shared/github.ts";
 
-/** The releases with their notes; installing a version comes with the installer (PLAN.md step 3) */
-export function ReleasesView({ query }: { query: UseQueryResult<Answer<ReleasesResult>> }) {
+/**
+ * Installs a release, or switches an installed app to it: from disk when it is still there, else downloaded
+ * again (PLAN.md, `updater`). The feed lists no files, so it offers nothing to install.
+ */
+function ReleaseAction({ id, tag }: { id: string; tag: string }) {
+  const installed = useQuery(installedQuery).data;
+  const app = installed?.ok ? installed.data.find((item) => item.id === id) : undefined;
+  const install = useInstall();
+  const switching = useSwitchVersion();
+  const progress = useAppProgress(id);
+  const result = app ? switching.data : install.data;
+  const refused = result && !result.ok ? result.error : undefined;
+  const busy =
+    install.isPending || switching.isPending || progress?.phase === "download" || progress?.phase === "setup";
+  if (app?.activeVersion === tag)
+    return <span className="text-[13px] text-success">{m.release_active()}</span>;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={busy}
+        aria-label={`${app ? m.release_switch() : m.release_install()} ${tag}`}
+        onClick={() =>
+          app ? switching.mutate({ id, version: tag }) : install.mutate({ app: id, version: tag })
+        }
+      >
+        {app ? m.release_switch() : m.release_install()}
+      </Button>
+      {refused && <span className="text-[13px] text-danger">{errorText(refused)}</span>}
+    </div>
+  );
+}
+
+/** The releases with their notes, each with the way to install it */
+export function ReleasesView({ id, query }: { id: string; query: UseQueryResult<Answer<ReleasesResult>> }) {
   const answer = query.data;
   if (!answer) return <p className="text-muted-foreground">{m.loading()}</p>;
   if (!answer.ok) return <ErrorNotice error={answer.error} onRetry={() => query.refetch()} />;
@@ -38,6 +75,7 @@ export function ReleasesView({ query }: { query: UseQueryResult<Answer<ReleasesR
               <span className="ml-2 text-xs font-normal text-warning">{m.prerelease()}</span>
             )}
           </h2>
+          {source === "api" && <ReleaseAction id={id} tag={release.tag} />}
           {release.notesHtml !== "" && (
             <div
               className="prose prose-sm prose-zinc max-w-none dark:prose-invert"
