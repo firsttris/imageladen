@@ -45,4 +45,10 @@ describe("settings API", () => {
     expect(await answer.json()).toEqual({ code: "timer_failed", params: { output: "no bus" } });
     expect(await (await refused.get()).json()).toMatchObject({ notifications: false, dailyCheck: false });
   });
+
+  it("refuses scan folders that are not absolute paths", async () => {
+    // The scan reads them relative to the service's working folder, so "~/Software" would find nothing, silently
+    expect((await setup().put({ scanFolders: ["~/Software"] })).status).toBe(400);
+    expect((await setup().put({ scanFolders: ["relative/path"] })).status).toBe(400);
+  });
 });
