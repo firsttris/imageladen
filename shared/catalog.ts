@@ -1,0 +1,83 @@
+import { z } from "zod";
+
+/** The fixed list of categories, stored as keys; the interface translates them (PLAN.md, "Categories") */
+export const categories = [
+  "utilities",
+  "development",
+  "games",
+  "multimedia",
+  "office",
+  "internet",
+  "graphics",
+  "ai",
+  "science-education",
+  "system",
+  "other",
+] as const;
+
+export const categorySchema = z.enum(categories);
+export type Category = z.infer<typeof categorySchema>;
+
+const repoPattern = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+export const repoSchema = z.string().regex(repoPattern);
+
+/**
+ * One app of the catalog (PLAN.md, "Format of an entry"). `icon` and `screenshot` are either absolute URLs or
+ * paths relative to the catalog's own URL (`icons/<id>.webp`), so the catalog can move without a rebuild.
+ */
+export const catalogEntrySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  summary: z.string(),
+  repo: repoSchema,
+  category: categorySchema,
+  stars: z.number().int().nonnegative(),
+  license: z.string().nullable(),
+  lastRelease: z.string().nullable(),
+  defaultBranch: z.string(),
+  readmePath: z.string().nullable(),
+  icon: z.string(),
+  screenshot: z.string().optional(),
+  topics: z.array(z.string()).optional(),
+  archived: z.boolean().optional(),
+  /** Regular expression that picks the asset when a release has several AppImages (from overrides.json) */
+  assetPattern: z.string().optional(),
+});
+export type CatalogEntry = z.infer<typeof catalogEntrySchema>;
+
+export const catalogSchema = z.object({
+  version: z.literal(1),
+  generatedAt: z.string(),
+  entries: z.array(catalogEntrySchema),
+});
+export type Catalog = z.infer<typeof catalogSchema>;
+
+/** Editorial content next to the catalog: the app of the week and the collections (PLAN.md) */
+export const featuredSchema = z.object({
+  appOfTheWeek: z.object({ id: z.string(), text: z.record(z.string(), z.string()) }).optional(),
+  collections: z.array(
+    z.object({
+      id: z.string(),
+      title: z.record(z.string(), z.string()),
+      text: z.record(z.string(), z.string()),
+      apps: z.array(z.string()),
+    }),
+  ),
+});
+export type Featured = z.infer<typeof featuredSchema>;
+
+export const sorts = ["popular", "updated", "name"] as const;
+export const sortSchema = z.enum(sorts);
+export type Sort = z.infer<typeof sortSchema>;
+
+export const searchQuerySchema = z.object({
+  q: z.string().optional(),
+  category: categorySchema.optional(),
+  sort: sortSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+});
+export type SearchQuery = z.infer<typeof searchQuerySchema>;
+
+export const searchResultSchema = z.object({ total: z.number(), entries: z.array(catalogEntrySchema) });
+export type SearchResult = z.infer<typeof searchResultSchema>;

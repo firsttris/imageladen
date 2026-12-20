@@ -90,7 +90,7 @@ Follows `tech-stack.md` in `firsttris/workflows`, the preferred choice in each r
    - the line "one binary with systemd units, when the app manages the host" from the Delivery section applies.
 2. **No TanStack Start.** `tech-stack.md` prefers TanStack Start. This is a Vite SPA with Hono, because server rendering brings nothing to a local app, the service is standalone anyway because of the command line and the timer, and static files plus Hono compile to one binary with `bun build --compile` without detours. The stack file names Hono for a standalone API.
 
-To verify in step 1: embedding the built interface (`dist/`) in the binary.
+Embedding the built interface (verified in step 1): `bun build --compile` embeds every file that the entry imports with `with { type: "file" }`. `scripts/binary-entry.ts` writes such an entry for all files of `dist/` and the catalog snapshot; the binary serves them with the right MIME types from any working directory. Passing the files as extra entrypoints does not work: Bun bundles the HTML and JavaScript instead of embedding them.
 
 ## Part 1: Catalog build
 
@@ -109,14 +109,14 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 | GitHub API | topics, stars, license, date of the latest release | per repository |
 
 **Steps**
-1. Parse the AM list and read `SITE` from each script. Skip entries without `owner/repo`.
+1. Parse the AM list and read `SITE` from each script. `SITE` comes in double or single quotes, sometimes as a full `github.com` URL; when it is a website, the `api.github.com/repos/<owner>/<repo>/releases` address the script downloads from names the repository. Skip entries without `owner/repo`.
 2. Match against AppImageHub by repository and take its category.
-3. For the rest, map the GitHub topics to categories through a mapping table, otherwise "other".
-4. Add stars, license and latest release. Mark or drop archived repositories and those without a release that contains an AppImage.
-5. Publish `catalog.json` and `featured.json` (GitHub Pages or a release asset).
+3. For the rest, map the GitHub topics to categories through a mapping table (`catalog/categories.ts`), otherwise "other". Exception: AI topics win over AppImageHub, since the Desktop Menu Specification has no category for AI tools. Last resort before "other": words in the AM description (`categoryFromSummary`); without it 40 % of the rehearsal ended in "other", with it 21 % of a build without any GitHub data.
+4. Add stars, license and latest release. Archived repositories are marked (`archived: true`); repositories that no longer exist and those without an `.AppImage` asset in their five most recent releases (pre-releases included, drafts not) are dropped.
+5. Publish `catalog.json` and `featured.json` (GitHub Pages or a release asset). Until the AM license is settled, the workflow `catalog.yml` only builds and checks, and publishes nothing.
 
 **Icons**
-- In the catalog: from the icon folder of the AM catalog repository, resized during the build and shipped with the catalog. Fallbacks in this order: icon from AppImageHub (5,265 entries have one), avatar of the GitHub project, a tile with the first letter.
+- In the catalog: from the icon folder of the AM catalog repository, resized during the build to 128 px WebP and shipped with the catalog as `icons/<id>.webp` (about 4.5 KB each, 52 MB for all; as PNG it was 143 MB). The catalog only shows them in the interface; installed apps use the icon from the AppImage. Fallbacks in this order: icon from AppImageHub (5,265 entries have one), avatar of the GitHub project, a tile with the first letter.
 - After installation: the real icon from the AppImage, for the start menu and the "Installed" list.
 
 **Screenshots**
@@ -129,7 +129,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 `overrides.json` next to the build, maintained by pull request. Per app it can override the category, repository, asset selection pattern, icon and screenshot, or block the entry. Without it wrong data from the sources cannot be fixed.
 
 **Scale of the build**
-Querying about 10,800 repositories one by one exceeds every limit. The build fetches repository data in batches through the GraphQL API (many repositories per request, with the CI token) and refreshes per night only entries whose data is older than a week. Rehearse the first full run on 500 entries.
+Querying about 10,800 repositories one by one exceeds every limit. The build fetches repository data in batches through the GraphQL API (40 repositories per request as aliased fields, with the CI token) and refreshes per night only entries whose data is older than a week, oldest first. The data lives in `catalog/.cache/github.json`, kept between runs with `actions/cache`. A batch costs a few points; the build stops before the points run out and continues the next night. A pull request that touches the build rehearses on 500 entries. Measured on the rehearsal: about 1 GraphQL point per batch of 40 (the CI token has 5,000 per hour), 9 of 500 entries dropped for lack of an AppImage, 40 % of the entries in "other" (the topic table needs to grow).
 
 Note: GitHub disables scheduled workflows after 60 days without repository activity. If the job only publishes to Pages and commits nothing, add a small commit per run (for example a timestamp).
 
@@ -155,9 +155,19 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
 
 **Editorial content:** `featured.json` next to the build holds the "app of the week" and the collections, maintained by pull request. The top charts sort by stars.
 
+**Paths in the catalog:** `icon` and `screenshot` are either absolute URLs or relative to `catalog.json` (`icons/bruno.webp`), so the hosting can be decided later. The service resolves them: against a remote catalog to absolute URLs, against a local file through its route `/catalog-files/`.
+
+**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts`, which stays empty until the hosting is decided, and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in `~/.local/share/imageladen/`; `featured.json` is read from next to it.
+
+**Measured (2026-12-20, local build without GitHub data)**
+- AM: 10,898 entries in `x86_64-appimages`, 10,660 with a GitHub repository (10,570 different repositories; several AM entries share one, such as `0ad` and `0ad-prerelease`).
+- Matching AM against AppImageHub by repository: 4,125 hits (39 %), 3,740 of them with a category.
+- Icons: all 10,660 entries have one in the AM icon folder.
+- A full build without GitHub takes about 40 seconds; the sources need about 360 MB (the icon repository alone 272 MB).
+- First full build with GitHub data (CI, 2026-12-20): **10,396 entries**, all with repository, category and icon; 258 dropped for lack of an AppImage in the recent releases, 6 because the repository is gone; 283 archived; 4,010 with an AppImageHub screenshot. 10,074 repositories in about 20 minutes, about 830 GraphQL points of 5,000. `laden search api --json`: 202 hits. 4,143 entries (40 %) were in "other" before the description fallback below.
+
 **Open**
 - Clarify the license of the AM data and icons and credit AM as the source before the catalog becomes public.
-- Measure the hit rate of matching AM against AppImageHub.
 
 ## Part 2: Core modules
 
@@ -202,7 +212,10 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - **Releases** are the one API request per detail page, with ETag and a cache in SQLite. Fallback when the limit is reached: the repository's `releases.atom` feed, which gives versions and notes but no file sizes.
 - **Update check:** one request per installed app and day, also with ETag.
 - **Token:** optional in the settings, most easily through GitHub's device flow instead of a hand-made token. That raises the limit to 5,000 requests per hour.
-- To verify: whether unchanged responses (304) without a token spare the limit.
+- Verified in step 1 (2026-12-20, from a GitHub runner): **without a token, a 304 answer counts against the limit** like any other request (60 → 57 → 56 → 55 → 54 over three conditional requests). Only authenticated 304s are free. Consequences:
+  - Without a token the ETag cache saves bandwidth but not requests.
+  - The daily update check without a token reads the `releases.atom` feed of each repository first (no API request) and asks the API only for an app whose feed shows a new version, to get the asset list.
+  - The interface suggests the token once more than a few apps are installed.
 
 ## First start and system integration
 

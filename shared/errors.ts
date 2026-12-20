@@ -10,6 +10,7 @@ export const errorCodes = [
   "not_found",
   "invalid_input",
   "internal",
+  "catalog_unavailable",
 ] as const;
 
 export const apiErrorSchema = z.object({

@@ -1,48 +1,37 @@
 #!/usr/bin/env bun
 import { parseArgs } from "node:util";
-import { versionInfo } from "../shared/version.ts";
+import type { StaticFiles } from "./api/static.ts";
+import { runCli } from "./cli/index.ts";
+import { processIo } from "./cli/output.ts";
+import { createContext } from "./context.ts";
 import { DEFAULT_PORT, serve } from "./serve.ts";
 
-/*
- * The one binary is service and command line (PLAN.md, "Command line"). The commands come step by step;
- * this entry dispatches them.
+/**
+ * The one binary is service and command line (PLAN.md, "Command line"). `serve` starts the service; every
+ * other command runs in this process. The compiled binary passes the embedded interface and catalog snapshot.
  */
+export type Embedded = { files?: StaticFiles; snapshot?: string };
 
-const USAGE = `usage: laden <command> [options]
-
-commands:
-  serve [--port n] [--token t] [--no-exit]   the service only
-
-options:
-  --version   print the version
-  --help      this text`;
-
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  strict: false,
-  options: {
-    help: { type: "boolean", short: "h" },
-    version: { type: "boolean" },
-    port: { type: "string" },
-    token: { type: "string" },
-    "no-exit": { type: "boolean" },
-  },
-});
-
-const command = positionals[0];
-
-if (values.version) {
-  console.log(versionInfo.version);
-} else if (values.help || command === undefined) {
-  console.log(USAGE);
-} else if (command === "serve") {
-  const url = serve({
-    port: Number(values.port ?? DEFAULT_PORT),
-    token: typeof values.token === "string" ? values.token : undefined,
-    exitWhenIdle: !values["no-exit"],
+export async function main(argv: string[], embedded: Embedded = {}): Promise<void> {
+  if (argv[0] === "serve") {
+    const { values } = parseArgs({
+      args: argv.slice(1),
+      options: { port: { type: "string" }, token: { type: "string" }, "no-exit": { type: "boolean" } },
+    });
+    const url = serve({
+      port: Number(values.port ?? DEFAULT_PORT),
+      token: values.token,
+      exitWhenIdle: !values["no-exit"],
+      files: embedded.files,
+      ctx: createContext({ snapshot: embedded.snapshot }),
+    });
+    console.error(`Imageladen is running at ${url.href}`);
+    return;
+  }
+  process.exitCode = await runCli(argv, {
+    io: processIo,
+    context: () => createContext({ snapshot: embedded.snapshot }),
   });
-  console.error(`Imageladen is running at ${url.href}`);
-} else {
-  console.error(`unknown command: ${command}\n\n${USAGE}`);
-  process.exit(2);
 }
+
+if (import.meta.main) await main(process.argv.slice(2));
