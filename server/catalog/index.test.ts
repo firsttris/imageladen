@@ -71,4 +71,21 @@ describe("ensureCatalog", () => {
     // the next request is not due for a check and reads the source from the database
     expect(await ensureCatalog(ctx)).toBe(url);
   });
+
+  it("does not download the unreachable default catalog again on every request", async () => {
+    const dir = folder();
+    const db = openDatabase(":memory:");
+    let calls = 0;
+    const unreachable = (async () => {
+      calls += 1;
+      return new Response("Not Found", { status: 404 });
+    }) as unknown as typeof fetch;
+    const ctx = { db, cacheDir: dir, snapshot: join(dir, "catalog.json"), fetcher: unreachable };
+    await ensureCatalog(ctx);
+    await ensureCatalog(ctx);
+    await ensureCatalog(ctx);
+    expect(searchCatalog(db, {}).total).toBe(6);
+    expect(calls).toBe(1);
+  });
+
 });
