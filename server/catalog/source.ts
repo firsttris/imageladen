@@ -26,6 +26,8 @@ export function readCatalogFile(path: string): Loaded {
 
 type Cached = { etag?: string; url: string };
 
+const DOWNLOAD_TIMEOUT_MS = 20_000;
+
 /**
  * Downloads the catalog when it changed (ETag); without network the copy from the last download is used.
  * `cacheDir` keeps catalog.json and its ETag.
@@ -41,8 +43,14 @@ export async function fetchCatalog(
     ? JSON.parse(readFileSync(metaFile, "utf8"))
     : undefined;
   const cached = meta?.url === url && existsSync(file);
+  // A network that drops the packets would otherwise hold every request that waits for the catalog
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(new Error("catalog download timed out")), DOWNLOAD_TIMEOUT_MS);
   try {
-    const res = await fetcher(url, { headers: cached && meta?.etag ? { "if-none-match": meta.etag } : {} });
+    const res = await fetcher(url, {
+      headers: cached && meta?.etag ? { "if-none-match": meta.etag } : {},
+      signal: abort.signal,
+    });
     if (res.status === 304 && cached) return { ...readCatalogFile(file), base: url };
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
@@ -57,6 +65,8 @@ export async function fetchCatalog(
   } catch (error) {
     if (cached) return { ...readCatalogFile(file), base: url };
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
