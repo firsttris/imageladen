@@ -36,6 +36,13 @@ function place(from: string, to: string): void {
   }
 }
 
+/** Takes back a placing whose set-up failed, so the user finds the AppImage where they put it */
+function undoPlace(from: string, to: string): void {
+  if (!existsSync(to)) return;
+  if (existsSync(from)) rmSync(to);
+  else place(to, from);
+}
+
 export async function setUpSelf(ctx: Context, image: string, version: string): Promise<SelfSetUp> {
   const installed = getInstalled(ctx.db, SELF.id);
   if (installed) return { state: "managed", app: installed };
@@ -51,7 +58,10 @@ export async function setUpSelf(ctx: Context, image: string, version: string): P
     category: SELF.category,
     version: tag,
   });
-  if ("ok" in app) return app;
+  if ("ok" in app) {
+    if (image !== file) undoPlace(image, file);
+    return app;
+  }
   followSelf(ctx, app);
   // Only on the first start: a daily check switched off later stays off
   // The link when it is ours; else the installed file, never the started one, which has just been moved away
