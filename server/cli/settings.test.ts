@@ -45,6 +45,13 @@ describe("laden settings", () => {
     expect(await run("settings", "unset", "default-mode")).toBe(2);
   });
 
+  it("takes the help's example, where the shell leaves a ~ after the colon unexpanded", async () => {
+    // `laden settings set scan-folders ~/Downloads:~/Software`: bash expands only the first ~
+    const { run, json, home } = setup();
+    expect(await run("settings", "set", "scan-folders", `${home}/Downloads:~/Software`, "--json")).toBe(0);
+    expect(json().scanFolders).toEqual([join(home, "Downloads"), join(home, "Software")]);
+  });
+
   it("gives a newly installed app the default mode", async () => {
     const { run, json } = setup();
     await run("settings", "set", "default-mode", "manual");
