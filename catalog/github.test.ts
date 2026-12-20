@@ -102,6 +102,16 @@ describe("fetchBatch", () => {
     expect(result.remaining).toBe(900);
   });
 
+  it("does not take a repository that failed with another error (a timeout) for a missing one", async () => {
+    const fetcher = async () =>
+      response({ rateLimit: { cost: 1, remaining: 900, resetAt: "x" }, r0: repository(), r1: null }, [
+        { message: "Something went wrong while executing your query. This may be the result of a timeout" },
+      ]);
+    const result = await fetchBatch(["usebruno/bruno", "slow/one"], "t", fetcher);
+    expect(result.infos.get("usebruno/bruno")?.stars).toBe(40000);
+    expect(result.infos.has("slow/one")).toBe(false);
+  });
+
   it("fails on an HTTP error", async () => {
     const fetcher = async () => new Response("bad credentials", { status: 401 });
     await expect(fetchBatch(["a/b"], "t", fetcher)).rejects.toThrow("HTTP 401");
