@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { EXIT, type ExitCode } from "../../shared/exit-codes.ts";
 import { versionInfo } from "../../shared/version.ts";
 import type { Context } from "../context.ts";
+import { info, infoHelp, readme, readmeHelp, releases, releasesHelp } from "./apps.ts";
 import { type Io, print, usage } from "./output.ts";
 import { search, searchHelp } from "./search.ts";
 
@@ -14,6 +15,9 @@ export const USAGE = `usage: laden <command> [options]
 
 commands:
   search <text>   search the catalog
+  info <app>      what the catalog knows about an app (id or owner/repo)
+  readme <app>    the project's README
+  releases <app>  the releases with their files
   open            start the service and open the interface
   serve           the service only
 
@@ -24,7 +28,12 @@ options (every command):
 
 exit codes: 0 success, 1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit`;
 
-const HELP: Record<string, string> = { search: searchHelp };
+const HELP: Record<string, string> = {
+  search: searchHelp,
+  info: infoHelp,
+  readme: readmeHelp,
+  releases: releasesHelp,
+};
 
 export type CliDeps = { io: Io; context: () => Context };
 
@@ -67,6 +76,12 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
     case "search":
       if (rest.length === 0) return print(io, json, usage(`search needs a text\n\n${searchHelp}`));
       return print(io, json, await search(context(), { text: rest, ...values }));
+    case "info":
+      return print(io, json, await info(context(), rest));
+    case "readme":
+      return print(io, json, await readme(context(), rest));
+    case "releases":
+      return print(io, json, await releases(context(), rest));
     default:
       return print(io, json, usage(`unknown command: ${command}`));
   }

@@ -2,11 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eq } from "drizzle-orm";
-import { type Featured, featuredSchema } from "../../shared/catalog.ts";
+import { type CatalogEntry, type Featured, featuredSchema } from "../../shared/catalog.ts";
 import type { Db } from "../db/client.ts";
 import { catalogMeta } from "../db/schema.ts";
 import { DEFAULT_CATALOG_URL, type Loaded, loadCatalog, readCatalogFile } from "./source.ts";
-import { loadedVersion, syncCatalog } from "./store.ts";
+import { findByRepo, getEntry, loadedVersion, syncCatalog } from "./store.ts";
 
 export { findByRepo, getEntry, searchCatalog } from "./store.ts";
 
@@ -86,3 +86,19 @@ export function featured(db: Db): Featured {
 }
 
 export const catalogSource = (db: Db): string | undefined => meta(db, "source");
+
+/** An app named by catalog id or `owner/repo`: the catalog entry when there is one, else just the repository */
+export type AppRef = { repo: string; defaultBranch: string; readmePath: string | null; entry?: CatalogEntry };
+
+const REPO = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/;
+
+/**
+ * Looks an app up by id, then by repository. A repository outside the catalog still works: raw.githubusercontent.com
+ * resolves `HEAD` to its default branch, so its README needs no API request.
+ */
+export function lookupApp(db: Db, ref: string): AppRef | undefined {
+  const entry = getEntry(db, ref) ?? (REPO.test(ref) ? findByRepo(db, ref) : undefined);
+  if (entry)
+    return { repo: entry.repo, defaultBranch: entry.defaultBranch, readmePath: entry.readmePath, entry };
+  return REPO.test(ref) ? { repo: ref, defaultBranch: "HEAD", readmePath: null } : undefined;
+}

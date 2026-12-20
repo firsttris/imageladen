@@ -27,3 +27,11 @@ export const catalogMeta = sqliteTable("catalog_meta", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+/** Answers from GitHub with their ETag, so a repeated request can be conditional (PLAN.md, module `github`) */
+export const httpCache = sqliteTable("http_cache", {
+  url: text("url").primaryKey(),
+  etag: text("etag"),
+  body: text("body").notNull(),
+  fetchedAt: integer("fetched_at").notNull(),
+});

@@ -12,4 +12,8 @@ export const migrations: { tag: string; sql: string }[] = [
     tag: "0002_catalog_fts",
     sql: "-- Full-text search over name, description and repository (PLAN.md, \"Search\"); filled by server/catalog/store.ts\nCREATE VIRTUAL TABLE `catalog_fts` USING fts5(`id` UNINDEXED, `name`, `summary`, `repo`, tokenize = 'unicode61 remove_diacritics 2');\n",
   },
+  {
+    tag: "0003_http_cache",
+    sql: "CREATE TABLE `http_cache` (\n\t`url` text PRIMARY KEY NOT NULL,\n\t`etag` text,\n\t`body` text NOT NULL,\n\t`fetched_at` integer NOT NULL\n);\n",
+  },
 ];

@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { isGalleryImage, resolveReadmeUrl } from "./readme-urls.ts";
+import { renderReadme } from "./render.ts";
+
+const endpoints = {
+  api: "https://api.github.com",
+  web: "https://github.com",
+  raw: "https://raw.githubusercontent.com",
+};
+const at = (path = "README.md") => ({ repo: "usebruno/bruno", branch: "main", path, endpoints });
+
+describe("resolveReadmeUrl", () => {
+  it.each([
+    ["docs/shot.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png"],
+    ["./docs/shot.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png"],
+    ["/assets/a.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/assets/a.png"],
+    ["../../../etc/a.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/etc/a.png"],
+    [
+      "https://github.com/usebruno/bruno/blob/main/a.png",
+      "image",
+      "https://raw.githubusercontent.com/usebruno/bruno/main/a.png",
+    ],
+    [
+      "https://github.com/a/b/blob/v1/x/y.png?raw=true",
+      "image",
+      "https://raw.githubusercontent.com/a/b/v1/x/y.png",
+    ],
+    ["//example.com/a.png", "image", "https://example.com/a.png"],
+    ["CONTRIBUTING.md", "link", "https://github.com/usebruno/bruno/blob/main/CONTRIBUTING.md"],
+    ["docs/", "link", "https://github.com/usebruno/bruno/blob/main/docs"],
+    ["#install", "link", "#install"],
+    ["mailto:a@b.c", "link", "mailto:a@b.c"],
+    ["https://example.com", "link", "https://example.com"],
+    ["javascript:alert(1)", "link", undefined],
+    ["data:image/png;base64,AAAA", "image", undefined],
+  ] as const)("%s (%s)", (url, kind, expected) => {
+    expect(resolveReadmeUrl(url, kind, at())).toBe(expected);
+  });
+
+  it("resolves against the README's folder", () => {
+    expect(resolveReadmeUrl("shot.png", "image", at("docs/README.md"))).toBe(
+      "https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png",
+    );
+  });
+});
+
+describe("isGalleryImage", () => {
+  it.each([
+    ["https://raw.githubusercontent.com/a/b/main/docs/screenshot.png", "Screenshot", true],
+    ["https://github.com/user-attachments/assets/3f0e-11", "", true],
+    ["https://img.shields.io/github/stars/a/b", "stars", false],
+    ["https://raw.githubusercontent.com/a/b/main/logo.png", "", false],
+    ["https://raw.githubusercontent.com/a/b/main/x.png", "Project logo", false],
+    ["https://raw.githubusercontent.com/a/b/main/diagram.svg", "", false],
+    ["https://github.com/a/b/actions/workflows/ci.yml/badge.svg", "", false],
+    ["https://flathub.org/assets/badges/flathub-badge-en.png", "", false],
+  ])("%s", (src, alt, expected) => {
+    expect(isGalleryImage(src, alt)).toBe(expected);
+  });
+
+  it("leaves out images set smaller than 200 px", () => {
+    expect(isGalleryImage("https://x.org/a.png", "", "64")).toBe(false);
+    expect(isGalleryImage("https://x.org/a.png", "", undefined, "120px")).toBe(false);
+    expect(isGalleryImage("https://x.org/a.png", "", "800")).toBe(true);
+  });
+});
+
+describe("renderReadme", () => {
+  it("renders Markdown with rewritten links and images and fills the gallery", () => {
+    const { html, images } = renderReadme(
+      "# Bruno\n\n![Screenshot](docs/shot.png)\n\n[![stars](https://img.shields.io/x)](https://example.com)\n\nSee [the guide](docs/guide.md).",
+      at(),
+    );
+    expect(html).toContain('src="https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png"');
+    expect(html).toContain(
+      'href="https://github.com/usebruno/bruno/blob/main/docs/guide.md" target="_blank" rel="noopener noreferrer"',
+    );
+    expect(images).toEqual([
+      { src: "https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png", alt: "Screenshot" },
+    ]);
+  });
+
+  it("rewrites images in raw HTML and drops srcset", () => {
+    const { html } = renderReadme(
+      '<p align="center"><img src="./a.png" srcset="./a@2x.png 2x" width="600"></p>',
+      at(),
+    );
+    expect(html).toContain('src="https://raw.githubusercontent.com/usebruno/bruno/main/a.png"');
+    expect(html).not.toContain("srcset");
+  });
+
+  it("removes scripts, event handlers, styles, iframes and javascript links", () => {
+    const { html } = renderReadme(
+      '<script>alert(1)</script><img src="a.png" onerror="alert(1)"><style>body{}</style><iframe src="https://x"></iframe><a href="javascript:alert(1)">x</a><form><input type="text"></form>',
+      at(),
+    );
+    expect(html).not.toMatch(/script|onerror|<style|iframe|javascript|<form|type="text"/);
+  });
+
+  it("keeps task list checkboxes, disabled", () => {
+    expect(renderReadme("- [x] done", at()).html).toContain('<input checked disabled type="checkbox" />');
+  });
+
+  it("shows a README that is not Markdown as text", () => {
+    expect(renderReadme("Title\n=====\n<b>", at("README.rst")).html).toBe(
+      "<pre>Title\n=====\n&lt;b&gt;</pre>",
+    );
+  });
+});

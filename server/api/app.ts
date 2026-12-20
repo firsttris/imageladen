@@ -5,6 +5,7 @@ import type { ApiError } from "../../shared/errors.ts";
 import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
+import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
 import { guard, hostGuard } from "./security.ts";
 import type { StaticFiles } from "./static.ts";
@@ -25,7 +26,8 @@ const api = (ctx: Context, onActivity: () => void) =>
       await next();
     })
     .get("/version", (c) => c.json(versionInfo))
-    .route("/", catalogRoutes(ctx));
+    .route("/", catalogRoutes(ctx))
+    .route("/", appRoutes(ctx));
 
 export type ApiType = ReturnType<typeof api>;
 
