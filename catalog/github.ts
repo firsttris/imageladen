@@ -136,8 +136,10 @@ export async function fetchBatch(
     },
     body: JSON.stringify({ query: buildQuery(repos) }),
   });
-  if (!res.ok) throw new Error(`GitHub GraphQL: HTTP ${res.status} ${await res.text()}`);
-  const body = responseSchema.parse(await res.json());
+  if (!res.ok) throw new Error(`GitHub GraphQL: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  const parsed = responseSchema.safeParse(await res.json().catch(() => null));
+  if (!parsed.success) throw new Error("GitHub GraphQL: unexpected answer");
+  const body = parsed.data;
   const data = body.data ?? {};
   const fatal = body.errors?.find((error) => error.type !== "NOT_FOUND");
   if (!body.data && fatal) throw new Error(`GitHub GraphQL: ${fatal.message}`);

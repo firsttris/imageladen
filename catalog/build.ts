@@ -2,7 +2,7 @@
 /**
  * The catalog build (PLAN.md, "Part 1: Catalog build"):
  *
- *   bun catalog/build.ts [--out catalog/out] [--limit n] [--offline] [--no-icons]
+ *   bun catalog/build.ts [--out catalog/out] [--limit n] [--offline] [--no-icons] [--budget-minutes 35]
  *
  * Fetches the sources, matches AM against AppImageHub, adds the repository data from GitHub (GITHUB_TOKEN,
  * cached in catalog/.cache/github.json), and writes catalog.json, featured.json and icons/ to the output
@@ -27,6 +27,7 @@ const { values } = parseArgs({
     limit: { type: "string" },
     offline: { type: "boolean", default: false },
     "no-icons": { type: "boolean", default: false },
+    "budget-minutes": { type: "string", default: "35" },
   },
 });
 
@@ -67,7 +68,12 @@ const repoCache = await (async () => {
   const { cache: next } = await refreshCache(
     cache,
     limited.map((app) => app.repo),
-    { token, log },
+    {
+      token,
+      log,
+      budgetMs: Number(values["budget-minutes"]) * 60 * 1000,
+      checkpoint: (progress) => saveCache(cachePath, progress),
+    },
   );
   saveCache(cachePath, next);
   return next;

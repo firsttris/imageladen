@@ -125,6 +125,7 @@ describe("refreshCache", () => {
     const { cache: next, fetched } = await refreshCache(cache, ["fresh/one", "a/b", "c/d", "e/f"], {
       token: "t",
       batchSize: 2,
+      concurrency: 1,
       reserve: 50,
       fetcher,
       now,
@@ -134,5 +135,55 @@ describe("refreshCache", () => {
     expect(next["a/b"]?.info?.repo).toBe("a/b");
     expect(isStale(next, "e/f", now())).toBe(true);
     expect(isStale(next, "fresh/one", now())).toBe(false);
+  });
+});
+
+describe("refreshCache when GitHub stumbles", () => {
+  const now = () => new Date("2026-12-20T00:00:00Z");
+  const reposIn = (init: RequestInit) =>
+    [...String(init.body).matchAll(/owner: \\"([^\\]+)\\", name: \\"([^\\]+)\\"/g)].map(
+      (m) => `${m[1]}/${m[2]}`,
+    );
+  const answer = (repos: string[]) =>
+    response(Object.fromEntries(repos.map((repo, i) => [`r${i}`, repository({ nameWithOwner: repo })])));
+
+  it("tries a batch again after a null answer", async () => {
+    const calls = { count: 0 };
+    const fetcher = async (_url: string, init: RequestInit) => {
+      calls.count += 1;
+      return calls.count === 1 ? new Response("null") : answer(reposIn(init));
+    };
+    const { fetched } = await refreshCache({}, ["a/b", "c/d"], {
+      token: "t",
+      fetcher,
+      now,
+      sleep: async () => {},
+    });
+    expect(fetched).toBe(2);
+    expect(calls.count).toBe(2);
+  });
+
+  it("splits a failing batch and skips the one repository that keeps failing", async () => {
+    const lines: string[] = [];
+    const fetcher = async (_url: string, init: RequestInit) => {
+      const repos = reposIn(init);
+      return repos.includes("bad/one") ? new Response("bad gateway", { status: 502 }) : answer(repos);
+    };
+    const { cache, fetched } = await refreshCache({}, ["a/b", "bad/one", "c/d", "e/f"], {
+      token: "t",
+      fetcher,
+      now,
+      sleep: async () => {},
+      log: (line) => lines.push(line),
+    });
+    expect(fetched).toBe(3);
+    expect(cache["bad/one"]).toBeUndefined();
+    expect(lines.some((line) => line.includes("skipping bad/one"))).toBe(true);
+  });
+
+  it("stops starting batches when the time budget is used up", async () => {
+    const fetcher = async (_url: string, init: RequestInit) => answer(reposIn(init));
+    const { fetched } = await refreshCache({}, ["a/b", "c/d"], { token: "t", fetcher, now, budgetMs: -1 });
+    expect(fetched).toBe(0);
   });
 });
