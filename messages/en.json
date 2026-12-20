@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app_name": "Imageladen",
+  "nav_discover": "Discover",
+  "discover_title": "Discover",
+  "discover_empty": "The catalog is not loaded yet.",
+  "nav_label": "Main navigation",
+  "app_version": "Version {version}"
+}

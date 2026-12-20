@@ -323,7 +323,8 @@ Paraglide JS (inlang) from the start, so no fixed texts end up in components.
 - **Releases:** version in `package.json`, tag `vX.Y.Z` through the shared `bump-version.yml` workflow. `release.yml` calls the project's CI first, builds the AppImage and creates the GitHub release with `github-release.yml`. There is no Docker image.
 - **Self-update:** the app updates itself from its own GitHub releases, with the same logic as for every other app.
 - **Renovate:** shared preset `renovate/default.json5`.
-- **Docs:** a site on GitHub Pages. `tech-stack.md` names MkDocs Material; Zensical has been used for the apps lately. Decide before the docs are set up and align `tech-stack.md`.
+- **Docs:** a site on GitHub Pages built with **Zensical** (decided 2026-12-20), set up the way `Speicherstadt/haben` does it. `tech-stack.md` still names MkDocs Material; align it there.
+- **README:** modelled on the README of `Speicherstadt/haben` (and `templates/README.template.md`).
 - **License:** GPL-3.0-only according to the license table (a program installed on a machine, like Prefixr), with `LICENSE` and `NOTICE`.
 
 ## Order of work
@@ -363,7 +364,8 @@ So that an agent can finish each step on its own, each has a verifiable goal:
 
 ## Open decisions
 
+Settled: docs tool Zensical, README and docs after `Speicherstadt/haben` (2026-12-20).
+
 - License of the catalog data (AM) and of the catalog itself
-- Docs tool: MkDocs Material or Zensical
 - Where `catalog.json` is hosted (GitHub Pages is the likely choice)
 - The command `laden`: check for an existing program or package with the same name
