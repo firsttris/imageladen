@@ -113,7 +113,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 2. Match against AppImageHub by repository and take its category.
 3. For the rest, map the GitHub topics to categories through a mapping table (`catalog/categories.ts`), otherwise "other". Exception: AI topics win over AppImageHub, since the Desktop Menu Specification has no category for AI tools. Last resort before "other": words in the AM description (`categoryFromSummary`); without it 40 % of the rehearsal ended in "other", with it 21 % of a build without any GitHub data.
 4. Add stars, license and latest release. Archived repositories are marked (`archived: true`); repositories that no longer exist and those without an `.AppImage` asset in their five most recent releases (pre-releases included, drafts not) are dropped.
-5. Publish `catalog.json` and `featured.json` (GitHub Pages or a release asset). Until the AM license is settled, the workflow `catalog.yml` only builds and checks, and publishes nothing.
+5. Publish `catalog.json`, `featured.json`, `icons/`, `LICENSE` and `NOTICE` on GitHub Pages under `catalog/`, next to the docs (`pages.yml`, every night and after a change to the docs or the build; `catalog.yml` builds and checks, and rehearses on 500 entries in pull requests).
 
 **Icons**
 - In the catalog: from the icon folder of the AM catalog repository, resized during the build to 128 px WebP and shipped with the catalog as `icons/<id>.webp` (about 4.5 KB each, 52 MB for all; as PNG it was 143 MB). The catalog only shows them in the interface; installed apps use the icon from the AppImage. Fallbacks in this order: icon from AppImageHub (5,265 entries have one), avatar of the GitHub project, a tile with the first letter.
@@ -157,7 +157,7 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
 
 **Paths in the catalog:** `icon` and `screenshot` are either absolute URLs or relative to `catalog.json` (`icons/bruno.webp`), so the hosting can be decided later. The service resolves them: against a remote catalog to absolute URLs, against a local file through its route `/catalog-files/`.
 
-**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts`, which stays empty until the hosting is decided, and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in `~/.local/share/imageladen/`; `featured.json` is read from next to it.
+**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts` (the catalog on GitHub Pages), and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in `~/.local/share/imageladen/`; a check that fails (no network, or no answer within 20 seconds) is tried again after ten minutes, not on every request, while the snapshot or an earlier download is used; `featured.json` is read from next to it.
 
 **Measured (2026-12-20, local build without GitHub data)**
 - AM: 10,898 entries in `x86_64-appimages`, 10,660 with a GitHub repository (10,570 different repositories; several AM entries share one, such as `0ad` and `0ad-prerelease`).
@@ -167,7 +167,7 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
 - First full build with GitHub data (CI, 2026-12-20): **10,396 entries**, all with repository, category and icon; 258 dropped for lack of an AppImage in the recent releases, 6 because the repository is gone; 283 archived; 4,010 with an AppImageHub screenshot. 10,074 repositories in about 20 minutes, about 830 GraphQL points of 5,000. `laden search api --json`: 202 hits. 4,143 entries (40 %) were in "other" before the description fallback below.
 
 **Open**
-- Clarify the license of the AM data and icons and credit AM as the source before the catalog becomes public.
+- Settled 2026-12-20: the sources' licenses are those of their LICENSE files: AM and Portable Linux Apps (the icons) GPL-3.0, AppImageHub MIT, which invites app stores to use its data. The catalog is therefore published under **GPL-3.0-only**, like Imageladen: `catalog.json` carries `license` and `sources` (each with its license and the commit it was built from), `LICENSE` is the GPL text from AM, and `NOTICE` names every source and keeps AppImageHub's MIT notice (`catalog/notice.ts`). Its source code is `catalog/` with those commits. App names, descriptions, screenshots and logos stay their projects'; the NOTICE and the README say so, and Discover names AM, AppImageHub and Portable Linux Apps below the lists. `catalog/verify.ts` refuses a catalog without license, sources, `LICENSE` and `NOTICE`.
 
 ## Part 2: Core modules
 
@@ -277,9 +277,9 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - The daily check is switched on at the first start (unless the timer already exists); its `ExecStart` is the `laden` link when it is ours.
 - `laden open [<file>] [--updates | --installed]` serves the interface on 47800 (another free port when that is taken), opens it with `xdg-open` and ends a few minutes after the last tab closed. The desktop entry runs `open %f` with the MIME types `application/vnd.appimage` and `application/x-iso9660-appimage`; a file passed this way is offered for adopting even outside the scan folders (`offered`), and the interface opens on "Installed" with the adopt dialog (`?adopt=1`). The actions run `open --updates` (`?check=1` checks at once) and `open --installed`.
 - The AppImage (`scripts/appimage.ts`) holds the compiled binary as `usr/bin/imageladen`, built with `bun build --compile` for x86_64 and aarch64, packed by appimagetool 1.9.1 with the type 2 runtime 20251108 (both pinned by SHA-256 in `.github/actions/appimage-tools`) and update information `gh-releases-zsync|firsttris|imageladen|latest|Imageladen-*-<arch>.AppImage.zsync`. CI builds both, and a smoke test (`scripts/appimage-smoke.ts`) runs the real AppImage in a temporary `HOME`: setup, a second start, a self-update from version 99.0.0 against the GitHub mock, the link, the entry and the timer.
-- Until the AM license is settled, releases embed **no** catalog snapshot (`IMAGELADEN_SNAPSHOT=none`; the build refuses an entry that imports one) and `DEFAULT_CATALOG_URL` stays unset, so nothing of the catalog is published with a release.
+- Releases embed **no** catalog snapshot yet (`IMAGELADEN_SNAPSHOT=none`; the build refuses an entry that imports a local build, which could be a partial one): the first start loads the published catalog from `DEFAULT_CATALOG_URL` (`https://firsttris.github.io/imageladen/catalog/catalog.json`). Embedding the published `catalog.json` at release time, with its icons as absolute addresses, is open.
 - Releases: `bump.yml` (shared `bump-version.yml`) sets the version and pushes the tag; `release.yml` runs the CI on the tag and makes the GitHub release with the AppImages and their `.zsync` files (shared `github-release.yml`).
-- Docs: Zensical (`mkdocs.yml`, `requirements-docs.txt`), built with `--strict` in pull requests and published to GitHub Pages from main (`docs.yml`); `docs/PLAN.md` and `docs/mockup/` are left out of the site. The pictures (`docs/screenshot-*.png`, light and dark) come from `e2e/zz-docs-screenshots.spec.ts` through `bun run docs:screenshots`, run by "Update screenshots" (`screenshots.yml`, shared `screenshots.yml`) by hand and after each release.
+- Docs: Zensical (`mkdocs.yml`, `requirements-docs.txt`), built with `--strict` in pull requests and published to GitHub Pages from main together with the catalog (`pages.yml`); `docs/PLAN.md` and `docs/mockup/` are left out of the site. The pictures (`docs/screenshot-*.png`, light and dark) come from `e2e/zz-docs-screenshots.spec.ts` through `bun run docs:screenshots`, run by "Update screenshots" (`screenshots.yml`, shared `screenshots.yml`) by hand and after each release.
 
 ## Special cases with AppImages
 
@@ -444,8 +444,6 @@ So that an agent can finish each step on its own, each has a verifiable goal:
 
 ## Open decisions
 
-Settled: docs tool Zensical, README and docs after `Speicherstadt/haben` (2026-12-20).
+Settled: docs tool Zensical, README and docs after `Speicherstadt/haben`; the catalog under GPL-3.0-only with its sources credited ("Part 1", "Open"); hosted on GitHub Pages under `catalog/` next to the docs (2026-12-20).
 
-- License of the catalog data (AM) and of the catalog itself
-- Where `catalog.json` is hosted (GitHub Pages is the likely choice)
 - The command `laden`: check for an existing program or package with the same name

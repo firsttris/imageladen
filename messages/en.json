@@ -185,5 +185,8 @@
   "settings_daily_check": "Check for updates once a day",
   "settings_daily_check_hint": "A systemd user timer; it also runs while the interface is closed.",
   "settings_updates": "Updates",
-  "settings_not_running": "The daily check is set up and starts with your next login."
+  "settings_not_running": "The daily check is set up and starts with your next login.",
+  "catalog_credit_from": "Catalog built from",
+  "catalog_credit_and": "and",
+  "catalog_credit_owners": "App names, descriptions and logos belong to their projects."
 }

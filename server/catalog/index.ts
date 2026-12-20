@@ -24,6 +24,8 @@ export type CatalogContext = {
 };
 
 const REFRESH_AFTER_MS = 6 * 60 * 60 * 1000;
+/** After a failed check with a catalog at hand, the next one comes this much later, not on the next request */
+const RETRY_AFTER_MS = 10 * 60 * 1000;
 
 const meta = (db: Db, key: string) =>
   db.select().from(catalogMeta).where(eq(catalogMeta.key, key)).get()?.value;
@@ -71,6 +73,8 @@ export async function ensureCatalog(ctx: CatalogContext): Promise<string | undef
       return loaded.base;
     } catch (error) {
       if (loadedVersion(db) === undefined && !ctx.snapshot) throw error;
+      setMeta(db, "location", location);
+      setMeta(db, "checkedAt", String(now().getTime() - REFRESH_AFTER_MS + RETRY_AFTER_MS));
     }
   }
   if (loadedVersion(db) === undefined && ctx.snapshot) {

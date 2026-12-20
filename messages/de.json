@@ -185,5 +185,8 @@
   "settings_daily_check": "Einmal am Tag nach Updates suchen",
   "settings_daily_check_hint": "Ein systemd-Timer des Benutzers; er läuft auch, wenn die Oberfläche geschlossen ist.",
   "settings_updates": "Updates",
-  "settings_not_running": "Die tägliche Prüfung ist eingerichtet und startet mit der nächsten Anmeldung."
+  "settings_not_running": "Die tägliche Prüfung ist eingerichtet und startet mit der nächsten Anmeldung.",
+  "catalog_credit_from": "Katalog aus",
+  "catalog_credit_and": "und",
+  "catalog_credit_owners": "Namen, Beschreibungen und Logos der Apps gehören ihren Projekten."
 }

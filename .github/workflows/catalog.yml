@@ -1,10 +1,15 @@
 name: Catalog
 
-# Builds catalog.json and the icons (PLAN.md, "Part 1: Catalog build") and checks them. Nothing is
-# published yet: the license of the AM data is an open decision, so the result stays in the run.
+# Builds catalog.json and the icons (PLAN.md, "Part 1: Catalog build") and checks them. Pull requests
+# rehearse on 500 entries; pages.yml calls it every night for the full catalog and publishes the
+# artifact `catalog` on GitHub Pages under catalog/ (GPL-3.0-only with its NOTICE, catalog/notice.ts).
 on:
-  schedule:
-    - cron: "17 2 * * *"
+  workflow_call:
+    inputs:
+      limit:
+        description: Build only the first n entries (empty for all)
+        type: string
+        default: ""
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
@@ -64,8 +69,15 @@ jobs:
             bun server/main.ts search api --json | jq '.total')
           echo "laden search api --json: $hits hit(s)"
           [ "$hits" -gt 0 ]
-      # Acceptance of step 2: README and pictures of 50 sample apps without dead links
+      - uses: actions/upload-artifact@v7
+        with:
+          name: catalog
+          path: catalog/out/
+          retention-days: 7
+      # Acceptance of step 2: README and pictures of 50 sample apps without dead links. Not in the nightly
+      # publish: a README that cannot be loaded for a moment must not hold back the catalog
       - name: README check
+        if: github.workflow == 'Catalog'
         run: bun scripts/check-readmes.ts catalog/out/catalog.json --sample 50 --out readme-check.json
       - name: Summary
         if: always()

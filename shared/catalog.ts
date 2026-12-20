@@ -45,9 +45,22 @@ export const catalogEntrySchema = z.object({
 });
 export type CatalogEntry = z.infer<typeof catalogEntrySchema>;
 
+/** Where the catalog's data comes from, with the license of each source and the commit it was built from */
+export const catalogSourceSchema = z.object({
+  title: z.string(),
+  url: z.string(),
+  license: z.string(),
+  use: z.string(),
+  commit: z.string().optional(),
+});
+export type CatalogSource = z.infer<typeof catalogSourceSchema>;
+
 export const catalogSchema = z.object({
   version: z.literal(1),
   generatedAt: z.string(),
+  /** The license of the catalog itself (SPDX); optional, as catalogs built before it was settled lack it */
+  license: z.string().optional(),
+  sources: z.array(catalogSourceSchema).optional(),
   entries: z.array(catalogEntrySchema),
 });
 export type Catalog = z.infer<typeof catalogSchema>;
