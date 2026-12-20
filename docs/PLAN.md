@@ -157,7 +157,7 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
 
 **Paths in the catalog:** `icon` and `screenshot` are either absolute URLs or relative to `catalog.json` (`icons/bruno.webp`), so the hosting can be decided later. The service resolves them: against a remote catalog to absolute URLs, against a local file through its route `/catalog-files/`.
 
-**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts` (the catalog on GitHub Pages), and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in `~/.local/share/imageladen/`; `featured.json` is read from next to it.
+**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts` (the catalog on GitHub Pages), and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in `~/.local/share/imageladen/`; a check that fails (no network, or no answer within 20 seconds) is tried again after ten minutes, not on every request, while the snapshot or an earlier download is used; `featured.json` is read from next to it.
 
 **Measured (2026-12-20, local build without GitHub data)**
 - AM: 10,898 entries in `x86_64-appimages`, 10,660 with a GitHub repository (10,570 different repositories; several AM entries share one, such as `0ad` and `0ad-prerelease`).
