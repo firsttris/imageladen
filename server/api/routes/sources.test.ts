@@ -46,6 +46,7 @@ function setup(offered: (home: string) => string[] = () => []) {
     env: { HOME: home, IMAGELADEN_CATALOG: join(home, "catalog.json") },
     fetcher: fetcher as typeof fetch,
   });
+  mkdirSync(join(home, "Software"), { recursive: true });
   const app = createApp({ token: "t", port: 47004, ctx, offered: offered(home) });
   const headers = { host: "127.0.0.1:47004", authorization: "Bearer t", "content-type": "application/json" };
   const post = (path: string, body: unknown) =>
@@ -116,5 +117,12 @@ describe("sources API", () => {
     expect((await post("/api/scan/adopt", { path: opened(home) })).status).toBe(200);
     expect(existsSync(opened(home))).toBe(false);
     expect(await (await get("/api/scan")).json()).toEqual([]);
+  });
+
+  it("does not offer a folder opened with Imageladen for adopting", async () => {
+    const { get } = setup((home) => [join(home, "Software")]);
+    const listed = await get("/api/scan");
+    expect(listed.status).toBe(200);
+    expect(await listed.json()).toEqual([]);
   });
 });
