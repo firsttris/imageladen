@@ -1,0 +1,3276 @@
+{
+  "usebruno/bruno": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_aarch64_linux.rpm",
+          "digest": "sha256:411f6f16c714189afeb24814066fdd90f1d6b91f46553f157702af986240af7d",
+          "name": "bruno_4.4.0_aarch64_linux.rpm",
+          "size": 112181869
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_amd64_linux.deb",
+          "digest": "sha256:5d9e05b4fd2c4ecfbf24fc4280622d4c3a17db22c5ab709eea8ab13db46cf2a0",
+          "name": "bruno_4.4.0_amd64_linux.deb",
+          "size": 140592708
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_arm64_linux.AppImage",
+          "digest": "sha256:24a162622c0351f7a00f22a05eaaa0f4e44af52df5f8c8e07d477fa1086337a0",
+          "name": "bruno_4.4.0_arm64_linux.AppImage",
+          "size": 174973185
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_arm64_linux.deb",
+          "digest": "sha256:0264f6bd80deec178e89bdbe229e41747fa59e6fce1ef9bf9f3764924f362d7c",
+          "name": "bruno_4.4.0_arm64_linux.deb",
+          "size": 135438572
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_x86_64_linux.AppImage",
+          "digest": "sha256:49f9b2e5c552a37522ccae240bf22bb9783213216e3b196297522808ebb191f9",
+          "name": "bruno_4.4.0_x86_64_linux.AppImage",
+          "size": 174813608
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_x86_64_linux.rpm",
+          "digest": "sha256:c14be089d7eb6f297621b0e6940b887d2adaeba9b5dcb1f0b70173462a5779d4",
+          "name": "bruno_4.4.0_x86_64_linux.rpm",
+          "size": 116831785
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/usebruno/bruno/releases/tag/v4.4.0",
+      "name": "v4.4.0",
+      "prerelease": false,
+      "published_at": "2026-11-24T17:37:49Z",
+      "tag_name": "v4.4.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.3.0/bruno_4.3.0_aarch64_linux.rpm",
+          "digest": "sha256:d226ca796dd39babd92fb13d91591bb578459f477fd20230d6cb019d54ab13e5",
+          "name": "bruno_4.3.0_aarch64_linux.rpm",
+          "size": 101760141
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.3.0/bruno_4.3.0_amd64_linux.deb",
+          "digest": "sha256:45117e3cc3c221801d10c8984c8e796f11bdf16d28e3a51b35e976603d3c3a02",
+          "name": "bruno_4.3.0_amd64_linux.deb",
+          "size": 105317598
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.3.0/bruno_4.3.0_arm64_linux.AppImage",
+          "digest": "sha256:6048c3aeb76607c71df7558deea83cfef9d33cf24a63da9e7c5268ab19d13469",
+          "name": "bruno_4.3.0_arm64_linux.AppImage",
+          "size": 174824359
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.3.0/bruno_4.3.0_arm64_linux.deb",
+          "digest": "sha256:c976dd90dc24ff0d7832d25babd5579f48077a665e0047327a6c3d7486ba0cad",
+          "name": "bruno_4.3.0_arm64_linux.deb",
+          "size": 100324850
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.3.0/bruno_4.3.0_x86_64_linux.AppImage",
+          "digest": "sha256:3c386b1007f66d875c34a2a502063fbad65c66e37409a316ebe518788b1e80bb",
+          "name": "bruno_4.3.0_x86_64_linux.AppImage",
+          "size": 174598148
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.3.0/bruno_4.3.0_x86_64_linux.rpm",
+          "digest": "sha256:5953010a54b53700cc7639b7bd622fdb2bd087170680f1625bb507139387bd8d",
+          "name": "bruno_4.3.0_x86_64_linux.rpm",
+          "size": 107304597
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/usebruno/bruno/releases/tag/v4.3.0",
+      "name": "",
+      "prerelease": false,
+      "published_at": "2026-10-22T12:11:41Z",
+      "tag_name": "v4.3.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.2.1/bruno_4.2.1_aarch64_linux.rpm",
+          "digest": "sha256:d14946fbd969e2065b6404854660f1ae7569dfe6803e1260ab742bbcde7dc226",
+          "name": "bruno_4.2.1_aarch64_linux.rpm",
+          "size": 101145261
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.2.1/bruno_4.2.1_amd64_linux.deb",
+          "digest": "sha256:7c36f0d7f15899bb48ab298d362da2741edc392c702faf13dd96ee12afd47a88",
+          "name": "bruno_4.2.1_amd64_linux.deb",
+          "size": 104580672
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.2.1/bruno_4.2.1_arm64_linux.AppImage",
+          "digest": "sha256:3f5d0f5bebd3d7cf34d3301ba2fed9ccabd866d0ad615faf7307da9e9b56f18d",
+          "name": "bruno_4.2.1_arm64_linux.AppImage",
+          "size": 174050095
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.2.1/bruno_4.2.1_arm64_linux.deb",
+          "digest": "sha256:ea55359c8cd4e48d20cae7c5f01ed3b6e1c6f242d1d8900c8eea2b64510c4893",
+          "name": "bruno_4.2.1_arm64_linux.deb",
+          "size": 99599756
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.2.1/bruno_4.2.1_x86_64_linux.AppImage",
+          "digest": "sha256:f6b77dc322dd57b953781589a44688723cf3c06a3513c5c34d077cd75d64a941",
+          "name": "bruno_4.2.1_x86_64_linux.AppImage",
+          "size": 173823858
+        },
+        {
+          "browser_download_url": "https://github.com/usebruno/bruno/releases/download/v4.2.1/bruno_4.2.1_x86_64_linux.rpm",
+          "digest": "sha256:ded9244b23afbd4b0f05c36acdda1a9d842207dee94a7e0a3bb18935efabeee3",
+          "name": "bruno_4.2.1_x86_64_linux.rpm",
+          "size": 106754793
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/usebruno/bruno/releases/tag/v4.2.1",
+      "name": "v4.2.1",
+      "prerelease": false,
+      "published_at": "2026-09-30T13:52:52Z",
+      "tag_name": "v4.2.1",
+      "body": null
+    }
+  ],
+  "obsidianmd/obsidian-releases": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1-arm64.AppImage",
+          "digest": "sha256:2a0c0cae8329c708035c8aff905ba6bdec4153be300657cccb5a94ff0bbba898",
+          "name": "Obsidian-1.15.1-arm64.AppImage",
+          "size": 139388112
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1-arm64.tar.gz",
+          "digest": "sha256:acc219e57e2630c4936e7655126572b62167ea02c2e66f8c25c948ad072b4e70",
+          "name": "obsidian-1.15.1-arm64.tar.gz",
+          "size": 131605825
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.AppImage",
+          "digest": "sha256:515ff49bb263d08841069adc46002dae94562e5041fb7762b3a1dcb7be10a51a",
+          "name": "Obsidian-1.15.1.AppImage",
+          "size": 138240796
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1.tar.gz",
+          "digest": "sha256:09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519",
+          "name": "obsidian-1.15.1.tar.gz",
+          "size": 130751630
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian_1.15.1_amd64.deb",
+          "digest": "sha256:f77b6dfc8c040214f2febad2b1b9b051b6a838a47b0f4fb90a31cfcb79b8fcec",
+          "name": "obsidian_1.15.1_amd64.deb",
+          "size": 107976848
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/obsidianmd/obsidian-releases/releases/tag/v1.15.1",
+      "name": "1.15.1",
+      "prerelease": false,
+      "published_at": "2026-11-12T15:43:18Z",
+      "tag_name": "v1.15.1",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.0/Obsidian-1.15.0-arm64.AppImage",
+          "digest": "sha256:fb350986a6083f1a26330c297ba2bef8191d60f00f982d4b420c821aceaf04f5",
+          "name": "Obsidian-1.15.0-arm64.AppImage",
+          "size": 139317571
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.0/obsidian-1.15.0-arm64.tar.gz",
+          "digest": "sha256:7e1bdd82fc65dcc3c03de5b8a85a8d79258f94642ba27987c2d1188b9763e903",
+          "name": "obsidian-1.15.0-arm64.tar.gz",
+          "size": 131553006
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.0/Obsidian-1.15.0.AppImage",
+          "digest": "sha256:1dd8cfb593deaa644101bdb4df65b159ed7985993b6572dd25fd1363459e91cc",
+          "name": "Obsidian-1.15.0.AppImage",
+          "size": 138122125
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.0/obsidian-1.15.0.tar.gz",
+          "digest": "sha256:75594ae09914ca0191dde13c0697dee653322287a3a806c15519332d9ada14d3",
+          "name": "obsidian-1.15.0.tar.gz",
+          "size": 130671067
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.0/obsidian_1.15.0_amd64.deb",
+          "digest": "sha256:251805fdcb696af32129e8f5e8656f6688802fc38b169822175d23a74c5174b3",
+          "name": "obsidian_1.15.0_amd64.deb",
+          "size": 107879792
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/obsidianmd/obsidian-releases/releases/tag/v1.15.0",
+      "name": "1.15.0",
+      "prerelease": false,
+      "published_at": "2026-11-02T15:39:05Z",
+      "tag_name": "v1.15.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.14.5/Obsidian-1.14.5-arm64.AppImage",
+          "digest": "sha256:378d88c6c01c26783d3565c4b7a8de865e163e67c8ffb447ae06675d52623665",
+          "name": "Obsidian-1.14.5-arm64.AppImage",
+          "size": 140393056
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.14.5/obsidian-1.14.5-arm64.tar.gz",
+          "digest": "sha256:ba1d2e7070acffb39a795e81c48c3a2119c44be526337dd8ff58963f3ab2052a",
+          "name": "obsidian-1.14.5-arm64.tar.gz",
+          "size": 132552001
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.14.5/Obsidian-1.14.5.AppImage",
+          "digest": "sha256:306815f60d15dea8610d72886ef5e50ef4b7e7185e952ffc3bb21bee1582d952",
+          "name": "Obsidian-1.14.5.AppImage",
+          "size": 139238201
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.14.5/obsidian-1.14.5.tar.gz",
+          "digest": "sha256:1bc6547c889d7d02c3f2c5b55884cba14980bfac4ada32c0bdc6ec6db542aaf8",
+          "name": "obsidian-1.14.5.tar.gz",
+          "size": 131695894
+        },
+        {
+          "browser_download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.14.5/obsidian_1.14.5_amd64.deb",
+          "digest": "sha256:c37fb46a966f604823337fb36ab23bd1baf8ce912ec35af59d62358a93357bee",
+          "name": "obsidian_1.14.5_amd64.deb",
+          "size": 108711244
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/obsidianmd/obsidian-releases/releases/tag/v1.14.5",
+      "name": "1.14.5",
+      "prerelease": false,
+      "published_at": "2026-10-22T21:19:14Z",
+      "tag_name": "v1.14.5",
+      "body": null
+    }
+  ],
+  "laurent22/joplin": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.6/Joplin-3.8.6.AppImage",
+          "digest": "sha256:96031ad753ae6ac30c3c8822081d64c0bc10ef7c109b09b96c4474ff07a4438e",
+          "name": "Joplin-3.8.6.AppImage",
+          "size": 212430899
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.6/Joplin-3.8.6.AppImage.sha512",
+          "digest": "sha256:259a0d1edbceb895a95bdab86c3164d136ee3d83a456a75792be9f2bdda85161",
+          "name": "Joplin-3.8.6.AppImage.sha512",
+          "size": 128
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.6/Joplin-3.8.6.AppImage.sha512sum",
+          "digest": "sha256:63193df9be0a30c6a1820c07198ac290d55d42fb0c31bec6eaeaf8b7df3d0351",
+          "name": "Joplin-3.8.6.AppImage.sha512sum",
+          "size": 152
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.6/Joplin-3.8.6.deb",
+          "digest": "sha256:49ed305b9f2cadc7535eb6e8a102890fb40ecd7e2af9b57282878bc8a2253c32",
+          "name": "Joplin-3.8.6.deb",
+          "size": 172162600
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/laurent22/joplin/releases/tag/v3.8.6",
+      "name": "v3.8.6",
+      "prerelease": true,
+      "published_at": "2026-12-18T20:54:37Z",
+      "tag_name": "v3.8.6",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.4/Joplin-3.8.4.AppImage",
+          "digest": "sha256:81cd5e55a9e389d648ced98d348b326350cc1918c1eeb05453616cc4e0a7063b",
+          "name": "Joplin-3.8.4.AppImage",
+          "size": 209760628
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.4/Joplin-3.8.4.AppImage.sha512",
+          "digest": "sha256:ff7a9ccefb456cb8a16887e444241be6d1984d77fd696f2f9051a2faf06a7e1d",
+          "name": "Joplin-3.8.4.AppImage.sha512",
+          "size": 128
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.4/Joplin-3.8.4.AppImage.sha512sum",
+          "digest": "sha256:33d5c0665ad9b76c9fb9e5f9a6e3a41ecfa28c92a259b70431a916eb8c0c4b6b",
+          "name": "Joplin-3.8.4.AppImage.sha512sum",
+          "size": 152
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.8.4/Joplin-3.8.4.deb",
+          "digest": "sha256:ccd68fd494330ba12a041b800c7fc85ce03ed07ee0b6b3ad588e082c10657c18",
+          "name": "Joplin-3.8.4.deb",
+          "size": 170752916
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/laurent22/joplin/releases/tag/v3.8.4",
+      "name": "v3.8.4",
+      "prerelease": true,
+      "published_at": "2026-11-26T08:37:47Z",
+      "tag_name": "v3.8.4",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.7.24/Joplin-3.7.24.AppImage",
+          "digest": "sha256:64d544b8c865b53d975d1cc9438300465be860dfd9b6c7d4bb6f66a9f3777584",
+          "name": "Joplin-3.7.24.AppImage",
+          "size": 207407075
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.7.24/Joplin-3.7.24.AppImage.sha512",
+          "digest": "sha256:1a738303b737c9baece0b6919964c5f729f18cfb369698c1c11244b0a4cfe8db",
+          "name": "Joplin-3.7.24.AppImage.sha512",
+          "size": 128
+        },
+        {
+          "browser_download_url": "https://github.com/laurent22/joplin/releases/download/v3.7.24/Joplin-3.7.24.deb",
+          "digest": "sha256:af9cfd13bff5fbec8f9d50482a0b03e461f8ac20f9a9ee846fe10a722bc35705",
+          "name": "Joplin-3.7.24.deb",
+          "size": 168720160
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/laurent22/joplin/releases/tag/v3.7.24",
+      "name": "v3.7.24",
+      "prerelease": false,
+      "published_at": "2026-11-19T17:20:16Z",
+      "tag_name": "v3.7.24",
+      "body": null
+    }
+  ],
+  "FreeCAD/FreeCAD": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.16/freecad_source_weekly-2026.12.16.tar.gz",
+          "digest": "sha256:a1739042e2bcaa0ff9c8fa3f0403565a80f762a3c057c4e3d9108478c890b0bb",
+          "name": "freecad_source_weekly-2026.12.16.tar.gz",
+          "size": 96427292
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.16/FreeCAD_weekly-2026.12.16-Linux-aarch64.AppImage",
+          "digest": "sha256:ed03a174331fa421045a69d436d2027b63ceff1529274a904bbb2a834133c339",
+          "name": "FreeCAD_weekly-2026.12.16-Linux-aarch64.AppImage",
+          "size": 692922888
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.16/FreeCAD_weekly-2026.12.16-Linux-aarch64.AppImage.zsync",
+          "digest": "sha256:7cfc7b0e4350760fcaa188fc2c9859a5d4ab87b08efd330ffd346b820f927c42",
+          "name": "FreeCAD_weekly-2026.12.16-Linux-aarch64.AppImage.zsync",
+          "size": 1353636
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.16/FreeCAD_weekly-2026.12.16-Linux-x86_64.AppImage",
+          "digest": "sha256:5610216e50b09dc5c6ea36b289a26c1fe78f7712cf5083c3ce4f254cd05e7da1",
+          "name": "FreeCAD_weekly-2026.12.16-Linux-x86_64.AppImage",
+          "size": 763259384
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.16/FreeCAD_weekly-2026.12.16-Linux-x86_64.AppImage.zsync",
+          "digest": "sha256:fcdd0da7db2ee1606ab2a52fb562afe8c70b15bed1d0344c46a0a7a4ca2adb20",
+          "name": "FreeCAD_weekly-2026.12.16-Linux-x86_64.AppImage.zsync",
+          "size": 1491010
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/FreeCAD/FreeCAD/releases/tag/weekly-2026.12.16",
+      "name": "Development Build weekly-2026.12.16",
+      "prerelease": true,
+      "published_at": "2026-12-16T00:31:31Z",
+      "tag_name": "weekly-2026.12.16",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.09/freecad_source_weekly-2026.12.09.tar.gz",
+          "digest": "sha256:d9c0f4aa469f51d2c608db6fd6b0fad76d06336fe81acdeb568c19d4d53d1074",
+          "name": "freecad_source_weekly-2026.12.09.tar.gz",
+          "size": 97050187
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.09/FreeCAD_weekly-2026.12.09-Linux-aarch64.AppImage",
+          "digest": "sha256:13971319d6ba28b0f754ef8321d4b4aff121e7ea415a9a850168c61a5f9f4b6a",
+          "name": "FreeCAD_weekly-2026.12.09-Linux-aarch64.AppImage",
+          "size": 693930504
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.09/FreeCAD_weekly-2026.12.09-Linux-aarch64.AppImage.zsync",
+          "digest": "sha256:66d379a2031dd4a45cd488127c57a025afe268cd4c1b7714964aa0b9c7a9f5a1",
+          "name": "FreeCAD_weekly-2026.12.09-Linux-aarch64.AppImage.zsync",
+          "size": 1355604
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.09/FreeCAD_weekly-2026.12.09-Linux-x86_64.AppImage",
+          "digest": "sha256:9491a977ece230bffbcf73269598f3a43c40e7c823b07858d7bd661b7228f385",
+          "name": "FreeCAD_weekly-2026.12.09-Linux-x86_64.AppImage",
+          "size": 764254712
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/weekly-2026.12.09/FreeCAD_weekly-2026.12.09-Linux-x86_64.AppImage.zsync",
+          "digest": "sha256:98193a0d16c85ea01d790946758218d10a6778ddb2aaab59520d50859b143f52",
+          "name": "FreeCAD_weekly-2026.12.09-Linux-x86_64.AppImage.zsync",
+          "size": 1492954
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/FreeCAD/FreeCAD/releases/tag/weekly-2026.12.09",
+      "name": "Development Build weekly-2026.12.09",
+      "prerelease": true,
+      "published_at": "2026-12-09T00:31:06Z",
+      "tag_name": "weekly-2026.12.09",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Linux-aarch64.AppImage",
+          "digest": "sha256:6615a77b55c613bb5b9faeff87c37ef74cd6c67458b3c2af619fa1ebdfe8c181",
+          "name": "FreeCAD_26.3-Linux-aarch64.AppImage",
+          "size": 697035272
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Linux-aarch64.AppImage.zsync",
+          "digest": "sha256:4f7aea4bea348b028f6914bcefb6839de947bb46d3c16d79d1998551809d3595",
+          "name": "FreeCAD_26.3-Linux-aarch64.AppImage.zsync",
+          "size": 1361642
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Linux-x86_64.AppImage",
+          "digest": "sha256:e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2",
+          "name": "FreeCAD_26.3-Linux-x86_64.AppImage",
+          "size": 767343096
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Linux-x86_64.AppImage.zsync",
+          "digest": "sha256:09db72262ecbcc1899f5a96a8faf221719df1410bd240f47905cabe1ca4570c1",
+          "name": "FreeCAD_26.3-Linux-x86_64.AppImage.zsync",
+          "size": 1498960
+        },
+        {
+          "browser_download_url": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/freecad_source_26.3.tar.gz",
+          "digest": "sha256:8d5dea4fac5c63f26b36516dc2fc202201ec97e162465d302c84543e93f80698",
+          "name": "freecad_source_26.3.tar.gz",
+          "size": 101067725
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/FreeCAD/FreeCAD/releases/tag/26.3",
+      "name": "FreeCAD 26.3",
+      "prerelease": false,
+      "published_at": "2026-12-03T15:07:52Z",
+      "tag_name": "26.3",
+      "body": null
+    }
+  ],
+  "SoftFever/OrcaSlicer": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/nightly-builds/OrcaSlicer-Linux-flatpak_nightly_aarch64.flatpak",
+          "digest": "sha256:9fff060ed694fe7b754d2ecb3c32d7e6f6bf835cb49a2ddd9b5cc665b8bb3510",
+          "name": "OrcaSlicer-Linux-flatpak_nightly_aarch64.flatpak",
+          "size": 171136264
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/nightly-builds/OrcaSlicer-Linux-flatpak_nightly_x86_64.flatpak",
+          "digest": "sha256:52adf02ed203d183884d262e924c1a482e1c9222aeac65985202cd957644e80d",
+          "name": "OrcaSlicer-Linux-flatpak_nightly_x86_64.flatpak",
+          "size": 179817984
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/nightly-builds/OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_nightly.AppImage",
+          "digest": "sha256:1084b3fafd66793dfe60eaf369578e699e0a7538d789646fcda4ba2ab7438169",
+          "name": "OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_nightly.AppImage",
+          "size": 202246664
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/nightly-builds/OrcaSlicer_Linux_AppImage_Ubuntu2404_nightly.AppImage",
+          "digest": "sha256:fdd472e1381037903b15006af3a51537c17d6e7a95f6f5548e9915cfc23dab5a",
+          "name": "OrcaSlicer_Linux_AppImage_Ubuntu2404_nightly.AppImage",
+          "size": 205195768
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/nightly-builds",
+      "name": "OrcaSlicer Nightly Builds",
+      "prerelease": true,
+      "published_at": "2024-11-21T14:01:41Z",
+      "tag_name": "nightly-builds",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.4/OrcaSlicer-Linux-flatpak_V2.5.4_aarch64.flatpak",
+          "digest": "sha256:d166756664674ff71fff430cb0150f70f92451e920cdae992eddb4ed90c1d544",
+          "name": "OrcaSlicer-Linux-flatpak_V2.5.4_aarch64.flatpak",
+          "size": 164972776
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.4/OrcaSlicer-Linux-flatpak_V2.5.4_x86_64.flatpak",
+          "digest": "sha256:1e932c89aa6c843cdb0f509a18e09d9bfca795c0215d68f1679cb1167a1d5b16",
+          "name": "OrcaSlicer-Linux-flatpak_V2.5.4_x86_64.flatpak",
+          "size": 172964304
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.4/OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.4.AppImage",
+          "digest": "sha256:e776090e702561546c2efb37f87de89622e966005c461285238417a09b072ec1",
+          "name": "OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.4.AppImage",
+          "size": 196995592
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.4/OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.4.AppImage",
+          "digest": "sha256:aea86c5739040cec064a9e39b60ed3ac2eaa9e8955d2f5a72a2dc021cb91f594",
+          "name": "OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.4.AppImage",
+          "size": 201214456
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.4",
+      "name": "OrcaSlicer V2.5.4 Official Release",
+      "prerelease": false,
+      "published_at": "2026-12-14T19:49:04Z",
+      "tag_name": "v2.5.4",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.3/OrcaSlicer-Linux-flatpak_V2.5.3_aarch64.flatpak",
+          "digest": "sha256:96e4678efe8dfdf4f0f210ba404791002d563b2ff5847da4c640ca9ea518e380",
+          "name": "OrcaSlicer-Linux-flatpak_V2.5.3_aarch64.flatpak",
+          "size": 165382128
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.3/OrcaSlicer-Linux-flatpak_V2.5.3_x86_64.flatpak",
+          "digest": "sha256:d962ba1d1c34a5806aa940d891977d6836729023c13e238cdb481715e182e365",
+          "name": "OrcaSlicer-Linux-flatpak_V2.5.3_x86_64.flatpak",
+          "size": 173210360
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.3/OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.3.AppImage",
+          "digest": "sha256:c81ccb6553e92d138d3a67e887029cf82f7f68c44df7a6c9fea9eb0675f53810",
+          "name": "OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.3.AppImage",
+          "size": 196774408
+        },
+        {
+          "browser_download_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.3/OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.3.AppImage",
+          "digest": "sha256:9f267beb0d6264d0326c888616d2a5a81461acb847de1c44a5a3178b3049b89a",
+          "name": "OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.3.AppImage",
+          "size": 201165304
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.3",
+      "name": "OrcaSlicer V2.5.3 Official Release",
+      "prerelease": false,
+      "published_at": "2026-11-28T14:41:42Z",
+      "tag_name": "v2.5.3",
+      "body": null
+    }
+  ],
+  "Heroic-Games-Launcher/HeroicGamesLauncher": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-aarch64.rpm",
+          "digest": "sha256:997ab36a6eb2d5675eab68c913bc2e00689627909e260b7a728c3d5ee29a7e70",
+          "name": "Heroic-3.0.0-beta.3-linux-aarch64.rpm",
+          "size": 121321037
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-amd64.deb",
+          "digest": "sha256:3a9f081450f09e57ac8521ae0b3fb6a27061076cbe12890ed993cd7342e8219b",
+          "name": "Heroic-3.0.0-beta.3-linux-amd64.deb",
+          "size": 142474412
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-arm64.AppImage",
+          "digest": "sha256:ce9d30b090813c258197aef4e3a1e4e1f36b1bd5f376c847990aeae554071640",
+          "name": "Heroic-3.0.0-beta.3-linux-arm64.AppImage",
+          "size": 162410926
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-arm64.deb",
+          "digest": "sha256:c9156c76e218b8cfe1d3ca9cda7c20ac791e244c77a4d78082061b6cd348a2f0",
+          "name": "Heroic-3.0.0-beta.3-linux-arm64.deb",
+          "size": 135060356
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-arm64.tar.xz",
+          "digest": "sha256:58b9d8b7c030b6c22b756ce92d9788fdaddb5a7e750a4befa21e17b35156895d",
+          "name": "Heroic-3.0.0-beta.3-linux-arm64.tar.xz",
+          "size": 120200924
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-x64.tar.xz",
+          "digest": "sha256:61da4a63691c5f22cd39fe8fe8f2fac1e30725fc490fc0429542e6454d128f53",
+          "name": "Heroic-3.0.0-beta.3-linux-x64.tar.xz",
+          "size": 126986956
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-x86_64.AppImage",
+          "digest": "sha256:c270e865f269d436429afc4e49dad909eebc048c733db1991da8a40a15591c21",
+          "name": "Heroic-3.0.0-beta.3-linux-x86_64.AppImage",
+          "size": 164088938
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.3/Heroic-3.0.0-beta.3-linux-x86_64.rpm",
+          "digest": "sha256:70cf2b0c70e84af56094f6733b81896ff76aaf8b67df9121906d6d5a6f81437b",
+          "name": "Heroic-3.0.0-beta.3-linux-x86_64.rpm",
+          "size": 128346593
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/tag/v3.0.0-beta.3",
+      "name": "Heroic 3.0 Beta 3",
+      "prerelease": true,
+      "published_at": "2026-12-11T18:05:52Z",
+      "tag_name": "v3.0.0-beta.3",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-aarch64.rpm",
+          "digest": "sha256:56cdf45f9f6c2454aa08c7dd3e88fd45204c0ab9f269f395750f592f090b50d6",
+          "name": "Heroic-3.0.0-beta.2-linux-aarch64.rpm",
+          "size": 121100301
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-amd64.deb",
+          "digest": "sha256:6e53e5a9f79ea5e02d6431a71fa2147aeb429c9ecc571a21c0d5812256eb849a",
+          "name": "Heroic-3.0.0-beta.2-linux-amd64.deb",
+          "size": 142381900
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-arm64.AppImage",
+          "digest": "sha256:76bcd54944eefbe7da112958160a5b35e0ab69c3719a20c0b35edddf8134be8d",
+          "name": "Heroic-3.0.0-beta.2-linux-arm64.AppImage",
+          "size": 162103834
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-arm64.deb",
+          "digest": "sha256:a7881c0896ccc2048d98990dbfc9c12a4cd353ab35f7d8e8735c582f53134113",
+          "name": "Heroic-3.0.0-beta.2-linux-arm64.deb",
+          "size": 134971884
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-arm64.tar.xz",
+          "digest": "sha256:1c6c86f2fe6cf68e8dd45e7a5760c0cbd0a20a54e9545dec401a56e5e098a5c3",
+          "name": "Heroic-3.0.0-beta.2-linux-arm64.tar.xz",
+          "size": 119986924
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-x64.tar.xz",
+          "digest": "sha256:8ada3dbd84602b786138394247f230d0149ea18395bf9da66ddd3cabf775db83",
+          "name": "Heroic-3.0.0-beta.2-linux-x64.tar.xz",
+          "size": 126796296
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-x86_64.AppImage",
+          "digest": "sha256:b19b4228b393581da63d6161b4489fd85058bf5138acd6d33aafac8069166572",
+          "name": "Heroic-3.0.0-beta.2-linux-x86_64.AppImage",
+          "size": 163773196
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.2/Heroic-3.0.0-beta.2-linux-x86_64.rpm",
+          "digest": "sha256:965c42d8b5dfcc90ed1a974b9dedcda1bdc8232bd06713aafdd5139b8b37d852",
+          "name": "Heroic-3.0.0-beta.2-linux-x86_64.rpm",
+          "size": 128103313
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/tag/v3.0.0-beta.2",
+      "name": "Heroic 3.0 Beta 2",
+      "prerelease": true,
+      "published_at": "2026-12-05T00:06:42Z",
+      "tag_name": "v3.0.0-beta.2",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-aarch64.rpm",
+          "digest": "sha256:2700f74cec56c93d4cf9afd7f13e7624e0dc21b87613ea005708fde36a34f3bc",
+          "name": "Heroic-3.0.0-beta.1-linux-aarch64.rpm",
+          "size": 121184861
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-amd64.deb",
+          "digest": "sha256:e3d200b9566b81ba73e9c109f3f8ecde393714cd651704ad62ff7995f35dbb7f",
+          "name": "Heroic-3.0.0-beta.1-linux-amd64.deb",
+          "size": 142589344
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-arm64.AppImage",
+          "digest": "sha256:2db194c971fb9dcd8c7ff853d069159677126591bcdab76ac26eae66e4b5e0a7",
+          "name": "Heroic-3.0.0-beta.1-linux-arm64.AppImage",
+          "size": 173275673
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-arm64.deb",
+          "digest": "sha256:7ad87962ab133f72c48ba8a6ed545b4898b27f68fffccd11633fe95fd05c3582",
+          "name": "Heroic-3.0.0-beta.1-linux-arm64.deb",
+          "size": 135199120
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-arm64.tar.xz",
+          "digest": "sha256:2e03bb1846333e06ef4bfa3e10a49dad2b209152f677ce5c8af5b91420f61d88",
+          "name": "Heroic-3.0.0-beta.1-linux-arm64.tar.xz",
+          "size": 120103916
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-x64.tar.xz",
+          "digest": "sha256:e5738016ae6383bb21769c1b8828c23ffd6af95492b4e35b33e69d645848ef5b",
+          "name": "Heroic-3.0.0-beta.1-linux-x64.tar.xz",
+          "size": 126900292
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-x86_64.AppImage",
+          "digest": "sha256:dd86536bed758f61d2271cd28030058d9439cc4c407a240c57b3dfbb1c435a42",
+          "name": "Heroic-3.0.0-beta.1-linux-x86_64.AppImage",
+          "size": 173917000
+        },
+        {
+          "browser_download_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v3.0.0-beta.1/Heroic-3.0.0-beta.1-linux-x86_64.rpm",
+          "digest": "sha256:bb0cee33fc97866d4ae79a7ccc554acdd52a6e923762820f1e824768b6115823",
+          "name": "Heroic-3.0.0-beta.1-linux-x86_64.rpm",
+          "size": 128182417
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/tag/v3.0.0-beta.1",
+      "name": "Heroic 3.0.0 Beta #1",
+      "prerelease": true,
+      "published_at": "2026-11-24T23:54:07Z",
+      "tag_name": "v3.0.0-beta.1",
+      "body": null
+    }
+  ],
+  "prusa3d/PrusaSlicer": [
+    {
+      "assets": [],
+      "draft": false,
+      "html_url": "https://github.com/prusa3d/PrusaSlicer/releases/tag/version_3.0.0-beta1",
+      "name": "PrusaSlicer 3.0.0-beta1",
+      "prerelease": true,
+      "published_at": "2026-12-16T17:28:45Z",
+      "tag_name": "version_3.0.0-beta1",
+      "body": null
+    },
+    {
+      "assets": [],
+      "draft": false,
+      "html_url": "https://github.com/prusa3d/PrusaSlicer/releases/tag/version_2.9.8",
+      "name": "PrusaSlicer 2.9.8",
+      "prerelease": false,
+      "published_at": "2026-12-10T15:10:29Z",
+      "tag_name": "version_2.9.8",
+      "body": null
+    },
+    {
+      "assets": [],
+      "draft": false,
+      "html_url": "https://github.com/prusa3d/PrusaSlicer/releases/tag/version_3.0.0-alpha15",
+      "name": "PrusaSlicer 3.0.0-alpha15",
+      "prerelease": true,
+      "published_at": "2026-11-24T19:58:15Z",
+      "tag_name": "version_3.0.0-alpha15",
+      "body": null
+    }
+  ],
+  "Ultimaker/Cura": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Ultimaker/Cura/releases/download/5.14.1/UltiMaker-Cura-5.14.1-linux-X64.AppImage",
+          "digest": "sha256:fd0979f43ae902caad727b39bd774d478138cb9aed95a8f2f011766d1daf94d8",
+          "name": "UltiMaker-Cura-5.14.1-linux-X64.AppImage",
+          "size": 371010040
+        },
+        {
+          "browser_download_url": "https://github.com/Ultimaker/Cura/releases/download/5.14.1/UltiMaker-Cura-5.14.1-linux-X64.AppImage.asc",
+          "digest": "sha256:ea17615e955d4f08e873a0d8df080d291ad1fffc8a4fb4e35b95ef2f613771a1",
+          "name": "UltiMaker-Cura-5.14.1-linux-X64.AppImage.asc",
+          "size": 488
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Ultimaker/Cura/releases/tag/5.14.1",
+      "name": "UltiMaker Cura 5.14.1",
+      "prerelease": false,
+      "published_at": "2026-12-08T12:55:56Z",
+      "tag_name": "5.14.1",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Ultimaker/Cura/releases/download/5.14.0/UltiMaker-Cura-5.14.0-linux-X64.AppImage",
+          "digest": "sha256:988a2a67cce7ee7b9b9a843aad65ec4754d2ceb0a72e70eeaf884b995b75990f",
+          "name": "UltiMaker-Cura-5.14.0-linux-X64.AppImage",
+          "size": 370960888
+        },
+        {
+          "browser_download_url": "https://github.com/Ultimaker/Cura/releases/download/5.14.0/UltiMaker-Cura-5.14.0-linux-X64.AppImage.asc",
+          "digest": "sha256:7b448558d84c6176fbd9a5535cb02d574338ab3acb6b6e762ac832b387e3eb74",
+          "name": "UltiMaker-Cura-5.14.0-linux-X64.AppImage.asc",
+          "size": 488
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Ultimaker/Cura/releases/tag/5.14.0",
+      "name": "UltiMaker Cura 5.14.0",
+      "prerelease": false,
+      "published_at": "2026-11-05T13:48:23Z",
+      "tag_name": "5.14.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Ultimaker/Cura/releases/download/5.14.0-beta.1/UltiMaker-Cura-5.14.0-beta.1-linux-X64.AppImage",
+          "digest": "sha256:9031b8b9931d657863e8f463e8fe62ebeb3ebc09ab57e68ab1358755e66f0c8b",
+          "name": "UltiMaker-Cura-5.14.0-beta.1-linux-X64.AppImage",
+          "size": 370203128
+        },
+        {
+          "browser_download_url": "https://github.com/Ultimaker/Cura/releases/download/5.14.0-beta.1/UltiMaker-Cura-5.14.0-beta.1-linux-X64.AppImage.asc",
+          "digest": "sha256:6c13232e61ea87a1adb5f6017f86ed28f6116e09734c86a5209539235146d9c5",
+          "name": "UltiMaker-Cura-5.14.0-beta.1-linux-X64.AppImage.asc",
+          "size": 488
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Ultimaker/Cura/releases/tag/5.14.0-beta.1",
+      "name": "UltiMaker Cura 5.14.0-beta.1",
+      "prerelease": true,
+      "published_at": "2026-10-15T12:04:31Z",
+      "tag_name": "5.14.0-beta.1",
+      "body": null
+    }
+  ],
+  "bambulab/BambuStudio": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.65/BambuStudio_ubuntu22.04-v02.09.02.65-20261208150728.AppImage",
+          "digest": "sha256:324c25c83256177ef917cc7aeaccab564e9b669aa74d232973affdc7ee8ef099",
+          "name": "BambuStudio_ubuntu22.04-v02.09.02.65-20261208150728.AppImage",
+          "size": 187222520
+        },
+        {
+          "browser_download_url": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.65/BambuStudio_ubuntu24.04-v02.09.02.65-20261208142859.AppImage",
+          "digest": "sha256:7a94fed5e851157dd6ec18877a7657dd6d6407284c592736d3144555ed5bc04c",
+          "name": "BambuStudio_ubuntu24.04-v02.09.02.65-20261208142859.AppImage",
+          "size": 188738040
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/bambulab/BambuStudio/releases/tag/v02.09.02.65",
+      "name": "2.9.2.65 Public Release",
+      "prerelease": false,
+      "published_at": "2026-12-08T03:03:00Z",
+      "tag_name": "v02.09.02.65",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.62/BambuStudio_ubu22-v02.09.02.62-20261124164959.AppImage",
+          "digest": "sha256:1324e55aaac9805dc0b48667e3da9f789a149dcadd04ef8cef23fe9455838fe7",
+          "name": "BambuStudio_ubu22-v02.09.02.62-20261124164959.AppImage",
+          "size": 187402744
+        },
+        {
+          "browser_download_url": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.62/BambuStudio_ubu24-v02.09.02.62-20261124164959.AppImage",
+          "digest": "sha256:01a9d25179df6495ecb3d402628232b31a10cff1f8991f052988383adf680eea",
+          "name": "BambuStudio_ubu24-v02.09.02.62-20261124164959.AppImage",
+          "size": 188738040
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/bambulab/BambuStudio/releases/tag/v02.09.02.62",
+      "name": "2.9.2 Public Release",
+      "prerelease": false,
+      "published_at": "2026-11-24T14:00:16Z",
+      "tag_name": "v02.09.02.62",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.01.70/BambuStudio_ubu22_v02.09.01.70-20261103183404.AppImage",
+          "digest": "sha256:e0dfb6dafe0181b6bf8635bbb9a7b106f02f2343f8e41949f1d156b3f36241e5",
+          "name": "BambuStudio_ubu22_v02.09.01.70-20261103183404.AppImage",
+          "size": 254482936
+        },
+        {
+          "browser_download_url": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.01.70/BambuStudio_ubu24-v02.09.01.70-20261103183404.AppImage",
+          "digest": "sha256:668dabb1be53c758189ed6bc89935285dea5e0af46216546b1bafd6882e9aff0",
+          "name": "BambuStudio_ubu24-v02.09.01.70-20261103183404.AppImage",
+          "size": 255822328
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/bambulab/BambuStudio/releases/tag/v02.09.01.70",
+      "name": "2.9.1 Public Release",
+      "prerelease": false,
+      "published_at": "2026-11-03T12:42:17Z",
+      "tag_name": "v02.09.01.70",
+      "body": null
+    }
+  ],
+  "janhq/jan": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.8/jan-cargo-vendor-v0.8.8.tar.gz",
+          "digest": "sha256:901c3d2cc078ef511639d74ae35a632dcf5ebab45f5ef7a0cc6b360e7a72849a",
+          "name": "jan-cargo-vendor-v0.8.8.tar.gz",
+          "size": 179059208
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.8/jan-yarn-cache-v0.8.8.tar.gz",
+          "digest": "sha256:35239a6c76972709e8dc3e6eecd4c038fe88d31a5d8baaf6a5fa43ba91ffee21",
+          "name": "jan-yarn-cache-v0.8.8.tar.gz",
+          "size": 198664647
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.8/Jan.app.tar.gz",
+          "digest": "sha256:ecff279b3ddb2e07376a0d674340f5ef8e6dcd81c40558e42984419902384f3d",
+          "name": "Jan.app.tar.gz",
+          "size": 118916814
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_amd64.AppImage",
+          "digest": "sha256:ef98314c0230e3066235fd195ff1ffdf652b85b264bbd9ddf337f99d077c9159",
+          "name": "Jan_0.8.8_amd64.AppImage",
+          "size": 712755704
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_amd64.deb",
+          "digest": "sha256:ed8b23d763a0fa99bc87c400ace65ebd448f1b066596cc0b8ec0d18bd8842c38",
+          "name": "Jan_0.8.8_amd64.deb",
+          "size": 1062747932
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/janhq/jan/releases/tag/v0.8.8",
+      "name": "0.8.8",
+      "prerelease": false,
+      "published_at": "2026-10-28T03:31:54Z",
+      "tag_name": "v0.8.8",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.7/jan-cargo-vendor-v0.8.7.tar.gz",
+          "digest": "sha256:2a2d3ed8444ea4c09128fa31fb54fbf0485dea2594573165fd9c84aead90ba09",
+          "name": "jan-cargo-vendor-v0.8.7.tar.gz",
+          "size": 178659361
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.7/jan-yarn-cache-v0.8.7.tar.gz",
+          "digest": "sha256:4768b5b4bc0b84452e37ca4b3a8e3508d5650edf542a8ed8557623283782124d",
+          "name": "jan-yarn-cache-v0.8.7.tar.gz",
+          "size": 198686479
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.7/Jan.app.tar.gz",
+          "digest": "sha256:1f6726a4cc8df434f1b7194ea3f7250280b7bc078b2f46b5b9928bab946362a7",
+          "name": "Jan.app.tar.gz",
+          "size": 107947136
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.7/Jan_0.8.7_amd64.AppImage",
+          "digest": "sha256:4b37501a01cd9d2e4aeaac3bb96352f6f7df29aa5666acfc326e3bf33666f61a",
+          "name": "Jan_0.8.7_amd64.AppImage",
+          "size": 699976184
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.7/Jan_0.8.7_amd64.deb",
+          "digest": "sha256:a414913bf0c3057b97cfe7a8b48674425318ff2e23a5aded5630ba2607697378",
+          "name": "Jan_0.8.7_amd64.deb",
+          "size": 1049214992
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/janhq/jan/releases/tag/v0.8.7",
+      "name": "0.8.7",
+      "prerelease": false,
+      "published_at": "2026-10-20T04:33:57Z",
+      "tag_name": "v0.8.7",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.6/jan-cargo-vendor-v0.8.6.tar.gz",
+          "digest": "sha256:a6c30b0c338505683aec4f5d27e0f4610fb2d26299cc3fd81d4f8cc26047c4dc",
+          "name": "jan-cargo-vendor-v0.8.6.tar.gz",
+          "size": 178528980
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.6/jan-yarn-cache-v0.8.6.tar.gz",
+          "digest": "sha256:4fefdecdca27d6c57cae2daba0f67d1e6c2079f3eb3949a11760a9a0453dbb79",
+          "name": "jan-yarn-cache-v0.8.6.tar.gz",
+          "size": 198690844
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.6/Jan.app.tar.gz",
+          "digest": "sha256:a32d3f7e80fe01db089779050ba53a4795b440294e4b5ade4b9b6a80d2913154",
+          "name": "Jan.app.tar.gz",
+          "size": 102859624
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.6/Jan_0.8.6_amd64.AppImage",
+          "digest": "sha256:2fe70fb088473a7bdb499e5ce071d5a573c547556914825db989ec1dd1052066",
+          "name": "Jan_0.8.6_amd64.AppImage",
+          "size": 695253496
+        },
+        {
+          "browser_download_url": "https://github.com/janhq/jan/releases/download/v0.8.6/Jan_0.8.6_amd64.deb",
+          "digest": "sha256:0065da1757c63bb8727c9c489bedeb696446f57bf0001800375a750f2dbd4c5e",
+          "name": "Jan_0.8.6_amd64.deb",
+          "size": 1044190386
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/janhq/jan/releases/tag/v0.8.6",
+      "name": "0.8.6",
+      "prerelease": false,
+      "published_at": "2026-10-09T09:03:08Z",
+      "tag_name": "v0.8.6",
+      "body": null
+    }
+  ],
+  "CherryHQ/cherry-studio": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.9/Cherry-Studio-2.2.9-linux-arm64.AppImage",
+          "digest": "sha256:ae199ae90b21eb25d4e7bab2df1fd2b154069cef787e095a2d59d5490b4becda",
+          "name": "Cherry-Studio-2.2.9-linux-arm64.AppImage",
+          "size": 354083550
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.9/Cherry-Studio-2.2.9-linux-arm64.deb",
+          "digest": "sha256:714f8e34448d417e46a88fd98dccbe5903ebf09f62b497a6e027a7e089652b82",
+          "name": "Cherry-Studio-2.2.9-linux-arm64.deb",
+          "size": 282975052
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.9/Cherry-Studio-2.2.9-linux-arm64.rpm",
+          "digest": "sha256:3af80c8e8af239e75da466b2a75cde35de368bbd44a85c1220a58f77a95782b3",
+          "name": "Cherry-Studio-2.2.9-linux-arm64.rpm",
+          "size": 240011931
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.9/Cherry-Studio-2.2.9-linux-x64.AppImage",
+          "digest": "sha256:25c5091554a3a617e69c21cdcbcb0b9157ccd7387bd51e9a2f8178575907f78c",
+          "name": "Cherry-Studio-2.2.9-linux-x64.AppImage",
+          "size": 354938207
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.9/Cherry-Studio-2.2.9-linux-x64.deb",
+          "digest": "sha256:379ef12585a36a806f7b5e628d58b79bb5c030e97abae072da265dc2b38193b5",
+          "name": "Cherry-Studio-2.2.9-linux-x64.deb",
+          "size": 293912180
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.9/Cherry-Studio-2.2.9-linux-x64.rpm",
+          "digest": "sha256:1712c429ab5586c893b48f0a82c13e3ceeb88f1eb625fc49425c55ea7a632561",
+          "name": "Cherry-Studio-2.2.9-linux-x64.rpm",
+          "size": 251358235
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.9",
+      "name": "v2.2.9",
+      "prerelease": false,
+      "published_at": "2026-12-20T03:50:04Z",
+      "tag_name": "v2.2.9",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.8/Cherry-Studio-2.2.8-linux-arm64.AppImage",
+          "digest": "sha256:df1155be6f5fe88aa4c23f6d00d1d48cd833ac0d49bfc6bbf0a9436d25faabb6",
+          "name": "Cherry-Studio-2.2.8-linux-arm64.AppImage",
+          "size": 354067220
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.8/Cherry-Studio-2.2.8-linux-arm64.deb",
+          "digest": "sha256:6db9b2875100ff0106d82e2dc202d9f4ead9e54164dff30347e1f4eee025abd6",
+          "name": "Cherry-Studio-2.2.8-linux-arm64.deb",
+          "size": 282276896
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.8/Cherry-Studio-2.2.8-linux-arm64.rpm",
+          "digest": "sha256:7e58014ca581694587a362d418389692123513ba4df8b47d663716a64d1b55ea",
+          "name": "Cherry-Studio-2.2.8-linux-arm64.rpm",
+          "size": 240023607
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.8/Cherry-Studio-2.2.8-linux-x64.AppImage",
+          "digest": "sha256:d7763a11cf545be8246c747a5990416b233bde05679002c2e308621adcd4356a",
+          "name": "Cherry-Studio-2.2.8-linux-x64.AppImage",
+          "size": 354930143
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.8/Cherry-Studio-2.2.8-linux-x64.deb",
+          "digest": "sha256:cae6b4130c134d284c22d6c3d4c4fef5fb01c3e0f1b005e92020d486750f320e",
+          "name": "Cherry-Studio-2.2.8-linux-x64.deb",
+          "size": 294334520
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.8/Cherry-Studio-2.2.8-linux-x64.rpm",
+          "digest": "sha256:f051c7d479102a954836429f614f1134d518c9509fe9be57c4ba5cda2c63d3fe",
+          "name": "Cherry-Studio-2.2.8-linux-x64.rpm",
+          "size": 251361615
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.8",
+      "name": "v2.2.8",
+      "prerelease": false,
+      "published_at": "2026-12-10T09:24:13Z",
+      "tag_name": "v2.2.8",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.7/Cherry-Studio-2.2.7-linux-arm64.AppImage",
+          "digest": "sha256:c9a9f6ee37f45765ff564933c5d317e1e4eb4e8901b5afc018e74abd051b2edf",
+          "name": "Cherry-Studio-2.2.7-linux-arm64.AppImage",
+          "size": 352791876
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.7/Cherry-Studio-2.2.7-linux-arm64.deb",
+          "digest": "sha256:fd7cdea07c55d4adb8ad85c1ddc520a45d71c875ccc684b7d49c82a0b6b48063",
+          "name": "Cherry-Studio-2.2.7-linux-arm64.deb",
+          "size": 284548376
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.7/Cherry-Studio-2.2.7-linux-arm64.rpm",
+          "digest": "sha256:af482ccad6dc088645470f45b90a70f1d10b6fa63a50dc0d1faf9e79f6a00f16",
+          "name": "Cherry-Studio-2.2.7-linux-arm64.rpm",
+          "size": 242741483
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.7/Cherry-Studio-2.2.7-linux-x64.AppImage",
+          "digest": "sha256:4e395bef361d5f3cec7dcc23dbc11927d6628070a105f9b3551a5c7d10994bc9",
+          "name": "Cherry-Studio-2.2.7-linux-x64.AppImage",
+          "size": 353223793
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.7/Cherry-Studio-2.2.7-linux-x64.deb",
+          "digest": "sha256:b09551f1f62d5a67053a99bc8dca4f2be3d9eb129d5af91a6265188b18cd532a",
+          "name": "Cherry-Studio-2.2.7-linux-x64.deb",
+          "size": 296323876
+        },
+        {
+          "browser_download_url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.7/Cherry-Studio-2.2.7-linux-x64.rpm",
+          "digest": "sha256:dd0b5af3d31bbd28249b824d6b5e0989184968436c52d0079d2758ad594dc8f1",
+          "name": "Cherry-Studio-2.2.7-linux-x64.rpm",
+          "size": 253699087
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.7",
+      "name": "v2.2.7",
+      "prerelease": false,
+      "published_at": "2026-12-08T10:30:06Z",
+      "tag_name": "v2.2.7",
+      "body": null
+    }
+  ],
+  "zen-browser/desktop": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen-aarch64.AppImage",
+          "digest": "sha256:08c5b8a2744cb11c6c3579849a2375d7f185adb7677c05c7f1b47a3513bf686e",
+          "name": "zen-aarch64.AppImage",
+          "size": 139252672
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen-aarch64.AppImage.zsync",
+          "digest": "sha256:6d8f2c9bf96a1ad73c4176e92b60f3a358bc8594a439560eae6989b06a6c18ae",
+          "name": "zen-aarch64.AppImage.zsync",
+          "size": 238198
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen-x86_64.AppImage",
+          "digest": "sha256:88fdf879f7c1e2c144a54e96bdeabd05fa1885700122bfe89abd84337fe283b9",
+          "name": "zen-x86_64.AppImage",
+          "size": 151656576
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen-x86_64.AppImage.zsync",
+          "digest": "sha256:2685df5d7ec454f359bb80de408c600a8c6b15162620e2cea44aa45306ae9abd",
+          "name": "zen-x86_64.AppImage.zsync",
+          "size": 259392
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.linux-aarch64.tar.xz",
+          "digest": "sha256:59dff27c93866288beced9a6eaa8d54acc6ec7729db13f4dfbdd1777f98686b7",
+          "name": "zen.linux-aarch64.tar.xz",
+          "size": 105170336
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.linux-x86_64.tar.xz",
+          "digest": "sha256:5191e6107b8bd476addcc1e0997a35f4eb9092a106761578c32f75b9f58a25a9",
+          "name": "zen.linux-x86_64.tar.xz",
+          "size": 116305560
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/zen-browser/desktop/releases/tag/1.27.1b",
+      "name": "Release build - 1.27.1b (2026-12-19)",
+      "prerelease": false,
+      "published_at": "2026-12-19T12:27:28Z",
+      "tag_name": "1.27.1b",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen-aarch64.AppImage",
+          "digest": "sha256:e2a7a828f0805b99a52958a53a353e4579904e7c32b1e5b86451bd9dc4264ffe",
+          "name": "zen-aarch64.AppImage",
+          "size": 139252672
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen-aarch64.AppImage.zsync",
+          "digest": "sha256:34614ff8a6ff50b6f67cf1177588ad6ca6dbad7df6910dc493a95edb7b3b5069",
+          "name": "zen-aarch64.AppImage.zsync",
+          "size": 238198
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen-x86_64.AppImage",
+          "digest": "sha256:99234426130b5330a94c38b1396a17737446ff4aeaff203230035dedbc9de1b8",
+          "name": "zen-x86_64.AppImage",
+          "size": 151648384
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen-x86_64.AppImage.zsync",
+          "digest": "sha256:879d3c01d7eaf287dacf96313feecc54ab089fa83ff0c8a5d5af86655e306104",
+          "name": "zen-x86_64.AppImage.zsync",
+          "size": 259378
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen.linux-aarch64.tar.xz",
+          "digest": "sha256:35fdcf2c84cf61c6f924b428bb8127bf0f642b5a3678e03b36b073a0e5086e91",
+          "name": "zen.linux-aarch64.tar.xz",
+          "size": 104995720
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen.linux-x86_64.tar.xz",
+          "digest": "sha256:c712dcead842fa7273be1d4d7b3e03919d9fb28235b5dda9be0dfe7955737133",
+          "name": "zen.linux-x86_64.tar.xz",
+          "size": 116055252
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/zen-browser/desktop/releases/tag/1.27b",
+      "name": "Release build - 1.27b (2026-12-17)",
+      "prerelease": false,
+      "published_at": "2026-12-18T11:35:39Z",
+      "tag_name": "1.27b",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen-aarch64.AppImage",
+          "digest": "sha256:75dd72ec638a88ee05f10cdbc8bac4653f51621be0a009e0e33d9d7180521b60",
+          "name": "zen-aarch64.AppImage",
+          "size": 139117504
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen-aarch64.AppImage.zsync",
+          "digest": "sha256:f2247a87d0d63727692cff590eaaed558beb77342b9481dbaf124be99db92957",
+          "name": "zen-aarch64.AppImage.zsync",
+          "size": 237967
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen-x86_64.AppImage",
+          "digest": "sha256:b6788211701a4d93430e0c1654ad44100258beb67136b18047c50e4a4f23ef46",
+          "name": "zen-x86_64.AppImage",
+          "size": 151701632
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen-x86_64.AppImage.zsync",
+          "digest": "sha256:fdb24670596909bbe8fca2ff6c79f95aedc7f86ae99adbe1ee9f3469f9e5488e",
+          "name": "zen-x86_64.AppImage.zsync",
+          "size": 259469
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-aarch64.tar.xz",
+          "digest": "sha256:15beb0ae577bf3d8338e89cf21c0841a233519b3ad8dd35aa399e52d11409539",
+          "name": "zen.linux-aarch64.tar.xz",
+          "size": 105122256
+        },
+        {
+          "browser_download_url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-x86_64.tar.xz",
+          "digest": "sha256:2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d",
+          "name": "zen.linux-x86_64.tar.xz",
+          "size": 116311428
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/zen-browser/desktop/releases/tag/1.26b",
+      "name": "Release build - 1.26b (2026-12-10)",
+      "prerelease": false,
+      "published_at": "2026-12-10T13:19:53Z",
+      "tag_name": "1.26b",
+      "body": null
+    }
+  ],
+  "musescore/MuseScore": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-aarch64.AppImage",
+          "digest": "sha256:384b02f16147eb1dcdf7f75fd41f6dbee8faaa1cd7aa0d2b9e396e1b6b204eba",
+          "name": "MuseScore-Studio-4.7.8.261202124-aarch64.AppImage",
+          "size": 188664328
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-aarch64.AppImage.zsync",
+          "digest": "sha256:5fbedd87dce77e5ba89c0f1b832391bd83e7e3613e19ae25b83858194de8bf79",
+          "name": "MuseScore-Studio-4.7.8.261202124-aarch64.AppImage.zsync",
+          "size": 322697
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-x86_64.AppImage",
+          "digest": "sha256:afd44bd4917225b6ec6e7030ed2e9085250ac5f33e5ff617d7f9cdab7b4d5979",
+          "name": "MuseScore-Studio-4.7.8.261202124-x86_64.AppImage",
+          "size": 192752120
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-x86_64.AppImage.zsync",
+          "digest": "sha256:620ac310eb189780a182e7c36b57f1d147488a23538658beae2618f18a1a7f0b",
+          "name": "MuseScore-Studio-4.7.8.261202124-x86_64.AppImage.zsync",
+          "size": 329681
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/musescore/MuseScore/releases/tag/v4.7.8",
+      "name": "MuseScore Studio 4.7.8 Release",
+      "prerelease": false,
+      "published_at": "2026-12-03T11:06:36Z",
+      "tag_name": "v4.7.8",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.7/MuseScore-Studio-4.7.7.261109195-aarch64.AppImage",
+          "digest": "sha256:39c62201afe179f5d6eed1cf4cc5a7e3431088792421fdf2a1eba4073ce87778",
+          "name": "MuseScore-Studio-4.7.7.261109195-aarch64.AppImage",
+          "size": 188635656
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.7/MuseScore-Studio-4.7.7.261109195-aarch64.AppImage.zsync",
+          "digest": "sha256:e1a0b7285a35859fd847e5c8021b037089dbbec8c8371fb171d282af7952065d",
+          "name": "MuseScore-Studio-4.7.7.261109195-aarch64.AppImage.zsync",
+          "size": 322648
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.7/MuseScore-Studio-4.7.7.261109195-x86_64.AppImage",
+          "digest": "sha256:8597105814359676483807ce4c4051eaf439bd723ebccaa9160632f56c05a02d",
+          "name": "MuseScore-Studio-4.7.7.261109195-x86_64.AppImage",
+          "size": 192743928
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.7/MuseScore-Studio-4.7.7.261109195-x86_64.AppImage.zsync",
+          "digest": "sha256:b16e79a510635fd5a05656cfb37433ef56f4012149b07bfa33025461072191ae",
+          "name": "MuseScore-Studio-4.7.7.261109195-x86_64.AppImage.zsync",
+          "size": 329667
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/musescore/MuseScore/releases/tag/v4.7.7",
+      "name": "MuseScore Studio 4.7.7 Release",
+      "prerelease": false,
+      "published_at": "2026-11-12T09:48:48Z",
+      "tag_name": "v4.7.7",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.6/MuseScore-Studio-4.7.6.261022093-aarch64.AppImage",
+          "digest": "sha256:e16c4e307f786ed7720d9d4d244213b6640d7e82ecbeb930959964c594f6ea04",
+          "name": "MuseScore-Studio-4.7.6.261022093-aarch64.AppImage",
+          "size": 188541448
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.6/MuseScore-Studio-4.7.6.261022093-aarch64.AppImage.zsync",
+          "digest": "sha256:77f5d4390f1115abddfc62715ef4bbfd15d6e358cb677fb7b37427a4b82b8c0f",
+          "name": "MuseScore-Studio-4.7.6.261022093-aarch64.AppImage.zsync",
+          "size": 322487
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.6/MuseScore-Studio-4.7.6.261022093-x86_64.AppImage",
+          "digest": "sha256:5fcbd1f292270eca5c3867d56b767c31a173a155216a415f5caee22553f8e7a6",
+          "name": "MuseScore-Studio-4.7.6.261022093-x86_64.AppImage",
+          "size": 192616952
+        },
+        {
+          "browser_download_url": "https://github.com/musescore/MuseScore/releases/download/v4.7.6/MuseScore-Studio-4.7.6.261022093-x86_64.AppImage.zsync",
+          "digest": "sha256:5524ab179d096ce79247c49934899ac00ffa0b8b96c49df91f5acd66262504db",
+          "name": "MuseScore-Studio-4.7.6.261022093-x86_64.AppImage.zsync",
+          "size": 329450
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/musescore/MuseScore/releases/tag/v4.7.6",
+      "name": "MuseScore Studio 4.7.6 Release",
+      "prerelease": false,
+      "published_at": "2026-10-26T14:36:54Z",
+      "tag_name": "v4.7.6",
+      "body": null
+    }
+  ],
+  "rustdesk/rustdesk": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-0.aarch64-suse.rpm",
+          "digest": "sha256:1167c6750a41c9fff1f0b7a8a353f590995e9f26e49bf686c98080c57a1903a8",
+          "name": "rustdesk-1.5.5-0.aarch64-suse.rpm",
+          "size": 34145691
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-0.aarch64.rpm",
+          "digest": "sha256:c0ff274ca64ad6d26bf07668c559271c6e2e8d0a423960885e1d45067e95da07",
+          "name": "rustdesk-1.5.5-0.aarch64.rpm",
+          "size": 34145640
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-0.x86_64-suse.rpm",
+          "digest": "sha256:0c7a642fdbabb235e92dc36314b36d7e4b69c97c39dd6bc0a082a9968d9922e8",
+          "name": "rustdesk-1.5.5-0.x86_64-suse.rpm",
+          "size": 35015223
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-0.x86_64.rpm",
+          "digest": "sha256:14c5fe002b04201e45e8dad8061f3d56341119e43dcb277d93514677a1148aca",
+          "name": "rustdesk-1.5.5-0.x86_64.rpm",
+          "size": 35015172
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-aarch64.AppImage",
+          "digest": "sha256:94136d82cf455f2f85eb1086aa620e5515dab7e73708c7986a7ae6c8dab7edee",
+          "name": "rustdesk-1.5.5-aarch64.AppImage",
+          "size": 86223368
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-aarch64.deb",
+          "digest": "sha256:a3c0b8f384d3b51e9917d7060caafc59dcb6ebc6e22814f88763f32defba6dab",
+          "name": "rustdesk-1.5.5-aarch64.deb",
+          "size": 24046940
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-aarch64.flatpak",
+          "digest": "sha256:3b03e5e9b626bb98cb60453015e7250866435e89fe2aeaa4b5f59e070c893d38",
+          "name": "rustdesk-1.5.5-aarch64.flatpak",
+          "size": 23895960
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-armv7-sciter.deb",
+          "digest": "sha256:e027b4d4e7c179e89ecfa6be707076488e9216b97d836eec44cc1a9dd9677cce",
+          "name": "rustdesk-1.5.5-armv7-sciter.deb",
+          "size": 15396008
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-riscv64.deb",
+          "digest": "sha256:773fad567b27fffaf8fbaf8180aecceab65a711d0c18f88f6f1cb42029351bc7",
+          "name": "rustdesk-1.5.5-riscv64.deb",
+          "size": 26465744
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-unsigned.tar.gz",
+          "digest": "sha256:cc11e9f67ac867e759adb4c6bc1808986bd628fd869a7693ee4bb7d814f8d622",
+          "name": "rustdesk-1.5.5-unsigned.tar.gz",
+          "size": 269860528
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-x86_64-sciter.deb",
+          "digest": "sha256:f42c7599b9b5c501d227bc3adfb79c029e04c5ab7ee80b955204f6ef94b87a44",
+          "name": "rustdesk-1.5.5-x86_64-sciter.deb",
+          "size": 18527940
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-x86_64-sciter.flatpak",
+          "digest": "sha256:19b0787a7c9bb6799ce4e97c2111fda149f45469b76d7c4c8acb7f90f5f6f118",
+          "name": "rustdesk-1.5.5-x86_64-sciter.flatpak",
+          "size": 18357400
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-x86_64.AppImage",
+          "digest": "sha256:7bccfa6c6509bed52fdfc9f2b7b53c3a627ba0f0ea76e3b6e398a7817b32be28",
+          "name": "rustdesk-1.5.5-x86_64.AppImage",
+          "size": 89143800
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-x86_64.deb",
+          "digest": "sha256:514bd249cb26c503fef25be4f56905f016942a4b66be3cd3519ced78085bd5ee",
+          "name": "rustdesk-1.5.5-x86_64.deb",
+          "size": 25821724
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/nightly/rustdesk-1.5.5-x86_64.flatpak",
+          "digest": "sha256:2e0004bdb9f4e86cacd65a96d33b5a67d6b3761eb38f2de7a8bea26792aa1de4",
+          "name": "rustdesk-1.5.5-x86_64.flatpak",
+          "size": 25545064
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/rustdesk/rustdesk/releases/tag/nightly",
+      "name": "nightly",
+      "prerelease": true,
+      "published_at": "2026-12-13T08:40:40Z",
+      "tag_name": "nightly",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-0.aarch64-suse.rpm",
+          "digest": "sha256:5b969c0ac5f5bb86e039df7a401b685a3d31a6eddfa07527b9749370ff9c1ede",
+          "name": "rustdesk-1.5.5-0.aarch64-suse.rpm",
+          "size": 34008918
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-0.aarch64.rpm",
+          "digest": "sha256:f2795deb6851b77a5df725252b938e71d3fed99d381772a8ddc0c56151acebb1",
+          "name": "rustdesk-1.5.5-0.aarch64.rpm",
+          "size": 34008852
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-0.x86_64-suse.rpm",
+          "digest": "sha256:03f6b2d30f81b32af8fa905f79f3d09551d3e93a0796ba6b93790a3034ce8c36",
+          "name": "rustdesk-1.5.5-0.x86_64-suse.rpm",
+          "size": 34877382
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-0.x86_64.rpm",
+          "digest": "sha256:0173b9749837c4a8cd6cf76de70788702d190189fbbb14b88cdcaf9ab3a5ca0e",
+          "name": "rustdesk-1.5.5-0.x86_64.rpm",
+          "size": 34877326
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.AppImage",
+          "digest": "sha256:41f31ea10069d0dc86a8bf12014d59525508ff4af98706ccf24785c37e0a6555",
+          "name": "rustdesk-1.5.5-aarch64.AppImage",
+          "size": 85940744
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.deb",
+          "digest": "sha256:3d9e5f106b7844a306f6b7041075c47510693b62b3aff3b37d69edb99e5d2520",
+          "name": "rustdesk-1.5.5-aarch64.deb",
+          "size": 23932356
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.flatpak",
+          "digest": "sha256:1719a0756a5530a2e24e46d79b1b4fa8474ab906d3464c117d4802213445cf0d",
+          "name": "rustdesk-1.5.5-aarch64.flatpak",
+          "size": 23806872
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-armv7-sciter.deb",
+          "digest": "sha256:8f82bbce15b82e7c3280a1acf076a213f33b16b52fc2c1983094ae57d16bcb80",
+          "name": "rustdesk-1.5.5-armv7-sciter.deb",
+          "size": 15306560
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-riscv64.deb",
+          "digest": "sha256:5f0ca27c99ce0832e4fa0ea1953eeadaa48a79ab92f605857244ebd352e4e1a0",
+          "name": "rustdesk-1.5.5-riscv64.deb",
+          "size": 26355964
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-unsigned.tar.gz",
+          "digest": "sha256:9787f759a9f4bff50798ff3e0da2f32cc72b9aebba1d3d67962df1c48e5c30a7",
+          "name": "rustdesk-1.5.5-unsigned.tar.gz",
+          "size": 269761247
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64-sciter.deb",
+          "digest": "sha256:8b22b1f71ef211ad67a16c261d525d32e3172bcc175633df09a85398a4c8f6bb",
+          "name": "rustdesk-1.5.5-x86_64-sciter.deb",
+          "size": 18456796
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64-sciter.flatpak",
+          "digest": "sha256:776073fd67e9d1306165b59342de68e58e13aafc22b592e04f32b34692cf89d0",
+          "name": "rustdesk-1.5.5-x86_64-sciter.flatpak",
+          "size": 18292200
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.AppImage",
+          "digest": "sha256:9ba9e4f84956ddbe72199876d2b14380eadef4c604a0e6d203367c0a91a46df3",
+          "name": "rustdesk-1.5.5-x86_64.AppImage",
+          "size": 89164280
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.deb",
+          "digest": "sha256:351ad84e10042e061170287ef5332c9fd8d2c8a41596441ea1fefbc452f4f26f",
+          "name": "rustdesk-1.5.5-x86_64.deb",
+          "size": 25697372
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.flatpak",
+          "digest": "sha256:6612654ac2c511ebb0e0893bd232ad0ab1e187a85e6c5751fd913d32c1e8a241",
+          "name": "rustdesk-1.5.5-x86_64.flatpak",
+          "size": 25522368
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/rustdesk/rustdesk/releases/tag/1.5.5",
+      "name": "1.5.5",
+      "prerelease": false,
+      "published_at": "2026-12-08T11:40:02Z",
+      "tag_name": "1.5.5",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0.aarch64-suse.rpm",
+          "digest": "sha256:325f5ca34091e7535fe5d978517b5ddaea4a739741f9c56968e364a4972ee1c8",
+          "name": "rustdesk-1.5.4-0.aarch64-suse.rpm",
+          "size": 33991069
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0.aarch64.rpm",
+          "digest": "sha256:2e41d6523d43709bc8b863fab3d8e42f125823761c2a20e5d5887bad7100f999",
+          "name": "rustdesk-1.5.4-0.aarch64.rpm",
+          "size": 33991013
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0.x86_64-suse.rpm",
+          "digest": "sha256:ab54078af0d2aedbf4f6a40ea6bc938b6c890feb8edfba2454b7b45293021d58",
+          "name": "rustdesk-1.5.4-0.x86_64-suse.rpm",
+          "size": 34859103
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0.x86_64.rpm",
+          "digest": "sha256:d7f5cd64cd41b35c2b5978aab4f732399d1279b365cec4b1d6e8bf78fff7be14",
+          "name": "rustdesk-1.5.4-0.x86_64.rpm",
+          "size": 34859047
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.AppImage",
+          "digest": "sha256:b0d3247f31367258f729702a3ab097abc09d1646fd91fb32fcef94bd4acef646",
+          "name": "rustdesk-1.5.4-aarch64.AppImage",
+          "size": 85940744
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.deb",
+          "digest": "sha256:501fe586cddfc6333c371ab16a91502f3607d11f5fe776110b82fe70b188d3ef",
+          "name": "rustdesk-1.5.4-aarch64.deb",
+          "size": 23909008
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.flatpak",
+          "digest": "sha256:ff3fb686492596977f2b1b2718364b37a5d95bcb2894e2d3daa42a5185d745f1",
+          "name": "rustdesk-1.5.4-aarch64.flatpak",
+          "size": 23832376
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-armv7-sciter.deb",
+          "digest": "sha256:90c498a839bfccfb5eb204de639498e4d760ee2ada3e6050b21e9cede95e4c72",
+          "name": "rustdesk-1.5.4-armv7-sciter.deb",
+          "size": 15309744
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-riscv64.deb",
+          "digest": "sha256:4c1f7fbcda713691813b88342a0899464132f353d840357a53821858df7519e0",
+          "name": "rustdesk-1.5.4-riscv64.deb",
+          "size": 26336312
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-unsigned.tar.gz",
+          "digest": "sha256:06c44b85b4a7ab83b60a0f91687a4fd38c969bd7e0ec469861f46a167507f325",
+          "name": "rustdesk-1.5.4-unsigned.tar.gz",
+          "size": 269636926
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64-sciter.deb",
+          "digest": "sha256:93fcdf1595d4dc1db8f67c3285f58d56b927b48267386d63bc7e5aecd0f4bd2a",
+          "name": "rustdesk-1.5.4-x86_64-sciter.deb",
+          "size": 18430328
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64-sciter.flatpak",
+          "digest": "sha256:3827a10141953a3a450853749d183f610ccb60e891b4470940a2c60c99b006c2",
+          "name": "rustdesk-1.5.4-x86_64-sciter.flatpak",
+          "size": 18270032
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.AppImage",
+          "digest": "sha256:447d3f32cd62a0af1c06cc221dea578e44475ae18915cb1a1899ea3cc956e984",
+          "name": "rustdesk-1.5.4-x86_64.AppImage",
+          "size": 83802616
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.deb",
+          "digest": "sha256:a211bbc1bc90c613fc337d3d93030f0e922a37bb6c53126f3a36a3c678f0a696",
+          "name": "rustdesk-1.5.4-x86_64.deb",
+          "size": 25693692
+        },
+        {
+          "browser_download_url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.flatpak",
+          "digest": "sha256:e05df5e18610092403bb155907c43de4a474589c33e4ee5fc3da2757925167e5",
+          "name": "rustdesk-1.5.4-x86_64.flatpak",
+          "size": 25518952
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/rustdesk/rustdesk/releases/tag/1.5.4",
+      "name": "1.5.4",
+      "prerelease": false,
+      "published_at": "2026-12-05T04:25:33Z",
+      "tag_name": "1.5.4",
+      "body": null
+    }
+  ],
+  "audacity/audacity": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.1.0-beta-1/audacity-linux-4.1.0-beta.1-aarch64.AppImage",
+          "digest": "sha256:a44109f0e20ff3921960132320fee5a27c4d7b541a1a8c865607667ddcf9f641",
+          "name": "audacity-linux-4.1.0-beta.1-aarch64.AppImage",
+          "size": 97581576
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.1.0-beta-1/audacity-linux-4.1.0-beta.1-aarch64.AppImage.zsync",
+          "digest": "sha256:d3c62f4824a6056d9e52375310dbfec7dbc363aa5ed6f780d9331a3bcd7b29cf",
+          "name": "audacity-linux-4.1.0-beta.1-aarch64.AppImage.zsync",
+          "size": 333795
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.1.0-beta-1/audacity-linux-4.1.0-beta.1-x86_64.AppImage",
+          "digest": "sha256:6d50182d324434d63f7d59b0724890346ecb9daad766dbe768510def40ceae40",
+          "name": "audacity-linux-4.1.0-beta.1-x86_64.AppImage",
+          "size": 100833784
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.1.0-beta-1/audacity-linux-4.1.0-beta.1-x86_64.AppImage.zsync",
+          "digest": "sha256:53f39a39d8ecdc46de0590eec427064cfe0cafd267bd92e9507f3a582850cb08",
+          "name": "audacity-linux-4.1.0-beta.1-x86_64.AppImage.zsync",
+          "size": 172584
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.1.0-beta-1/audacity-sources-4.1.0-beta.1.tar.xz",
+          "digest": "sha256:f6e955f912491243fed438b984b7c98c908c97ea0657ecc73d867a4115c78e1e",
+          "name": "audacity-sources-4.1.0-beta.1.tar.xz",
+          "size": 262680748
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/audacity/audacity/releases/tag/Audacity-4.1.0-beta-1",
+      "name": "Audacity 4.1.0 Beta 1",
+      "prerelease": true,
+      "published_at": "2026-12-18T09:24:49Z",
+      "tag_name": "Audacity-4.1.0-beta-1",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage",
+          "digest": "sha256:88b1e16dd40a5b7d36bec5789b03f66bda34a7b964e19f338951bf6034d9db9c",
+          "name": "audacity-linux-4.0.2-aarch64.AppImage",
+          "size": 70670856
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage",
+          "digest": "sha256:a5f8787aa13cdb500a60fc013403b986776876b960cca962bc6e7fff066172f3",
+          "name": "audacity-linux-4.0.2-x86_64.AppImage",
+          "size": 73726456
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-sources-4.0.2.tar.xz",
+          "digest": "sha256:4799c2ce2deabacf2be8d6d6b3c5a5621bcd3aacf7c1c38bd0a3f2598f1034c0",
+          "name": "audacity-sources-4.0.2.tar.xz",
+          "size": 190743760
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/audacity/audacity/releases/tag/Audacity-4.0.2",
+      "name": "Audacity 4.0.2",
+      "prerelease": false,
+      "published_at": "2026-11-02T10:01:34Z",
+      "tag_name": "Audacity-4.0.2",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.1/audacity-linux-4.0.1-aarch64.AppImage",
+          "digest": "sha256:3abc517f26f00197eaac9c4e56b35dc53d8e933764b41077950e8526cd4aa075",
+          "name": "audacity-linux-4.0.1-aarch64.AppImage",
+          "size": 70666760
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.1/audacity-linux-4.0.1-x86_64.AppImage",
+          "digest": "sha256:ca2f04f172124d1f18ac608749854c5d31f04ab266a758c348190c05d9b2087c",
+          "name": "audacity-linux-4.0.1-x86_64.AppImage",
+          "size": 73755128
+        },
+        {
+          "browser_download_url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.1/audacity-sources-4.0.1.tar.xz",
+          "digest": "sha256:6cf1230a1aa940a9188476737d342100c5de6480a476f253fc844bd031d7e6f4",
+          "name": "audacity-sources-4.0.1.tar.xz",
+          "size": 190348052
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/audacity/audacity/releases/tag/Audacity-4.0.1",
+      "name": "Audacity-4.0.1",
+      "prerelease": false,
+      "published_at": "2026-09-30T11:59:48Z",
+      "tag_name": "Audacity-4.0.1",
+      "body": null
+    }
+  ],
+  "mountain-loop/yaak": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak-2026.10.0-beta.4-1.aarch64.rpm",
+          "digest": "sha256:36b6e737c864622ad4c50b1de269356715b1de09e3a701207c0fa95a1ba5bf42",
+          "name": "yaak-2026.10.0-beta.4-1.aarch64.rpm",
+          "size": 87198180
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak-2026.10.0-beta.4-1.x86_64.rpm",
+          "digest": "sha256:008a7459d59d21006f6ec3d459e22acfb43beeeff24d26d7bd5960e5e5ad6775",
+          "name": "yaak-2026.10.0-beta.4-1.x86_64.rpm",
+          "size": 86369572
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak_2026.10.0-beta.4_aarch64.AppImage",
+          "digest": "sha256:18c2f8b4c64097fb655dcace52e142509d238a3599919af24b55fea4ae2558d1",
+          "name": "yaak_2026.10.0-beta.4_aarch64.AppImage",
+          "size": 154409480
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak_2026.10.0-beta.4_aarch64.AppImage.sig",
+          "digest": "sha256:1f429ae3b427358b37a8e179fedd3d7f485b35627a9383c582ecae8c31d05187",
+          "name": "yaak_2026.10.0-beta.4_aarch64.AppImage.sig",
+          "size": 464
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak_2026.10.0-beta.4_amd64.AppImage",
+          "digest": "sha256:5cf59e728fab4ee07de947bf8671bd45ccba5e49cd26603fcb720db9aa07ac42",
+          "name": "yaak_2026.10.0-beta.4_amd64.AppImage",
+          "size": 156064248
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak_2026.10.0-beta.4_amd64.AppImage.sig",
+          "digest": "sha256:d677c8c41eb5ef318fe1124b6fde3f13d34c52633aa489179a067eef65bf3574",
+          "name": "yaak_2026.10.0-beta.4_amd64.AppImage.sig",
+          "size": 464
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak_2026.10.0-beta.4_amd64.deb",
+          "digest": "sha256:5153e2e38113170799c9320037f539286eee5d151b39113f72333c851aae05e9",
+          "name": "yaak_2026.10.0-beta.4_amd64.deb",
+          "size": 86358186
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/yaak_2026.10.0-beta.4_arm64.deb",
+          "digest": "sha256:c5c3df2ef07f28a44b666e6b27090d9fcff3071c8b81107f0af3348fb517af62",
+          "name": "yaak_2026.10.0-beta.4_arm64.deb",
+          "size": 87195784
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/Yaak_aarch64.app.tar.gz",
+          "digest": "sha256:ac44080ce2ee3b2402ec55eba39f50ffb223c5a2a1dffd9208ae92d0cd3c29a1",
+          "name": "Yaak_aarch64.app.tar.gz",
+          "size": 72029075
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.4/Yaak_x64.app.tar.gz",
+          "digest": "sha256:71be73e0248e5dd77f1bfc600f465bb737068eda43d891ed0712df9793e8c057",
+          "name": "Yaak_x64.app.tar.gz",
+          "size": 75313371
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/mountain-loop/yaak/releases/tag/v2026.10.0-beta.4",
+      "name": "Release 2026.10.0-beta.4",
+      "prerelease": true,
+      "published_at": "2026-12-15T15:50:25Z",
+      "tag_name": "v2026.10.0-beta.4",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak-2026.10.0-beta.2-1.aarch64.rpm",
+          "digest": "sha256:1abf5b59eb40414a6817ca6c28439ef5fa45f329350476b35cd9d3ac61a57d2a",
+          "name": "yaak-2026.10.0-beta.2-1.aarch64.rpm",
+          "size": 62933251
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak-2026.10.0-beta.2-1.x86_64.rpm",
+          "digest": "sha256:6641685bd513747f16e92647477fcf6c9ac494906e3b3b196c313094bdd2d8c7",
+          "name": "yaak-2026.10.0-beta.2-1.x86_64.rpm",
+          "size": 62663500
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak-cef_2026.10.0-beta.2_amd64.deb",
+          "digest": "sha256:5ea13284a35a1b1e7c2330f7842866717ad88384eec3b07afc5dc07dce297174",
+          "name": "yaak-cef_2026.10.0-beta.2_amd64.deb",
+          "size": 214889164
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak-cef_2026.10.0-beta.2_arm64.deb",
+          "digest": "sha256:233b923cee21778ea1dabae6bbb2c4fecd1ecde36f4986a03ca9bdb7e72c90e4",
+          "name": "yaak-cef_2026.10.0-beta.2_arm64.deb",
+          "size": 218989156
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak-cef_2026.10.0-beta.2_linux_arm64.tar.gz",
+          "digest": "sha256:4ded1d7f8ab687cfd5aadc3334bf715efd7538f64690914f50e7d0f63854753e",
+          "name": "yaak-cef_2026.10.0-beta.2_linux_arm64.tar.gz",
+          "size": 212933853
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak-cef_2026.10.0-beta.2_linux_x64.tar.gz",
+          "digest": "sha256:a608791d159d725ffcb973b7499b38d233630d315039f2ecae1fc9facf75731c",
+          "name": "yaak-cef_2026.10.0-beta.2_linux_x64.tar.gz",
+          "size": 210808769
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak_2026.10.0-beta.2_aarch64.AppImage",
+          "digest": "sha256:a31ae14ff763b94a927ba0fd38df8b6d81cd22b3ab5eaed621c579d3e2e20222",
+          "name": "yaak_2026.10.0-beta.2_aarch64.AppImage",
+          "size": 153328136
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak_2026.10.0-beta.2_aarch64.AppImage.sig",
+          "digest": "sha256:fd080bf006d997e59d571bf488453b15b5d70a9f2e952ba312563d93533a2f93",
+          "name": "yaak_2026.10.0-beta.2_aarch64.AppImage.sig",
+          "size": 432
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak_2026.10.0-beta.2_amd64.AppImage",
+          "digest": "sha256:7aa1b84ab39b52b6aadc52dedb25ff3abbaa26b4c4eab40136ba57069e6e6f38",
+          "name": "yaak_2026.10.0-beta.2_amd64.AppImage",
+          "size": 154921464
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak_2026.10.0-beta.2_amd64.AppImage.sig",
+          "digest": "sha256:8e05dd258a8142bc48fed3d7ed4ab9d6d3921c761e609b01daa9822afad62a6d",
+          "name": "yaak_2026.10.0-beta.2_amd64.AppImage.sig",
+          "size": 428
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak_2026.10.0-beta.2_amd64.deb",
+          "digest": "sha256:730096885b9d0d12835743723207ca83bbb727c5d4216a96a2f8ebf7d5c73442",
+          "name": "yaak_2026.10.0-beta.2_amd64.deb",
+          "size": 85378134
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/yaak_2026.10.0-beta.2_arm64.deb",
+          "digest": "sha256:72b909b4d38b38fbe818707893d8e5b5e1b63477db17735090fcfe0b54325646",
+          "name": "yaak_2026.10.0-beta.2_arm64.deb",
+          "size": 86142338
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/Yaak_aarch64.app.tar.gz",
+          "digest": "sha256:09245d7add09befec8dcd447a678acba3cf9525931e9a666f14009489ab5af3c",
+          "name": "Yaak_aarch64.app.tar.gz",
+          "size": 71100852
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.10.0-beta.2/Yaak_x64.app.tar.gz",
+          "digest": "sha256:57918fdac6f22f14a353804387cda80cdb906d4f818cb9ccd4cfdc2ce38e33d7",
+          "name": "Yaak_x64.app.tar.gz",
+          "size": 74280407
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/mountain-loop/yaak/releases/tag/v2026.10.0-beta.2",
+      "name": "Release 2026.10.0-beta.2",
+      "prerelease": true,
+      "published_at": "2026-11-01T17:11:53Z",
+      "tag_name": "v2026.10.0-beta.2",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak-2026.9.1-1.aarch64.rpm",
+          "digest": "sha256:d3c356ffeeda85bb6271051dc6e73f960f4ccbe9d459ff2f135b65d25d3a7aae",
+          "name": "yaak-2026.9.1-1.aarch64.rpm",
+          "size": 62536754
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak-2026.9.1-1.x86_64.rpm",
+          "digest": "sha256:82cfa30203a6b2be59cde1438ef0e732698e4cfb0dd22dbfed8163ed008de5fe",
+          "name": "yaak-2026.9.1-1.x86_64.rpm",
+          "size": 62315611
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak-cef_2026.9.1_amd64.deb",
+          "digest": "sha256:93062f130f644f2ecb6fc3f6ffe87b783ba6c84d313aa716f127967635633da0",
+          "name": "yaak-cef_2026.9.1_amd64.deb",
+          "size": 214054992
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak-cef_2026.9.1_arm64.deb",
+          "digest": "sha256:8f9779675853e95721da3e6b9192f1969d57015ad07f61f815b29ca27604bcb0",
+          "name": "yaak-cef_2026.9.1_arm64.deb",
+          "size": 218211040
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak-cef_2026.9.1_linux_arm64.tar.gz",
+          "digest": "sha256:3887e90d0f898295af2a91a165a4dc848e6089531975a27793defaf557e78f2c",
+          "name": "yaak-cef_2026.9.1_linux_arm64.tar.gz",
+          "size": 212191926
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak-cef_2026.9.1_linux_x64.tar.gz",
+          "digest": "sha256:ec39cc8f9fd678a7e25539d40ed47f35be830fd8c832c250583171c1878b5519",
+          "name": "yaak-cef_2026.9.1_linux_x64.tar.gz",
+          "size": 209988288
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak_2026.9.1_aarch64.AppImage",
+          "digest": "sha256:4db473d1750163b0d7648c5698edd4b04deb43fc847a9e9b4112dc06880edb36",
+          "name": "yaak_2026.9.1_aarch64.AppImage",
+          "size": 152848904
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak_2026.9.1_aarch64.AppImage.sig",
+          "digest": "sha256:91347f25c52d4b561885b799dc3684465403278397485fd19d928f43478d56b4",
+          "name": "yaak_2026.9.1_aarch64.AppImage.sig",
+          "size": 420
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak_2026.9.1_amd64.AppImage",
+          "digest": "sha256:e9d0eb791a34c8d1278b359e732bbdc1626ff26a2c1766672b248f41f544d59b",
+          "name": "yaak_2026.9.1_amd64.AppImage",
+          "size": 154397176
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak_2026.9.1_amd64.AppImage.sig",
+          "digest": "sha256:a3ed24958611500d87dbb02aa228698eeff1914acab6f30af6dc694388e0e8e9",
+          "name": "yaak_2026.9.1_amd64.AppImage.sig",
+          "size": 420
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak_2026.9.1_amd64.deb",
+          "digest": "sha256:d67d029ef4f5bd0a48d9ddb35c52c7810a7524e49a5aa3d7a04026a0df5cd15e",
+          "name": "yaak_2026.9.1_amd64.deb",
+          "size": 84802166
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/yaak_2026.9.1_arm64.deb",
+          "digest": "sha256:131a82e19d614dd89021b1dfda59dec70c2070c26417267dd14fcfdf466b5827",
+          "name": "yaak_2026.9.1_arm64.deb",
+          "size": 85598644
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/Yaak_aarch64.app.tar.gz",
+          "digest": "sha256:b13d02f798ad5d774caf76eaac2756967a9d7427646343fc07a4ddef27a5d4c0",
+          "name": "Yaak_aarch64.app.tar.gz",
+          "size": 70427153
+        },
+        {
+          "browser_download_url": "https://github.com/mountain-loop/yaak/releases/download/v2026.9.1/Yaak_x64.app.tar.gz",
+          "digest": "sha256:b7a919acea864d11629af623404903918b9a8de397757acc78807d60151b4121",
+          "name": "Yaak_x64.app.tar.gz",
+          "size": 73577737
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/mountain-loop/yaak/releases/tag/v2026.9.1",
+      "name": "Release 2026.9.1",
+      "prerelease": false,
+      "published_at": "2026-11-01T17:03:45Z",
+      "tag_name": "v2026.9.1",
+      "body": null
+    }
+  ],
+  "Kong/insomnia": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.6.0-beta.0/inso-linux-x64-13.6.0-beta.0.tar.xz",
+          "digest": "sha256:f71e32a5dea28c7d2e8029adc4e4554f8a0e2f8d7f4c6e7728f1d8a5a8f9f2d9",
+          "name": "inso-linux-x64-13.6.0-beta.0.tar.xz",
+          "size": 57011716
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.6.0-beta.0/Insomnia.Core-13.6.0-beta.0.AppImage",
+          "digest": "sha256:ab8912d133cf1512b50c40214148b910e98d8ddde2d23d647c4e249fabf5448d",
+          "name": "Insomnia.Core-13.6.0-beta.0.AppImage",
+          "size": 673178754
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.6.0-beta.0/Insomnia.Core-13.6.0-beta.0.deb",
+          "digest": "sha256:a6e72194d35bf7ca1caab0a56da62ec95322d72a754eeedca8d6b6044652367b",
+          "name": "Insomnia.Core-13.6.0-beta.0.deb",
+          "size": 482278692
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.6.0-beta.0/Insomnia.Core-13.6.0-beta.0.rpm",
+          "digest": "sha256:279ae7e206c3e68734ebcc5ad1a3c4cc91b6b014b001956d75842704061a796c",
+          "name": "Insomnia.Core-13.6.0-beta.0.rpm",
+          "size": 416574873
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.6.0-beta.0/Insomnia.Core-13.6.0-beta.0.snap",
+          "digest": "sha256:cbe275c12dcaaf63411a5325ecc48c0bf18befe19230d1b2cda55f6f3de95703",
+          "name": "Insomnia.Core-13.6.0-beta.0.snap",
+          "size": 584835072
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.6.0-beta.0/Insomnia.Core-13.6.0-beta.0.tar.gz",
+          "digest": "sha256:72529a5bf456de999be055a9b10f458483d37f4de06cf3707a0dc7d41576e8da",
+          "name": "Insomnia.Core-13.6.0-beta.0.tar.gz",
+          "size": 662674775
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Kong/insomnia/releases/tag/core%4013.6.0-beta.0",
+      "name": "13.6.0-beta.0 📦",
+      "prerelease": true,
+      "published_at": "2026-12-18T09:53:21Z",
+      "tag_name": "core@13.6.0-beta.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/inso-linux-x64-13.5.0.tar.xz",
+          "digest": "sha256:08d58d30b7fe046ff6a41f60bace308df71a2532e193c5a165dc4557fca5d5e2",
+          "name": "inso-linux-x64-13.5.0.tar.xz",
+          "size": 57038908
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.AppImage",
+          "digest": "sha256:c9360782ffdd0a9129ab67a1636189db5d21409c7dcc2410ec33fc9d866137c5",
+          "name": "Insomnia.Core-13.5.0.AppImage",
+          "size": 677456481
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.deb",
+          "digest": "sha256:943c77075cd43635468938769718af1ca39595755f5de004d7035542234ce452",
+          "name": "Insomnia.Core-13.5.0.deb",
+          "size": 486158652
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.rpm",
+          "digest": "sha256:accebe2cddebe927b725837437b6dac779440894bbc4828c2f29a99d93625c2f",
+          "name": "Insomnia.Core-13.5.0.rpm",
+          "size": 416889349
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.snap",
+          "digest": "sha256:72118de8df046cb57278c402361f86ff945d96b9a1073efa82d6307816b7b78f",
+          "name": "Insomnia.Core-13.5.0.snap",
+          "size": 588259328
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.tar.gz",
+          "digest": "sha256:c6817a17873673dc089d4489b61dde302c5ce660b9c8685826aa213545ca6395",
+          "name": "Insomnia.Core-13.5.0.tar.gz",
+          "size": 666759470
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Kong/insomnia/releases/tag/core%4013.5.0",
+      "name": "13.5.0 📦",
+      "prerelease": false,
+      "published_at": "2026-11-25T08:35:45Z",
+      "tag_name": "core@13.5.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0-beta.0/inso-linux-x64-13.5.0-beta.0.tar.xz",
+          "digest": "sha256:e55f434b2546ea149b3fb0d5e4612678cd19f1456b800a272db360b1479cfe05",
+          "name": "inso-linux-x64-13.5.0-beta.0.tar.xz",
+          "size": 56972956
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0-beta.0/Insomnia.Core-13.5.0-beta.0.AppImage",
+          "digest": "sha256:135cec54775c99b6bdabb2d331d45234b975abcb55d206a962313e75315eb119",
+          "name": "Insomnia.Core-13.5.0-beta.0.AppImage",
+          "size": 677456360
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0-beta.0/Insomnia.Core-13.5.0-beta.0.deb",
+          "digest": "sha256:e85ad52bfb5718139c3655470530c165e8dc5b38436f7e3c81b39a2b6443b1b4",
+          "name": "Insomnia.Core-13.5.0-beta.0.deb",
+          "size": 486158048
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0-beta.0/Insomnia.Core-13.5.0-beta.0.rpm",
+          "digest": "sha256:aeca4e3a52bd404293e153d233c6ed6978ce8cf0bf734e41381d2da31de64e36",
+          "name": "Insomnia.Core-13.5.0-beta.0.rpm",
+          "size": 416923013
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0-beta.0/Insomnia.Core-13.5.0-beta.0.snap",
+          "digest": "sha256:1cc7209f5711c340ea82ecbd54f415e097e3f6e6733e65c9d9776f4c63863443",
+          "name": "Insomnia.Core-13.5.0-beta.0.snap",
+          "size": 588259328
+        },
+        {
+          "browser_download_url": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0-beta.0/Insomnia.Core-13.5.0-beta.0.tar.gz",
+          "digest": "sha256:06379a6f9a46b787a784e3fa8840bc6ba947174e2465b08e42d690e4556e4670",
+          "name": "Insomnia.Core-13.5.0-beta.0.tar.gz",
+          "size": 666756694
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/Kong/insomnia/releases/tag/core%4013.5.0-beta.0",
+      "name": "13.5.0-beta.0 📦",
+      "prerelease": true,
+      "published_at": "2026-11-18T11:44:17Z",
+      "tag_name": "core@13.5.0-beta.0",
+      "body": null
+    }
+  ],
+  "mockoon/mockoon": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.11.0/mockoon-9.11.0.amd64.deb",
+          "digest": "sha256:4605e32615d090346dc8256d86d9a560947d2429a68a6e26be1f249da5948f27",
+          "name": "mockoon-9.11.0.amd64.deb",
+          "size": 107500188
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.11.0/mockoon-9.11.0.amd64.snap",
+          "digest": "sha256:47507a5f271a2f1948b0f40d050fab6a958b572cf3feb4cf527702a528d05ff7",
+          "name": "mockoon-9.11.0.amd64.snap",
+          "size": 117379072
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.11.0/mockoon-9.11.0.arm64.AppImage",
+          "digest": "sha256:c2e561ebb25fed943e053dd3eadfd6f616fdf21f2c6fab26df3eab4a569caf35",
+          "name": "mockoon-9.11.0.arm64.AppImage",
+          "size": 138080036
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.11.0/mockoon-9.11.0.arm64.deb",
+          "digest": "sha256:3daa50fdc806ff5b20a01b74ee4a86ab604351b7e4bd1d188ad3c5ca1463db14",
+          "name": "mockoon-9.11.0.arm64.deb",
+          "size": 102391788
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.11.0/mockoon-9.11.0.x86_64.AppImage",
+          "digest": "sha256:aca589c1661d9e7aaee0aa16a2a1588ecbe135a07dd9418cb2334119e69aae5b",
+          "name": "mockoon-9.11.0.x86_64.AppImage",
+          "size": 136836379
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.11.0/mockoon-9.11.0.x86_64.rpm",
+          "digest": "sha256:25a2480a8540aa232ab7ad3781d4b465fcdefe6a130af39918cb5d985f2b05ef",
+          "name": "mockoon-9.11.0.x86_64.rpm",
+          "size": 95375313
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/mockoon/mockoon/releases/tag/v9.11.0",
+      "name": "v9.11.0",
+      "prerelease": false,
+      "published_at": "2026-12-03T09:41:37Z",
+      "tag_name": "v9.11.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.10.0/mockoon-9.10.0.amd64.deb",
+          "digest": "sha256:a7ab76e0f26672ffc891c332594337ef35bf1275123e4c49570413061325ddf4",
+          "name": "mockoon-9.10.0.amd64.deb",
+          "size": 107132820
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.10.0/mockoon-9.10.0.amd64.snap",
+          "digest": "sha256:a077076327c94a44cd2f3f7dc5a7ce523df3d9efde8a054eb6c2882c250ee014",
+          "name": "mockoon-9.10.0.amd64.snap",
+          "size": 117219328
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.10.0/mockoon-9.10.0.arm64.AppImage",
+          "digest": "sha256:8391800bfa145e69fcaad76f9ef19d26fa5be9ea94ffcc4e1a23a79aa1564c93",
+          "name": "mockoon-9.10.0.arm64.AppImage",
+          "size": 137848949
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.10.0/mockoon-9.10.0.arm64.deb",
+          "digest": "sha256:e3203fd1fb55c49c9d92d47e802a79c0cb2f9dc810b3f75477845e99f396ca0d",
+          "name": "mockoon-9.10.0.arm64.deb",
+          "size": 102020056
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.10.0/mockoon-9.10.0.x86_64.AppImage",
+          "digest": "sha256:596c03a7c9aa8a4649d9aad7267cd566a4164f795863fb82024cc968520ea412",
+          "name": "mockoon-9.10.0.x86_64.AppImage",
+          "size": 136637458
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.10.0/mockoon-9.10.0.x86_64.rpm",
+          "digest": "sha256:720953c1d888bc59d2b90108a1ea505162ac6ee87eda281f2656ca5da454cafb",
+          "name": "mockoon-9.10.0.x86_64.rpm",
+          "size": 95276877
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/mockoon/mockoon/releases/tag/v9.10.0",
+      "name": "v9.10.0",
+      "prerelease": false,
+      "published_at": "2026-10-29T10:44:08Z",
+      "tag_name": "v9.10.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.9.0/mockoon-9.9.0.amd64.deb",
+          "digest": "sha256:5ad57a6a3900e4857810802a8d0c49869f2c72defa01d360a99559728c605eb5",
+          "name": "mockoon-9.9.0.amd64.deb",
+          "size": 105238912
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.9.0/mockoon-9.9.0.amd64.snap",
+          "digest": "sha256:6ea8ff0e72cb3d5fbe8bfeca7344115374458861ba071aa904bbb4b1dcda901f",
+          "name": "mockoon-9.9.0.amd64.snap",
+          "size": 116338688
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.9.0/mockoon-9.9.0.arm64.AppImage",
+          "digest": "sha256:2bee33c2ad34c3a80bb1d7789b3860cca004c504324b9b15095a59e4acc5bcd5",
+          "name": "mockoon-9.9.0.arm64.AppImage",
+          "size": 137034444
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.9.0/mockoon-9.9.0.arm64.deb",
+          "digest": "sha256:ef6b149b6819673a485da916e26063972d069371069e3acdca6d6850ef62ff15",
+          "name": "mockoon-9.9.0.arm64.deb",
+          "size": 100447368
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.9.0/mockoon-9.9.0.x86_64.AppImage",
+          "digest": "sha256:e2e7b7aadd5c30b0dafcbcc8011bd0efe19c51dd8a59d45a97e37ece8ecf8eb5",
+          "name": "mockoon-9.9.0.x86_64.AppImage",
+          "size": 135757290
+        },
+        {
+          "browser_download_url": "https://github.com/mockoon/mockoon/releases/download/v9.9.0/mockoon-9.9.0.x86_64.rpm",
+          "digest": "sha256:a4d125b8b45e475a6187b840f9068a54adca56f7f46ef110e87c4a32e309edc9",
+          "name": "mockoon-9.9.0.x86_64.rpm",
+          "size": 93584809
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/mockoon/mockoon/releases/tag/v9.9.0",
+      "name": "v9.9.0",
+      "prerelease": false,
+      "published_at": "2026-09-16T08:00:31Z",
+      "tag_name": "v9.9.0",
+      "body": null
+    }
+  ],
+  "localsend/localsend": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-arm-64.deb",
+          "digest": "sha256:de0d03fa5d00d2769009cb9f5457e25bb5268b4ba721cb55327ba965184d6095",
+          "name": "LocalSend-1.19.1-linux-arm-64.deb",
+          "size": 24645086
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-arm-64.tar.gz",
+          "digest": "sha256:1a264c9a762c039803fbf422f57a93448cc4ebf0a58a69dda87e652de6bf34d0",
+          "name": "LocalSend-1.19.1-linux-arm-64.tar.gz",
+          "size": 32320770
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-x86-64.AppImage",
+          "digest": "sha256:4759ffbe0e6bfe126ff27025b151a803333ed05afe97a9407b5457812a6800ff",
+          "name": "LocalSend-1.19.1-linux-x86-64.AppImage",
+          "size": 61809856
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-x86-64.AppImage.zsync",
+          "digest": "sha256:bdaf006da1dc06b8aa645997fea22848eee08e4a8b6bcfcc4356e379df894983",
+          "name": "LocalSend-1.19.1-linux-x86-64.AppImage.zsync",
+          "size": 211514
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-x86-64.deb",
+          "digest": "sha256:18b5973b332144b75470f1a28d51321da33ba698e286211226fe5278a0181ef8",
+          "name": "LocalSend-1.19.1-linux-x86-64.deb",
+          "size": 24667436
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-x86-64.rpm",
+          "digest": "sha256:ce972dd8044437a3f88f3832babdf8a30eac219ee6d7aebd7fcb27a2be8ba606",
+          "name": "LocalSend-1.19.1-linux-x86-64.rpm",
+          "size": 18208976
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-linux-x86-64.tar.gz",
+          "digest": "sha256:da61fe11af4ce680082206cd8b59dcad214a960dd2336956fea04a7145b8a28e",
+          "name": "LocalSend-1.19.1-linux-x86-64.tar.gz",
+          "size": 31997726
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-CLI-1.19.1-linux-arm-64-musl.tar.gz",
+          "digest": "sha256:5f491756789930a2609ee57001dfc71947af565d8afdbb5582c05e62049257fb",
+          "name": "LocalSend-CLI-1.19.1-linux-arm-64-musl.tar.gz",
+          "size": 4732513
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-CLI-1.19.1-linux-arm-64.tar.gz",
+          "digest": "sha256:2f472d5da0fe2cf941503506e687d5e6dcd02bd315265506e925ac5a86a2ba65",
+          "name": "LocalSend-CLI-1.19.1-linux-arm-64.tar.gz",
+          "size": 4671158
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-CLI-1.19.1-linux-x86-64-musl.tar.gz",
+          "digest": "sha256:62a1d957737e3fbaad5dfdff9d8c527f09e05c1164a185cdaa61b8c2602ededa",
+          "name": "LocalSend-CLI-1.19.1-linux-x86-64-musl.tar.gz",
+          "size": 4830239
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-CLI-1.19.1-linux-x86-64.tar.gz",
+          "digest": "sha256:25c1c91cfb2f13cbe316441f087887174dad9891975d4005306af12461d590b2",
+          "name": "LocalSend-CLI-1.19.1-linux-x86-64.tar.gz",
+          "size": 4790362
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-CLI-1.19.1-macos-arm-64.tar.gz",
+          "digest": "sha256:d8f7c6d2c37d0be31b62778f134b90a79ce7390d58c773f44ba0e87dc9295178",
+          "name": "LocalSend-CLI-1.19.1-macos-arm-64.tar.gz",
+          "size": 4149129
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-CLI-1.19.1-macos-x86-64.tar.gz",
+          "digest": "sha256:94cead8385fc5c9a059e738ce79929ecf304378b42d8eab7ebb3b90082f43acf",
+          "name": "LocalSend-CLI-1.19.1-macos-x86-64.tar.gz",
+          "size": 4436217
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/localsend/localsend/releases/tag/v1.19.1",
+      "name": "v1.19.1",
+      "prerelease": false,
+      "published_at": "2026-12-12T13:22:09Z",
+      "tag_name": "v1.19.1",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-arm-64.deb",
+          "digest": "sha256:8a54f1dc0f70ef4d9fa3037a29e8713d5580c461675fae9a5ba59b39010513c3",
+          "name": "LocalSend-1.19.0-linux-arm-64.deb",
+          "size": 24608686
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-arm-64.tar.gz",
+          "digest": "sha256:33100c9633200ee4619d3846db75ce1a1a161cc97395a54416bc17625449a534",
+          "name": "LocalSend-1.19.0-linux-arm-64.tar.gz",
+          "size": 32289155
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-x86-64.AppImage",
+          "digest": "sha256:e72ce88383a32beec9701583c22e298037f7683f9590cea7b3a281f58c2ec2b3",
+          "name": "LocalSend-1.19.0-linux-x86-64.AppImage",
+          "size": 61752512
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-x86-64.AppImage.zsync",
+          "digest": "sha256:18a5864f8c0eb8ff15e09aa3fa28a6e7a41368ee82537afe6a3378c76ceb4498",
+          "name": "LocalSend-1.19.0-linux-x86-64.AppImage.zsync",
+          "size": 211318
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-x86-64.deb",
+          "digest": "sha256:f2cc2d1f8a2542799576e4c1cc61ed1f35c6a7dba2f375870e8500eab6fbfe66",
+          "name": "LocalSend-1.19.0-linux-x86-64.deb",
+          "size": 24632546
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-x86-64.rpm",
+          "digest": "sha256:06ff8b12d6edb8a361151d46c652bd465e6df88ee20aec25ec78e913eee1b135",
+          "name": "LocalSend-1.19.0-linux-x86-64.rpm",
+          "size": 18170328
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-x86-64.tar.gz",
+          "digest": "sha256:b62c6a53d3b4a5e3b02b426040af806f9ff7bd8bf971c4ea1cc157c383233ea3",
+          "name": "LocalSend-1.19.0-linux-x86-64.tar.gz",
+          "size": 31942900
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-linux-arm-64-musl.tar.gz",
+          "digest": "sha256:8e9223d2e84713bc60917a8459f1157ac48ee3dd3924ebed86e3dc71b0472957",
+          "name": "LocalSend-CLI-1.19.0-linux-arm-64-musl.tar.gz",
+          "size": 4724167
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-linux-arm-64.tar.gz",
+          "digest": "sha256:e92f955a17c5c5233c9bbeb8701c50da4033c8f239ee3c3e77fe74d7d33265b0",
+          "name": "LocalSend-CLI-1.19.0-linux-arm-64.tar.gz",
+          "size": 4662977
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-linux-x86-64-musl.tar.gz",
+          "digest": "sha256:34eb91b63cadc494619081827d005a6048401945a0fa541846bea128192ff5bc",
+          "name": "LocalSend-CLI-1.19.0-linux-x86-64-musl.tar.gz",
+          "size": 4813234
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-linux-x86-64.tar.gz",
+          "digest": "sha256:9076909a259288ae6458a04a4e032f4b6b0c9073cb446a106448aa393fe5f5a2",
+          "name": "LocalSend-CLI-1.19.0-linux-x86-64.tar.gz",
+          "size": 4769168
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-macos-arm-64.tar.gz",
+          "digest": "sha256:9e5e526906f96e5e07d7da6d19f66f26932de11913c1ed73892af82135e6a300",
+          "name": "LocalSend-CLI-1.19.0-macos-arm-64.tar.gz",
+          "size": 4129166
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-macos-x86-64.tar.gz",
+          "digest": "sha256:ae1e4f7bcc00efbdfa0124229b10b6094f18887fdc5ec90a43eb881e48e6b2aa",
+          "name": "LocalSend-CLI-1.19.0-macos-x86-64.tar.gz",
+          "size": 4423454
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/localsend/localsend/releases/tag/v1.19.0",
+      "name": "v1.19.0",
+      "prerelease": false,
+      "published_at": "2026-11-24T15:18:46Z",
+      "tag_name": "v1.19.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-1.18.2-linux-arm-64.deb",
+          "digest": "sha256:bbd8347b7979f936d3bae176a3f0d9b81431605707c585270d6240f7670feb1f",
+          "name": "LocalSend-1.18.2-linux-arm-64.deb",
+          "size": 24662482
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-1.18.2-linux-arm-64.tar.gz",
+          "digest": "sha256:dd61f74f1ce3f4e25aca41cd3ce650d6a99353d7baba81a8139807275b88e606",
+          "name": "LocalSend-1.18.2-linux-arm-64.tar.gz",
+          "size": 32354331
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-1.18.2-linux-x86-64.AppImage",
+          "digest": "sha256:19f21613d1834f6caa69517113670461a3f10b80a2a315f86548c0663d9c0aaf",
+          "name": "LocalSend-1.18.2-linux-x86-64.AppImage",
+          "size": 66471104
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-1.18.2-linux-x86-64.deb",
+          "digest": "sha256:cc42a4f3eacdcb25ec31f0016b1272acb003145ab30484db8965450e20c72cd2",
+          "name": "LocalSend-1.18.2-linux-x86-64.deb",
+          "size": 24665458
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-1.18.2-linux-x86-64.tar.gz",
+          "digest": "sha256:287690a9a8eb6da9c83cc97b3e3030ac67daf32a7331fcf307d0939300658d16",
+          "name": "LocalSend-1.18.2-linux-x86-64.tar.gz",
+          "size": 32011656
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-CLI-1.18.2-linux-arm-64.tar.gz",
+          "digest": "sha256:b003e9837743470f7a423ca1205e664031ce3d2e865acc692f3e47577ea93f6d",
+          "name": "LocalSend-CLI-1.18.2-linux-arm-64.tar.gz",
+          "size": 4639269
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-CLI-1.18.2-linux-x86-64.tar.gz",
+          "digest": "sha256:f5a986e0b4701b9aafeb9747225a2f3e314e97aba61b3dd7c9d076226f512b08",
+          "name": "LocalSend-CLI-1.18.2-linux-x86-64.tar.gz",
+          "size": 4762297
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-CLI-1.18.2-macos-arm-64.tar.gz",
+          "digest": "sha256:c375664d632a3065c135e712175fb336ceff1613e5e54ee3e04911db82e1b0fc",
+          "name": "LocalSend-CLI-1.18.2-macos-arm-64.tar.gz",
+          "size": 4105018
+        },
+        {
+          "browser_download_url": "https://github.com/localsend/localsend/releases/download/v1.18.2/LocalSend-CLI-1.18.2-macos-x86-64.tar.gz",
+          "digest": "sha256:bef783d8abce9e903a2e9bbb60471df206a22fc9840e831cc63e8221054488e6",
+          "name": "LocalSend-CLI-1.18.2-macos-x86-64.tar.gz",
+          "size": 4397211
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/localsend/localsend/releases/tag/v1.18.2",
+      "name": "v1.18.2",
+      "prerelease": false,
+      "published_at": "2026-08-21T14:02:01Z",
+      "tag_name": "v1.18.2",
+      "body": null
+    }
+  ],
+  "balena-io/etcher": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/balena-io/etcher/releases/download/v2.1.12/balena-etcher-2.1.12-1.x86_64.rpm",
+          "digest": "sha256:4a842aee3d1130a85da4c893d2e298c5e00ab10b4b078222965e7a0dccdcabd0",
+          "name": "balena-etcher-2.1.12-1.x86_64.rpm",
+          "size": 158203125
+        },
+        {
+          "browser_download_url": "https://github.com/balena-io/etcher/releases/download/v2.1.12/balena-etcher_2.1.12_amd64.deb",
+          "digest": "sha256:1210dd4c708746e1760575f0c65cfa600bc435a759471165eda8c36e308b4629",
+          "name": "balena-etcher_2.1.12_amd64.deb",
+          "size": 149878298
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/balena-io/etcher/releases/tag/v2.1.12",
+      "name": "v2.1.12",
+      "prerelease": false,
+      "published_at": "2026-12-07T13:48:05Z",
+      "tag_name": "v2.1.12",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/balena-io/etcher/releases/download/v2.1.10/balena-etcher-2.1.10-1.x86_64.rpm",
+          "digest": "sha256:ad3086abe2d0824d1ea20d7af3fa6fbe63cb33167ce45b4d0648dda7997fc5c1",
+          "name": "balena-etcher-2.1.10-1.x86_64.rpm",
+          "size": 158310577
+        },
+        {
+          "browser_download_url": "https://github.com/balena-io/etcher/releases/download/v2.1.10/balena-etcher_2.1.10_amd64.deb",
+          "digest": "sha256:d08e326e99c8ca6458c9597ec8b72624d588b48beaa94e48c253d22b749c1e89",
+          "name": "balena-etcher_2.1.10_amd64.deb",
+          "size": 149993644
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/balena-io/etcher/releases/tag/v2.1.10",
+      "name": "v2.1.10",
+      "prerelease": true,
+      "published_at": "2026-12-02T21:22:28Z",
+      "tag_name": "v2.1.10",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/balena-io/etcher/releases/download/v2.1.9/balena-etcher-2.1.9-1.x86_64.rpm",
+          "digest": "sha256:7921555a7e3bdd7a2d020574d237a0aade2a112d9132ceb53af1f703abd9212d",
+          "name": "balena-etcher-2.1.9-1.x86_64.rpm",
+          "size": 159785905
+        },
+        {
+          "browser_download_url": "https://github.com/balena-io/etcher/releases/download/v2.1.9/balena-etcher_2.1.9_amd64.deb",
+          "digest": "sha256:7e0d0e0986e5d0f3d9c03a4c0004f9891235150e0da99fa0bc332d8c03f1a4c0",
+          "name": "balena-etcher_2.1.9_amd64.deb",
+          "size": 151512800
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/balena-io/etcher/releases/tag/v2.1.9",
+      "name": "v2.1.9",
+      "prerelease": false,
+      "published_at": "2026-10-22T19:24:32Z",
+      "tag_name": "v2.1.9",
+      "body": null
+    }
+  ],
+  "upscayl/upscayl": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.15.0/upscayl-2.15.0-linux.AppImage",
+          "digest": null,
+          "name": "upscayl-2.15.0-linux.AppImage",
+          "size": 312749864
+        },
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.15.0/upscayl-2.15.0-linux.deb",
+          "digest": null,
+          "name": "upscayl-2.15.0-linux.deb",
+          "size": 249131664
+        },
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.15.0/upscayl-2.15.0-linux.rpm",
+          "digest": null,
+          "name": "upscayl-2.15.0-linux.rpm",
+          "size": 249795225
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/upscayl/upscayl/releases/tag/v2.15.0",
+      "name": "2.15 New Year Update",
+      "prerelease": false,
+      "published_at": "2024-12-25T13:44:34Z",
+      "tag_name": "v2.15.0",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.15.0-pre-release/upscayl-2.15.1-pre-release-linux.AppImage",
+          "digest": null,
+          "name": "upscayl-2.15.1-pre-release-linux.AppImage",
+          "size": 288997838
+        },
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.15.0-pre-release/upscayl-2.15.1-pre-release-linux.deb",
+          "digest": null,
+          "name": "upscayl-2.15.1-pre-release-linux.deb",
+          "size": 224676456
+        },
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.15.0-pre-release/upscayl-2.15.1-pre-release-linux.rpm",
+          "digest": null,
+          "name": "upscayl-2.15.1-pre-release-linux.rpm",
+          "size": 225416000
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/upscayl/upscayl/releases/tag/v2.15.0-pre-release",
+      "name": "2.15.0-pre-release",
+      "prerelease": true,
+      "published_at": "2024-12-19T10:14:32Z",
+      "tag_name": "v2.15.0-pre-release",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.11.5/upscayl-2.11.5-linux.AppImage",
+          "digest": null,
+          "name": "upscayl-2.11.5-linux.AppImage",
+          "size": 278095029
+        },
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.11.5/upscayl-2.11.5-linux.deb",
+          "digest": null,
+          "name": "upscayl-2.11.5-linux.deb",
+          "size": 220826940
+        },
+        {
+          "browser_download_url": "https://github.com/upscayl/upscayl/releases/download/v2.11.5/upscayl-2.11.5-linux.rpm",
+          "digest": null,
+          "name": "upscayl-2.11.5-linux.rpm",
+          "size": 221015732
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/upscayl/upscayl/releases/tag/v2.11.5",
+      "name": "2.11.5",
+      "prerelease": false,
+      "published_at": "2024-06-01T14:48:20Z",
+      "tag_name": "v2.11.5",
+      "body": null
+    }
+  ],
+  "xournalpp/xournalpp": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-aarch64.AppImage",
+          "digest": "sha256:e96e84aa0adc7e855d8b355af17e2a47afb5ae9c4a02b27808a05b3769c67cd9",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-aarch64.AppImage",
+          "size": 39033352
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-aarch64.AppImage.zsync",
+          "digest": "sha256:900b6c69e4b5986ad35a03ffa7a98e97bbd726f930522b1683e487520f47c080",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-aarch64.AppImage.zsync",
+          "size": 133697
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Debian-trixie-aarch64.deb",
+          "digest": "sha256:849d08166b1c9ea6bd7b268576be71fa88fa92ede3b670ee9fe94f340be0247b",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Debian-trixie-aarch64.deb",
+          "size": 3062824
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Debian-trixie-aarch64.tar.gz",
+          "digest": "sha256:2cac603e697de29723467c78ead24b8c5e641a64f901a63d3662121d8e6dcb8a",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Debian-trixie-aarch64.tar.gz",
+          "size": 3067528
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Debian-trixie-x86_64.deb",
+          "digest": "sha256:2a0093b31ff404a47abd69e15e48f0990b7e27ef4a4df0ef0389a246e602b46d",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Debian-trixie-x86_64.deb",
+          "size": 3287966
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Debian-trixie-x86_64.tar.gz",
+          "digest": "sha256:e15a620ab434c0218a842bf59a1157bff6df2126e546f88d24355b30a6656e5c",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Debian-trixie-x86_64.tar.gz",
+          "size": 3291221
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-jammy-aarch64.deb",
+          "digest": "sha256:6e21ccd8ef2b1af0d53fe35fbd1dd373765b4ae963e1ba585c959fa553496ceb",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-jammy-aarch64.deb",
+          "size": 3104020
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-jammy-aarch64.tar.gz",
+          "digest": "sha256:e31ca8db488b7fcb3ec128b3881486004c5158e97da1b569624f98ef246acdc8",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-jammy-aarch64.tar.gz",
+          "size": 3098200
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-jammy-x86_64.deb",
+          "digest": "sha256:d08b40614a5a21c763de29a8d1f06bc31e2c94ddfb9bd3b96ddd141586332478",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-jammy-x86_64.deb",
+          "size": 3220906
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-jammy-x86_64.tar.gz",
+          "digest": "sha256:17348bebab79904ad3279a3e8b37b917be9889827ac50997943757f48026b650",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-jammy-x86_64.tar.gz",
+          "size": 3220858
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-noble-aarch64.deb",
+          "digest": "sha256:072b97b7b9e2cb9116aade69e55d81c641a19de609a7156f990cdcf341f73a07",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-noble-aarch64.deb",
+          "size": 3169500
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-noble-aarch64.tar.gz",
+          "digest": "sha256:851fcb34f2594fc1dc55e64d9fe463aadf7551f23e648516c08def163babc46e",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-noble-aarch64.tar.gz",
+          "size": 3173779
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-noble-x86_64.deb",
+          "digest": "sha256:678755cc28d803dc315455275b6de3ddb4f4ddaa0c06a87792cae8685ee306f0",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-noble-x86_64.deb",
+          "size": 3341578
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-noble-x86_64.tar.gz",
+          "digest": "sha256:5d046a859188ffb7782d2c11d5daf427b59b169816ceb0253a2faa6eef9b041e",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-noble-x86_64.tar.gz",
+          "size": 3344894
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-resolute-aarch64.deb",
+          "digest": "sha256:02494700295710773acfe2db306604b1fbd2c3e27c4f2c981e70d562692cfbea",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-resolute-aarch64.deb",
+          "size": 3143994
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-resolute-aarch64.tar.gz",
+          "digest": "sha256:1e45a63f4b66963bcf0e078795d3a2adb10b29063ff218a26f67b4e7e32a8ea8",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-resolute-aarch64.tar.gz",
+          "size": 3131477
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-resolute-x86_64.deb",
+          "digest": "sha256:b82c572dfc8800f81abe6d8750d5459d1de10da84c62970a83901da0e74c17c8",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-resolute-x86_64.deb",
+          "size": 3392100
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-Ubuntu-resolute-x86_64.tar.gz",
+          "digest": "sha256:062b13d914cb0d5377ee88ea769d9c22bbda1c189242f441a90cf380e18d1f13",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-Ubuntu-resolute-x86_64.tar.gz",
+          "size": 3379310
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-x86_64.AppImage",
+          "digest": "sha256:074e223fec892d729036a6764e348a44abcefd7a8b387987a111b98efac13679",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-x86_64.AppImage",
+          "size": 40139256
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/nightly/xournalpp-1.3.8%2Bdev-nightly-20261220-x86_64.AppImage.zsync",
+          "digest": "sha256:1a0e0667d4b22296c8c9087aa42cd97da2163b0019c005b5f1e7b939b1bb61fc",
+          "name": "xournalpp-1.3.8+dev-nightly-20261220-x86_64.AppImage.zsync",
+          "size": 137475
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/xournalpp/xournalpp/releases/tag/nightly",
+      "name": "Automated nightly build",
+      "prerelease": true,
+      "published_at": "2021-07-18T00:24:25Z",
+      "tag_name": "nightly",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-aarch64.AppImage",
+          "digest": "sha256:b3da34917ad5e8604a4269f149e456803afb2fca038ee535e922b8055d7e3441",
+          "name": "xournalpp-1.3.8-aarch64.AppImage",
+          "size": 38939144
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-aarch64.AppImage.zsync",
+          "digest": "sha256:b188d1ed34b6b1adac91a7a2d6f5b0433d9bb3710e091122ae5eb999a8062c44",
+          "name": "xournalpp-1.3.8-aarch64.AppImage.zsync",
+          "size": 133333
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Debian-trixie-x86_64.deb",
+          "digest": "sha256:76e51d68d56618f11662cdb4921be32d5d89c41da4341db1c7250d70567782b3",
+          "name": "xournalpp-1.3.8-Debian-trixie-x86_64.deb",
+          "size": 3197382
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Debian-trixie-x86_64.tar.gz",
+          "digest": "sha256:0723ada0340b76fb60e3b0ccf6a86f8aa0f15849f6112cfde57ba88f0377ddfa",
+          "name": "xournalpp-1.3.8-Debian-trixie-x86_64.tar.gz",
+          "size": 3195111
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-jammy-aarch64.deb",
+          "digest": "sha256:28286712bc54bcd3b961ffa3d35d043383bfab77bf23be398590022dc28b3d42",
+          "name": "xournalpp-1.3.8-Ubuntu-jammy-aarch64.deb",
+          "size": 3028212
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-jammy-aarch64.tar.gz",
+          "digest": "sha256:c6a7e37a330820514807b77c89296d86bd736d791fc26cad74cede49fb66079c",
+          "name": "xournalpp-1.3.8-Ubuntu-jammy-aarch64.tar.gz",
+          "size": 3023915
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-jammy-x86_64.deb",
+          "digest": "sha256:77a4fb0728e9d2b1d2d743706482344054ae17014e17adbd777c32081a238dfb",
+          "name": "xournalpp-1.3.8-Ubuntu-jammy-x86_64.deb",
+          "size": 3141628
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-jammy-x86_64.tar.gz",
+          "digest": "sha256:6eaffd67779055982b1cddae1fe917ff79f9e3ffb410882bc9b4581db9f3a300",
+          "name": "xournalpp-1.3.8-Ubuntu-jammy-x86_64.tar.gz",
+          "size": 3140758
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-noble-aarch64.deb",
+          "digest": "sha256:bb824ce3e64bcaa7f48883548b78c53903390c3677631514136e70d7295b7b6b",
+          "name": "xournalpp-1.3.8-Ubuntu-noble-aarch64.deb",
+          "size": 3081922
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-noble-aarch64.tar.gz",
+          "digest": "sha256:c38ddb35a9326f9f98a17b7c86e786728f59030cc3403a3c0cae3b221210cfbc",
+          "name": "xournalpp-1.3.8-Ubuntu-noble-aarch64.tar.gz",
+          "size": 3084381
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-noble-x86_64.deb",
+          "digest": "sha256:246f1767ac135f5cda8e4c0518f3a42e4122ae7710d5ae254709bdee32d42ff0",
+          "name": "xournalpp-1.3.8-Ubuntu-noble-x86_64.deb",
+          "size": 3244468
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-noble-x86_64.tar.gz",
+          "digest": "sha256:6aa7c8901b45bfc4feebb856dc3902a84a797c2ff004d5a11927ab577cc8de8f",
+          "name": "xournalpp-1.3.8-Ubuntu-noble-x86_64.tar.gz",
+          "size": 3240475
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-resolute-aarch64.deb",
+          "digest": "sha256:8d878931e82dc66dc7c6c596ff6321137164dd9244ddc3f130f620c2c3003b73",
+          "name": "xournalpp-1.3.8-Ubuntu-resolute-aarch64.deb",
+          "size": 3062972
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-resolute-aarch64.tar.gz",
+          "digest": "sha256:3307912ed6c7aed83c1fad462b8c838d100efc82eafd684c2723a0809a20f92a",
+          "name": "xournalpp-1.3.8-Ubuntu-resolute-aarch64.tar.gz",
+          "size": 3050430
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-resolute-x86_64.deb",
+          "digest": "sha256:86dc74be0cb2793b0955f5a993d64d8c30f564c3ac3bfa355353fc7ef3e04f29",
+          "name": "xournalpp-1.3.8-Ubuntu-resolute-x86_64.deb",
+          "size": 3296688
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-Ubuntu-resolute-x86_64.tar.gz",
+          "digest": "sha256:63105dbcbf174ea952ae7fc10eeac8eba81e8ce0aeb1b3581d39f01f4e553610",
+          "name": "xournalpp-1.3.8-Ubuntu-resolute-x86_64.tar.gz",
+          "size": 3284474
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-x86_64.AppImage",
+          "digest": "sha256:fda3587ace5504275a227d4013ba5da0988bac52be281d04a4040e5e1abd5682",
+          "name": "xournalpp-1.3.8-x86_64.AppImage",
+          "size": 40053240
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.8/xournalpp-1.3.8-x86_64.AppImage.zsync",
+          "digest": "sha256:9ea4e6685dd85d2c53dcc8f0c65a42ba5855af7b44b4e162fd6e58534e2f09cc",
+          "name": "xournalpp-1.3.8-x86_64.AppImage.zsync",
+          "size": 137139
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/xournalpp/xournalpp/releases/tag/v1.3.8",
+      "name": "Xournal++ 1.3.8",
+      "prerelease": false,
+      "published_at": "2026-09-26T06:23:53Z",
+      "tag_name": "v1.3.8",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-aarch64.AppImage",
+          "digest": "sha256:8de51abae9a4fb3e2984ee5c7819805eb1d3520e6071c4967d82b58ed1d16276",
+          "name": "xournalpp-1.3.7-aarch64.AppImage",
+          "size": 38857224
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-aarch64.AppImage.zsync",
+          "digest": "sha256:426b0be1dac66cd931cbf8c0c2c7a8a6f82df4366211d5c07c5cab6a2a224043",
+          "name": "xournalpp-1.3.7-aarch64.AppImage.zsync",
+          "size": 133053
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Debian-trixie-x86_64.deb",
+          "digest": "sha256:63a61c99219e1202d79811980da35f2fd4d2ee3675016ad02dd89e9c891a25a0",
+          "name": "xournalpp-1.3.7-Debian-trixie-x86_64.deb",
+          "size": 3169144
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Debian-trixie-x86_64.tar.gz",
+          "digest": "sha256:bebbfaf42c934d9bcdd18bf0e91678174578fe01d684a9cf8d62405871c37712",
+          "name": "xournalpp-1.3.7-Debian-trixie-x86_64.tar.gz",
+          "size": 3172446
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-jammy-aarch64.deb",
+          "digest": "sha256:96be1cf9a5a12e284cf82ddd7f69aaec521ebd0e3e686962903d9f460edec53c",
+          "name": "xournalpp-1.3.7-Ubuntu-jammy-aarch64.deb",
+          "size": 3000080
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-jammy-aarch64.tar.gz",
+          "digest": "sha256:bf53fd81413fe13e669ed940124affd31e5d23f1432cc523df9c0c96cb5d338a",
+          "name": "xournalpp-1.3.7-Ubuntu-jammy-aarch64.tar.gz",
+          "size": 2999871
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-jammy-x86_64.deb",
+          "digest": "sha256:831084d4e1e7c849e62babb208af512e2c8690e608400505b7c5bafce144edfb",
+          "name": "xournalpp-1.3.7-Ubuntu-jammy-x86_64.deb",
+          "size": 3113904
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-jammy-x86_64.tar.gz",
+          "digest": "sha256:198bf28108380ec5eb1b55919efd160668b30e171c803553b928748c7266f0fb",
+          "name": "xournalpp-1.3.7-Ubuntu-jammy-x86_64.tar.gz",
+          "size": 3100388
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-noble-aarch64.deb",
+          "digest": "sha256:33e0a1e90e5f988a0f4a31009b2898baf020f4af70fa656bb782234b8085d1a8",
+          "name": "xournalpp-1.3.7-Ubuntu-noble-aarch64.deb",
+          "size": 3053322
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-noble-aarch64.tar.gz",
+          "digest": "sha256:b9b1a8e534abce9102c52a43756afc46aada99aa9d097a9076604c184440f955",
+          "name": "xournalpp-1.3.7-Ubuntu-noble-aarch64.tar.gz",
+          "size": 3051816
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-noble-x86_64.deb",
+          "digest": "sha256:fe743855cf5c2795cc5d9252579243af88ecf57d8f34b399254f4c6142a435b6",
+          "name": "xournalpp-1.3.7-Ubuntu-noble-x86_64.deb",
+          "size": 3215660
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-noble-x86_64.tar.gz",
+          "digest": "sha256:be6ca28d0df091eb97292e5e8f1f94ac93b97b914c29430ecab715bb3d3d1427",
+          "name": "xournalpp-1.3.7-Ubuntu-noble-x86_64.tar.gz",
+          "size": 3217113
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-resolute-aarch64.deb",
+          "digest": "sha256:40a5efc0a90a122b2544914b0b3505b02ba0ed61a44a3267560d783769fb7dab",
+          "name": "xournalpp-1.3.7-Ubuntu-resolute-aarch64.deb",
+          "size": 3034140
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-resolute-aarch64.tar.gz",
+          "digest": "sha256:328b51f5e4d1a21ca4f6d7f1ffabb1769bfab84b09044f9c4597d940b9fe8123",
+          "name": "xournalpp-1.3.7-Ubuntu-resolute-aarch64.tar.gz",
+          "size": 3021888
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-resolute-x86_64.deb",
+          "digest": "sha256:42e31262e2425282ef573c4626e7c4fd4c700c7f7214fe6c4d756248d07cc0f0",
+          "name": "xournalpp-1.3.7-Ubuntu-resolute-x86_64.deb",
+          "size": 3268658
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-Ubuntu-resolute-x86_64.tar.gz",
+          "digest": "sha256:3ca45bd4d524ae73a4618c8be009019c56c410e6a4c11ac191898407ff07e1ca",
+          "name": "xournalpp-1.3.7-Ubuntu-resolute-x86_64.tar.gz",
+          "size": 3256429
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-x86_64.AppImage",
+          "digest": "sha256:b1f4122b496c5595a93ff94b57f774eacd223d0da9d56fa615e1e637728a636f",
+          "name": "xournalpp-1.3.7-x86_64.AppImage",
+          "size": 40020472
+        },
+        {
+          "browser_download_url": "https://github.com/xournalpp/xournalpp/releases/download/v1.3.7/xournalpp-1.3.7-x86_64.AppImage.zsync",
+          "digest": "sha256:7b2b6780ee78a2ff43e1d16c4206e1bdc36bf89edb31035c9ea79556f7c05a7b",
+          "name": "xournalpp-1.3.7-x86_64.AppImage.zsync",
+          "size": 137027
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/xournalpp/xournalpp/releases/tag/v1.3.7",
+      "name": "Xournal++ 1.3.7",
+      "prerelease": false,
+      "published_at": "2026-08-09T14:13:33Z",
+      "tag_name": "v1.3.7",
+      "body": null
+    }
+  ],
+  "nextcloud-releases/desktop": [
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/nextcloud-releases/desktop/releases/download/v35.1.0-rc2/Nextcloud-35.1.0-rc2-x86_64.AppImage",
+          "digest": "sha256:eb0847dd04f749179fbd1070fe4c6aee7e5cbbeac7dab8de45e246f875933634",
+          "name": "Nextcloud-35.1.0-rc2-x86_64.AppImage",
+          "size": 65030648
+        },
+        {
+          "browser_download_url": "https://github.com/nextcloud-releases/desktop/releases/download/v35.1.0-rc2/Nextcloud-35.1.0-rc2-x86_64.AppImage.asc",
+          "digest": "sha256:8d7077e868d0ae0f9ac027d10bc9044faba2055c77adbba9ba15b717d2c5ae68",
+          "name": "Nextcloud-35.1.0-rc2-x86_64.AppImage.asc",
+          "size": 833
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/nextcloud-releases/desktop/releases/tag/v35.1.0-rc2",
+      "name": "Release 35.1.0 rc2",
+      "prerelease": true,
+      "published_at": "2026-12-18T15:05:16Z",
+      "tag_name": "v35.1.0-rc2",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/nextcloud-releases/desktop/releases/download/v34.0.8/Nextcloud-34.0.8-x86_64.AppImage",
+          "digest": "sha256:9505b0b0fdd323836a6d2411e6c2c1127aa607c586898adbd63c72189cdca5ad",
+          "name": "Nextcloud-34.0.8-x86_64.AppImage",
+          "size": 61958648
+        },
+        {
+          "browser_download_url": "https://github.com/nextcloud-releases/desktop/releases/download/v34.0.8/Nextcloud-34.0.8-x86_64.AppImage.asc",
+          "digest": "sha256:5ef4ce63ae57ea869af1b295914a241e5ad65d40e5f9b2f84012985af4e3f7cd",
+          "name": "Nextcloud-34.0.8-x86_64.AppImage.asc",
+          "size": 833
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/nextcloud-releases/desktop/releases/tag/v34.0.8",
+      "name": "Release 34.0.8",
+      "prerelease": false,
+      "published_at": "2026-12-16T15:02:50Z",
+      "tag_name": "v34.0.8",
+      "body": null
+    },
+    {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/nextcloud-releases/desktop/releases/download/v35.0.6/Nextcloud-35.0.6-x86_64.AppImage",
+          "digest": "sha256:523e21a963aef4f362c897931c27a7d6e7858f369de5f9a9be3af7d0938a90a5",
+          "name": "Nextcloud-35.0.6-x86_64.AppImage",
+          "size": 63797752
+        },
+        {
+          "browser_download_url": "https://github.com/nextcloud-releases/desktop/releases/download/v35.0.6/Nextcloud-35.0.6-x86_64.AppImage.asc",
+          "digest": "sha256:4dd5733320324e75010e3f228775371f6bf8ea46cb3b021f87a8114eba47c3d6",
+          "name": "Nextcloud-35.0.6-x86_64.AppImage.asc",
+          "size": 833
+        }
+      ],
+      "draft": false,
+      "html_url": "https://github.com/nextcloud-releases/desktop/releases/tag/v35.0.6",
+      "name": "Release 35.0.6",
+      "prerelease": false,
+      "published_at": "2026-12-15T16:23:28Z",
+      "tag_name": "v35.0.6",
+      "body": null
+    }
+  ]
+}

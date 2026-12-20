@@ -1,5 +1,6 @@
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
+import { InstallControl } from "@/components/install-control";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../../shared/catalog.ts";
 
@@ -27,6 +28,7 @@ export function DetailHeader({ entry }: { entry: CatalogEntry }) {
           {entry.archived && <span className={`${tag} border-warning/50 text-warning`}>{m.archived()}</span>}
         </div>
       </div>
+      <InstallControl id={entry.id} />
     </div>
   );
 }

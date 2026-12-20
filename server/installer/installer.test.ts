@@ -1,0 +1,141 @@
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { Fetcher } from "../github/http.ts";
+import { download } from "./download.ts";
+import { appImageType, extract, iconFolder, pngSize } from "./extract.ts";
+import { acquireLock } from "./lock.ts";
+import { fakeAppImage, pngHeader, sha256Of } from "./testing.ts";
+
+const temp = () => mkdtempSync(join(tmpdir(), "imageladen-installer-"));
+const data = new TextEncoder().encode("0123456789".repeat(100));
+
+describe("download", () => {
+  it("resumes a part with a Range request and checks the whole file", async () => {
+    const dir = temp();
+    const file = join(dir, "a.AppImage");
+    writeFileSync(`${file}.part`, data.slice(0, 400));
+    const asked: string[] = [];
+    const fetcher: Fetcher = async (_url, init) => {
+      const range = (init?.headers as Record<string, string> | undefined)?.range ?? "";
+      asked.push(range);
+      return new Response(data.slice(400), { status: 206, headers: { "content-length": "600" } });
+    };
+    const result = await download({ url: "u", file, digest: sha256Of(data), fetcher });
+    expect(asked).toEqual(["bytes=400-"]);
+    expect(result).toEqual({ ok: true, digest: sha256Of(data), size: 1000 });
+    expect(existsSync(`${file}.part`)).toBe(false);
+  });
+
+  it("starts over when the server ignores Range", async () => {
+    const dir = temp();
+    const file = join(dir, "a.AppImage");
+    writeFileSync(`${file}.part`, "garbage");
+    const result = await download({ url: "u", file, digest: null, fetcher: async () => new Response(data) });
+    expect(result).toMatchObject({ ok: true, size: 1000 });
+    expect(readFileSync(file)).toEqual(Buffer.from(data));
+  });
+
+  it("keeps the part when the connection ends early", async () => {
+    const dir = temp();
+    const file = join(dir, "a.AppImage");
+    const fetcher: Fetcher = async () =>
+      new Response(data.slice(0, 300), { headers: { "content-length": "1000" } });
+    expect(await download({ url: "u", file, digest: null, fetcher })).toMatchObject({
+      ok: false,
+      code: "download_interrupted",
+      received: 300,
+    });
+    expect(readFileSync(`${file}.part`).length).toBe(300);
+  });
+
+  it("starts over when the server refuses the range of a part that is already complete", async () => {
+    const dir = temp();
+    const file = join(dir, "a.AppImage");
+    writeFileSync(`${file}.part`, data);
+    const fetcher: Fetcher = async (_url, init) =>
+      (init?.headers as Record<string, string> | undefined)?.range
+        ? new Response("", { status: 416 })
+        : new Response(data);
+    expect(await download({ url: "u", file, digest: sha256Of(data), fetcher })).toMatchObject({
+      ok: true,
+      size: 1000,
+    });
+  });
+
+  it("reports a refused download with its status", async () => {
+    const result = await download({
+      url: "u",
+      file: join(temp(), "a"),
+      digest: null,
+      fetcher: async () => new Response("", { status: 404 }),
+    });
+    expect(result).toMatchObject({ ok: false, code: "download_interrupted", reason: "HTTP 404" });
+  });
+});
+
+describe("lock", () => {
+  it("lets one holder in at a time and takes over the lock of a process that is gone", () => {
+    const dir = temp();
+    const first = acquireLock(dir, "app");
+    expect(first).toBeDefined();
+    expect(acquireLock(dir, "app")).toBeUndefined();
+    first?.release();
+    expect(acquireLock(dir, "app")).toBeDefined();
+    writeFileSync(join(dir, "stale.lock"), "2147483646");
+    expect(acquireLock(dir, "stale")).toBeDefined();
+  });
+});
+
+describe("extract", () => {
+  it("reads the entry and the largest theme icon, following .DirIcon links", async () => {
+    const dir = temp();
+    const file = join(dir, "app.AppImage");
+    writeFileSync(
+      file,
+      fakeAppImage({
+        files: {
+          "app.desktop": "[Desktop Entry]\nName=App\nIcon=app\n",
+          "usr/share/icons/hicolor/64x64/apps/app.png": pngHeader(64),
+          "usr/share/icons/hicolor/512x512/apps/app.png": pngHeader(512),
+        },
+      }),
+      { mode: 0o755 },
+    );
+    const result = await extract(file, dir);
+    expect(result.desktop).toContain("Name=App");
+    expect(result.icon && pngSize(result.icon.data)).toBe(512);
+  });
+
+  it("falls back to .DirIcon, and gives nothing for a file that does not extract", async () => {
+    const dir = temp();
+    const file = join(dir, "app.AppImage");
+    writeFileSync(
+      file,
+      fakeAppImage({
+        files: { "app.desktop": "[Desktop Entry]\nName=App\n", "icon.png": pngHeader(256) },
+        links: { ".DirIcon": "icon.png" },
+      }),
+      { mode: 0o755 },
+    );
+    expect((await extract(file, dir)).icon?.kind).toBe("png");
+    const broken = join(dir, "broken.AppImage");
+    writeFileSync(broken, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    expect(await extract(broken, dir)).toEqual({});
+  });
+
+  it("knows type 1 and type 2 by their magic bytes", () => {
+    const head = (type: number) => Uint8Array.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0x41, 0x49, type]);
+    expect(appImageType(head(1))).toBe(1);
+    expect(appImageType(head(2))).toBe(2);
+    expect(appImageType(new Uint8Array(16))).toBeUndefined();
+  });
+
+  it("files icons by size, SVG as scalable", () => {
+    expect(iconFolder({ kind: "png", data: pngHeader(256) })).toBe("256x256");
+    expect(iconFolder({ kind: "png", data: pngHeader(300) })).toBe("512x512");
+    expect(iconFolder({ kind: "png", data: pngHeader(1024) })).toBe("512x512");
+    expect(iconFolder({ kind: "svg", data: new Uint8Array() })).toBe("scalable");
+  });
+});

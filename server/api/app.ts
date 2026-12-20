@@ -5,8 +5,10 @@ import type { ApiError } from "../../shared/errors.ts";
 import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
+import { createJobs, type Jobs } from "../jobs.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
+import { installedRoutes } from "./routes/installed.ts";
 import { guard, hostGuard } from "./security.ts";
 import type { StaticFiles } from "./static.ts";
 
@@ -19,7 +21,7 @@ export type AppOptions = {
 };
 
 /** The REST API; routes call the core modules and hold no logic of their own (PLAN.md, "Part 3: API") */
-const api = (ctx: Context, onActivity: () => void) =>
+const api = (ctx: Context, onActivity: () => void, jobs: Jobs = createJobs()) =>
   new Hono()
     .use(async (_c, next) => {
       onActivity();
@@ -27,7 +29,8 @@ const api = (ctx: Context, onActivity: () => void) =>
     })
     .get("/version", (c) => c.json(versionInfo))
     .route("/", catalogRoutes(ctx))
-    .route("/", appRoutes(ctx));
+    .route("/", appRoutes(ctx))
+    .route("/", installedRoutes(ctx, jobs));
 
 export type ApiType = ReturnType<typeof api>;
 

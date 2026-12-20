@@ -6,7 +6,8 @@ back to older versions and cleans up on removal. It also ships a CLI (`laden`) w
 agents.
 
 Status: in development, see the order of work in the plan. Working so far: the catalog, browsing by
-category, search, collections and the detail page with README, screenshots and releases.
+category, search, collections, the detail page with README, screenshots and releases, installing
+and removing apps with a start menu entry, and the list of installed apps.
 
 ## Command line
 
@@ -15,7 +16,12 @@ laden search <text> [--category <key>] [--sort popular|updated|name] [--limit n]
 laden info <id|owner/repo>        # what the catalog knows about an app
 laden readme <id|owner/repo>      # the project's README as text
 laden releases <id|owner/repo>    # releases with their files
+laden install <id|owner/repo|github-url> [--version v] [--asset name] [--dry-run]
+laden list                        # installed apps
+laden remove <id> [--dry-run]     # removes the files, the start menu entry and the icon
 ```
+
+Apps go to `~/Applications/<id>/`, their start menu entry to `~/.local/share/applications/`.
 
 Every command takes `--json` (one JSON document on stdout) and `--help`. Exit codes: 0 success,
 1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit. Without a token

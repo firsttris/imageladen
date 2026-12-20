@@ -10,6 +10,7 @@ const pages = [
   "/collections/offline",
   "/apps/kapitaen",
   "/apps/kapitaen?tab=releases",
+  "/installed",
 ];
 
 for (const page of pages) {

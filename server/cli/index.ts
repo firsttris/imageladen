@@ -3,6 +3,7 @@ import { EXIT, type ExitCode } from "../../shared/exit-codes.ts";
 import { versionInfo } from "../../shared/version.ts";
 import type { Context } from "../context.ts";
 import { info, infoHelp, readme, readmeHelp, releases, releasesHelp } from "./apps.ts";
+import { installCommand, installHelp, listCommand, listHelp, removeCommand, removeHelp } from "./install.ts";
 import { type Io, print, usage } from "./output.ts";
 import { search, searchHelp } from "./search.ts";
 
@@ -18,6 +19,9 @@ commands:
   info <app>      what the catalog knows about an app (id or owner/repo)
   readme <app>    the project's README
   releases <app>  the releases with their files
+  install <app>   install an app (id, owner/repo or GitHub link)
+  list            the installed apps
+  remove <id>     remove an app with its start menu entry
   open            start the service and open the interface
   serve           the service only
 
@@ -33,11 +37,23 @@ const HELP: Record<string, string> = {
   info: infoHelp,
   readme: readmeHelp,
   releases: releasesHelp,
+  install: installHelp,
+  list: listHelp,
+  remove: removeHelp,
 };
 
 export type CliDeps = { io: Io; context: () => Context };
 
 export async function runCli(argv: string[], { io, context }: CliDeps): Promise<ExitCode> {
+  // `laden --version` prints the version; after a command, `--version v` names a release (install)
+  if (
+    argv.length <= 2 &&
+    argv.includes("--version") &&
+    argv.every((arg) => arg === "--version" || arg === "--json")
+  ) {
+    io.out(argv.includes("--json") ? JSON.stringify(versionInfo) : versionInfo.version);
+    return EXIT.ok;
+  }
   const parsed = (() => {
     try {
       return parseArgs({
@@ -45,11 +61,13 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
         allowPositionals: true,
         options: {
           help: { type: "boolean", short: "h" },
-          version: { type: "boolean" },
           json: { type: "boolean" },
           category: { type: "string" },
           sort: { type: "string" },
           limit: { type: "string" },
+          version: { type: "string" },
+          asset: { type: "string" },
+          "dry-run": { type: "boolean" },
         },
       });
     } catch (error) {
@@ -60,10 +78,6 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
   const { values, positionals } = parsed;
   const [command, ...rest] = positionals;
   const json = values.json === true;
-  if (values.version) {
-    io.out(json ? JSON.stringify(versionInfo) : versionInfo.version);
-    return EXIT.ok;
-  }
   if (command === undefined || (values.help && !HELP[command])) {
     io.out(USAGE);
     return command === undefined && !values.help ? EXIT.usage : EXIT.ok;
@@ -82,6 +96,21 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
       return print(io, json, await readme(context(), rest));
     case "releases":
       return print(io, json, await releases(context(), rest));
+    case "install":
+      return print(
+        io,
+        json,
+        await installCommand(context(), io, {
+          ref: rest,
+          version: values.version,
+          asset: values.asset,
+          dryRun: values["dry-run"],
+        }),
+      );
+    case "list":
+      return print(io, json, listCommand(context()));
+    case "remove":
+      return print(io, json, removeCommand(context(), { ref: rest, dryRun: values["dry-run"] }));
     default:
       return print(io, json, usage(`unknown command: ${command}`));
   }

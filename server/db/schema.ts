@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /** Settings as key and JSON value; validated with Zod where they are read */
 export const settings = sqliteTable("settings", {
@@ -35,3 +35,39 @@ export const httpCache = sqliteTable("http_cache", {
   body: text("body").notNull(),
   fetchedAt: integer("fetched_at").notNull(),
 });
+
+/** Apps Imageladen manages (PLAN.md, module `registry`); `activeVersion` is the one the start menu entry runs */
+export const installedApps = sqliteTable("installed_apps", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  repo: text("repo").notNull(),
+  /** `catalog` or `github` (added by link, step 5) */
+  source: text("source").notNull(),
+  activeVersion: text("active_version").notNull(),
+  /** Update mode: `auto`, `notify` or `manual` (step 4) */
+  mode: text("mode").notNull().default("auto"),
+  desktopFile: text("desktop_file").notNull(),
+  /** Icon files written for the start menu entry, as JSON array */
+  iconFiles: text("icon_files").notNull().default("[]"),
+  installedAt: integer("installed_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});
+
+/** The versions of an app on disk; the active one and the previous stay, pinned ones always */
+export const installedVersions = sqliteTable(
+  "installed_versions",
+  {
+    appId: text("app_id")
+      .notNull()
+      .references(() => installedApps.id, { onDelete: "cascade" }),
+    version: text("version").notNull(),
+    file: text("file").notNull(),
+    asset: text("asset").notNull(),
+    size: integer("size").notNull(),
+    /** `sha256:<hex>` of the file as downloaded */
+    digest: text("digest").notNull(),
+    pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
+    installedAt: integer("installed_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.appId, table.version] })],
+);

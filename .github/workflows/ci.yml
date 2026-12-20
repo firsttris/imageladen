@@ -36,6 +36,11 @@ jobs:
       - run: bun run lint
       - if: github.event_name == 'pull_request'
         run: bun run checks pr --base origin/${{ github.base_ref }}
+      # desktop-file-validate checks the start menu entries in the installer tests (PLAN.md, step 3)
+      - uses: firsttris/workflows/actions/apt-install@v1
+        with:
+          packages: desktop-file-utils
+          recommends: "false"
       - run: bun run test
       - run: bun run build:binary
       - run: ./dist-bin/laden --version
