@@ -29,10 +29,12 @@ export const entryValue = (file: DesktopFile, group: string, key: string): strin
 };
 
 /**
- * A path as an Exec argument: in double quotes, with `"`, `` ` ``, `$` and `\` escaped (spec, "The Exec key"),
- * and every backslash doubled again because the value itself is a string (spec, "Possible value types").
+ * A path as an Exec argument: in double quotes, with `"`, `` ` ``, `$` and `\` escaped and `%` written as `%%`
+ * (spec, "The Exec key"), and every backslash doubled again because the value itself is a string (spec,
+ * "Possible value types").
  */
-export const quoteExec = (path: string) => `"${path.replace(/(["`$\\])/g, "\\$1")}"`.replace(/\\/g, "\\\\");
+export const quoteExec = (path: string) =>
+  `"${path.replace(/(["`$\\])/g, "\\$1").replace(/%/g, "%%")}"`.replace(/\\/g, "\\\\");
 
 /** Exec without its program: the arguments and field codes the app's entry gives (`%U`, `--incognito`) */
 export function execArguments(exec: string): string {
