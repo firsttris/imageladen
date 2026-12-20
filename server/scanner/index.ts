@@ -30,7 +30,8 @@ const ARCH_WORDS = new Set([
 /** The leading words of a file name before the version or the architecture: `Bruno_1.2.3_x86_64` → `bruno` */
 export function nameStem(fileName: string): string[] {
   const words = fileName.replace(/\.appimage$/i, "").split(/[-_ .]+/);
-  const end = words.findIndex((word) => /^v?\d/i.test(word) || ARCH_WORDS.has(word.toLowerCase()));
+  // A version word is all digits (`2` of `2.3.0`, `v2`); `0ad` or `v2rayN` are names
+  const end = words.findIndex((word) => /^v?\d+$/i.test(word) || ARCH_WORDS.has(word.toLowerCase()));
   return words.slice(0, end === -1 ? words.length : end).map((word) => word.toLowerCase());
 }
 
