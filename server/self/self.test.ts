@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   readlinkSync,
+  renameSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -105,6 +106,16 @@ describe("first start that fails", () => {
     expect(result).toMatchObject({ ok: false, code: "busy" });
     expect(existsSync(download)).toBe(true);
     expect(existsSync(join(folder, `${tag}.AppImage`))).toBe(false);
+  });
+
+  it("answers busy, without throwing, when a second start at the same moment finds the file already moved", async () => {
+    const { ctx, download, folder } = fresh();
+    // The first start has moved the download and not yet recorded the app
+    mkdirSync(folder, { recursive: true });
+    renameSync(download, join(folder, `${tag}.AppImage`));
+    const result = await setUpSelf(ctx, download, versionInfo.version);
+    expect(result).toMatchObject({ ok: false, code: "busy" });
+    expect(existsSync(join(folder, `${tag}.AppImage`))).toBe(true);
   });
 });
 

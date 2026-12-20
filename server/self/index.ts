@@ -21,18 +21,31 @@ export type SelfSetUp =
   | { state: "set_up"; app: InstalledApp; timer?: TimerResult }
   | Failure;
 
-/** Moves the file, or copies it where it cannot be moved (another file system, a read-only medium) */
-function place(from: string, to: string): void {
+const gone = (error: unknown) => (error as NodeJS.ErrnoException).code === "ENOENT";
+
+/**
+ * Moves the file, or copies it where it cannot be moved (another file system, a read-only medium). False when the
+ * file is gone: another start of the same AppImage has just moved it.
+ */
+function place(from: string, to: string): boolean {
   mkdirSync(dirname(to), { recursive: true });
   try {
     renameSync(from, to);
-  } catch {
-    copyFileSync(from, to);
+    return true;
+  } catch (error) {
+    if (gone(error)) return false;
+    try {
+      copyFileSync(from, to);
+    } catch (copyError) {
+      if (gone(copyError)) return false;
+      throw copyError;
+    }
     try {
       rmSync(from);
     } catch {
       // A copy on a read-only medium stays where it is; the installed one is the one that counts
     }
+    return true;
   }
 }
 
@@ -48,7 +61,7 @@ export async function setUpSelf(ctx: Context, image: string, version: string): P
   if (installed) return { state: "managed", app: installed };
   const tag = selfTag(version);
   const file = join(ctx.paths.applications, SELF.id, versionFile(tag));
-  if (image !== file) place(image, file);
+  if (image !== file && !place(image, file)) return racedSetUp(ctx);
   const app = await adopt(ctx, {
     path: file,
     id: SELF.id,
@@ -69,6 +82,14 @@ export async function setUpSelf(ctx: Context, image: string, version: string): P
     ? undefined
     : installTimer(ctx, ownLink(ctx) ? timerCommand(ctx) : [file]);
   return { state: "set_up", app, ...(timer ? { timer } : {}) };
+}
+
+/** Another start of the same AppImage got there first: it is set up already, or is being set up right now */
+function racedSetUp(ctx: Context): SelfSetUp {
+  const installed = getInstalled(ctx.db, SELF.id);
+  return installed
+    ? { state: "managed", app: installed }
+    : { ok: false, code: "busy", params: { app: SELF.id } };
 }
 
 /** The AppImage this program runs from, when it is its own and still on disk */
