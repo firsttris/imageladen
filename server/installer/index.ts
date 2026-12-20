@@ -4,7 +4,7 @@ import type { Category } from "../../shared/catalog.ts";
 import type { Release } from "../../shared/github.ts";
 import type { InstalledApp, Progress } from "../../shared/installed.ts";
 import { type Arch, pickRelease } from "../assets/index.ts";
-import { lookupApp } from "../catalog/index.ts";
+import { getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
 import { getInstalled, recordInstall, removeRecord } from "../registry/index.ts";
@@ -63,6 +63,18 @@ export function parseAppRef(text: string): string {
 /** A file name for a version: the tag with anything but letters, digits and `._+@-` replaced */
 export const versionFile = (version: string) => `${version.replace(/[^A-Za-z0-9._+@-]/g, "_")}.AppImage`;
 
+/**
+ * The id of a repository outside the catalog: its name, or `owner-name` when the name is a catalog id or an
+ * installed app's id that belongs to another repository
+ */
+export function repoId(ctx: Context, repo: string): string {
+  const [owner = "", name = repo] = repo.toLowerCase().split("/");
+  const taken = [getEntry(ctx.db, name)?.repo, getInstalled(ctx.db, name)?.repo].some(
+    (other) => other !== undefined && other.toLowerCase() !== repo.toLowerCase(),
+  );
+  return taken ? `${owner}-${name}` : name;
+}
+
 /** What would be installed: the app, the release and the file, without touching anything */
 export async function planInstall(
   ctx: Context,
@@ -95,7 +107,7 @@ export async function planInstall(
       pick.candidates.map((asset) => asset.name),
     );
   if (!pick.ok) return fail("no_matching_asset", { version: release.tag, arch: pick.arch ?? process.arch });
-  const id = app.entry?.id ?? app.repo.split("/")[1]?.toLowerCase() ?? app.repo;
+  const id = app.entry?.id ?? repoId(ctx, app.repo);
   return {
     id,
     name: app.entry?.name ?? app.repo.split("/")[1] ?? app.repo,
