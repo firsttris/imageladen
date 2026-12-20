@@ -16,6 +16,7 @@ import { versionInfo } from "../../shared/version.ts";
 import { fakeRunner } from "../cli/testing.ts";
 import { createContext } from "../context.ts";
 import { remove } from "../installer/index.ts";
+import { acquireLock } from "../installer/lock.ts";
 import { fakeAppImage, pngHeader } from "../installer/testing.ts";
 import { getInstalled } from "../registry/index.ts";
 import { followSelf } from "../timer/link.ts";
@@ -92,6 +93,18 @@ describe("first start", () => {
     await setUpSelf(ctx, download, versionInfo.version);
     expect(lstatSync(link).isSymbolicLink()).toBe(false);
     expect(service()).toContain(`ExecStart="${join(folder, `${tag}.AppImage`)}"`);
+  });
+});
+
+describe("first start that fails", () => {
+  it("leaves the AppImage where the user put it when it cannot be set up", async () => {
+    const { ctx, download, folder } = fresh();
+    const lock = acquireLock(join(ctx.paths.data, "locks"), SELF.id);
+    const result = await setUpSelf(ctx, download, versionInfo.version);
+    lock?.release();
+    expect(result).toMatchObject({ ok: false, code: "busy" });
+    expect(existsSync(download)).toBe(true);
+    expect(existsSync(join(folder, `${tag}.AppImage`))).toBe(false);
   });
 });
 
