@@ -1,0 +1,121 @@
+import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
+import type { Category } from "../../shared/catalog.ts";
+import type { InstalledApp, Progress } from "../../shared/installed.ts";
+import { findByRepo, getEntry } from "../catalog/index.ts";
+import type { Context } from "../context.ts";
+import { entryValue, parseDesktop } from "../installer/desktop.ts";
+import { sha256 } from "../installer/download.ts";
+import { extract } from "../installer/extract.ts";
+import { type Failure, fail, parseAppRef, repoId, setUp, versionFile } from "../installer/index.ts";
+import { acquireLock } from "../installer/lock.ts";
+import { getInstalled, recordInstall } from "../registry/index.ts";
+import { describeFile, nameStem } from "./index.ts";
+import { hasAppImageMagic } from "./update-info.ts";
+
+/**
+ * Adopting an AppImage that is already on disk (PLAN.md, module `scanner`): it moves to
+ * `~/Applications/<id>/<version>.AppImage`, gets its start menu entry and, when the repository is known,
+ * updates like any other app. Without a repository it is a `local` app that is never updated.
+ */
+
+const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+export type AdoptOptions = { repo?: string; id?: string; version?: string };
+
+export type AdoptPlan = {
+  path: string;
+  id: string;
+  name: string;
+  repo: string;
+  source: InstalledApp["source"];
+  category: Category;
+  /** Null when the file name carries none: the entry inside the AppImage is asked when adopting */
+  version: string | null;
+};
+
+const titleOf = (words: string[]) =>
+  words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+
+export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}): AdoptPlan | Failure {
+  if (!existsSync(path) || !statSync(path).isFile()) return fail("not_found", { app: path });
+  const item = describeFile(ctx, path);
+  const repo = options.repo ? parseAppRef(options.repo) : (item.repo ?? undefined);
+  if (repo !== undefined && !REPO.test(repo)) return fail("invalid_input", { repo });
+  if (!item.updateInfo && !/\.appimage$/i.test(item.name) && !hasAppImageMagic(path))
+    return fail("not_appimage", { path });
+  const entry =
+    (repo ? findByRepo(ctx.db, repo) : undefined) ?? (item.app ? getEntry(ctx.db, item.app.id) : undefined);
+  const stem = nameStem(item.name);
+  const id =
+    options.id ??
+    entry?.id ??
+    (repo ? repoId(ctx, repo) : stem.join("-").replace(/[^a-z0-9-]/g, "") || "app");
+  return {
+    path,
+    id,
+    name: entry?.name ?? (repo ? (repo.split("/")[1] ?? repo) : titleOf(stem) || id),
+    repo: entry?.repo ?? repo ?? "",
+    source: entry ? "catalog" : repo ? "github" : "local",
+    category: entry?.category ?? "other",
+    version: options.version ?? item.version,
+  };
+}
+
+/** Moves a file, also across file systems */
+function move(from: string, to: string): void {
+  try {
+    renameSync(from, to);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EXDEV") throw error;
+    copyFileSync(from, to);
+    rmSync(from);
+  }
+}
+
+/** The version the AppImage's own entry names (`X-AppImage-Version`), for a file name without one */
+async function embeddedVersion(ctx: Context, path: string): Promise<string | undefined> {
+  const workDir = join(ctx.paths.data, "tmp");
+  mkdirSync(workDir, { recursive: true });
+  const { desktop } = await extract(path, workDir);
+  return desktop ? entryValue(parseDesktop(desktop), "Desktop Entry", "X-AppImage-Version") : undefined;
+}
+
+export async function adopt(
+  ctx: Context,
+  plan: AdoptPlan,
+  onProgress: (progress: Progress) => void = () => {},
+): Promise<InstalledApp | Failure> {
+  const version = plan.version ?? (await embeddedVersion(ctx, plan.path)) ?? "unknown";
+  const installed = getInstalled(ctx.db, plan.id);
+  if (installed && installed.repo !== plan.repo) return fail("already_installed", { app: plan.id, version });
+  const same = installed?.versions.find((item) => item.version === version);
+  if (same && existsSync(same.file)) return fail("already_installed", { app: plan.id, version });
+  const lock = acquireLock(join(ctx.paths.data, "locks"), plan.id);
+  if (!lock) return fail("busy", { app: plan.id });
+  try {
+    const file = join(ctx.paths.applications, plan.id, versionFile(version));
+    mkdirSync(join(ctx.paths.applications, plan.id), { recursive: true });
+    if (plan.path !== file) move(plan.path, file);
+    const { id, name, category } = plan;
+    const integration = await setUp(ctx, { id, name, category, version, file }, onProgress);
+    const app = recordInstall(ctx.db, {
+      id,
+      name,
+      repo: plan.repo,
+      source: plan.source,
+      ...integration,
+      version: {
+        version,
+        file,
+        asset: basename(plan.path),
+        size: statSync(file).size,
+        digest: await sha256(file),
+      },
+    });
+    onProgress({ phase: "done", app: id, version });
+    return app;
+  } finally {
+    lock.release();
+  }
+}

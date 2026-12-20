@@ -4,7 +4,8 @@ import { versionInfo } from "../../shared/version.ts";
 import type { Context } from "../context.ts";
 import { info, infoHelp, readme, readmeHelp, releases, releasesHelp } from "./apps.ts";
 import { installCommand, installHelp, listCommand, listHelp, removeCommand, removeHelp } from "./install.ts";
-import { type Io, print, usage } from "./output.ts";
+import { type Io, type Outcome, print, usage } from "./output.ts";
+import { adoptCommand, adoptHelp, scanCommand, scanHelp } from "./scan.ts";
 import { search, searchHelp } from "./search.ts";
 import {
   modeCommand,
@@ -34,6 +35,8 @@ commands:
   version <id> <v>  switch to a version (--pin, --unpin)
   mode <id> <m>   update mode: auto, notify or manual
   remove <id>     remove an app with its start menu entry
+  scan            AppImages on disk that are not managed yet
+  adopt <path>    take an AppImage on disk under management
   open            start the service and open the interface
   serve           the service only
 
@@ -55,6 +58,67 @@ const HELP: Record<string, string> = {
   update: updateHelp,
   version: versionHelp,
   mode: modeHelp,
+  scan: scanHelp,
+  adopt: adoptHelp,
+};
+
+type Values = ReturnType<typeof parseOptions>["values"];
+type Call = { ctx: () => Context; io: Io; rest: string[]; values: Values };
+
+const parseOptions = (args: string[]) =>
+  parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      help: { type: "boolean", short: "h" },
+      json: { type: "boolean" },
+      category: { type: "string" },
+      sort: { type: "string" },
+      limit: { type: "string" },
+      version: { type: "string" },
+      asset: { type: "string" },
+      "dry-run": { type: "boolean" },
+      updates: { type: "boolean" },
+      check: { type: "boolean" },
+      pin: { type: "boolean" },
+      unpin: { type: "boolean" },
+      repo: { type: "string" },
+      id: { type: "string" },
+    },
+  });
+
+/** Each command with the options it reads */
+const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
+  search: ({ ctx, rest, values }) =>
+    rest.length === 0
+      ? usage(`search needs a text\n\n${searchHelp}`)
+      : search(ctx(), { text: rest, ...values }),
+  info: ({ ctx, rest }) => info(ctx(), rest),
+  readme: ({ ctx, rest }) => readme(ctx(), rest),
+  releases: ({ ctx, rest }) => releases(ctx(), rest),
+  install: ({ ctx, io, rest, values }) =>
+    installCommand(ctx(), io, {
+      ref: rest,
+      version: values.version,
+      asset: values.asset,
+      dryRun: values["dry-run"],
+    }),
+  list: ({ ctx, values }) => (values.updates ? updatesCommand(ctx()) : listCommand(ctx())),
+  update: ({ ctx, io, rest, values }) =>
+    updateCommand(ctx(), io, { ref: rest, check: values.check, dryRun: values["dry-run"] }),
+  version: ({ ctx, io, rest, values }) =>
+    versionCommand(ctx(), io, { ref: rest, pin: values.pin, unpin: values.unpin, asset: values.asset }),
+  mode: ({ ctx, rest }) => modeCommand(ctx(), { ref: rest }),
+  scan: ({ ctx }) => scanCommand(ctx()),
+  adopt: ({ ctx, io, rest, values }) =>
+    adoptCommand(ctx(), io, {
+      ref: rest,
+      repo: values.repo,
+      id: values.id,
+      version: values.version,
+      dryRun: values["dry-run"],
+    }),
+  remove: ({ ctx, rest, values }) => removeCommand(ctx(), { ref: rest, dryRun: values["dry-run"] }),
 };
 
 export type CliDeps = { io: Io; context: () => Context };
@@ -71,24 +135,7 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
   }
   const parsed = (() => {
     try {
-      return parseArgs({
-        args: argv,
-        allowPositionals: true,
-        options: {
-          help: { type: "boolean", short: "h" },
-          json: { type: "boolean" },
-          category: { type: "string" },
-          sort: { type: "string" },
-          limit: { type: "string" },
-          version: { type: "string" },
-          asset: { type: "string" },
-          "dry-run": { type: "boolean" },
-          updates: { type: "boolean" },
-          check: { type: "boolean" },
-          pin: { type: "boolean" },
-          unpin: { type: "boolean" },
-        },
-      });
+      return parseOptions(argv);
     } catch (error) {
       return (error as Error).message;
     }
@@ -105,51 +152,10 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
     io.out(HELP[command] ?? USAGE);
     return EXIT.ok;
   }
-  switch (command) {
-    case "search":
-      if (rest.length === 0) return print(io, json, usage(`search needs a text\n\n${searchHelp}`));
-      return print(io, json, await search(context(), { text: rest, ...values }));
-    case "info":
-      return print(io, json, await info(context(), rest));
-    case "readme":
-      return print(io, json, await readme(context(), rest));
-    case "releases":
-      return print(io, json, await releases(context(), rest));
-    case "install":
-      return print(
-        io,
-        json,
-        await installCommand(context(), io, {
-          ref: rest,
-          version: values.version,
-          asset: values.asset,
-          dryRun: values["dry-run"],
-        }),
-      );
-    case "list":
-      return print(io, json, values.updates ? await updatesCommand(context()) : listCommand(context()));
-    case "update":
-      return print(
-        io,
-        json,
-        await updateCommand(context(), io, { ref: rest, check: values.check, dryRun: values["dry-run"] }),
-      );
-    case "version":
-      return print(
-        io,
-        json,
-        await versionCommand(context(), io, {
-          ref: rest,
-          pin: values.pin,
-          unpin: values.unpin,
-          asset: values.asset,
-        }),
-      );
-    case "mode":
-      return print(io, json, modeCommand(context(), { ref: rest }));
-    case "remove":
-      return print(io, json, removeCommand(context(), { ref: rest, dryRun: values["dry-run"] }));
-    default:
-      return print(io, json, usage(`unknown command: ${command}`));
-  }
+  const run = COMMANDS[command];
+  return print(
+    io,
+    json,
+    run ? await run({ ctx: context, io, rest, values }) : usage(`unknown command: ${command}`),
+  );
 }

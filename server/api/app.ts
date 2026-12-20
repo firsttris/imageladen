@@ -9,6 +9,7 @@ import { createJobs, type Jobs } from "../jobs.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
 import { installedRoutes } from "./routes/installed.ts";
+import { sourcesRoutes } from "./routes/sources.ts";
 import { updatesRoutes } from "./routes/updates.ts";
 import { guard, hostGuard } from "./security.ts";
 import type { StaticFiles } from "./static.ts";
@@ -32,7 +33,8 @@ const api = (ctx: Context, onActivity: () => void, jobs: Jobs = createJobs()) =>
     .route("/", catalogRoutes(ctx))
     .route("/", appRoutes(ctx))
     .route("/", installedRoutes(ctx, jobs))
-    .route("/", updatesRoutes(ctx, jobs));
+    .route("/", updatesRoutes(ctx, jobs))
+    .route("/", sourcesRoutes(ctx));
 
 export type ApiType = ReturnType<typeof api>;
 

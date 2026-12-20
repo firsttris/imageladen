@@ -20,7 +20,8 @@ export const installedAppSchema = z.object({
   id: z.string(),
   name: z.string(),
   repo: z.string(),
-  source: z.enum(["catalog", "github"]),
+  /** `local`: adopted without a known repository, so it gets no updates */
+  source: z.enum(["catalog", "github", "local"]),
   activeVersion: z.string(),
   mode: updateModeSchema,
   desktopFile: z.string(),

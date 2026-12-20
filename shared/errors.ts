@@ -25,6 +25,9 @@ export const errorCodes = [
   "cancelled",
   "pinned",
   "version_not_on_disk",
+  "not_appimage",
+  "already_installed",
+  "not_scanned",
 ] as const;
 
 export const apiErrorSchema = z.object({

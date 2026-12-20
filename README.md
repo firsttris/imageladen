@@ -8,7 +8,8 @@ agents.
 Status: in development, see the order of work in the plan. Working so far: the catalog, browsing by
 category, search, collections, the detail page with README, screenshots and releases, installing
 and removing apps with a start menu entry, the list of installed apps, updates, switching to
-another version and pinning one.
+another version and pinning one, adding a repository outside the catalog by its GitHub link, and
+adopting AppImages that are already in `~/Downloads` or `~/Applications`.
 
 ## Command line
 
@@ -23,6 +24,8 @@ laden update [<id>] [--check] [--dry-run]   # installs updates, pinned apps left
 laden version <id> <version> [--pin | --unpin]   # switches version, from disk when it is there
 laden mode <id> <auto|notify|manual>   # what the daily update check does with an app
 laden remove <id> [--dry-run]     # removes the files, the start menu entry and the icon
+laden scan                        # AppImages on disk that are not managed yet
+laden adopt <path> [--repo owner/repo] [--dry-run]   # takes one under management
 ```
 
 Apps go to `~/Applications/<id>/`, their start menu entry to `~/.local/share/applications/`. The

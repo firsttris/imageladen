@@ -14,7 +14,9 @@ export const api = hc<ApiType>("/api", { headers: () => ({ authorization: `Beare
 /** An answer of the API: its data, or the error code it sent (errors are values, PLAN.md "Localization") */
 export type Answer<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
-async function answer<T>(response: Promise<{ ok: boolean; json(): Promise<unknown> }>): Promise<Answer<T>> {
+export async function answer<T>(
+  response: Promise<{ ok: boolean; json(): Promise<unknown> }>,
+): Promise<Answer<T>> {
   const res = await response;
   if (res.ok) return { ok: true, data: (await res.json()) as T };
   const parsed = apiErrorSchema.safeParse(await res.json().catch(() => undefined));

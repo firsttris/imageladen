@@ -26,7 +26,7 @@ const toApp = (row: AppRow, versions: VersionRow[]): InstalledApp => ({
   id: row.id,
   name: row.name,
   repo: row.repo,
-  source: row.source === "github" ? "github" : "catalog",
+  source: row.source === "github" || row.source === "local" ? row.source : "catalog",
   activeVersion: row.activeVersion,
   mode: row.mode === "notify" || row.mode === "manual" ? row.mode : "auto",
   desktopFile: row.desktopFile,
@@ -72,7 +72,7 @@ export type Installed = {
   id: string;
   name: string;
   repo: string;
-  source: "catalog" | "github";
+  source: InstalledApp["source"];
   desktopFile: string;
   iconFiles: string[];
   /** The newest release of the list it was installed from, stored as an update check */
