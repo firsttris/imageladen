@@ -45,3 +45,10 @@ describe("parseUpdateInfo", () => {
     expect(parseUpdateInfo("gh-releases-zsync|../x|y|latest|z")).toEqual({ transport: "gh-releases-zsync" });
   });
 });
+
+describe("parseUpdateInfo with dot segments", () => {
+  it("names no repository for . or .. as owner or name", () => {
+    expect(parseUpdateInfo("gh-releases-zsync|..|..|latest|x.zsync").repo).toBeUndefined();
+    expect(parseUpdateInfo("gh-releases-zsync|owner|.|latest|x.zsync").repo).toBeUndefined();
+  });
+});

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { apiRelease } from "../github/testing.ts";
 import { elfAppImage, fakeAppImage, pngHeader, sha256Of } from "../installer/testing.ts";
@@ -138,5 +138,22 @@ describe("laden scan and adopt", () => {
     expect(json().error.code).toBe("already_installed");
     expect(existsSync(twin)).toBe(true);
     expect(await run("adopt")).toBe(2);
+  });
+});
+
+describe("laden adopt with untrusted names", () => {
+  it("keeps a file whose update information names .. inside ~/Applications", async () => {
+    const { run, json, put, home } = withNotes();
+    const file = put("evil.AppImage", elfAppImage("gh-releases-zsync|..|..|latest|x.zsync"));
+    await run("adopt", file, "--json");
+    const target = json().versions?.[0]?.file ?? "";
+    expect(dirname(dirname(target))).toBe(join(home, "Applications"));
+  });
+
+  it("refuses an --id that is not a plain name", async () => {
+    const { run, json, put } = withNotes();
+    const file = put("tool-1.0.AppImage", appImage);
+    expect(await run("adopt", file, "--id", "../../escape", "--dry-run", "--json")).toBe(2);
+    expect(json().error.code).toBe("invalid_input");
   });
 });
