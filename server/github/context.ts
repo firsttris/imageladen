@@ -1,6 +1,5 @@
-import { eq } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { settings } from "../db/schema.ts";
+import { storedToken } from "../settings/index.ts";
 import { type Endpoints, endpointsFrom } from "./endpoints.ts";
 import type { Fetcher } from "./http.ts";
 
@@ -21,17 +20,6 @@ export type GithubFailure =
 
 export type GithubResult<T> = { ok: true; value: T } | ({ ok: false } & GithubFailure);
 
-const settingToken = (db: Db): string | undefined => {
-  const value = db.select().from(settings).where(eq(settings.key, "githubToken")).get()?.value;
-  if (value === undefined) return undefined;
-  try {
-    const token = JSON.parse(value);
-    return typeof token === "string" && token !== "" ? token : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
 export const createGithubContext = (
   db: Db,
   env: Record<string, string | undefined> = process.env,
@@ -40,5 +28,5 @@ export const createGithubContext = (
   db,
   endpoints: endpointsFrom(env),
   fetcher,
-  token: () => env.IMAGELADEN_GITHUB_TOKEN || settingToken(db),
+  token: () => env.IMAGELADEN_GITHUB_TOKEN || storedToken(db),
 });

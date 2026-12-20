@@ -1,4 +1,14 @@
-import { closeSync, existsSync, openSync, renameSync, rmSync, statSync, writeSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import type { Fetcher } from "../github/http.ts";
 
 /**
@@ -52,10 +62,24 @@ async function receive(res: Response, part: string, start: number, options: Down
   }
 }
 
+/**
+ * Where a part came from, next to it: a part of another file (another asset of the same version, a release
+ * whose file was replaced) is never resumed, also when GitHub gives no digest to catch it afterwards
+ */
+const sourceOf = (part: string) => `${part}.from`;
+
+function resumable(part: string, url: string): number {
+  const from = existsSync(sourceOf(part)) ? readFileSync(sourceOf(part), "utf8") : undefined;
+  if (existsSync(part) && from === url) return statSync(part).size;
+  rmSync(part, { force: true });
+  writeFileSync(sourceOf(part), url);
+  return 0;
+}
+
 export async function download(options: DownloadOptions): Promise<DownloadResult> {
   const { url, file, fetcher = fetch, signal } = options;
   const part = `${file}.part`;
-  const start = existsSync(part) ? statSync(part).size : 0;
+  const start = resumable(part, url);
   try {
     const res = await fetcher(url, {
       headers: { "user-agent": "imageladen", ...(start > 0 ? { range: `bytes=${start}-` } : {}) },
@@ -82,6 +106,7 @@ export async function download(options: DownloadOptions): Promise<DownloadResult
     return { ok: false, code: "download_interrupted", received, reason: (error as Error).message };
   }
   const actual = await sha256(part);
+  rmSync(sourceOf(part), { force: true });
   if (options.digest?.startsWith("sha256:") && options.digest.toLowerCase() !== actual) {
     rmSync(part, { force: true });
     return { ok: false, code: "checksum_mismatch", expected: options.digest, actual };

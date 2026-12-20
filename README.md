@@ -8,8 +8,10 @@ agents.
 Status: in development, see the order of work in the plan. Working so far: the catalog, browsing by
 category, search, collections, the detail page with README, screenshots and releases, installing
 and removing apps with a start menu entry, the list of installed apps, updates, switching to
-another version and pinning one, adding a repository outside the catalog by its GitHub link, and
-adopting AppImages that are already in `~/Downloads` or `~/Applications`.
+another version and pinning one, adding a repository outside the catalog by its GitHub link,
+adopting AppImages that are already in `~/Downloads` or `~/Applications`, the settings (GitHub
+token, update mode for new apps, folders to scan, notifications) and a daily update check as a
+systemd user timer. An app that will not start for lack of FUSE can be started unpacked.
 
 ## Command line
 
@@ -24,6 +26,8 @@ laden update [<id>] [--check] [--dry-run]   # installs updates, pinned apps left
 laden version <id> <version> [--pin | --unpin]   # switches version, from disk when it is there
 laden mode <id> <auto|notify|manual>   # what the daily update check does with an app
 laden remove <id> [--dry-run]     # removes the files, the start menu entry and the icon
+laden settings [set <key> <value> | unset github-token]   # github-token, default-mode, scan-folders, notifications, daily-check
+laden update --scheduled          # what the daily timer runs: each app by its update mode
 laden scan                        # AppImages on disk that are not managed yet
 laden adopt <path> [--repo owner/repo] [--dry-run]   # takes one under management
 ```
@@ -34,7 +38,8 @@ when needed.
 
 Every command takes `--json` (one JSON document on stdout) and `--help`. Exit codes: 0 success,
 1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit. Without a token
-GitHub allows 60 API requests an hour; `IMAGELADEN_GITHUB_TOKEN` raises that.
+GitHub allows 60 API requests an hour; a token in the settings or `IMAGELADEN_GITHUB_TOKEN` raises
+that to 5,000.
 
 - Plan: [docs/PLAN.md](docs/PLAN.md)
 - Mockup sources: [docs/mockup/](docs/mockup/)

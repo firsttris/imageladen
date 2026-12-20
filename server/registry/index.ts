@@ -78,6 +78,8 @@ export type Installed = {
   /** The newest release of the list it was installed from, stored as an update check */
   latest?: string;
   version: Omit<InstalledVersion, "installedAt" | "activatedAt" | "pinned">;
+  /** The mode of an app installed for the first time (the setting `defaultMode`); an installed app keeps its own */
+  mode?: UpdateMode;
 };
 
 /** Records a finished install: the app, if new, and the version, which becomes the active one */
@@ -95,7 +97,7 @@ export function recordInstall(db: Db, item: Installed, now = Date.now()): Instal
       ...(item.latest !== undefined ? { latestVersion: item.latest, checkedAt: now } : {}),
     };
     tx.insert(installedApps)
-      .values({ id: item.id, ...fields, installedAt: now })
+      .values({ id: item.id, ...fields, installedAt: now, ...(item.mode ? { mode: item.mode } : {}) })
       .onConflictDoUpdate({ target: installedApps.id, set: fields })
       .run();
     tx.delete(installedVersions)

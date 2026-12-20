@@ -60,9 +60,11 @@ export function useRemove() {
   });
 }
 
+/** Starts an app; after `fuse_missing` again with `extractAndRun`, which needs no FUSE */
 export const useOpen = () =>
   useMutation({
-    mutationFn: (id: string) => answer<unknown>(api.installed[":id"].open.$post({ param: { id } })),
+    mutationFn: ({ id, extractAndRun }: { id: string; extractAndRun?: boolean }) =>
+      answer<unknown>(api.installed[":id"].open.$post({ param: { id }, json: { extractAndRun } })),
   });
 
 export const useCancel = () =>

@@ -1,7 +1,7 @@
 {
   "fileSize": { "include": ["src/**/*.{ts,tsx}", "server/**/*.ts", "shared/**/*.ts", "catalog/**/*.ts"] },
   "pages": { "routeTree": "src/routeTree.gen.ts", "specs": ["e2e/accessibility.spec.ts"] },
-  "i18n": { "project": "project.inlang", "include": ["src/**/*.{ts,tsx}"] },
+  "i18n": { "project": "project.inlang", "include": ["src/**/*.{ts,tsx}", "server/notify.ts"] },
   "cycles": { "modules": ["server/*", "src/*", "shared", "catalog"], "aliases": { "@/": "src/" } },
   "let": {}
 }

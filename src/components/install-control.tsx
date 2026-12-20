@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { errorText } from "@/components/error-notice";
+import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
-import { installedQuery, useCancel, useInstall, useOpen } from "@/lib/installed";
+import { installedQuery, useCancel, useInstall } from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
 import type { Progress } from "../../shared/installed.ts";
@@ -49,7 +50,6 @@ export function InstallControl({ id }: { id: string }) {
   const progress = useAppProgress(id);
   const install = useInstall();
   const cancel = useCancel();
-  const open = useOpen();
   const refused = install.data && !install.data.ok ? install.data.error : undefined;
   const running = progress && (progress.phase === "download" || progress.phase === "setup");
   const failed = progress?.phase === "error";
@@ -61,7 +61,7 @@ export function InstallControl({ id }: { id: string }) {
           {m.install_cancel()}
         </Button>
       ) : app && !failed ? (
-        <Button onClick={() => open.mutate(id)}>{m.open()}</Button>
+        <OpenButton id={id} />
       ) : (
         <Button variant={failed ? "outline" : "primary"} onClick={start} disabled={install.isPending}>
           {failed ? m.retry() : m.install()}

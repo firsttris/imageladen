@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAddFromGithub } from "@/components/add-github";
-import { isGithubLink } from "@/lib/sources";
+import { isGithubLink, pastedLink } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
 
 /** The search field; typing leads to the category and search screen, keeping the chosen category */
@@ -9,6 +9,10 @@ export function SearchBox({ value = "", category }: { value?: string; category?:
   const navigate = useNavigate();
   const addFromGithub = useAddFromGithub();
   const [text, setText] = useState(value);
+  const open = (link: string) => {
+    addFromGithub(link.trim());
+    setText(value);
+  };
   useEffect(() => setText(value), [value]);
   useEffect(() => {
     if (text === value || isGithubLink(text)) return;
@@ -37,11 +41,14 @@ export function SearchBox({ value = "", category }: { value?: string; category?:
         type="search"
         value={text}
         onChange={(event) => {
-          // A pasted GitHub link opens "Add from GitHub" right away (PLAN.md, "Part 4: Interface")
-          if (isGithubLink(event.target.value)) {
-            addFromGithub(event.target.value.trim());
-            setText(value);
-          } else setText(event.target.value);
+          const next = event.target.value;
+          // A pasted GitHub link opens "Add from GitHub" right away (PLAN.md, "Part 4: Interface"); one typed key
+          // by key would open it at its first letter of the repository, so that one waits for Enter
+          if (pastedLink(text, next)) open(next);
+          else setText(next);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && isGithubLink(text)) open(text);
         }}
         placeholder={m.search_placeholder()}
         className="h-11 min-w-0 flex-[1_1_320px] rounded-full border border-border bg-card px-4 text-foreground placeholder:text-muted-foreground"

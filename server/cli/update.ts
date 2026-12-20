@@ -16,7 +16,8 @@ export const updateHelp = `usage: laden update [<id>] [--check] [--dry-run] [--j
 Installs the newest version of one app, or of every app with an update. The new version goes next to the
 running one and the start menu entry switches to it; the previous version stays on disk. Pinned apps are
 left alone; naming a pinned app ends with the error "pinned".
---check only looks for updates, --dry-run shows what would be installed.
+--check only looks for updates, --dry-run shows what would be installed. --scheduled is what the daily timer
+runs: every app by its update mode (auto installs, notify only tells), with a desktop notification.
 
 examples:
   laden update

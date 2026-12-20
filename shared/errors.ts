@@ -28,7 +28,18 @@ export const errorCodes = [
   "not_appimage",
   "already_installed",
   "not_scanned",
+  "fuse_missing",
+  "open_failed",
+  "timer_failed",
 ] as const;
+
+/** Codes the interface shows as "Something went wrong": they mean a bug or a misused API, not a user's case */
+export const genericErrors: readonly ErrorCode[] = [
+  "unauthorized",
+  "forbidden_origin",
+  "invalid_input",
+  "internal",
+];
 
 export const apiErrorSchema = z.object({
   code: z.enum(errorCodes),

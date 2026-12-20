@@ -11,6 +11,7 @@ const pages = [
   "/apps/kapitaen",
   "/apps/kapitaen?tab=releases",
   "/installed",
+  "/settings",
 ];
 
 for (const page of pages) {

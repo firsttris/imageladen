@@ -5,6 +5,7 @@ import { sampleCatalog } from "../catalog/testing.ts";
 import { createContext } from "../context.ts";
 import { apiRelease, fakeFetcher, type Route } from "../github/testing.ts";
 import { fakeAppImage, pngHeader, sha256Of } from "../installer/testing.ts";
+import type { Runner, RunResult } from "../system.ts";
 import { runCli } from "./index.ts";
 
 /**
@@ -52,7 +53,19 @@ export const release = (tag: string, overrides: Record<string, unknown> = {}) =>
 
 export const binary = (body: Uint8Array): Route => ({ body: body as unknown as string });
 
-export function setup(routes: Record<string, Route> = {}) {
+/** systemctl and notify-send as a test sees them: recorded, answering as `answer` says */
+export function fakeRunner(answer: (command: string, args: string[]) => RunResult = () => OK) {
+  const commands: string[][] = [];
+  const run: Runner = (command, args) => {
+    commands.push([command, ...args]);
+    return answer(command, args);
+  };
+  return { run, commands };
+}
+
+const OK: RunResult = { ok: true, missing: false, output: "" };
+
+export function setup(routes: Record<string, Route> = {}, runner = fakeRunner()) {
   const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
   writeFileSync(join(home, "catalog.json"), JSON.stringify(sampleCatalog));
   const table: Record<string, Route> = {
@@ -74,8 +87,8 @@ export function setup(routes: Record<string, Route> = {}) {
   const run = (...argv: string[]) =>
     runCli(argv, {
       io: { out: (text) => out.push(text), err: (text) => err.push(text) },
-      context: () => createContext({ env, fetcher: fetcher as typeof fetch }),
+      context: () => createContext({ env, fetcher: fetcher as typeof fetch, run: runner.run }),
     });
   const json = () => JSON.parse(out.at(-1) ?? "null");
-  return { run, out, err, json, home, calls, routes: table };
+  return { run, out, err, json, home, calls, routes: table, commands: runner.commands };
 }

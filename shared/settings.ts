@@ -1,0 +1,26 @@
+import { z } from "zod";
+import { updateModeSchema } from "./installed.ts";
+
+/** The settings (PLAN.md, "Part 4: Interface" 8): stored in the database, validated on the way in and out */
+export const storedSettingsSchema = z.object({
+  githubToken: z.string().min(1).nullable(),
+  /** The update mode a newly installed app starts with */
+  defaultMode: updateModeSchema,
+  /** Folders the scan looks into besides ~/Applications, top level only; absolute paths */
+  scanFolders: z.array(z.string().startsWith("/")).max(20),
+  /** notify-send after the daily check */
+  notifications: z.boolean(),
+});
+export type StoredSettings = z.infer<typeof storedSettingsSchema>;
+
+/** What the API shows: never the token itself, and whether the daily check is set up */
+export const settingsSchema = storedSettingsSchema.omit({ githubToken: true }).extend({
+  githubToken: z.object({ set: z.boolean(), fromEnvironment: z.boolean() }),
+  dailyCheck: z.boolean(),
+});
+export type Settings = z.infer<typeof settingsSchema>;
+
+export const settingsUpdateSchema = storedSettingsSchema
+  .partial()
+  .extend({ dailyCheck: z.boolean().optional() });
+export type SettingsUpdate = z.infer<typeof settingsUpdateSchema>;
