@@ -18,9 +18,23 @@ export function loadedVersion(db: Db): string | undefined {
   return db.select().from(catalogMeta).where(eq(catalogMeta.key, "generatedAt")).get()?.value;
 }
 
-/** Replaces the stored catalog when it is a different one; returns whether it did */
+const setMeta = (db: Db, key: string, value: string) =>
+  db
+    .insert(catalogMeta)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: catalogMeta.key, set: { value } })
+    .run();
+
+/**
+ * Replaces the stored catalog when it is a different one; returns whether it did. The source is always
+ * recorded: the same catalog can come from another place (the snapshot, then its published URL), and relative
+ * icons resolve against the source.
+ */
 export function syncCatalog(db: Db, catalog: Catalog, source: string): boolean {
-  if (loadedVersion(db) === catalog.generatedAt) return false;
+  if (loadedVersion(db) === catalog.generatedAt) {
+    setMeta(db, "source", source);
+    return false;
+  }
   const sqlite = db.$client;
   sqlite.transaction(() => {
     db.delete(catalogEntries).run();
@@ -41,15 +55,8 @@ export function syncCatalog(db: Db, catalog: Catalog, source: string): boolean {
         .run();
       insertFts.run(entry.id, entry.name, entry.summary, entry.repo.replace("/", " "));
     }
-    for (const [key, value] of [
-      ["generatedAt", catalog.generatedAt],
-      ["source", source],
-    ] as const) {
-      db.insert(catalogMeta)
-        .values({ key, value })
-        .onConflictDoUpdate({ target: catalogMeta.key, set: { value } })
-        .run();
-    }
+    setMeta(db, "generatedAt", catalog.generatedAt);
+    setMeta(db, "source", source);
   })();
   return true;
 }
