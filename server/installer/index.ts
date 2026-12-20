@@ -3,12 +3,14 @@ import { join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Release } from "../../shared/github.ts";
 import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
+import { SELF } from "../../shared/self.ts";
 import { type Arch, latestFor, pickRelease } from "../assets/index.ts";
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
 import { getInstalled, recordActivation, recordInstall, removeRecord, setPinned } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
+import { followSelf, unlinkSelf } from "../timer/link.ts";
 import { download } from "./download.ts";
 import { extract } from "./extract.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
@@ -170,6 +172,7 @@ export async function activate(
     const category = getEntry(ctx.db, id)?.category ?? "other";
     const target = { id, name: app.name, category, version, file: onDisk.file };
     const result = recordActivation(ctx.db, id, version, await setUp(ctx, target, onProgress));
+    followSelf(ctx, result);
     onProgress({ phase: "done", app: id, version });
     return result;
   } finally {
@@ -243,6 +246,7 @@ async function installPlan(
         digest: result.digest,
       },
     });
+    followSelf(ctx, app);
     onProgress({ phase: "done", app: plan.id, version: plan.release.tag });
     return app;
   } finally {
@@ -271,6 +275,7 @@ export function remove(ctx: Context, id: string): InstalledApp | Failure {
     const folder = join(ctx.paths.applications, id);
     if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
     removeRecord(ctx.db, id);
+    if (id === SELF.id) unlinkSelf(ctx);
     refreshMenus(ctx.paths);
     return app;
   } finally {

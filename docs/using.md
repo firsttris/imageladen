@@ -1,0 +1,54 @@
+---
+description: >-
+  Using Imageladen: browse and search the catalog, read an app's README, install it, open it, add any GitHub
+  project with an AppImage and adopt AppImages you downloaded before.
+---
+
+# Using Imageladen
+
+## Discover and search
+
+*Discover* shows the app of the week, collections and the most popular apps; the categories on the left list
+everything in a category. Type into the search to look through names, descriptions and repositories; it runs on
+your computer, so it is instant.
+
+## The detail page
+
+An app's page shows its project's README straight from GitHub, with the README's pictures as screenshots. The
+facts on the right help you judge an app: where it comes from, its stars on GitHub, its last release and its
+license. The tab *Releases* lists every release with its notes and files.
+
+![The detail page of an app](screenshot-detail.png#only-light){ width="1440" height="900" loading="lazy" }
+![The detail page of an app](screenshot-detail-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+
+## Installing and opening
+
+*Install* downloads the AppImage for your machine from the newest release, checks it against the checksum GitHub
+publishes, and adds the app to your start menu with its own icon. The progress shows in the button; you can
+cancel it, and an interrupted download continues where it stopped.
+
+When a release offers more than one AppImage for your machine, Imageladen says so, and you pick the file in the
+*Releases* tab; on the command line, `--asset` settles it.
+
+*Open* starts the app; it also appears in your start menu like any other application.
+
+## Add from GitHub
+
+Not every AppImage is in the catalog. *+ Add from GitHub* (or pasting a GitHub link into the search) checks a
+repository's newest release for an AppImage and shows what it found: the files for your machine, the stars and
+whether the project has a README. An app added this way updates like a catalog app.
+
+![Add from GitHub](screenshot-add-github.png#only-light){ width="1440" height="900" loading="lazy" }
+![Add from GitHub](screenshot-add-github-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+
+> [!WARNING]
+> An app from outside the catalog has been checked by nobody. Install only what you trust.
+
+## Adopting AppImages you already have
+
+AppImages in `~/Downloads` and `~/Applications` that Imageladen does not manage yet show up on the *Installed*
+page. *Review and adopt* takes them under management: each moves to `~/Applications/<app>/`, gets a start menu
+entry and, when its repository is known (from the update information inside the AppImage or the catalog),
+updates. Which folders are looked at is a [setting](settings.md).
+
+You can also open any AppImage with Imageladen from your file manager: the adopt dialog opens for it.

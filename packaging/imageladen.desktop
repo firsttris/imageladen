@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Imageladen
+GenericName=App store for AppImages
+GenericName[de]=App-Store für AppImages
+Comment=Find, install and update AppImages
+Comment[de]=AppImages finden, installieren und aktualisieren
+Exec=imageladen open %f
+Icon=imageladen
+Terminal=false
+Categories=System;PackageManager;
+Keywords=AppImage;apps;store;install;update;
+Keywords[de]=AppImage;Apps;Store;installieren;aktualisieren;
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;
+Actions=updates;installed;
+
+[Desktop Action updates]
+Name=Check for updates
+Name[de]=Nach Updates suchen
+Exec=imageladen open --updates
+
+[Desktop Action installed]
+Name=Installed apps
+Name[de]=Installierte Apps
+Exec=imageladen open --installed

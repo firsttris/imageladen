@@ -1,0 +1,39 @@
+name: Update screenshots
+
+# Takes the pictures in the README and the docs again (docs/screenshot-*.png, light and dark) and commits the ones
+# that changed: e2e/zz-docs-screenshots.spec.ts installs an app against the mock GitHub and photographs the pages
+# (bun run docs:screenshots). Runs after each successful release, but only when something the pictures show changed
+# since the last pictures (only-if-changed); started by hand it always takes pictures.
+# Layout after Speicherstadt/haben (.github/workflows/screenshots.yml).
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+jobs:
+  screenshots:
+    # workflow_run goes by name, which a fork's workflow can carry too: never after a pull request
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target')
+    uses: firsttris/workflows/.github/workflows/screenshots.yml@v1
+    with:
+      lockfile: bun.lock
+      bun: true
+      # The same version as packageManager in package.json
+      bun-version: 1.4.4
+      install: bun install --frozen-lockfile
+      command: HOME=/root bun run docs:screenshots
+      paths: docs/screenshot-*.png
+      only-if-changed: |
+        src
+        shared
+        messages
+        e2e
+      commit-message: Update screenshots
+    # As in bump.yml: a ruleset on main refuses pushes with the GITHUB_TOKEN; the deploy key is on its bypass list
+    secrets:
+      BUMP_DEPLOY_KEY: ${{ secrets.BUMP_DEPLOY_KEY }}
+    permissions:
+      contents: write

@@ -22,10 +22,12 @@ export type AppOptions = {
   ctx: Context;
   files?: StaticFiles;
   onActivity?: () => void;
+  /** AppImages the user opened with Imageladen (`laden open <file>`): adoptable like the scan's finds */
+  offered?: string[];
 };
 
 /** The REST API; routes call the core modules and hold no logic of their own (PLAN.md, "Part 3: API") */
-const api = (ctx: Context, onActivity: () => void, jobs: Jobs = createJobs()) =>
+const api = (ctx: Context, onActivity: () => void, offered: string[] = [], jobs: Jobs = createJobs()) =>
   new Hono()
     .use(async (_c, next) => {
       onActivity();
@@ -36,7 +38,7 @@ const api = (ctx: Context, onActivity: () => void, jobs: Jobs = createJobs()) =>
     .route("/", appRoutes(ctx))
     .route("/", installedRoutes(ctx, jobs))
     .route("/", updatesRoutes(ctx, jobs))
-    .route("/", sourcesRoutes(ctx))
+    .route("/", sourcesRoutes(ctx, offered))
     .route("/", settingsRoutes(ctx));
 
 export type ApiType = ReturnType<typeof api>;
@@ -94,12 +96,12 @@ const withPolicy = (res: Response, policy: string) => {
   return res;
 };
 
-export function createApp({ token, port, ctx, files, onActivity = () => {} }: AppOptions) {
+export function createApp({ token, port, ctx, files, onActivity = () => {}, offered }: AppOptions) {
   const policy = contentSecurityPolicy(githubOrigins(ctx));
   return new Hono()
     .get("/healthz", (c) => c.text("ok"))
     .use("/api/*", guard(token, port))
-    .route("/api", api(ctx, onActivity))
+    .route("/api", api(ctx, onActivity, offered))
     .all("/api/*", (c) => c.json({ code: "not_found" } satisfies ApiError, 404))
     .use(`${CATALOG_FILES}*`, hostGuard(port))
     .get(

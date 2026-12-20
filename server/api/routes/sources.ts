@@ -1,17 +1,34 @@
+import { statSync } from "node:fs";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { ApiError } from "../../../shared/errors.ts";
-import { adoptRequestSchema } from "../../../shared/scan.ts";
+import { adoptRequestSchema, type ScanItem } from "../../../shared/scan.ts";
 import { githubPreviewRequestSchema } from "../../../shared/sources.ts";
 import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
+import { listInstalled } from "../../registry/index.ts";
 import { adopt, planAdopt } from "../../scanner/adopt.ts";
-import { scan } from "../../scanner/index.ts";
+import { describeFile, scan } from "../../scanner/index.ts";
 import { previewGithub } from "../../sources/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
 
+const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+
+/**
+ * The scan's finds plus the files the user opened with Imageladen (a double click on an AppImage), as long as
+ * they are still there and no installed app holds them
+ */
+function adoptable(ctx: Context, offered: string[]): ScanItem[] {
+  const found = scan(ctx);
+  const held = new Set(listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => version.file)));
+  const extra = offered
+    .filter((path) => isFile(path) && !held.has(path) && !found.some((item) => item.path === path))
+    .map((path) => describeFile(ctx, path));
+  return [...extra, ...found];
+}
+
 /** "Add from GitHub", the scan and adopting (PLAN.md, "Part 3: API") */
-export const sourcesRoutes = (ctx: Context) =>
+export const sourcesRoutes = (ctx: Context, offered: string[] = []) =>
   new Hono()
     .post(
       "/sources/github/preview",
@@ -25,12 +42,12 @@ export const sourcesRoutes = (ctx: Context) =>
     )
     .get("/scan", async (c) => {
       await ensureCatalog(ctx.catalog).catch(() => undefined);
-      return c.json(scan(ctx), 200);
+      return c.json(adoptable(ctx, offered), 200);
     })
     .post("/scan/adopt", zValidator("json", adoptRequestSchema, invalidBody), async (c) => {
       const request = c.req.valid("json");
       // Only a file the scan lists: the interface cannot make the service move and run any file on disk
-      if (!scan(ctx).some((item) => item.path === request.path))
+      if (!adoptable(ctx, offered).some((item) => item.path === request.path))
         return c.json({ code: "not_scanned", params: { path: request.path } } satisfies ApiError, 404);
       const plan = planAdopt(ctx, request.path, { repo: request.repo });
       if (isFailure(plan)) return c.json(apiError(plan), STATUS[plan.code] ?? 400);

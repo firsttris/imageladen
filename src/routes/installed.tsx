@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
 import { AppIcon } from "@/components/app-icon";
 import { ErrorNotice, errorText } from "@/components/error-notice";
@@ -164,7 +165,8 @@ function Installed() {
   const [switching, setSwitching] = useState<string>();
   const { mutate } = check;
   // Opening the page checks; the service answers from the last check when it is younger than a day
-  useEffect(() => mutate(false), [mutate]);
+  const forced = Route.useSearch().check === 1;
+  useEffect(() => mutate(forced), [mutate, forced]);
   const answer = installed.data;
   const apps = answer?.ok ? answer.data : [];
   const due = apps.filter((app) => pendingUpdate(app) !== undefined);
@@ -209,10 +211,17 @@ function Installed() {
           ))}
         </ul>
       )}
-      <ScanBanner />
+      <ScanBanner startOpen={Route.useSearch().adopt === 1} />
       {dialogApp && <VersionDialog app={dialogApp} onClose={() => setSwitching(undefined)} />}
     </>
   );
 }
 
-export const Route = createFileRoute("/installed")({ component: Installed });
+/** `?adopt=1`: an AppImage was opened with Imageladen (`laden open <file>`); the adopt dialog opens at once */
+const searchSchema = z.object({
+  adopt: z.coerce.number().optional().catch(undefined),
+  /** `?check=1`: "Check for updates" from the start menu entry checks now, not from the day's last check */
+  check: z.coerce.number().optional().catch(undefined),
+});
+
+export const Route = createFileRoute("/installed")({ validateSearch: searchSchema, component: Installed });

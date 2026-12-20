@@ -1,0 +1,22 @@
+name: Bump version
+
+# The button for a release: raises the version in package.json, tags the commit vX.Y.Z and starts release.yml
+# on that tag (firsttris/workflows, bump-version.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        type: choice
+        options: [patch, minor, major, prepatch, preminor, premajor, prerelease]
+        default: patch
+
+jobs:
+  bump:
+    uses: firsttris/workflows/.github/workflows/bump-version.yml@v1
+    with:
+      bump: ${{ inputs.bump }}
+    permissions:
+      contents: write
+      actions: write
+    secrets:
+      BUMP_DEPLOY_KEY: ${{ secrets.BUMP_DEPLOY_KEY }}

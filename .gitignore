@@ -9,3 +9,5 @@ catalog/out/
 catalog/.cache/
 .env
 dist-bin/
+dist-appimage/
+site/

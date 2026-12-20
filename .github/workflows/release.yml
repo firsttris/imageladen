@@ -1,0 +1,29 @@
+name: Release
+
+# The release for a tag vX.Y.Z (PLAN.md, "Repository and delivery"): CI runs first and builds the AppImages for
+# x86_64 and aarch64 with their .zsync files (the artifact "appimage"), then the shared workflow creates the
+# GitHub release with them. Installed copies of Imageladen find it like any other app's release and update
+# themselves. Started by bump.yml, by pushing a tag, or by hand on an existing tag.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: firsttris/workflows/.github/workflows/github-release.yml@v1
+    with:
+      release-artifact: appimage
+      notes: |
+        Download the AppImage for your machine (x86_64 for most PCs, aarch64 for ARM), make it executable and
+        start it: Imageladen sets itself up under ~/Applications and updates itself from here on.
+    permissions:
+      contents: write

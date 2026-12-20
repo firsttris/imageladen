@@ -79,10 +79,10 @@ export function AdoptDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** The note under the installed apps when the scan found something (mockup: Installiert) */
-export function ScanBanner() {
+export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
   const scan = useQuery(scanQuery).data;
   const count = scan?.ok ? scan.data.length : 0;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   if (count === 0 && !open) return null;
   return (
     <>

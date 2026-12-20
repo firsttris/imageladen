@@ -1,6 +1,7 @@
 import type { Settings, SettingsUpdate } from "../../shared/settings.ts";
 import type { Context } from "../context.ts";
 import { installTimer, removeTimer, type TimerResult, timerInstalled } from "../timer/index.ts";
+import { timerCommand } from "../timer/link.ts";
 import { readSettings, writeSettings } from "./index.ts";
 
 /** The settings as the interface and `laden settings` show them: the token only as set or not */
@@ -24,7 +25,7 @@ export function applySettings(
     dailyCheck === undefined || dailyCheck === timerInstalled(ctx)
       ? undefined
       : dailyCheck
-        ? installTimer(ctx)
+        ? installTimer(ctx, timerCommand(ctx))
         : removeTimer(ctx);
   return { settings: settingsView(ctx), ...(timer ? { timer } : {}) };
 }

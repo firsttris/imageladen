@@ -267,8 +267,19 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - **Notifications:** `notify-send` when updates are available and after automatic updates.
 - **Right click on the launcher:** `Actions` in the `.desktop` file for "Check for updates" and "Installed apps".
 - **Starting apps:** "Open" starts the app detached from the service. An update never replaces a running file; it puts the new version next to it and switches the entry.
-- **Removing Imageladen:** asks whether the managed apps should stay. If yes, files and start menu entries remain unchanged.
+- **Removing Imageladen:** the managed apps always stay, with their files and start menu entries (settled in step 7: no prompt, as the command line never asks one).
 - **No tracking:** requests go only to GitHub and to the catalog.
+
+**Settled in step 7**
+- Self setup goes through `adopt`: the first start of the AppImage (no arguments, `$APPIMAGE` inside `$APPDIR`) moves it, or copies it when moving fails, to `~/Applications/imageladen/v<version>.AppImage` and adopts it with the repository `firsttris/imageladen` (`shared/self.ts`). From then on it is an installed app like any other: it shows in "Installed", and `laden update imageladen` and the daily check update it from its releases. A start of an AppImage that is already managed changes nothing (`managed`).
+- `laden setup` does the same without the browser (over SSH, in scripts) and answers `{state, version, timer}`; outside an AppImage it fails with `not_appimage`.
+- The command `laden` is a symlink `~/.local/bin/laden` to the active version, made only when that name is free or already ours; it follows every update and version switch and goes with `laden remove imageladen`. When the name belongs to something else the timer runs the AppImage file itself and is rewritten after each update.
+- The daily check is switched on at the first start (unless the timer already exists); its `ExecStart` is the `laden` link when it is ours.
+- `laden open [<file>] [--updates | --installed]` serves the interface on 47800 (another free port when that is taken), opens it with `xdg-open` and ends a few minutes after the last tab closed. The desktop entry runs `open %f` with the MIME types `application/vnd.appimage` and `application/x-iso9660-appimage`; a file passed this way is offered for adopting even outside the scan folders (`offered`), and the interface opens on "Installed" with the adopt dialog (`?adopt=1`). The actions run `open --updates` (`?check=1` checks at once) and `open --installed`.
+- The AppImage (`scripts/appimage.ts`) holds the compiled binary as `usr/bin/imageladen`, built with `bun build --compile` for x86_64 and aarch64, packed by appimagetool 1.9.1 with the type 2 runtime 20251108 (both pinned by SHA-256 in `.github/actions/appimage-tools`) and update information `gh-releases-zsync|firsttris|imageladen|latest|Imageladen-*-<arch>.AppImage.zsync`. CI builds both, and a smoke test (`scripts/appimage-smoke.ts`) runs the real AppImage in a temporary `HOME`: setup, a second start, a self-update from version 99.0.0 against the GitHub mock, the link, the entry and the timer.
+- Until the AM license is settled, releases embed **no** catalog snapshot (`IMAGELADEN_SNAPSHOT=none`; the build refuses an entry that imports one) and `DEFAULT_CATALOG_URL` stays unset, so nothing of the catalog is published with a release.
+- Releases: `bump.yml` (shared `bump-version.yml`) sets the version and pushes the tag; `release.yml` runs the CI on the tag and makes the GitHub release with the AppImages and their `.zsync` files (shared `github-release.yml`).
+- Docs: Zensical (`mkdocs.yml`, `requirements-docs.txt`), built with `--strict` in pull requests and published to GitHub Pages from main (`docs.yml`); `docs/PLAN.md` and `docs/mockup/` are left out of the site. The pictures (`docs/screenshot-*.png`, light and dark) come from `e2e/zz-docs-screenshots.spec.ts` through `bun run docs:screenshots`, run by "Update screenshots" (`screenshots.yml`, shared `screenshots.yml`) by hand and after each release.
 
 ## Special cases with AppImages
 
@@ -324,7 +335,8 @@ laden update --scheduled   (what the daily timer runs)
 laden settings [set <key> <value> | unset <key>]
 laden scan
 laden adopt <path> [--repo owner/repo] [--id id] [--version v]
-laden open            (starts the service and opens the interface)
+laden open [<file>] [--updates | --installed]   (starts the service and opens the interface)
+laden setup           (sets up the AppImage it runs from, without the browser)
 laden serve           (the service only)
 ```
 
