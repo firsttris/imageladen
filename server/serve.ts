@@ -13,13 +13,14 @@ export function serve({ port, token = randomToken(), exitWhenIdle, files }: Serv
   const idle = createIdleTimer(IDLE_TIMEOUT_MS, () => {
     if (exitWhenIdle) process.exit(0);
   });
+  // The Host check needs the port actually bound, which differs from the requested one for port 0
+  const server = Bun.serve({ hostname: "127.0.0.1", port, fetch: (request) => app.fetch(request) });
   const app = createApp({
     token,
-    port,
+    port: server.port,
     files: files ?? diskFiles(join(import.meta.dir, "..", "dist")),
     onActivity: idle.touch,
   });
-  const server = Bun.serve({ hostname: "127.0.0.1", port, fetch: app.fetch });
   const url = new URL(`http://127.0.0.1:${server.port}/`);
   url.searchParams.set("token", token);
   return url;
