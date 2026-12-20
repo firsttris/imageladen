@@ -19,3 +19,10 @@ describe("versionOf", () => {
     expect(versionOf("zen-x86_64.AppImage")).toBeUndefined();
   });
 });
+
+describe("nameStem with a name that starts with a digit", () => {
+  it("keeps a leading word that is not a version", () => {
+    expect(nameStem("0ad-0.27.0-x86_64.AppImage")).toEqual(["0ad"]);
+    expect(nameStem("v2rayN-7.1.0-linux64.AppImage")).toEqual(["v2rayn"]);
+  });
+});
