@@ -46,8 +46,10 @@ export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}
   if (repo !== undefined && !REPO.test(repo)) return fail("invalid_input", { repo });
   if (!item.updateInfo && !/\.appimage$/i.test(item.name) && !hasAppImageMagic(path))
     return fail("not_appimage", { path });
+  // A repository given with --repo is the user's word; the file name's catalog app does not override it
   const entry =
-    (repo ? findByRepo(ctx.db, repo) : undefined) ?? (item.app ? getEntry(ctx.db, item.app.id) : undefined);
+    (repo ? findByRepo(ctx.db, repo) : undefined) ??
+    (item.app && !options.repo ? getEntry(ctx.db, item.app.id) : undefined);
   const stem = nameStem(item.name);
   const id =
     options.id ??

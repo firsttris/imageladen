@@ -42,10 +42,9 @@ export function versionOf(fileName: string): string | undefined {
   return match?.[1];
 }
 
-/** The catalog app a file belongs to: by repository, else by the words its name starts with */
+/** The catalog app a file belongs to: by its repository when it names one, else by the words its name starts with */
 export function matchCatalog(ctx: Context, fileName: string, repo?: string): CatalogEntry | undefined {
-  const byRepo = repo ? findByRepo(ctx.db, repo) : undefined;
-  if (byRepo) return byRepo;
+  if (repo) return findByRepo(ctx.db, repo);
   const stem = nameStem(fileName);
   if (stem.length === 0) return undefined;
   return getEntry(ctx.db, stem.join("-")) ?? getEntry(ctx.db, stem.join(""));
