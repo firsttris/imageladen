@@ -93,6 +93,14 @@ describe("Exec", () => {
     expect(quoteExec('/x/"$`\\.AppImage')).toBe('"/x/\\\\"\\\\$\\\\`\\\\\\\\.AppImage"');
   });
 
+  it("escapes a literal percent sign in the path, which would else start a field code", () => {
+    expect(quoteExec("/home/u/100%f.AppImage")).toBe('"/home/u/100%%f.AppImage"');
+  });
+
+  it.skipIf(!hasValidator && !process.env.CI)("passes desktop-file-validate with a percent sign in the path", () => {
+    expect(validate(desktopEntry(ownEntry, { ...facts, file: "/home/u%x/v1.AppImage" }))).toBe("");
+  });
+
   it.each([
     ["AppRun %U", "%U"],
     ['"/opt/My App/app" --flag %f', "--flag %f"],
