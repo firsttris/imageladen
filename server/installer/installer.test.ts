@@ -125,6 +125,13 @@ describe("lock", () => {
     expect(takeOverStale(stale, 1234)).toBe(true);
     expect(readdirSync(dir).sort()).toEqual(["live.lock"]);
   });
+
+  it("does not take over a lock that was just created and has no holder written yet", () => {
+    // Another process between `openSync(file, "wx")` and `writeSync(fd, pid)`: the file exists but is empty
+    const dir = temp();
+    writeFileSync(join(dir, "app.lock"), "");
+    expect(acquireLock(dir, "app", 4321)).toBeUndefined();
+  });
 });
 
 describe("extract", () => {
