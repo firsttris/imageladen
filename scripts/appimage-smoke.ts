@@ -5,7 +5,7 @@
  *
  *   bun scripts/appimage-smoke.ts <old.AppImage> <new.AppImage> <new version>
  */
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { apiRelease } from "../server/github/testing.ts";
@@ -41,8 +41,15 @@ const server: Bun.Server<undefined> = Bun.serve({
   },
 });
 
+// A stand-in for systemctl: the runner's own user manager cannot see units in this HOME and would refuse them,
+// so the timer would be removed again; the check below reads the units Imageladen wrote
+const stubs = join(home, "stubs");
+mkdirSync(stubs);
+writeFileSync(join(stubs, "systemctl"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+
 const env = {
   ...process.env,
+  PATH: `${stubs}:${process.env.PATH ?? ""}`,
   HOME: home,
   APPIMAGE_EXTRACT_AND_RUN: "1",
   IMAGELADEN_GITHUB_API: `${server.url}api`,
