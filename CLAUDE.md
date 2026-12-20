@@ -65,7 +65,7 @@ as a dependency and drop the script.
   through Paraglide (`messages/en.json`, `messages/de.json`); the German wording follows the mockup.
 - The catalog is published on GitHub Pages under GPL-3.0-only (settled in the plan): it always carries
   its `LICENSE` and `NOTICE`, with every source and its license (`catalog/notice.ts`), and the
-  interface names AM and AppImageHub where it shows the catalog.
+  interface names AM, AppImageHub and Portable Linux Apps where it shows the catalog.
 
 ## Code style
 

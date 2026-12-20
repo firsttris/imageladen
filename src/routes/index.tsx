@@ -126,11 +126,12 @@ const Fresh = ({ entries }: { entries: CatalogEntry[] }) => (
 const creditLinks = [
   { name: "AM", href: "https://github.com/ivan-hc/AM" },
   { name: "AppImageHub", href: "https://appimage.github.io" },
+  { name: "Portable Linux Apps", href: "https://portable-linux-apps.github.io" },
 ];
 
-/** The catalog is derived from AM and AppImageHub (catalog/notice.ts): named where it is shown */
+/** The catalog is derived from AM, AppImageHub and Portable Linux Apps (catalog/notice.ts): named where it is shown */
 const CatalogCredit = () => {
-  const [am, hub] = creditLinks.map((link) => (
+  const [am, hub, icons] = creditLinks.map((link) => (
     <a
       key={link.name}
       href={link.href}
@@ -143,7 +144,7 @@ const CatalogCredit = () => {
   ));
   return (
     <p className="mt-10 text-xs text-muted-foreground">
-      {m.catalog_credit_from()} {am} {m.catalog_credit_and()} {hub}. {m.catalog_credit_owners()}
+      {m.catalog_credit_from()} {am}, {hub} {m.catalog_credit_and()} {icons}. {m.catalog_credit_owners()}
     </p>
   );
 };
