@@ -86,7 +86,7 @@ describe("toEntry", () => {
     expect(toEntry(candidate({ info: undefined }), {}, true)).toMatchObject({
       name: "Bruno",
       stars: 0,
-      category: "other",
+      category: "development",
     });
   });
 });

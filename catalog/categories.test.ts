@@ -18,6 +18,13 @@ describe("categories", () => {
     expect(categorize([], [])).toBe("other");
   });
 
+  it("falls back to words in the description", () => {
+    expect(categorize([], [], "A lightweight media player")).toBe("multimedia");
+    expect(categorize([], [], "Chat with local LLMs")).toBe("ai");
+    expect(categorize([], [], "Something else entirely")).toBe("other");
+    expect(categorize(["Game"], [], "music")).toBe("games");
+  });
+
   it("takes AI from the topics over AppImageHub", () => {
     expect(categorize(["Development"], ["llm"])).toBe("ai");
   });

@@ -214,12 +214,54 @@ export const categoryFromTopics = (topics: string[]): Category | undefined => {
   return TOPICS.find(([, names]) => names.some((name) => set.has(name)))?.[0];
 };
 
+/** Words in the description, checked in this order; the last resort before "other" */
+const WORDS: [Category, RegExp][] = [
+  [
+    "ai",
+    /\b(ai|llms?|chatgpt|gpt|ollama|machine learning|neural|large language models?|stable diffusion|whisper)\b/i,
+  ],
+  ["games", /\b(games?|gaming|emulators?|rpg|arcade|puzzle|shooter|strategy|platformer|minecraft|steam)\b/i],
+  [
+    "development",
+    /\b(ide|code editor|developers?|programming|debugger|compiler|git|api|sdk|database|sql|terminal emulator|devtools?)\b/i,
+  ],
+  [
+    "multimedia",
+    /\b(music|audio|video|media player|player|podcasts?|streaming|radio|sound|dj|daw|mp3|youtube|spotify|subtitles?)\b/i,
+  ],
+  [
+    "graphics",
+    /\b(image|images|photo|photos|drawing|paint|painting|3d|cad|svg|pixel|graphics|design|icons?|wallpapers?|screenshots?)\b/i,
+  ],
+  [
+    "office",
+    /\b(notes?|markdown|pdf|office|spreadsheet|documents?|e-?books?|writing|calendar|to-?do|tasks?|productivity|diary)\b/i,
+  ],
+  [
+    "internet",
+    /\b(browser|chat|messenger|e-?mail|torrent|download manager|discord|telegram|whatsapp|matrix|mastodon|rss|vpn|web|social|client for|irc|ftp|ssh)\b/i,
+  ],
+  [
+    "science-education",
+    /\b(education|learning|science|math|mathematics|astronomy|chemistry|physics|electronics|circuits?|simulat\w+)\b/i,
+  ],
+  [
+    "system",
+    /\b(system|monitor|backup|disk|partition|drivers?|kernel|hardware|file manager|password|encryption|firewall|benchmark)\b/i,
+  ],
+  ["utilities", /\b(tool|utility|clipboard|launcher|converter|timer|clock|keyboard|manager|desktop app)\b/i],
+];
+
+export const categoryFromSummary = (summary: string): Category | undefined =>
+  WORDS.find(([, pattern]) => pattern.test(summary))?.[0];
+
 /**
- * AppImageHub's category first, then the topics, else "other". AI tools are taken from the topics even when
- * AppImageHub knows the app, because the Desktop Menu Specification has no category for them.
+ * AppImageHub's category first, then the topics, then words in the description, else "other". AI tools are
+ * taken from the topics even when AppImageHub knows the app, because the Desktop Menu Specification has no
+ * category for them.
  */
-export function categorize(desktop: string[], topics: string[]): Category {
+export function categorize(desktop: string[], topics: string[], summary = ""): Category {
   const fromTopics = categoryFromTopics(topics);
   if (fromTopics === "ai") return "ai";
-  return categoryFromDesktop(desktop) ?? fromTopics ?? "other";
+  return categoryFromDesktop(desktop) ?? fromTopics ?? categoryFromSummary(summary) ?? "other";
 }

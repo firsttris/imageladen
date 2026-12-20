@@ -111,7 +111,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 **Steps**
 1. Parse the AM list and read `SITE` from each script. `SITE` comes in double or single quotes, sometimes as a full `github.com` URL; when it is a website, the `api.github.com/repos/<owner>/<repo>/releases` address the script downloads from names the repository. Skip entries without `owner/repo`.
 2. Match against AppImageHub by repository and take its category.
-3. For the rest, map the GitHub topics to categories through a mapping table (`catalog/categories.ts`), otherwise "other". Exception: AI topics win over AppImageHub, since the Desktop Menu Specification has no category for AI tools.
+3. For the rest, map the GitHub topics to categories through a mapping table (`catalog/categories.ts`), otherwise "other". Exception: AI topics win over AppImageHub, since the Desktop Menu Specification has no category for AI tools. Last resort before "other": words in the AM description (`categoryFromSummary`); without it 40 % of the rehearsal ended in "other", with it 21 % of a build without any GitHub data.
 4. Add stars, license and latest release. Archived repositories are marked (`archived: true`); repositories that no longer exist and those without an `.AppImage` asset in their five most recent releases (pre-releases included, drafts not) are dropped.
 5. Publish `catalog.json` and `featured.json` (GitHub Pages or a release asset). Until the AM license is settled, the workflow `catalog.yml` only builds and checks, and publishes nothing.
 
@@ -164,6 +164,7 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
 - Matching AM against AppImageHub by repository: 4,125 hits (39 %), 3,740 of them with a category.
 - Icons: all 10,660 entries have one in the AM icon folder.
 - A full build without GitHub takes about 40 seconds; the sources need about 360 MB (the icon repository alone 272 MB).
+- First full build with GitHub data (CI, 2026-12-20): **10,396 entries**, all with repository, category and icon; 258 dropped for lack of an AppImage in the recent releases, 6 because the repository is gone; 283 archived; 4,010 with an AppImageHub screenshot. 10,074 repositories in about 20 minutes, about 830 GraphQL points of 5,000. `laden search api --json`: 202 hits. 4,143 entries (40 %) were in "other" before the description fallback below.
 
 **Open**
 - Clarify the license of the AM data and icons and credit AM as the source before the catalog becomes public.

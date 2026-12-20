@@ -35,7 +35,13 @@ export function toEntry(
     name: override.name ?? hub?.name ?? displayName(repoName),
     summary: candidate.summary || info?.description || "",
     repo: info?.repo ?? candidate.repo,
-    category: override.category ?? categorize(hub?.desktopCategories ?? [], info?.topics ?? []),
+    category:
+      override.category ??
+      categorize(
+        hub?.desktopCategories ?? [],
+        info?.topics ?? [],
+        candidate.summary || info?.description || "",
+      ),
     stars: info?.stars ?? 0,
     license: info?.license ?? hub?.license ?? null,
     lastRelease: info?.lastRelease ?? null,
