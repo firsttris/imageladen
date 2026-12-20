@@ -63,6 +63,15 @@ describe("isGalleryImage", () => {
     expect(isGalleryImage("https://x.org/a.png", "", undefined, "120px")).toBe(false);
     expect(isGalleryImage("https://x.org/a.png", "", "800")).toBe(true);
   });
+
+  it("keeps screenshots set in percent, which are no pixel size", () => {
+    expect(isGalleryImage("https://x.org/screenshot.png", "", "100%")).toBe(true);
+    expect(isGalleryImage("https://x.org/screenshot.png", "", "80%")).toBe(true);
+  });
+
+  it("does not throw on a file name with a stray percent sign", () => {
+    expect(isGalleryImage("https://x.org/50%-done.png", "")).toBe(true);
+  });
 });
 
 describe("renderReadme", () => {
@@ -95,6 +104,11 @@ describe("renderReadme", () => {
       at(),
     );
     expect(html).not.toMatch(/script|onerror|<style|iframe|javascript|<form|type="text"/);
+  });
+
+  it("renders a README whose image has a stray percent sign in its name", () => {
+    const { html } = renderReadme('<img src="https://x.org/50%-done.png">', at());
+    expect(html).toContain('src="https://x.org/50%-done.png"');
   });
 
   it("keeps task list checkboxes, disabled", () => {

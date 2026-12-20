@@ -30,3 +30,19 @@ test("search over all apps, sorted by name", async ({ page }) => {
   const names = await page.getByRole("main").getByRole("listitem").allInnerTexts();
   expect(names.length).toBeGreaterThan(1);
 });
+
+test("Retry on Discover loads the top charts again after they failed", async ({ page }) => {
+  let failures = 1;
+  await page.route(/\/api\/catalog\?.*sort=popular/, async (route) => {
+    if (failures-- > 0)
+      return route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: '{"code":"catalog_unavailable"}',
+      });
+    return route.fallback();
+  });
+  await page.goto(`/?token=${token}`);
+  await page.getByRole("alert").getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "Top charts" })).toBeVisible();
+});
