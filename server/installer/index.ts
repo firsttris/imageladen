@@ -118,7 +118,10 @@ export async function install(
   const installed = getInstalled(ctx.db, plan.id);
   const same = installed?.versions.find((version) => version.version === plan.release.tag);
   // The same version again changes nothing; use `remove` first to set it up anew
-  if (installed && same && existsSync(same.file)) return installed;
+  if (installed && same && existsSync(same.file)) {
+    onProgress({ phase: "done", app: plan.id, version: plan.release.tag });
+    return installed;
+  }
   const lock = acquireLock(join(ctx.paths.data, "locks"), plan.id);
   if (!lock) return fail("busy", { app: plan.id });
   try {
