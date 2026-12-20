@@ -10,9 +10,13 @@ const routes: Record<string, () => Response> = {
     new Response(PNG, { headers: { "content-type": "image/png" } }),
   "/api/repos/seefahrt/kapitaen/releases": () => Response.json(kapitaenReleases),
   "/web/seefahrt/kapitaen/blob/main/docs/manual.md": () => new Response("manual"),
-  "/download/kapitaen/v1.2.0/Kapitaen-1.2.0-x86_64.AppImage": () =>
-    new Response(kapitaenAppImage as Uint8Array<ArrayBuffer>),
 };
+
+/** Every release of the fixture serves the same stand-in AppImage */
+const download = (pathname: string) =>
+  /^\/download\/kapitaen\/v[\d.]+\/Kapitaen-[\d.]+-x86_64\.AppImage$/.test(pathname)
+    ? new Response(kapitaenAppImage as Uint8Array<ArrayBuffer>)
+    : undefined;
 
 Bun.serve({
   hostname: "127.0.0.1",
@@ -20,6 +24,6 @@ Bun.serve({
   fetch: (request) => {
     const { pathname } = new URL(request.url);
     if (pathname === "/healthz") return new Response("ok");
-    return routes[pathname]?.() ?? new Response("Not Found", { status: 404 });
+    return routes[pathname]?.() ?? download(pathname) ?? new Response("Not Found", { status: 404 });
   },
 });

@@ -1,0 +1,27 @@
+import type { ApiError } from "../../../shared/errors.ts";
+import type { Failure } from "../../installer/index.ts";
+
+/** HTTP status for the installer's and updater's error codes */
+export const STATUS: Record<string, 400 | 404 | 409 | 429 | 502> = {
+  not_found: 404,
+  not_installed: 404,
+  version_not_found: 404,
+  version_not_on_disk: 404,
+  no_release: 404,
+  no_matching_asset: 404,
+  ambiguous_asset: 409,
+  busy: 409,
+  pinned: 409,
+  rate_limited: 429,
+  github_unavailable: 502,
+};
+
+export const apiError = (failure: Failure) => {
+  const params = {
+    ...failure.params,
+    ...(failure.candidates ? { candidates: failure.candidates.join("\n") } : {}),
+  };
+  return { code: failure.code, ...(Object.keys(params).length > 0 ? { params } : {}) } as ApiError;
+};
+
+export const isFailure = (value: object): value is Failure => "ok" in value && value.ok === false;

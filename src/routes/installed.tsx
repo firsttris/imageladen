@@ -1,13 +1,31 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppIcon } from "@/components/app-icon";
 import { ErrorNotice, errorText } from "@/components/error-notice";
+import { progressText } from "@/components/install-control";
+import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
+import { VersionDialog } from "@/components/version-dialog";
 import { formatRelative } from "@/lib/format";
-import { installedQuery, useOpen, useRemove } from "@/lib/installed";
+import {
+  installedQuery,
+  useCheckUpdates,
+  useOpen,
+  useRemove,
+  useSetMode,
+  useUpdate,
+  useUpdateAll,
+} from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
-import type { InstalledApp } from "../../shared/installed.ts";
+import {
+  type InstalledApp,
+  newerVersion,
+  pendingUpdate,
+  pinnedVersion,
+  updateModeSchema,
+  updateModes,
+} from "../../shared/installed.ts";
 
 const modeName = { auto: m.mode_auto, notify: m.mode_notify, manual: m.mode_manual };
 
@@ -36,8 +54,58 @@ function RemoveButton({ app }: { app: InstalledApp }) {
   );
 }
 
-function Row({ app }: { app: InstalledApp }) {
+/** The status line of the mockup: an update, up to date, or pinned with a newer version waiting */
+function statusOf(app: InstalledApp): { text: string; tone: string } {
+  const newer = newerVersion(app);
+  const version = app.activeVersion;
+  if (pinnedVersion(app))
+    return {
+      text: newer ? m.status_pinned_newer({ version, newer }) : m.status_pinned({ version }),
+      tone: "text-warning",
+    };
+  if (newer) return { text: m.status_update({ from: version, to: newer }), tone: "text-success" };
+  if (app.checkedAt) return { text: m.status_current({ version }), tone: "text-muted-foreground" };
+  return {
+    text: m.installed_status({ version, when: formatRelative(app.updatedAt) }),
+    tone: "text-muted-foreground",
+  };
+}
+
+function ModeSelect({ app }: { app: InstalledApp }) {
+  const setMode = useSetMode();
+  if (pinnedVersion(app))
+    return (
+      <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
+        {m.mode_pinned()}
+      </span>
+    );
+  return (
+    <select
+      aria-label={m.mode_label({ name: app.name })}
+      value={app.mode}
+      disabled={setMode.isPending}
+      onChange={(event) => {
+        const mode = updateModeSchema.safeParse(event.target.value);
+        if (mode.success) setMode.mutate({ id: app.id, mode: mode.data });
+      }}
+      className="h-10 rounded-full border border-border bg-card px-3 text-xs text-muted-foreground"
+    >
+      {updateModes.map((mode) => (
+        <option key={mode} value={mode}>
+          {modeName[mode]()}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const open = useOpen();
+  const update = useUpdate();
+  const progress = useAppProgress(app.id);
+  const running = progress?.phase === "download" || progress?.phase === "setup";
+  const status = statusOf(app);
+  const refused = update.data && !update.data.ok ? update.data.error : undefined;
   return (
     <li className="flex flex-wrap items-center gap-4 border-b border-border py-4">
       <AppIcon id={app.id} name={app.name} icon="" />
@@ -45,14 +113,22 @@ function Row({ app }: { app: InstalledApp }) {
         <Link to="/apps/$id" params={{ id: app.id }} className="text-[15px] font-semibold text-foreground">
           {app.name}
         </Link>
-        <div className="text-[13px] text-muted-foreground">
-          {m.installed_status({ version: app.activeVersion, when: formatRelative(app.updatedAt) })}
+        <div aria-live="polite" className={`text-[13px] ${refused ? "text-danger" : status.tone}`}>
+          {refused ? errorText(refused) : running && progress ? progressText(progress) : status.text}
         </div>
       </div>
-      <div className="text-[13px] text-muted-foreground">{modeName[app.mode]()}</div>
+      <ModeSelect app={app} />
       <div className="flex flex-wrap items-center gap-2">
+        {pendingUpdate(app) && (
+          <Button size="sm" disabled={running || update.isPending} onClick={() => update.mutate(app.id)}>
+            {m.update()}
+          </Button>
+        )}
         <Button variant="outline" size="sm" onClick={() => open.mutate(app.id)}>
           {m.open()}
+        </Button>
+        <Button variant="outline" size="sm" onClick={onSwitch}>
+          {m.switch_version()}
         </Button>
         <RemoveButton app={app} />
       </div>
@@ -60,30 +136,63 @@ function Row({ app }: { app: InstalledApp }) {
   );
 }
 
+/** The oldest check among the apps: what "last checked" can promise for all of them */
+const lastChecked = (apps: InstalledApp[]) =>
+  apps.every((app) => app.checkedAt) ? apps.map((app) => app.checkedAt ?? "").sort()[0] : undefined;
+
 function Installed() {
   const installed = useQuery(installedQuery);
+  const check = useCheckUpdates();
+  const updateAll = useUpdateAll();
+  const [switching, setSwitching] = useState<string>();
+  const { mutate } = check;
+  // Opening the page checks; the service answers from the last check when it is younger than a day
+  useEffect(() => mutate(false), [mutate]);
   const answer = installed.data;
+  const apps = answer?.ok ? answer.data : [];
+  const due = apps.filter((app) => pendingUpdate(app) !== undefined);
+  const checked = lastChecked(apps);
+  const dialogApp = apps.find((app) => app.id === switching);
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-[28px] font-semibold">{m.installed_title()}</h1>
-        {answer?.ok && (
-          <p className="m-0 text-muted-foreground">{m.installed_count({ count: answer.data.length })}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 text-[28px] font-semibold">{m.installed_title()}</h1>
+          {answer?.ok && (
+            <p className="m-0 text-muted-foreground">
+              {checked
+                ? m.installed_checked({ count: apps.length, when: formatRelative(checked) })
+                : m.installed_count({ count: apps.length })}
+            </p>
+          )}
+        </div>
+        {apps.length > 0 && (
+          <div className="flex flex-wrap gap-2.5">
+            <Button variant="outline" disabled={check.isPending} onClick={() => check.mutate(true)}>
+              {m.updates_check()}
+            </Button>
+            {due.length > 0 && (
+              <Button disabled={updateAll.isPending} onClick={() => updateAll.mutate()}>
+                {m.update_all({ count: due.length })}
+              </Button>
+            )}
+          </div>
         )}
       </div>
       {answer && !answer.ok && <ErrorNotice error={answer.error} onRetry={() => installed.refetch()} />}
-      {answer?.ok && answer.data.length === 0 && (
+      {answer?.ok && apps.length === 0 && (
         <p className="text-muted-foreground">
           {m.installed_empty()} <Link to="/">{m.nav_discover()}</Link>
         </p>
       )}
-      {answer?.ok && answer.data.length > 0 && (
+      {apps.length > 0 && (
         <ul className="m-0 list-none p-0">
-          {answer.data.map((app) => (
-            <Row key={app.id} app={app} />
+          {apps.map((app) => (
+            <Row key={app.id} app={app} onSwitch={() => setSwitching(app.id)} />
           ))}
         </ul>
       )}
+      {dialogApp && <VersionDialog app={dialogApp} onClose={() => setSwitching(undefined)} />}
     </>
   );
 }

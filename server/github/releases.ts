@@ -92,6 +92,18 @@ export function parseFeed(gh: GithubContext, repo: string, xml: string): Release
 }
 
 /**
+ * Only the feed, which costs no API request: the daily update check without a token reads it first (PLAN.md,
+ * "Handling the GitHub rate limit"). Undefined when it cannot be read.
+ */
+export async function fetchFeed(gh: GithubContext, repo: string): Promise<Release[] | undefined> {
+  const feed = await cachedGet(`${gh.endpoints.web}/${repo}/releases.atom`, {
+    db: gh.db,
+    fetcher: gh.fetcher,
+  });
+  return feed.ok ? parseFeed(gh, repo, feed.body) : undefined;
+}
+
+/**
  * The releases of a repository: one API request with ETag. When the rate limit is used up, or GitHub cannot be
  * reached, the Atom feed stands in, then the last API answer (PLAN.md, "Handling the GitHub rate limit").
  */

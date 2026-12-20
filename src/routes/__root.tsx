@@ -7,6 +7,7 @@ import { categoriesQuery, versionQuery } from "@/lib/api";
 import { installedQuery } from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
 import { categories } from "../../shared/catalog.ts";
+import { pendingUpdate } from "../../shared/installed.ts";
 
 const navLink = "rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:text-foreground";
 const activeLink = { className: "bg-muted text-foreground" };
@@ -38,11 +39,18 @@ function CategoryLinks() {
 
 function InstalledLink() {
   const installed = useQuery(installedQuery).data;
-  const count = installed?.ok ? installed.data.length : 0;
+  const apps = installed?.ok ? installed.data : [];
+  const updates = apps.filter((app) => pendingUpdate(app) !== undefined).length;
   return (
     <Link to="/installed" className={navLink} activeProps={activeLink}>
       {m.nav_installed()}
-      {count > 0 && <span className="ml-2 text-xs text-muted-foreground">{count}</span>}
+      {updates > 0 ? (
+        <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">
+          {m.nav_updates({ count: updates })}
+        </span>
+      ) : (
+        apps.length > 0 && <span className="ml-2 text-xs text-muted-foreground">{apps.length}</span>
+      )}
     </Link>
   );
 }

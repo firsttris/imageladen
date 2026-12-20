@@ -51,6 +51,9 @@ export const installedApps = sqliteTable("installed_apps", {
   iconFiles: text("icon_files").notNull().default("[]"),
   installedAt: integer("installed_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+  /** The newest version the last update check found, and when it ran (step 4) */
+  latestVersion: text("latest_version"),
+  checkedAt: integer("checked_at"),
 });
 
 /** The versions of an app on disk; the active one and the previous stay, pinned ones always */
@@ -68,6 +71,8 @@ export const installedVersions = sqliteTable(
     digest: text("digest").notNull(),
     pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
     installedAt: integer("installed_at").notNull(),
+    /** When the version last became the active one; the newest of the others is the previous version */
+    activatedAt: integer("activated_at").notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.appId, table.version] })],
 );

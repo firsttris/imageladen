@@ -1,10 +1,15 @@
-import { EXIT, type ExitCode } from "../../shared/exit-codes.ts";
-import { type InstalledApp, installedAppSchema, type Progress } from "../../shared/installed.ts";
+import {
+  type InstalledApp,
+  installedAppSchema,
+  newerVersion,
+  pinnedVersion,
+} from "../../shared/installed.ts";
 import { ensureCatalog } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
-import { type Failure, filesOf, install, planInstall, remove } from "../installer/index.ts";
+import { filesOf, install, planInstall, remove } from "../installer/index.ts";
 import { listInstalled } from "../registry/index.ts";
-import { failure, type Io, type Outcome, success, usage } from "./output.ts";
+import { fromFailure, isFailure, progressPrinter } from "./failure.ts";
+import { type Io, type Outcome, success, usage } from "./output.ts";
 
 export const installHelp = `usage: laden install <id|owner/repo|github-url> [--version v] [--asset name] [--dry-run] [--json]
 
@@ -17,9 +22,14 @@ examples:
   laden install usebruno/bruno --version v2.3.0 --json
   laden install bambustudio --asset BambuStudio_ubuntu24.04-v02.09.02.65.AppImage`;
 
-export const listHelp = `usage: laden list [--json]
+export const listHelp = `usage: laden list [--updates] [--json]
 
-Lists the installed apps with their active version.`;
+Lists the installed apps with their active version, a newer version the last check found, and the pin.
+--updates checks GitHub now and lists only the apps with a newer version.
+
+examples:
+  laden list
+  laden list --updates --json`;
 
 export const removeHelp = `usage: laden remove <id> [--dry-run] [--json]
 
@@ -28,63 +38,6 @@ Removes an app: every version on disk, the start menu entry and the icon.
 examples:
   laden remove bruno
   laden remove bruno --dry-run --json`;
-
-/** Exit codes for the installer's error codes (PLAN.md, "Rules that make it usable for agents") */
-const EXIT_OF: Record<string, ExitCode> = {
-  not_found: EXIT.notFound,
-  not_installed: EXIT.notFound,
-  version_not_found: EXIT.notFound,
-  no_release: EXIT.notFound,
-  no_matching_asset: EXIT.notFound,
-  ambiguous_asset: EXIT.ambiguous,
-  rate_limited: EXIT.network,
-  github_unavailable: EXIT.network,
-  download_interrupted: EXIT.network,
-};
-
-const MESSAGES: Record<string, (params: Record<string, string | number>) => string> = {
-  not_found: (p) => `no app with id or repository ${p.app}`,
-  not_installed: (p) => `${p.app} is not installed`,
-  version_not_found: (p) => `no release ${p.version}`,
-  no_release: (p) => `${p.repo} has no release`,
-  no_matching_asset: (p) => `release ${p.version} has no AppImage for ${p.arch}`,
-  ambiguous_asset: (p) =>
-    `release ${p.version} has several AppImages for this machine; choose one with --asset`,
-  rate_limited: (p) =>
-    `GitHub rate limit reached${p.reset ? ` until ${p.reset}` : ""}; set IMAGELADEN_GITHUB_TOKEN`,
-  github_unavailable: () => "GitHub cannot be reached",
-  download_interrupted: (p) =>
-    `download interrupted after ${p.received} bytes (${p.reason}); run the command again to resume`,
-  checksum_mismatch: (p) =>
-    `checksum mismatch: expected ${p.expected}, got ${p.actual}; the file was deleted`,
-  disk_full: () => "the disk is full",
-  busy: (p) => `${p.app} is being changed by another process`,
-};
-
-const fromFailure = (result: Failure): Outcome => {
-  const params = result.params ?? {};
-  const message = MESSAGES[result.code]?.(params) ?? result.code;
-  const list = result.candidates ? `\n${result.candidates.map((name) => `  ${name}`).join("\n")}` : "";
-  return failure(result.code, EXIT_OF[result.code] ?? EXIT.error, `${message}${list}`, {
-    ...params,
-    ...(result.candidates ? { candidates: result.candidates } : {}),
-  });
-};
-
-const isFailure = (value: object): value is Failure => "ok" in value && value.ok === false;
-
-/** Progress on stderr, at most one line per tenth of the download */
-function progressPrinter(io: Io): (progress: Progress) => void {
-  const shown = new Set<number>();
-  return (progress) => {
-    if (progress.phase === "download" && progress.total) {
-      const tenth = Math.floor((progress.received / progress.total) * 10);
-      if (shown.has(tenth)) return;
-      shown.add(tenth);
-      io.err(`downloading ${Math.round((progress.received / progress.total) * 100)} %`);
-    } else if (progress.phase === "setup") io.err(`setting up: ${progress.step}`);
-  };
-}
 
 export type InstallArgs = { ref: string[]; version?: string; asset?: string; dryRun?: boolean };
 
@@ -116,7 +69,12 @@ export async function installCommand(ctx: Context, io: Io, args: InstallArgs): P
   );
 }
 
-const line = (app: InstalledApp) => `${app.id.padEnd(28)} ${app.activeVersion.padEnd(16)} ${app.repo}`;
+const line = (app: InstalledApp) => {
+  const newer = newerVersion(app);
+  const pinned = pinnedVersion(app);
+  const notes = [newer ? `→ ${newer}` : "", pinned ? `pinned to ${pinned}` : ""].filter(Boolean).join(", ");
+  return `${app.id.padEnd(28)} ${app.activeVersion.padEnd(16)} ${app.repo}${notes ? `  (${notes})` : ""}`;
+};
 
 export function listCommand(ctx: Context): Outcome {
   const apps = listInstalled(ctx.db);

@@ -3,11 +3,11 @@ import { join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Release } from "../../shared/github.ts";
 import type { InstalledApp, Progress } from "../../shared/installed.ts";
-import { type Arch, pickRelease } from "../assets/index.ts";
-import { getEntry, lookupApp } from "../catalog/index.ts";
+import { type Arch, latestFor, pickRelease } from "../assets/index.ts";
+import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
-import { getInstalled, recordInstall, removeRecord } from "../registry/index.ts";
+import { getInstalled, recordActivation, recordInstall, removeRecord } from "../registry/index.ts";
 import { download } from "./download.ts";
 import { extract } from "./extract.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
@@ -34,17 +34,21 @@ export type Plan = {
   release: Release;
   asset: { name: string; size: number | null; url: string; digest: string | null };
   file: string;
+  /** What an update check of the same releases stores once this release is active (`latestFor`) */
+  latest: string;
 };
 
 export type InstallOptions = {
   version?: string;
   asset?: string;
+  /** A regular expression on the file name, in place of the catalog's `assetPattern` */
+  pattern?: string;
   arch?: Arch;
   onProgress?: (progress: Progress) => void;
   signal?: AbortSignal;
 };
 
-const fail = (code: string, params?: Failure["params"], candidates?: string[]): Failure => ({
+export const fail = (code: string, params?: Failure["params"], candidates?: string[]): Failure => ({
   ok: false,
   code,
   ...(params ? { params } : {}),
@@ -91,11 +95,21 @@ export async function planInstall(
     );
   // The feed lists no files; installing needs the API
   if (releases.value.source === "feed") return fail("rate_limited");
-  const chosen = pickRelease(releases.value.releases, {
+  return planFrom(ctx, app, releases.value.releases, options);
+}
+
+/** The plan for releases already fetched: the release, the file for this machine and where it goes */
+export function planFrom(
+  ctx: Context,
+  app: AppRef,
+  releases: Release[],
+  options: InstallOptions = {},
+): Plan | Failure {
+  const chosen = pickRelease(releases, {
     version: options.version,
     name: options.asset,
     arch: options.arch,
-    pattern: app.entry?.assetPattern,
+    pattern: options.pattern ?? app.entry?.assetPattern,
   });
   if (!chosen) return fail("no_release", { repo: app.repo });
   if (!("pick" in chosen)) return fail("version_not_found", { version: chosen.version });
@@ -117,10 +131,55 @@ export async function planInstall(
     release,
     asset: pick.asset,
     file: join(ctx.paths.applications, id, versionFile(release.tag)),
+    latest: latestFor(releases, release.tag, app.entry?.assetPattern),
   };
 }
 
-/** Downloads, checks, extracts and integrates; the lock keeps a second install of the same app out */
+type SetUp = { id: string; name: string; category: Category; version: string; file: string };
+
+/** Extracts the entry and icon of a file on disk and writes them, replacing the app's previous icons */
+async function setUp(ctx: Context, target: SetUp, onProgress: (progress: Progress) => void) {
+  onProgress({ phase: "setup", app: target.id, step: "extract" });
+  chmodSync(target.file, 0o755);
+  const workDir = join(ctx.paths.data, "tmp");
+  mkdirSync(workDir, { recursive: true });
+  const extracted = await extract(target.file, workDir);
+  onProgress({ phase: "setup", app: target.id, step: "integrate" });
+  return integrate({ paths: ctx.paths, ...target, extracted }, getInstalled(ctx.db, target.id)?.iconFiles);
+}
+
+/**
+ * Makes a version that is still on disk the active one: no download, the start menu entry points to it. An
+ * update never replaces a running file, so switching back is as quick as this.
+ */
+export async function activate(
+  ctx: Context,
+  id: string,
+  version: string,
+  options: InstallOptions = {},
+): Promise<InstalledApp | Failure> {
+  const { onProgress = () => {} } = options;
+  const app = getInstalled(ctx.db, id);
+  if (!app) return fail("not_installed", { app: id });
+  const onDisk = app.versions.find((item) => item.version === version);
+  if (!onDisk || !existsSync(onDisk.file)) return fail("version_not_on_disk", { app: id, version });
+  const lock = acquireLock(join(ctx.paths.data, "locks"), id);
+  if (!lock) return fail("busy", { app: id });
+  try {
+    const category = getEntry(ctx.db, id)?.category ?? "other";
+    const target = { id, name: app.name, category, version, file: onDisk.file };
+    const result = recordActivation(ctx.db, id, version, await setUp(ctx, target, onProgress));
+    onProgress({ phase: "done", app: id, version });
+    return result;
+  } finally {
+    lock.release();
+  }
+}
+
+/**
+ * Downloads, checks, extracts and integrates; the lock keeps a second install of the same app out. A version
+ * that is already on disk is only made the active one again.
+ */
 export async function install(
   ctx: Context,
   plan: Plan,
@@ -129,8 +188,9 @@ export async function install(
   const { onProgress = () => {}, signal } = options;
   const installed = getInstalled(ctx.db, plan.id);
   const same = installed?.versions.find((version) => version.version === plan.release.tag);
-  // The same version again changes nothing; use `remove` first to set it up anew
   if (installed && same && existsSync(same.file)) {
+    if (installed.activeVersion !== plan.release.tag)
+      return activate(ctx, plan.id, plan.release.tag, options);
     onProgress({ phase: "done", app: plan.id, version: plan.release.tag });
     return installed;
   }
@@ -152,30 +212,14 @@ export async function install(
       const { ok: _ok, code, ...params } = result;
       return fail(code, params as Failure["params"]);
     }
-    onProgress({ phase: "setup", app: plan.id, step: "extract" });
-    chmodSync(plan.file, 0o755);
-    const workDir = join(ctx.paths.data, "tmp");
-    mkdirSync(workDir, { recursive: true });
-    const extracted = await extract(plan.file, workDir);
-    onProgress({ phase: "setup", app: plan.id, step: "integrate" });
-    const previous = getInstalled(ctx.db, plan.id);
-    const integration = integrate(
-      {
-        paths: ctx.paths,
-        id: plan.id,
-        name: plan.name,
-        category: plan.category,
-        version: plan.release.tag,
-        file: plan.file,
-        extracted,
-      },
-      previous?.iconFiles,
-    );
+    const { id, name, category, file } = plan;
+    const integration = await setUp(ctx, { id, name, category, file, version: plan.release.tag }, onProgress);
     const app = recordInstall(ctx.db, {
       id: plan.id,
       name: plan.name,
       repo: plan.repo,
       source: plan.source,
+      latest: plan.latest,
       ...integration,
       version: {
         version: plan.release.tag,

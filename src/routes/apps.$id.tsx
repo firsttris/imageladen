@@ -72,7 +72,7 @@ function Detail() {
           {tab === "readme" ? (
             <ReadmeView query={readme} file={entry.readmePath ?? "README"} />
           ) : (
-            <ReleasesView query={releases} />
+            <ReleasesView id={id} query={releases} />
           )}
         </div>
         <Facts entry={entry} />

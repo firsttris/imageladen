@@ -1,7 +1,14 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { ApiError } from "../../shared/errors.ts";
-import { type InstalledApp, type Progress, progressSchema } from "../../shared/installed.ts";
+import {
+  type InstalledApp,
+  type Progress,
+  progressSchema,
+  type UpdateMode,
+  type UpdateStatus,
+  type VersionRequest,
+} from "../../shared/installed.ts";
 import { type Answer, api, eventsUrl } from "./api.ts";
 
 async function answer<T>(response: Promise<{ ok: boolean; json(): Promise<unknown> }>): Promise<Answer<T>> {
@@ -69,3 +76,48 @@ export const useOpen = () =>
 
 export const useCancel = () =>
   useMutation({ mutationFn: (app: string) => answer<unknown>(api.jobs[":app"].$delete({ param: { app } })) });
+
+/** Refreshes the list after a change that answered at once; a job refreshes it when it is done */
+function useRefresh() {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: installedQuery.queryKey });
+}
+
+/** The update check: on opening the page answered from the last check of the day, forced by the button */
+export function useCheckUpdates() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (force: boolean) => answer<UpdateStatus[]>(api.updates.check.$post({ json: { force } })),
+    onSuccess: refresh,
+  });
+}
+
+export function useUpdate() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: string) =>
+      answer<{ app: string; version: string | null }>(api.installed[":id"].update.$post({ param: { id } })),
+    onSuccess: refresh,
+  });
+}
+
+export const useUpdateAll = () =>
+  useMutation({ mutationFn: () => answer<{ apps: string[] }>(api.updates.$post()) });
+
+export function useSwitchVersion() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, ...json }: { id: string } & VersionRequest) =>
+      answer<{ app: string; version: string }>(api.installed[":id"].version.$post({ param: { id }, json })),
+    onSuccess: refresh,
+  });
+}
+
+export function useSetMode() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, mode }: { id: string; mode: UpdateMode }) =>
+      answer<InstalledApp>(api.installed[":id"].$patch({ param: { id }, json: { mode } })),
+    onSuccess: refresh,
+  });
+}

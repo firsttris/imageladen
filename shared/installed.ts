@@ -3,6 +3,7 @@ import { z } from "zod";
 /** An installed app as the API, the command line and the interface see it (PLAN.md, module `registry`) */
 export const updateModes = ["auto", "notify", "manual"] as const;
 export const updateModeSchema = z.enum(updateModes);
+export type UpdateMode = z.infer<typeof updateModeSchema>;
 
 export const installedVersionSchema = z.object({
   version: z.string(),
@@ -12,6 +13,7 @@ export const installedVersionSchema = z.object({
   digest: z.string(),
   pinned: z.boolean(),
   installedAt: z.string(),
+  activatedAt: z.string().nullable(),
 });
 
 export const installedAppSchema = z.object({
@@ -25,6 +27,9 @@ export const installedAppSchema = z.object({
   iconFiles: z.array(z.string()),
   installedAt: z.string(),
   updatedAt: z.string(),
+  /** The newest version the last update check found; null before the first check */
+  latestVersion: z.string().nullable(),
+  checkedAt: z.string().nullable(),
   versions: z.array(installedVersionSchema),
 });
 export type InstalledApp = z.infer<typeof installedAppSchema>;
@@ -37,6 +42,27 @@ export const installRequestSchema = z.object({
   asset: z.string().optional(),
 });
 export type InstallRequest = z.infer<typeof installRequestSchema>;
+
+/** Switching to a version, from disk or downloaded again, and pinning it (PLAN.md, `updater`) */
+export const versionRequestSchema = z.object({
+  version: z.string().min(1),
+  pin: z.boolean().optional(),
+  asset: z.string().optional(),
+});
+export type VersionRequest = z.infer<typeof versionRequestSchema>;
+
+export const modeRequestSchema = z.object({ mode: updateModeSchema });
+
+/** What the update check found for one app */
+export const updateStatusSchema = z.object({
+  app: z.string(),
+  current: z.string(),
+  latest: z.string().nullable(),
+  available: z.boolean(),
+  pinned: z.boolean(),
+  error: z.string().optional(),
+});
+export type UpdateStatus = z.infer<typeof updateStatusSchema>;
 
 /** Progress of an install, sent as Server-Sent Events and printed by the command line */
 export const progressSchema = z.discriminatedUnion("phase", [
@@ -60,3 +86,15 @@ export const progressSchema = z.discriminatedUnion("phase", [
   }),
 ]);
 export type Progress = z.infer<typeof progressSchema>;
+
+/** The version an app is pinned to, if any: an app holds at most one pin */
+export const pinnedVersion = (app: InstalledApp): string | undefined =>
+  app.versions.find((version) => version.pinned)?.version;
+
+/** The newer version the last check found, also for a pinned app (which shows it but does not install it) */
+export const newerVersion = (app: InstalledApp): string | undefined =>
+  app.latestVersion !== null && app.latestVersion !== app.activeVersion ? app.latestVersion : undefined;
+
+/** An update to install: a newer version and no pin */
+export const pendingUpdate = (app: InstalledApp): string | undefined =>
+  pinnedVersion(app) === undefined ? newerVersion(app) : undefined;
