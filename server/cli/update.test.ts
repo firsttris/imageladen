@@ -169,6 +169,16 @@ describe("laden version and pinning", () => {
     expect(pendingUpdate(app)).toBeUndefined();
   });
 
+  it("offers no update to an older version after installing past the one the last check found", async () => {
+    const { run, json, routes } = kapitaen();
+    expect(await run("install", "kapitaen", "--version", "v1.1.0")).toBe(0);
+    expect(await run("list", "--updates")).toBe(0);
+    publish(routes, ["v1.3.0", "v1.2.0", "v1.1.0"]);
+    expect(await run("install", "kapitaen", "--version", "v1.3.0")).toBe(0);
+    expect(await run("list", "--json")).toBe(0);
+    expect(pendingUpdate(json()[0])).toBeUndefined();
+  });
+
   it("sets the update mode", async () => {
     const { run, json } = kapitaen();
     expect(await run("install", "kapitaen")).toBe(0);
