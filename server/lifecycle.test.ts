@@ -33,4 +33,15 @@ describe("createIdleTimer", () => {
     vi.advanceTimersByTime(1000);
     expect(onIdle).toHaveBeenCalledOnce();
   });
+
+  it("keeps holding when an earlier hold was released twice", () => {
+    const onIdle = vi.fn();
+    const timer = createIdleTimer(1000, onIdle);
+    const release = timer.hold();
+    release();
+    release();
+    timer.hold();
+    vi.advanceTimersByTime(5000);
+    expect(onIdle).not.toHaveBeenCalled();
+  });
 });
