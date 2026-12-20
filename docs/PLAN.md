@@ -446,4 +446,7 @@ So that an agent can finish each step on its own, each has a verifiable goal:
 
 Settled: docs tool Zensical, README and docs after `Speicherstadt/haben`; the catalog under GPL-3.0-only with its sources credited ("Part 1", "Open"); hosted on GitHub Pages under `catalog/` next to the docs (2026-12-20).
 
-- The command `laden`: check for an existing program or package with the same name
+The command stays **`laden`** (2026-12-20). Checked that day: no Ubuntu package in any suite has `laden` in its name or a file named `laden` (noble); PyPI has no `laden`; crates.io's `laden` is a library without a program; npm's `laden` is a single placeholder version from 2023 whose `bin` would only collide after a global `npm install -g laden`. Arch, Fedora and Nix could not be reached from the session that checked. Where the name is taken all the same, Imageladen leaves the other `laden` alone (`linkSelf`) and the daily check runs the AppImage itself (see "Settled in step 7").
+
+No decision is open at the moment.
+
