@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openDatabase } from "../db/client.ts";
 import { ensureCatalog, featured, searchCatalog } from "./index.ts";
 import { sampleCatalog } from "./testing.ts";
@@ -88,4 +88,30 @@ describe("ensureCatalog", () => {
     expect(calls).toBe(1);
   });
 
+  it("gives up on a download that does not answer and falls back to the snapshot", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const dir = folder();
+      const db = openDatabase(":memory:");
+      const silent = ((_url: string, init?: RequestInit) =>
+        new Promise((_resolve, reject) =>
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)),
+        )) as unknown as typeof fetch;
+      const pending = ensureCatalog({
+        db,
+        cacheDir: dir,
+        snapshot: join(dir, "catalog.json"),
+        fetcher: silent,
+      });
+      let settled = false;
+      pending.then(() => {
+        settled = true;
+      });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(settled).toBe(true);
+      expect(searchCatalog(db, {}).total).toBe(6);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
