@@ -72,7 +72,8 @@ export function isGalleryImage(src: string, alt: string, width?: string, height?
     NOT_A_SCREENSHOT.test(alt)
   )
     return false;
+  // Only a size in pixels (a bare number or "px") says the picture is small; a percentage scales with the page
   const tooSmall = (value?: string) =>
-    value !== undefined && /^\d+/.test(value) && Number.parseInt(value, 10) < 200;
+    value !== undefined && /^\s*\d+(\.\d+)?\s*(px)?\s*$/i.test(value) && Number.parseFloat(value) < 200;
   return !tooSmall(width) && !tooSmall(height);
 }
