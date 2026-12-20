@@ -6,5 +6,8 @@ import { spawn } from "node:child_process";
  */
 export function openApp(file: string, env: Record<string, string | undefined> = process.env): void {
   const clean = Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith("IMAGELADEN_")));
-  spawn(file, [], { detached: true, stdio: "ignore", env: clean }).unref();
+  const child = spawn(file, [], { detached: true, stdio: "ignore", env: clean });
+  // A missing or broken file is reported as an event; without a listener it would end the service
+  child.on("error", (error) => console.error(`open ${file}: ${error.message}`));
+  child.unref();
 }
