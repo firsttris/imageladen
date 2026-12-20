@@ -7,7 +7,7 @@ agents.
 
 Status: planning. Nothing is implemented yet.
 
-- Plan: [docs/PLAN.md](docs/PLAN.md) (still in German, to be translated as the first implementation step)
+- Plan: [docs/PLAN.md](docs/PLAN.md)
 - Mockup sources: [docs/mockup/](docs/mockup/)
 
 ## Language
