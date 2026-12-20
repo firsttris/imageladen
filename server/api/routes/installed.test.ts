@@ -83,6 +83,17 @@ describe("installed API", () => {
     expect((await request("/api/installed", { method: "POST", body: "{}" })).status).toBe(400);
   });
 
+  it("finishes the job when the same version is already installed", async () => {
+    const { request } = setup();
+    const install = () =>
+      request("/api/installed", { method: "POST", body: JSON.stringify({ app: "kapitaen" }) });
+    expect((await install()).status).toBe(202);
+    await until(request, "done");
+    expect((await install()).status).toBe(202);
+    expect(await until(request, "done")).toMatchObject({ version: "v1.2.0" });
+    expect((await install()).status).toBe(202);
+  });
+
   it("opens only installed apps", async () => {
     const { request } = setup();
     expect((await request("/api/installed/kapitaen/open", { method: "POST" })).status).toBe(404);
