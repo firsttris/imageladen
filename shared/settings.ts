@@ -6,8 +6,8 @@ export const storedSettingsSchema = z.object({
   githubToken: z.string().min(1).nullable(),
   /** The update mode a newly installed app starts with */
   defaultMode: updateModeSchema,
-  /** Folders the scan looks into besides ~/Applications, top level only */
-  scanFolders: z.array(z.string().min(1)).max(20),
+  /** Folders the scan looks into besides ~/Applications, top level only; absolute paths */
+  scanFolders: z.array(z.string().startsWith("/")).max(20),
   /** notify-send after the daily check */
   notifications: z.boolean(),
 });
