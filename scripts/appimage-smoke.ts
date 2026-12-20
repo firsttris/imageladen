@@ -51,6 +51,8 @@ const env = {
   ...process.env,
   PATH: `${stubs}:${process.env.PATH ?? ""}`,
   HOME: home,
+  // Runners set XDG_CONFIG_HOME to the real one; the units belong in this HOME
+  XDG_CONFIG_HOME: join(home, ".config"),
   APPIMAGE_EXTRACT_AND_RUN: "1",
   IMAGELADEN_GITHUB_API: `${server.url}api`,
   IMAGELADEN_GITHUB_WEB: `${server.url}web`,
@@ -76,7 +78,7 @@ mkdirSync(join(home, "Downloads"));
 const downloaded = join(home, "Downloads", basename(oldImage));
 copyFileSync(oldImage, downloaded);
 const setUp = JSON.parse(await run(downloaded, "setup", "--json"));
-check("the first start sets Imageladen up", setUp.state === "set_up");
+check(`the first start sets Imageladen up (${JSON.stringify(setUp)})`, setUp.state === "set_up");
 const oldTag = setUp.version as string;
 const folder = join(home, "Applications", "imageladen");
 check("laden points to the installed version", readlinkSync(laden) === join(folder, `${oldTag}.AppImage`));
