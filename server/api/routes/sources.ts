@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { ApiError } from "../../../shared/errors.ts";
@@ -12,6 +12,8 @@ import { describeFile, scan } from "../../scanner/index.ts";
 import { previewGithub } from "../../sources/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
 
+const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+
 /**
  * The scan's finds plus the files the user opened with Imageladen (a double click on an AppImage), as long as
  * they are still there and no installed app holds them
@@ -20,7 +22,7 @@ function adoptable(ctx: Context, offered: string[]): ScanItem[] {
   const found = scan(ctx);
   const held = new Set(listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => version.file)));
   const extra = offered
-    .filter((path) => existsSync(path) && !held.has(path) && !found.some((item) => item.path === path))
+    .filter((path) => isFile(path) && !held.has(path) && !found.some((item) => item.path === path))
     .map((path) => describeFile(ctx, path));
   return [...extra, ...found];
 }
