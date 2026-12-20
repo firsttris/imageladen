@@ -58,4 +58,17 @@ describe("ensureCatalog", () => {
       ensureCatalog({ db, cacheDir: folder(), location: "https://catalog.example/c.json", fetcher: offline }),
     ).rejects.toThrow("offline");
   });
+
+  it("remembers the new source when the configured catalog has the same generatedAt as the snapshot", async () => {
+    const dir = folder();
+    const db = openDatabase(":memory:");
+    const snapshot = join(dir, "catalog.json");
+    await ensureCatalog({ db, cacheDir: dir, snapshot });
+    const url = "https://catalog.example/catalog.json";
+    const online = (async () => new Response(JSON.stringify(sampleCatalog))) as unknown as typeof fetch;
+    const ctx = { db, cacheDir: dir, location: url, snapshot, fetcher: online };
+    expect(await ensureCatalog(ctx)).toBe(url);
+    // the next request is not due for a check and reads the source from the database
+    expect(await ensureCatalog(ctx)).toBe(url);
+  });
 });
