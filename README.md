@@ -7,5 +7,10 @@ agents.
 
 Status: planning. Nothing is implemented yet.
 
-- Plan (German): [docs/PLAN.md](docs/PLAN.md)
+- Plan: [docs/PLAN.md](docs/PLAN.md) (still in German, to be translated as the first implementation step)
 - Mockup sources: [docs/mockup/](docs/mockup/)
+
+## Language
+
+Imageladen is an international project. Code, comments, documentation, commits, pull requests and
+issues are in English. The app's interface is available in English and German.

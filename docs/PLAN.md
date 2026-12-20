@@ -4,6 +4,19 @@ Ein App-Store für AppImages: stöbern, die README des GitHub-Projekts als Besch
 
 Mockup: Quelldateien unter [`docs/mockup/`](mockup/), Original unter https://claude.ai/artifact/A1DCVkt3eYkmrZdjCepKA1 (privat)
 
+## Sprache
+
+Imageladen ist ein internationales Projekt. Alles im Repo ist auf Englisch:
+
+- Code, Bezeichner und Kommentare
+- README, Doku und CLAUDE.md
+- Commits, Pull Requests und Issues
+- Ausgaben der Kommandozeile und Fehlercodes
+
+Deutsch gibt es nur als Übersetzung der Oberfläche (`messages/de.json`), neben Englisch als Basissprache.
+
+Dieser Plan ist das einzige deutsche Dokument und ein Arbeitspapier. Bei der Umsetzung wird er als Erstes ins Englische übertragen, danach gibt es keine deutschen Dokumente mehr im Repo.
+
 ## Name
 
 - **Projekt und Repo:** Imageladen (ein Wort). So heißt es auf GitHub, in der README und in der Doku.
@@ -303,7 +316,7 @@ Paraglide JS (inlang) von Anfang an, damit keine festen Texte in den Komponenten
 ## Repository und Auslieferung
 
 - **Vorlagen:** README aus `templates/README.template.md`, CLAUDE.md aus `templates/CLAUDE.template.md`, Code-Stil funktional wie dort beschrieben.
-- **Sprache:** Code, Kommentare, Doku, Commits und Pull Requests auf Englisch.
+- **Sprache:** alles auf Englisch, siehe Abschnitt „Sprache“.
 - **Releases:** Version in `package.json`, Tag `vX.Y.Z` über den gemeinsamen Workflow `bump-version.yml`. `release.yml` ruft zuerst das eigene CI, baut das AppImage und erzeugt das GitHub-Release mit `github-release.yml`. Ein Docker-Image gibt es nicht.
 - **Selbst-Update:** Die App aktualisiert sich über ihre eigenen GitHub-Releases, mit derselben Logik wie für alle anderen Apps.
 - **Renovate:** gemeinsames Preset `renovate/default.json5`.
