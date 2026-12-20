@@ -120,7 +120,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 - After installation: the real icon from the AppImage, for the start menu and the "Installed" list.
 
 **Screenshots**
-- First source: the images in the README, fetched at runtime (module `github`). Badges, logos and tiny images are filtered out.
+- First source: the images in the README, fetched at runtime (module `github`). Badges, logos and tiny images are filtered out. Settled in step 2: left out are SVGs, images from badge and donation services (shields.io, badgen, CI hosts, Ko-fi, Flathub badges and the like), files or alt texts named like a logo, icon, badge or button, and images set smaller than 200 px; at most 10 per app. Pictures that fail to load in the browser drop out of the gallery.
 - Second source: AppImageHub, where 5,445 entries have a `screenshot.png`. The catalog build stores its address as `screenshot` in the entry. These images mostly show the window right after start and can be old, so they are a fallback only.
 - If an app has nothing from either source, the detail page shows no gallery.
 - Possible later: screenshot addresses from the AppStream data inside the AppImage (`usr/share/metainfo`), read after installation and fed back into the catalog.
@@ -209,7 +209,8 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 
 - **Repository data** (stars, license, latest release, default branch, README file name) is already in `catalog.json`. No request.
 - **README and images** come from `raw.githubusercontent.com` and do not go through the API.
-- **Releases** are the one API request per detail page, with ETag and a cache in SQLite. Fallback when the limit is reached: the repository's `releases.atom` feed, which gives versions and notes but no file sizes.
+- **Releases** are the one API request per detail page, with ETag and a cache in SQLite. Fallback when the limit is reached: the repository's `releases.atom` feed, which gives versions and notes but no file sizes. Settled in step 2: the request is made only when the Releases tab is opened; the order on failure is feed, then the last API answer from the cache, then the error `rate_limited` with the reset time (`github_unavailable` when GitHub cannot be reached). The token comes from `IMAGELADEN_GITHUB_TOKEN` or the setting `githubToken`.
+- **README of a repository outside the catalog** (`laden readme owner/repo`): `raw.githubusercontent.com/<repo>/HEAD/README.md`, which GitHub resolves to the default branch, so it needs no API request either.
 - **Update check:** one request per installed app and day, also with ETag.
 - **Token:** optional in the settings, most easily through GitHub's device flow instead of a hand-made token. That raises the limit to 5,000 requests per hour.
 - Verified in step 1 (2026-12-20, from a GitHub runner): **without a token, a 304 answer counts against the limit** like any other request (60 → 57 → 56 → 55 → 54 over three conditional requests). Only authenticated 304s are free. Consequences:
@@ -320,11 +321,17 @@ Paraglide JS (inlang) from the start, so no fixed texts end up in components.
 - **Not translated:** descriptions from the catalog and READMEs stay in the project's language, mostly English. Category names are our own texts and are translated; the catalog stores fixed keys (`development`, `games`).
 - **CI:** `checks i18n` from `@firsttris/checks` verifies the same keys and placeholders in every language, unused messages and fixed texts in code.
 
+**README in the interface (settled in step 2)**
+- The service renders the README (Markdown with `marked`, other formats as plain text) and sanitizes it with `sanitize-html`: no scripts, styles, frames, forms or event handlers. Relative images point to `raw.githubusercontent.com`, relative links to the file on `github.com`, both resolved against the README's folder; `github.com/…/blob/…` images are rewritten to raw. Links open in the browser.
+- Headings move down so the README's top heading is an h2 under the app's name; release notes start at h3 under the release's h2.
+- Second line of defence: HTML pages of the interface carry a Content-Security-Policy (scripts, connections and frames only from the service itself, pictures from any https host) and `Referrer-Policy: no-referrer`.
+
 ## Part 5: Tests and CI
 
 - **Unit (Vitest):** `assets` with real release responses as fixtures (many cases), the parsers of the catalog build, generating the `.desktop` file, rewriting README links.
 - **Integration:** `installer`, `updater` and `scanner` with a temporary `HOME` and a small test AppImage. GitHub is replaced by a local mock.
-- **End-to-end (Playwright):** one run: search, install, update, switch version, remove. Plus an accessibility test that opens every page of the route tree (`checks pages`).
+- **End-to-end (Playwright):** one run: search, install, update, switch version, remove. Plus an accessibility test that opens every page of the route tree (`checks pages`). The e2e run serves a fixture catalog (`e2e/service.ts`) and a fake GitHub on port 47898 (`e2e/mock-github.ts`), pointed to by `IMAGELADEN_GITHUB_API`, `_WEB` and `_RAW`.
+- **README acceptance:** `scripts/check-readmes.ts` renders the READMEs of 50 sample apps of a fresh catalog build as the service does and asks every picture and repository link; it runs in `catalog.yml`.
 - **Screenshots:** for the README and docs through the "Update screenshots" workflow.
 - **Checks:** `@firsttris/checks` with `file-size` (400 lines), `pages`, `i18n`, `cycles` and `let`, set up through `checks.json`.
 - **CI:** own `ci.yml` with the shared header: Biome, `tsc --noEmit`, checks, Vitest, Playwright, build of the binary and the AppImage.

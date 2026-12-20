@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isGalleryImage, resolveReadmeUrl } from "./readme-urls.ts";
-import { renderReadme } from "./render.ts";
+import { renderNotes, renderReadme } from "./render.ts";
 
 const endpoints = {
   api: "https://api.github.com",
@@ -105,5 +105,24 @@ describe("renderReadme", () => {
     expect(renderReadme("Title\n=====\n<b>", at("README.rst")).html).toBe(
       "<pre>Title\n=====\n&lt;b&gt;</pre>",
     );
+  });
+});
+
+describe("heading levels", () => {
+  it("puts a README's top heading at h2 and keeps the distances", () => {
+    const { html } = renderReadme("# Title\n\n## Part\n\n#### Deep", at());
+    expect(html).toContain("<h2>Title</h2>");
+    expect(html).toContain("<h3>Part</h3>");
+    expect(html).toContain("<h5>Deep</h5>");
+  });
+
+  it("puts release notes that start at h2 at h3", () => {
+    expect(renderNotes("## Changes\n\n### Fixes", "markdown", at())).toBe(
+      "<h3>Changes</h3>\n<h4>Fixes</h4>\n",
+    );
+  });
+
+  it("never goes past h6", () => {
+    expect(renderReadme("<h1>a</h1><h6>b</h6>", at()).html).toContain("<h6>b</h6>");
   });
 });

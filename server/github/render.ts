@@ -16,17 +16,42 @@ const escapeHtml = (text: string) =>
  */
 export function renderReadme(text: string, location: ReadmeLocation): Rendered {
   const isMarkdown = MARKDOWN.test(location.path) || !/\.[a-z]+$/i.test(location.path);
-  return sanitize(isMarkdown ? markdown(text) : `<pre>${escapeHtml(text)}</pre>`, location);
+  return sanitize(isMarkdown ? markdown(text) : `<pre>${escapeHtml(text)}</pre>`, location, README_TOP);
 }
 
 /** Release notes: Markdown from the API, HTML from the Atom feed; relative links resolve against the tag */
 export const renderNotes = (text: string, format: "markdown" | "html", location: ReadmeLocation): string =>
-  sanitize(format === "markdown" ? markdown(text) : text, location).html;
+  sanitize(format === "markdown" ? markdown(text) : text, location, NOTES_TOP).html;
+
+/**
+ * The page has its own h1 (the app's name), a release its h2; a README's or a note's top heading goes one level
+ * below, the others keep their distance to it, so the outline of the page stays in order.
+ */
+const README_TOP = 2;
+const NOTES_TOP = 3;
+
+const HEADING = /^h([1-6])$/;
+
+function headingShift(raw: string, top: number): (tag: string) => string {
+  const levels = [...raw.matchAll(/<h([1-6])[\s>]/gi)].map(([, level]) => Number(level));
+  const shift = levels.length > 0 ? top - Math.min(...levels) : 0;
+  return (tag) => {
+    const level = Number(HEADING.exec(tag)?.[1]);
+    return `h${Math.min(6, Math.max(1, level + shift))}`;
+  };
+}
 
 const markdown = (text: string) => marked.parse(text, { gfm: true, async: false }) as string;
 
-function sanitize(raw: string, location: ReadmeLocation): Rendered {
+function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered {
   const images: Rendered["images"] = [];
+  const heading = headingShift(raw, top);
+  const headings = Object.fromEntries(
+    ["h1", "h2", "h3", "h4", "h5", "h6"].map((tag) => [
+      tag,
+      (_: string, attribs: sanitizeHtml.Attributes) => ({ tagName: heading(tag), attribs }),
+    ]),
+  );
   const html = sanitizeHtml(raw, {
     allowedTags: [
       ...sanitizeHtml.defaults.allowedTags.filter((tag) => tag !== "style"),
@@ -62,6 +87,7 @@ function sanitize(raw: string, location: ReadmeLocation): Rendered {
     allowedSchemesByTag: {},
     allowProtocolRelative: false,
     transformTags: {
+      ...headings,
       a: (tagName, attribs) => {
         const href = attribs.href ? resolveReadmeUrl(attribs.href, "link", location) : undefined;
         const external = href !== undefined && !href.startsWith("#");
@@ -85,7 +111,8 @@ function sanitize(raw: string, location: ReadmeLocation): Rendered {
           images.push({ src, alt });
         }
         const { srcset: _srcset, ...rest } = attribs;
-        return { tagName, attribs: { ...rest, ...(src ? { src } : {}), loading: "lazy" } };
+        // A picture without a text says nothing to a screen reader either way; marked as decorative it is skipped
+        return { tagName, attribs: { ...rest, alt, ...(src ? { src } : {}), loading: "lazy" } };
       },
       source: (tagName, attribs) => {
         const first = attribs.srcset?.split(",")[0]?.trim().split(/\s+/)[0];

@@ -5,7 +5,21 @@ install with one click. Imageladen adds the app to the start menu, keeps it up t
 back to older versions and cleans up on removal. It also ships a CLI (`laden`) with JSON output for
 agents.
 
-Status: in development, see the order of work in the plan.
+Status: in development, see the order of work in the plan. Working so far: the catalog, browsing by
+category, search, collections and the detail page with README, screenshots and releases.
+
+## Command line
+
+```bash
+laden search <text> [--category <key>] [--sort popular|updated|name] [--limit n]
+laden info <id|owner/repo>        # what the catalog knows about an app
+laden readme <id|owner/repo>      # the project's README as text
+laden releases <id|owner/repo>    # releases with their files
+```
+
+Every command takes `--json` (one JSON document on stdout) and `--help`. Exit codes: 0 success,
+1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit. Without a token
+GitHub allows 60 API requests an hour; `IMAGELADEN_GITHUB_TOKEN` raises that.
 
 - Plan: [docs/PLAN.md](docs/PLAN.md)
 - Mockup sources: [docs/mockup/](docs/mockup/)
