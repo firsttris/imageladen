@@ -366,7 +366,6 @@ So that an agent can finish each step on its own, each has a verifiable goal:
 
 Settled: docs tool Zensical, README and docs after `Speicherstadt/haben` (2026-12-20).
 
-
 - License of the catalog data (AM) and of the catalog itself
 - Where `catalog.json` is hosted (GitHub Pages is the likely choice)
 - The command `laden`: check for an existing program or package with the same name
