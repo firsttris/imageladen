@@ -17,14 +17,17 @@ export const unitArgument = (arg: string) =>
 
 /**
  * How this program is started again: the AppImage it runs from (`APPIMAGE`, set by the AppImage runtime), the
- * compiled binary, or Bun with the entry script while developing
+ * compiled binary, or Bun with the entry script while developing. The runtime sets `APPIMAGE` and `APPDIR` for
+ * every process below it, so they are this program's own only when it runs from inside `APPDIR`; otherwise
+ * they came from another AppImage that started it, such as a terminal.
  */
 export function selfCommand(
   env: Record<string, string | undefined>,
   main = Bun.main,
   exec = process.execPath,
 ): string[] {
-  if (env.APPIMAGE) return [env.APPIMAGE];
+  const insideAppDir = !env.APPDIR || exec.startsWith(`${env.APPDIR.replace(/\/+$/, "")}/`);
+  if (env.APPIMAGE && insideAppDir) return [env.APPIMAGE];
   return /\.[cm]?[jt]s$/.test(main) ? [exec, main] : [exec];
 }
 
