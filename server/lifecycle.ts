@@ -17,7 +17,11 @@ export function createIdleTimer(timeoutMs: number, onIdle: () => void): IdleTime
     hold: () => {
       state.holds += 1;
       arm();
+      // A release may run from more than one cleanup path; only the first one counts
+      const released = { done: false };
       const release = () => {
+        if (released.done) return;
+        released.done = true;
         state.holds -= 1;
         arm();
       };
