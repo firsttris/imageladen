@@ -144,11 +144,15 @@ export async function fetchBatch(
   const fatal = body.errors?.find((error) => error.type !== "NOT_FOUND");
   if (!body.data && fatal) throw new Error(`GitHub GraphQL: ${fatal.message}`);
   const fetchedAt = now();
+  // A null alias means "gone" only when every error is NOT_FOUND; after a timeout or an internal error it is
+  // unknown and stays out, so the next run asks again instead of dropping the app for a week
+  const onlyNotFound = (body.errors?.length ?? 0) > 0 && !fatal;
   const infos = new Map(
-    repos.map((repo, i) => [
-      repo.toLowerCase(),
-      toRepoInfo((data as Record<string, unknown>)[`r${i}`], fetchedAt) ?? null,
-    ]),
+    repos.flatMap((repo, i): [string, RepoInfo | null][] => {
+      const raw = (data as Record<string, unknown>)[`r${i}`];
+      if (raw == null && !onlyNotFound) return [];
+      return [[repo.toLowerCase(), toRepoInfo(raw, fetchedAt) ?? null]];
+    }),
   );
   return { infos, remaining: data.rateLimit?.remaining };
 }
