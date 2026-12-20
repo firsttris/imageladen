@@ -157,3 +157,22 @@ describe("laden adopt with untrusted names", () => {
     expect(json().error.code).toBe("invalid_input");
   });
 });
+
+describe("laden adopt with a repository that differs from the name", () => {
+  it("keeps the repository of the update information over the catalog app the name matches", async () => {
+    const { run, json, put } = withNotes();
+    const file = put(
+      "Kapitaen-v1.1.0-x86_64.AppImage",
+      elfAppImage("gh-releases-zsync|matrose|logbuch|latest|Logbuch-*x86_64.AppImage.zsync"),
+    );
+    expect(await run("adopt", file, "--dry-run", "--json")).toBe(0);
+    expect(json()).toMatchObject({ repo: "matrose/logbuch", source: "github" });
+  });
+
+  it("keeps the repository given with --repo over the catalog app the name matches", async () => {
+    const { run, json, put } = withNotes();
+    const file = put("Kapitaen-v1.1.0-x86_64.AppImage", appImage);
+    expect(await run("adopt", file, "--repo", "matrose/logbuch", "--dry-run", "--json")).toBe(0);
+    expect(json()).toMatchObject({ repo: "matrose/logbuch", source: "github" });
+  });
+});
