@@ -63,8 +63,9 @@ as a dependency and drop the script.
 - Language: everything in the repository is in English: code, comments, docs, commits, pull
   requests, command line output and error codes. The interface is in English (base) and German,
   through Paraglide (`messages/en.json`, `messages/de.json`); the German wording follows the mockup.
-- The catalog and its icons are not published anywhere public until the license of the AM data is
-  settled (an open decision in the plan). Building and testing them locally and in CI is fine.
+- The catalog is published on GitHub Pages under GPL-3.0-only (settled in the plan): it always carries
+  its `LICENSE` and `NOTICE`, with every source and its license (`catalog/notice.ts`), and the
+  interface names AM and AppImageHub where it shows the catalog.
 
 ## Code style
 

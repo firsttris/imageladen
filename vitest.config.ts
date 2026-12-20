@@ -6,5 +6,6 @@ export default defineConfig({
   test: {
     include: ["{server,shared,catalog,src}/**/*.test.{ts,tsx}"],
     environment: "node",
+    setupFiles: ["./vitest.setup.ts"],
   },
 });

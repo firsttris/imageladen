@@ -1,0 +1,94 @@
+# Publishes GitHub Pages: the docs (docs/, built with Zensical) at https://firsttris.github.io/imageladen/ and the
+# catalog under catalog/ (catalog.json, featured.json, icons/, LICENSE, NOTICE), which Imageladen loads by default
+# (server/catalog/source.ts). A repository has one Pages site, so both are deployed together: after a change to
+# the docs or the catalog build, and every night with a fresh catalog. Pull requests only build the docs (strict,
+# so a broken link or a page missing from the navigation fails before the merge); catalog.yml rehearses the
+# catalog on its own. Layout after Speicherstadt/haben (.github/workflows/docs.yml).
+# Once: Settings → Pages → Source "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - "catalog/**"
+      - "shared/catalog.ts"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/catalog.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Publishing never runs twice at once; pull requests have a group each and cancel stale runs
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+      - run: pip install -r requirements-docs.txt
+      - run: zensical build --strict
+      # The plan and the mockup are working papers, not pages
+      - run: test ! -e site/PLAN.html && test ! -e site/mockup
+      # Fonts come from the site itself (privacy plugin), not from Google Fonts
+      - run: "! grep -rlE '//fonts\\.(googleapis|gstatic)\\.com' site --include='*.html'"
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: docs
+          path: site/
+          retention-days: 1
+
+  catalog:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/catalog.yml
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: [docs, catalog]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: catalog
+          path: site/catalog
+      # Only what Imageladen and the licenses need; stats.json is the build's own report
+      - run: rm -f site/catalog/stats.json && test -s site/catalog/catalog.json && test -s site/catalog/NOTICE
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

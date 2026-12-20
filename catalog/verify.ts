@@ -30,7 +30,14 @@ const report = {
 };
 console.log(JSON.stringify(report, null, 2));
 const min = Number(values.min);
-if (complete.length < min || missingIcons.length > 0 || report.duplicateIds > 0) {
-  console.error(`catalog check failed: need ${min} complete entries, no missing icons, no duplicate ids`);
+// A published catalog carries its license and credits (catalog/notice.ts)
+const credited =
+  Boolean(catalog.license && catalog.sources?.length) &&
+  existsSync(join(dir, "LICENSE")) &&
+  existsSync(join(dir, "NOTICE"));
+if (complete.length < min || missingIcons.length > 0 || report.duplicateIds > 0 || !credited) {
+  console.error(
+    `catalog check failed: need ${min} complete entries, no missing icons, no duplicate ids, license, sources, LICENSE and NOTICE`,
+  );
   process.exit(1);
 }

@@ -8,7 +8,7 @@
  * cached in catalog/.cache/github.json), and writes catalog.json, featured.json and icons/ to the output
  * folder. --offline skips GitHub and keeps every entry with empty repository facts, for local runs.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Catalog, catalogSchema, featuredSchema } from "../shared/catalog.ts";
@@ -16,9 +16,10 @@ import { parseAmList, repoFromScript } from "./am.ts";
 import { type Candidate, filterFeatured, toEntry } from "./entries.ts";
 import { type HubApp, parseHubEntry } from "./hub.ts";
 import { resizeIcons } from "./icons.ts";
+import { CATALOG_LICENSE, catalogNotice } from "./notice.ts";
 import { overridesSchema } from "./overrides.ts";
 import { loadCache, refreshCache, saveCache } from "./repo-cache.ts";
-import { fetchSource } from "./sources.ts";
+import { fetchSource, SOURCES, type SourceName, sourceCommit } from "./sources.ts";
 
 const { values } = parseArgs({
   options: {
@@ -112,12 +113,32 @@ const final = entries.map((entry) =>
     : entry,
 );
 
+const fetched = { am, hub, ...(icons ? { icons } : {}) } as Partial<Record<SourceName, string>>;
+const used = (Object.keys(SOURCES) as SourceName[]).flatMap((name) => {
+  const dir = fetched[name];
+  if (!dir) return [];
+  const { title, url, license, use } = SOURCES[name];
+  return [{ name, dir, source: { title, url, license, use, commit: sourceCommit(dir) } }];
+});
 const catalog: Catalog = catalogSchema.parse({
   version: 1,
   generatedAt: new Date().toISOString(),
+  license: CATALOG_LICENSE,
+  sources: used.map((item) => item.source),
   entries: final,
 });
 writeFileSync(join(values.out, "catalog.json"), JSON.stringify(catalog));
+// The GPL text from AM's own LICENSE, and the credits with the other sources' license texts
+copyFileSync(join(am, "LICENSE"), join(values.out, "LICENSE"));
+writeFileSync(
+  join(values.out, "NOTICE"),
+  catalogNotice(
+    used.map((item) => item.source),
+    Object.fromEntries(
+      used.map((item) => [item.source.title, readFileSync(join(item.dir, "LICENSE"), "utf8")]),
+    ),
+  ),
+);
 const featured = filterFeatured(
   featuredSchema.parse(JSON.parse(readFileSync(join(here, "featured.json"), "utf8"))),
   new Set(final.map((entry) => entry.id)),

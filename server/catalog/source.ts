@@ -5,11 +5,11 @@ import { type Catalog, type CatalogEntry, catalogSchema } from "../../shared/cat
 
 /**
  * Where the catalog comes from: a URL (downloaded with ETag and kept in the data folder) or a local file.
- * The hosting of catalog.json is an open decision (PLAN.md, "Open decisions"), so there is no default URL
- * yet: until then the catalog comes from IMAGELADEN_CATALOG, the `catalogUrl` setting or the snapshot
- * embedded in the binary.
+ * IMAGELADEN_CATALOG overrides the published catalog, which pages.yml puts next to the docs on GitHub Pages
+ * every night (PLAN.md, "Open decisions", settled 2026-12-20).
  */
-export const DEFAULT_CATALOG_URL: string | undefined = undefined;
+export const DEFAULT_CATALOG_URL: string | undefined =
+  "https://firsttris.github.io/imageladen/catalog/catalog.json";
 
 export type Loaded = { catalog: Catalog; base: string };
 

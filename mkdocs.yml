@@ -1,4 +1,4 @@
-# The documentation as a website on GitHub Pages, built with Zensical (.github/workflows/docs.yml), set up
+# The documentation as a website on GitHub Pages, built with Zensical (.github/workflows/pages.yml, together with the catalog), set up
 # like Speicherstadt/haben; Zensical reads this file as MkDocs did (https://zensical.org/docs/setup/basics/).
 # Locally: pip install -r requirements-docs.txt && zensical serve
 site_name: Imageladen

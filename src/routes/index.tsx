@@ -123,6 +123,31 @@ const Fresh = ({ entries }: { entries: CatalogEntry[] }) => (
   </ul>
 );
 
+const creditLinks = [
+  { name: "AM", href: "https://github.com/ivan-hc/AM" },
+  { name: "AppImageHub", href: "https://appimage.github.io" },
+];
+
+/** The catalog is derived from AM and AppImageHub (catalog/notice.ts): named where it is shown */
+const CatalogCredit = () => {
+  const [am, hub] = creditLinks.map((link) => (
+    <a
+      key={link.name}
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline underline-offset-2 hover:text-foreground"
+    >
+      {link.name}
+    </a>
+  ));
+  return (
+    <p className="mt-10 text-xs text-muted-foreground">
+      {m.catalog_credit_from()} {am} {m.catalog_credit_and()} {hub}. {m.catalog_credit_owners()}
+    </p>
+  );
+};
+
 function Discover() {
   const featured = useQuery(featuredQuery);
   const top = useQuery(catalogQuery({ sort: "popular", limit: 9 }));
@@ -153,6 +178,7 @@ function Discover() {
           <Fresh entries={fresh.data.data.entries} />
         </Section>
       )}
+      {top.data?.ok && <CatalogCredit />}
     </>
   );
 }

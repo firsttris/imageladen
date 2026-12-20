@@ -32,9 +32,8 @@ projects' GitHub releases, for your user only, no root needed.
 </div>
 
 > [!NOTE]
-> **In development, no release yet.** The catalog is built and tested, but not published until the license of its
-> source data is settled. Until then a release starts with an empty Discover page; adding apps by their GitHub link and
-> taking over AppImages you already have work without it.
+> **In development, no release yet.** The catalog of more than 10,000 apps is rebuilt every night and published
+> with the docs; the first release is close.
 
 ## Why Imageladen?
 
@@ -132,7 +131,9 @@ No. Everything goes to your home folder: the apps to `~/Applications`, start men
 
 From the lists of [AM](https://github.com/ivan-hc/AM) and [AppImageHub](https://github.com/AppImage/appimage.github.io),
 checked against GitHub: only projects that release an AppImage there are in it, with their category, stars and last
-release. It is not published yet, see the note at the top.
+release. It is rebuilt every night and published under GPL-3.0 with the docs, at
+[catalog/catalog.json](https://firsttris.github.io/imageladen/catalog/catalog.json); its
+[NOTICE](https://firsttris.github.io/imageladen/catalog/NOTICE) names every source and its license.
 </details>
 
 <details>
