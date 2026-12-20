@@ -1,163 +1,179 @@
-# Imageladen: AppImage-Store
+# Imageladen: an app store for AppImages
 
-Ein App-Store für AppImages: stöbern, die README des GitHub-Projekts als Beschreibung lesen, mit einem Klick installieren. Die App legt den Startmenü-Eintrag an, hält alles aktuell, kann auf ältere Versionen zurückspringen und räumt beim Entfernen wieder auf.
+Browse a catalog, read the project's GitHub README as the description, install with one click. The app creates the start menu entry, keeps everything up to date, can switch back to older versions and cleans up on removal.
 
-Mockup: Quelldateien unter [`docs/mockup/`](mockup/), Original unter https://claude.ai/artifact/A1DCVkt3eYkmrZdjCepKA1 (privat)
+Mockup: source files in [`docs/mockup/`](mockup/). The texts in the mockup are German; they show the German translation of the interface. All names, versions, star counts and sizes in it are sample data.
+
+## Language
+
+Imageladen is an international project. Everything in the repository is in English:
+
+- code, identifiers and comments
+- README, documentation and CLAUDE.md
+- commits, pull requests and issues
+- command line output and error codes
+
+German exists only as a translation of the interface (`messages/de.json`), next to English as the base language.
 
 ## Name
 
-- **Projekt und Repo:** Imageladen (ein Wort). So heißt es auf GitHub, in der README und in der Doku.
-- **In der App:** ebenfalls Imageladen, im Startmenü, im Fenstertitel und im Logo.
-- **Befehl:** `laden`, weil er kurz ist und sich als Satz liest (`laden install bruno`).
-- **Technische Namen:** `imageladen` für Datenordner, Datenbank und das Präfix der Startmenü-Einträge.
+- **Project and repository:** Imageladen (one word). This is the name on GitHub, in the README and in the docs.
+- **In the app:** also Imageladen, in the start menu, the window title and the logo.
+- **Command:** `laden`, because it is short and reads as a sentence (`laden install bruno`).
+- **Technical names:** `imageladen` for the data directory, the database and the prefix of start menu entries.
 
-Die Doppelbedeutung: der Laden als Geschäft und das Laden einer App.
+The double meaning in German: "Laden" is a shop, and "laden" means to load.
 
-## Ziele und Abgrenzung
+## Goals and scope
 
-**Im ersten Wurf**
-- Katalog mit Suche und Kategorien
-- Detailseite mit README, Screenshots aus der README, Releases
-- Installieren, Entfernen, Startmenü-Eintrag mit Icon
-- Updates (automatisch, manuell, gepinnt), Version wechseln
-- „Von GitHub hinzufügen“ für Apps außerhalb des Katalogs
-- Vorhandene AppImages übernehmen
+**In the first version**
+- Catalog with search and categories
+- Detail page with README, screenshots from the README, releases
+- Install, remove, start menu entry with icon
+- Updates (automatic, manual, pinned), switch version
+- "Add from GitHub" for apps outside the catalog
+- Adopt AppImages that already exist on disk
 
-**Bewusst nicht im ersten Wurf**
-- Apps ohne GitHub-Repo (rund 325 AM-Einträge mit eigener Website oder GitLab)
-- Automatisches Durchsuchen von GitHub nach neuen AppImages
-- Sandbox pro App, Steam-Integration, zsync-Delta-Updates
-- Andere Architekturen als x86_64
+**Deliberately not in the first version**
+- Apps without a GitHub repository (about 325 AM entries with their own website or GitLab)
+- Crawling GitHub for new AppImages
+- Per-app sandbox, Steam integration, zsync delta updates
+- Architectures other than x86_64
 
-## Architektur
+## Architecture
 
-Ein lokaler Dienst in TypeScript auf Bun: ein Hono-Server mit REST-API, der zugleich die Oberfläche als fertig gebaute Single-Page-App ausliefert. Er liefert die Oberfläche auf `127.0.0.1` aus und erledigt alles am Dateisystem. Kein Tauri, kein Electron.
+A local service in TypeScript on Bun: a Hono server with a REST API that also serves the interface as a pre-built single-page app. It listens on `127.0.0.1` and does all the file system work. No Tauri, no Electron.
 
 ```
-Browser (App-Modus)  ──REST/SSE──>  Bun-Dienst  ──>  ~/Applications, ~/.local/share
-                                        │
-                                        ├──>  catalog.json (eigenes Repo, nachts gebaut)
-                                        └──>  GitHub-API (README, Releases)
+Browser (app mode)  ──REST/SSE──>  Bun service  ──>  ~/Applications, ~/.local/share
+                                       │
+                                       ├──>  catalog.json (built nightly)
+                                       └──>  GitHub API (README, releases)
 ```
 
-- **Start:** Der `.desktop`-Eintrag startet den Dienst und öffnet die Oberfläche, bevorzugt im App-Modus von Brave oder Chrome (`--app=…`), sonst im Standardbrowser.
-- **Lebenszyklus:** Der Dienst beendet sich nach 10 Minuten ohne offene Oberfläche und ohne laufenden Download.
-- **Hintergrund-Updates:** Ein systemd-User-Timer ruft täglich `laden update` auf.
-- **Auslieferung:** `bun build --compile` erzeugt ein Binary, verpackt als AppImage. Die App verwaltet und aktualisiert sich damit selbst.
-- **Sicherheit:** Bindung nur an `127.0.0.1`, zufälliges Token pro Start, das in der Start-URL steht und bei jedem Aufruf geprüft wird. Prüfung des `Origin`-Headers. Ohne das könnte jede Webseite Installationen auslösen.
+- **Start:** The `.desktop` entry starts the service and opens the interface, preferably in the app mode of Brave or Chrome (`--app=…`), otherwise in the default browser.
+- **Lifecycle:** The service exits after 10 minutes without an open interface and without a running download.
+- **Background updates:** A systemd user timer calls `laden update` once a day.
+- **Delivery:** `bun build --compile` produces one binary, packaged as an AppImage. The app manages and updates itself that way.
+- **Security:** Bind to `127.0.0.1` only. A random token per start, carried in the start URL and checked on every request. Check the `Origin` header. Without this any web page could trigger installations.
 
-Spätere Option: Eine Tauri-Hülle kann dieselbe Oberfläche in einem eigenen Fenster anzeigen und dieselbe API benutzen, ohne dass sich am Kern etwas ändert.
+Later option: a Tauri shell can show the same interface in a window of its own and use the same API, without changes to the core.
 
 ## Stack
 
-Nach `tech-stack.md` in `firsttris/workflows`, jeweils die bevorzugte Wahl.
+Follows `tech-stack.md` in `firsttris/workflows`, the preferred choice in each row unless noted below.
 
-| Bereich | Wahl |
+| Area | Choice |
 |---|---|
-| Sprache und Laufzeit | TypeScript strict auf Bun, ein Binary mit `bun build --compile` |
-| Server | Hono mit REST-API, Eingaben über den Zod-Validator, Fortschritt über Server-Sent Events |
-| Anbindung | typisierter Hono-Client (`hc`) in der Oberfläche, dünne `queryOptions` für TanStack Query. Kein tRPC |
-| Oberfläche | Single-Page-App mit Vite: React, TanStack Router (dateibasiert), TanStack Query. Kein Server-Rendering |
-| Lange Listen | TanStack Virtual für Katalog und Suchergebnisse (über 10.000 Einträge) |
-| Formulare | einfache kontrollierte Eingaben |
-| Komponenten | shadcn/ui-Stil: eigene Komponenten im Repo auf Radix, Varianten mit `class-variance-authority` |
-| CSS | Tailwind CSS 4, Design-Tokens als CSS-Variablen, hell und dunkel |
+| Language and runtime | TypeScript strict on Bun, one binary with `bun build --compile` |
+| Server | Hono with a REST API, inputs through the Zod validator, progress through Server-Sent Events |
+| Client access | typed Hono client (`hc`) in the interface, thin `queryOptions` for TanStack Query. No tRPC |
+| Interface | single-page app with Vite: React, TanStack Router (file-based), TanStack Query. No server rendering |
+| Long lists | TanStack Virtual for the catalog and search results (more than 10,000 entries) |
+| Forms | plain controlled inputs |
+| Components | shadcn/ui style: own components in the repository on Radix, variants with `class-variance-authority` |
+| CSS | Tailwind CSS 4, design tokens as CSS variables, light and dark |
 | Icons | `lucide-react` |
-| Validierung | Zod an jeder Grenze: `catalog.json`, GitHub-Antworten, Einstellungen, Eingaben der API |
-| Datenbank | SQLite mit Drizzle, Migrationen eingecheckt und ins Binary eingebettet |
-| Übersetzungen | Paraglide JS (siehe „Übersetzungen“) |
-| Format und Lint | Biome |
+| Validation | Zod at every boundary: `catalog.json`, GitHub responses, settings, API inputs |
+| Database | SQLite with Drizzle, migrations checked in and embedded in the binary |
+| Localization | Paraglide JS (see "Localization") |
+| Format and lint | Biome |
 | Build | Vite |
-| Tests | Vitest, Playwright im offiziellen Playwright-Image mit `bun --bun playwright test` |
-| Paketmanager | Bun, `bun.lock` eingecheckt |
+| Tests | Vitest, Playwright in the official Playwright image with `bun --bun playwright test` |
+| Package manager | Bun, `bun.lock` checked in |
 
-### Abweichung vom Stack (gehört mit Begründung in die CLAUDE.md)
+### Deviations from the stack (go into CLAUDE.md with their reasons)
 
-`tech-stack.md` sieht für Desktop-Apps Tauri 2 vor. Dieses Projekt weicht ab und ist ein lokaler Dienst mit Oberfläche im Browser, weil:
-- die App nur unter Linux läuft und Tauri dort WebKitGTK braucht, mit dem es in anderen Projekten Probleme gab,
-- kein Teil auf Geschwindigkeit angewiesen ist und so eine Sprache reicht,
-- die Zeile „one binary with systemd units, when the app manages the host“ aus dem Abschnitt Delivery hier passt.
+1. **No Tauri.** `tech-stack.md` names Tauri 2 for desktop apps. This project is a local service with its interface in the browser, because:
+   - the app runs on Linux only, where Tauri needs WebKitGTK, which caused problems in other projects,
+   - nothing here depends on speed, so one language is enough,
+   - the line "one binary with systemd units, when the app manages the host" from the Delivery section applies.
+2. **No TanStack Start.** `tech-stack.md` prefers TanStack Start. This is a Vite SPA with Hono, because server rendering brings nothing to a local app, the service is standalone anyway because of the command line and the timer, and static files plus Hono compile to one binary with `bun build --compile` without detours. The stack file names Hono for a standalone API.
 
-Zweite Abweichung: `tech-stack.md` bevorzugt TanStack Start. Hier ist es eine Vite-SPA mit Hono, weil Server-Rendering bei einer lokalen App nichts bringt, der Dienst wegen Kommandozeile und Timer ohnehin eigenständig ist und sich statische Dateien plus Hono ohne Umwege mit `bun build --compile` zu einem Binary bauen lassen. Die Stack-Datei nennt Hono für eine eigenständige API.
+To verify in step 1: embedding the built interface (`dist/`) in the binary.
 
-Zu prüfen in Schritt 1: das Einbetten der gebauten Oberfläche (`dist/`) ins Binary.
+## Part 1: Catalog build
 
-## Teil 1: Katalog-Build (eigenes Repo `imageladen-catalog`)
+A scheduled GitHub Actions job that runs every night and publishes one `catalog.json` plus the icons. The app downloads only this file. The catalog is the index of what exists; the AppImages themselves stay with the projects on GitHub.
 
-Läuft nachts in CI und veröffentlicht eine `catalog.json`. Die App lädt nur diese Datei.
+For now the build lives in the `catalog/` folder of this repository. It moves to a repository of its own (`imageladen-catalog`) once the nightly run is stable and other people maintain entries.
 
-**Quellen (am 19.12.2026 geprüft)**
+**Sources (checked on 2026-12-19)**
 
-| Quelle | Liefert | Umfang |
+| Source | Provides | Size |
 |---|---|---|
-| `ivan-hc/AM`, `programs/x86_64-appimages` | Name und Beschreibung, Zeilenformat `◆ name : Beschreibung` | 10.726 Einträge |
-| `ivan-hc/AM`, `programs/x86_64/<name>` | GitHub-Repo als `SITE="owner/repo"` am Skriptanfang | 10.819 von 11.144 Skripten |
-| `AppImage/appimage.github.io`, `apps/*.md` | Kategorien aus der `.desktop`-Datei, teils Screenshots und Lizenz | 5.480 Einträge, 5.283 mit Kategorie, 5.050 mit GitHub-Link |
-| `Portable-Linux-Apps/Portable-Linux-Apps.github.io`, `icons/<name>.png` | Icon pro AM-Eintrag, gleicher Name wie in der AM-Liste | 11.384 Dateien |
-| GitHub-API | Topics, Sterne, Lizenz, Datum des letzten Release | pro Repo |
+| `ivan-hc/AM`, `programs/x86_64-appimages` | name and description, one line per app: `◆ name : description` | 10,726 entries |
+| `ivan-hc/AM`, `programs/x86_64/<name>` | GitHub repository as `SITE="owner/repo"` at the top of the script | 10,819 of 11,144 scripts |
+| `AppImage/appimage.github.io`, `apps/*.md` | categories from the `.desktop` file, some screenshots and licenses | 5,480 entries, 5,283 with a category, 5,050 with a GitHub link |
+| `Portable-Linux-Apps/Portable-Linux-Apps.github.io`, `icons/<name>.png` | one icon per AM entry, same name as in the AM list | 11,384 files |
+| GitHub API | topics, stars, license, date of the latest release | per repository |
 
-**Ablauf**
-1. AM-Liste parsen, pro Eintrag `SITE` aus dem Skript lesen. Einträge ohne `owner/repo` überspringen.
-2. Über das Repo mit AppImageHub abgleichen und die Kategorie übernehmen.
-3. Für den Rest die GitHub-Topics über eine Zuordnungstabelle auf Kategorien abbilden, sonst „Sonstiges“.
-4. Sterne, Lizenz und letztes Release ergänzen. Archivierte Repos und solche ohne Release mit AppImage markieren oder weglassen.
-5. `catalog.json` und `featured.json` veröffentlichen (GitHub Pages oder Release-Asset).
+**Steps**
+1. Parse the AM list and read `SITE` from each script. Skip entries without `owner/repo`.
+2. Match against AppImageHub by repository and take its category.
+3. For the rest, map the GitHub topics to categories through a mapping table, otherwise "other".
+4. Add stars, license and latest release. Mark or drop archived repositories and those without a release that contains an AppImage.
+5. Publish `catalog.json` and `featured.json` (GitHub Pages or a release asset).
 
 **Icons**
-- Im Katalog: aus dem Icon-Ordner des AM-Katalog-Repos, beim Build verkleinert und mit ausgeliefert. Ersatz in dieser Reihenfolge: Icon aus AppImageHub (5.265 Einträge haben eins), Avatar des GitHub-Projekts, Kachel mit Anfangsbuchstabe.
-- Nach der Installation: das echte Icon aus dem AppImage, für Startmenü und die Liste „Installiert“.
+- In the catalog: from the icon folder of the AM catalog repository, resized during the build and shipped with the catalog. Fallbacks in this order: icon from AppImageHub (5,265 entries have one), avatar of the GitHub project, a tile with the first letter.
+- After installation: the real icon from the AppImage, for the start menu and the "Installed" list.
 
 **Screenshots**
-- Erste Quelle sind die Bilder der README, zur Laufzeit geholt (Modul `github`). Badges, Logos und Kleinstbilder werden herausgefiltert.
-- Zweite Quelle ist AppImageHub: 5.445 Einträge haben ein `screenshot.png`. Der Katalog-Build trägt dessen Adresse als `screenshot` in den Eintrag ein. Die Bilder zeigen meist nur das Fenster direkt nach dem Start und können alt sein, deshalb nur als Ersatz.
-- Hat eine App aus beiden Quellen nichts, zeigt die Detailseite keine Galerie.
-- Später möglich: Screenshot-Adressen aus den AppStream-Daten im AppImage (`usr/share/metainfo`), nach der Installation ausgelesen und in den Katalog zurückgespielt.
+- First source: the images in the README, fetched at runtime (module `github`). Badges, logos and tiny images are filtered out.
+- Second source: AppImageHub, where 5,445 entries have a `screenshot.png`. The catalog build stores its address as `screenshot` in the entry. These images mostly show the window right after start and can be old, so they are a fallback only.
+- If an app has nothing from either source, the detail page shows no gallery.
+- Possible later: screenshot addresses from the AppStream data inside the AppImage (`usr/share/metainfo`), read after installation and fed back into the catalog.
 
-**Korrekturen von Hand**
-`overrides.json` im Katalog-Repo, gepflegt per Pull Request. Pro App lassen sich Kategorie, Repo, Muster für die Asset-Auswahl, Icon und Screenshot überschreiben oder der Eintrag sperren. Ohne das lassen sich falsche Daten aus den Quellen nicht beheben.
+**Manual corrections**
+`overrides.json` next to the build, maintained by pull request. Per app it can override the category, repository, asset selection pattern, icon and screenshot, or block the entry. Without it wrong data from the sources cannot be fixed.
 
-**Umfang des Builds**
-Rund 10.800 Repos einzeln abzufragen sprengt jedes Limit. Der Build fragt die Repo-Daten gebündelt über die GraphQL-API ab (viele Repos pro Anfrage, mit dem Token der CI) und aktualisiert pro Nacht nur Einträge, deren Daten älter als eine Woche sind. Den ersten Volllauf vorher an 500 Einträgen proben.
+**Scale of the build**
+Querying about 10,800 repositories one by one exceeds every limit. The build fetches repository data in batches through the GraphQL API (many repositories per request, with the CI token) and refreshes per night only entries whose data is older than a week. Rehearse the first full run on 500 entries.
 
-**Kategorien (feste Liste)**
-Werkzeuge, Entwicklung, Spiele, Multimedia, Büro, Internet, Grafik, KI-Tools, Wissenschaft und Bildung, System, Sonstiges
+Note: GitHub disables scheduled workflows after 60 days without repository activity. If the job only publishes to Pages and commits nothing, add a small commit per run (for example a timestamp).
 
-**Format eines Eintrags**
+**Categories (fixed list, stored as keys)**
+`utilities`, `development`, `games`, `multimedia`, `office`, `internet`, `graphics`, `ai`, `science-education`, `system`, `other`
+
+**Format of an entry**
 ```json
 {
   "id": "bruno",
   "name": "Bruno",
-  "summary": "Offener API-Client …",
+  "summary": "Open-source API client …",
   "repo": "usebruno/bruno",
   "category": "development",
   "stars": 0,
   "license": "MIT",
   "lastRelease": "2026-12-16",
+  "defaultBranch": "main",
+  "readmePath": "readme.md",
   "icon": "https://…"
 }
 ```
 
-**Redaktionelle Inhalte:** `featured.json` im selben Repo enthält „App der Woche“ und die Sammlungen. Pflege per Pull Request. Die Top-Charts sortieren nach Sternen.
+**Editorial content:** `featured.json` next to the build holds the "app of the week" and the collections, maintained by pull request. The top charts sort by stars.
 
-**Offen**
-- Lizenz der AM-Daten klären und AM als Quelle nennen, bevor der Katalog öffentlich wird.
-- Trefferquote des Abgleichs AM ↔ AppImageHub messen.
+**Open**
+- Clarify the license of the AM data and icons and credit AM as the source before the catalog becomes public.
+- Measure the hit rate of matching AM against AppImageHub.
 
-## Teil 2: Kern-Module
+## Part 2: Core modules
 
-Alle ohne Oberfläche testbar.
+All testable without the interface.
 
-| Modul | Aufgabe |
+| Module | Job |
 |---|---|
-| `catalog` | `catalog.json` laden und cachen, Suche, Kategorien, Sortierung |
-| `github` | README, Releases, Repo-Infos. Cache in SQLite mit ETag. Optionales Token. Relative Bild-Links auf `raw.githubusercontent.com` umschreiben. Bilder für die Galerie sammeln, Badges und Kleinstbilder herausfiltern |
-| `assets` | Aus einem Release das passende `.AppImage` wählen: Architektur, keine Vorabversionen, keine `.zsync`-Dateien. Bei Mehrdeutigkeit alle Kandidaten zurückgeben |
-| `installer` | Download mit Fortschritt und Fortsetzen, Prüfsumme falls angeboten, `chmod +x`, `.desktop` und Icon per `--appimage-extract` holen, Startmenü-Eintrag schreiben. Entfernen räumt Datei, Eintrag und Icon ab |
-| `registry` | Installierte Apps: Quelle, Version, Modus, Pfade |
-| `updater` | Abgleich mit Releases, Update einspielen, Version wechseln, alte Versionen aufräumen |
-| `scanner` | Vorhandene AppImages in `~/Downloads` und `~/Applications` finden, eingebettete Update-Information lesen, Repo zuordnen |
+| `catalog` | load and cache `catalog.json`, search, categories, sorting |
+| `github` | README, releases, repository info. Cache in SQLite with ETag. Optional token. Rewrite relative image links to `raw.githubusercontent.com`. Collect images for the gallery, filter out badges and tiny images |
+| `assets` | pick the matching `.AppImage` from a release: architecture, no pre-releases, no `.zsync` files. Return all candidates when ambiguous |
+| `installer` | download with progress and resume, checksum where offered, `chmod +x`, extract `.desktop` and icon with `--appimage-extract`, write the start menu entry. Removal deletes the file, the entry and the icon |
+| `registry` | installed apps: source, version, mode, paths |
+| `updater` | compare with releases, apply an update, switch version, clean up old versions |
+| `scanner` | find existing AppImages in `~/Downloads` and `~/Applications`, read the embedded update information, match a repository |
 
-**Ablage**
+**Layout on disk**
 ```
 ~/Applications/<id>/<version>.AppImage
 ~/.local/share/applications/imageladen-<id>.desktop
@@ -165,50 +181,50 @@ Alle ohne Oberfläche testbar.
 ~/.local/share/imageladen/imageladen.db
 ```
 
-Der Startmenü-Eintrag zeigt auf die aktive Version. Version wechseln heißt: `Exec` im Eintrag umstellen.
+The start menu entry points to the active version. Switching version means changing `Exec` in the entry.
 
-**Regel für alte Versionen:** Die aktuelle und die vorherige bleiben auf der Platte, gepinnte immer. Ältere werden bei Bedarf neu geladen.
+**Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed.
 
-**Fehlerfälle mit eigener Meldung**
-- GitHub-Limit erreicht (Hinweis auf Token in den Einstellungen)
-- Kein passendes Asset für diese Architektur
-- Download abgebrochen (Teil bleibt erhalten, „Erneut versuchen“)
-- Prüfsumme stimmt nicht (Datei wird verworfen)
-- AppImage startet nicht wegen fehlendem libfuse2 (Hinweis, Start mit `--appimage-extract-and-run` anbieten)
-- Kein Platz auf der Platte
+**Error cases, each with its own message**
+- GitHub rate limit reached (hint at the token in the settings)
+- No matching asset for this architecture
+- Download interrupted (the partial file is kept, "Try again")
+- Checksum mismatch (the file is discarded)
+- AppImage does not start because libfuse2 is missing (hint, offer to start with `--appimage-extract-and-run`)
+- Disk full
 
-## Umgang mit dem GitHub-Limit
+## Handling the GitHub rate limit
 
-Ohne Token erlaubt die GitHub-API 60 Anfragen pro Stunde. Eine Detailseite darf deshalb höchstens eine API-Anfrage kosten.
+Without a token the GitHub API allows 60 requests per hour. A detail page may therefore cost at most one API request.
 
-- **Repo-Daten** (Sterne, Lizenz, letztes Release, Standard-Branch, Name der README-Datei) stehen schon in der `catalog.json`. Keine Anfrage.
-- **README und Bilder** kommen von `raw.githubusercontent.com` und laufen nicht über die API.
-- **Releases** sind die eine API-Anfrage pro Detailseite, mit ETag und Cache in SQLite. Als Ausweichweg bei erreichtem Limit: der Feed `releases.atom` des Repos, der Versionen und Notizen liefert, aber keine Dateigrößen.
-- **Update-Prüfung:** eine Anfrage pro installierter App und Tag, ebenfalls mit ETag.
-- **Token:** optional in den Einstellungen, am einfachsten über die Geräte-Anmeldung von GitHub statt eines von Hand erzeugten Tokens. Damit gelten 5.000 Anfragen pro Stunde.
-- Zu prüfen: ob unveränderte Antworten (304) ohne Token das Limit schonen.
+- **Repository data** (stars, license, latest release, default branch, README file name) is already in `catalog.json`. No request.
+- **README and images** come from `raw.githubusercontent.com` and do not go through the API.
+- **Releases** are the one API request per detail page, with ETag and a cache in SQLite. Fallback when the limit is reached: the repository's `releases.atom` feed, which gives versions and notes but no file sizes.
+- **Update check:** one request per installed app and day, also with ETag.
+- **Token:** optional in the settings, most easily through GitHub's device flow instead of a hand-made token. That raises the limit to 5,000 requests per hour.
+- To verify: whether unchanged responses (304) without a token spare the limit.
 
-## Erster Start und Einbindung ins System
+## First start and system integration
 
-- **Bezug:** Imageladen ist selbst ein AppImage. Beim ersten Start richtet es sich ein wie jede andere App: Ablage unter `~/Applications/imageladen/`, Startmenü-Eintrag, Icon, Timer für die Update-Prüfung. Es erscheint in der eigenen Liste „Installiert“.
-- **Katalog ohne Netz:** Ein Stand der `catalog.json` ist ins Binary eingebettet, damit der erste Start sofort etwas zeigt. Danach wird im Hintergrund aktualisiert.
-- **Suche:** läuft lokal über SQLite FTS5 auf Name, Beschreibung und Repo.
-- **Öffnen von `.AppImage`-Dateien:** Imageladen meldet sich als Programm für diesen Dateityp an. Ein Doppelklick auf ein heruntergeladenes AppImage führt in den Dialog zum Übernehmen.
-- **Benachrichtigungen:** `notify-send` bei verfügbaren Updates und nach automatischen Updates.
-- **Rechtsklick am Starter:** `Actions` in der `.desktop`-Datei für „Nach Updates suchen“ und „Installierte Apps“.
-- **Apps starten:** „Öffnen“ startet die App losgelöst vom Dienst. Ein Update ersetzt keine laufende Datei, sondern legt die neue Version daneben und stellt den Eintrag um.
-- **Entfernen von Imageladen:** fragt, ob die verwalteten Apps bleiben sollen. Wenn ja, bleiben Dateien und Startmenü-Einträge unverändert.
-- **Kein Tracking:** Anfragen gehen nur an GitHub und das Katalog-Repo.
+- **Getting it:** Imageladen is an AppImage itself. On first start it sets itself up like any other app: stored under `~/Applications/imageladen/`, start menu entry, icon, timer for the update check. It appears in its own "Installed" list.
+- **Catalog without network:** a snapshot of `catalog.json` is embedded in the binary so the first start shows something immediately. It refreshes in the background afterwards.
+- **Search:** runs locally with SQLite FTS5 over name, description and repository.
+- **Opening `.AppImage` files:** Imageladen registers as a handler for this file type. A double click on a downloaded AppImage leads to the adopt dialog.
+- **Notifications:** `notify-send` when updates are available and after automatic updates.
+- **Right click on the launcher:** `Actions` in the `.desktop` file for "Check for updates" and "Installed apps".
+- **Starting apps:** "Open" starts the app detached from the service. An update never replaces a running file; it puts the new version next to it and switches the entry.
+- **Removing Imageladen:** asks whether the managed apps should stay. If yes, files and start menu entries remain unchanged.
+- **No tracking:** requests go only to GitHub and to the catalog.
 
-## Sonderfälle bei AppImages
+## Special cases with AppImages
 
-- AppImages vom alten Typ 1 kennen `--appimage-extract` nicht. Icon und `.desktop` werden dann über eine SquashFS- beziehungsweise ISO-Bibliothek gelesen oder die App bekommt einen einfachen Eintrag mit dem Katalog-Icon.
-- Releases, die das AppImage in einem Archiv verpacken, bleiben im ersten Wurf außen vor.
-- Installiert wird immer nur für den angemeldeten Benutzer, nie systemweit.
+- Old type 1 AppImages do not know `--appimage-extract`. Icon and `.desktop` are then read through a SquashFS or ISO library, or the app gets a plain entry with the catalog icon.
+- Releases that wrap the AppImage in an archive are out of scope for the first version.
+- Installation is always for the current user only, never system-wide.
 
-## Teil 3: Schnittstelle
+## Part 3: API
 
-Die Oberfläche spricht über den typisierten Hono-Client mit der REST-API. Die Routen rufen die Kern-Module auf und enthalten selbst keine Logik.
+The interface talks to the REST API through the typed Hono client. Routes call the core modules and hold no logic of their own.
 
 ```
 GET    /api/catalog?q=&category=&sort=
@@ -225,15 +241,15 @@ PATCH  /api/installed/:id            {mode}
 POST   /api/sources/github/preview   {url}
 GET    /api/scan
 POST   /api/scan/adopt               {path}
-GET    /api/events                   (Server-Sent Events: Fortschritt)
+GET    /api/events                   (Server-Sent Events: progress)
 GET    /api/settings, PUT /api/settings
 ```
 
-Eingaben und Ausgaben sind Zod-Schemata, die Oberfläche, API und Kommandozeile teilen. Ein OpenAPI-Dokument lässt sich daraus später erzeugen.
+Inputs and outputs are Zod schemas shared by the interface, the API and the command line. An OpenAPI document can be generated from them later.
 
-## Kommandozeile (auch für Agenten)
+## Command line (also for agents)
 
-Dasselbe Binary ist Dienst und Kommandozeile. Die Befehle benutzen die Kern-Module direkt und brauchen keinen laufenden Dienst. Alles, was die Oberfläche kann, geht auch hier.
+The same binary is service and command line. The commands use the core modules directly and need no running service. Everything the interface can do works here too.
 
 ```
 laden search <text> [--category <key>] [--limit n]
@@ -246,108 +262,108 @@ laden list [--updates]
 laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden scan
-laden adopt <pfad>
-laden open            (startet den Dienst und öffnet die Oberfläche)
-laden serve           (nur der Dienst)
+laden adopt <path>
+laden open            (starts the service and opens the interface)
+laden serve           (the service only)
 ```
 
-**Regeln, damit Agenten damit arbeiten können**
-- `--json` bei jedem Befehl: ein JSON-Dokument auf stdout, dieselben Zod-Schemata wie die API. Fortschritt und Hinweise gehen auf stderr.
-- Nie eine Rückfrage. Mehrdeutiges endet mit Fehler und der Liste der Möglichkeiten, zum Beispiel mehrere passende Assets, und wird über `--asset` aufgelöst.
-- Feste Exit-Codes: 0 Erfolg, 1 Fehler, 2 falscher Aufruf, 3 nicht gefunden, 4 mehrdeutig, 5 Netzwerk oder GitHub-Limit.
-- Fehler tragen denselben Code wie in der Oberfläche (`no_matching_asset`).
-- `--dry-run` bei `install`, `remove` und `update` zeigt, was passieren würde.
-- `--help` bei jedem Befehl mit Beispielen.
-- Gleichzeitige Zugriffe von Dienst und Kommandozeile sichert eine Sperrdatei pro App ab.
+**Rules that make it usable for agents**
+- `--json` on every command: one JSON document on stdout, the same Zod schemas as the API. Progress and hints go to stderr.
+- Never a prompt. Anything ambiguous ends with an error and the list of options, for example several matching assets, and is resolved with `--asset`.
+- Fixed exit codes: 0 success, 1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit.
+- Errors carry the same code as in the interface (`no_matching_asset`).
+- `--dry-run` on `install`, `remove` and `update` shows what would happen.
+- `--help` on every command, with examples.
+- A lock file per app guards concurrent access by the service and the command line.
 
-**Dazu ein Skill:** `SKILL.md` im Repo beschreibt die Befehle und typische Abläufe („finde und installiere X“, „halte alles aktuell“). Ein eigener MCP-Server ist am Anfang nicht nötig.
+**Plus a skill:** `SKILL.md` in the repository describes the commands and typical flows ("find and install X", "keep everything up to date"). An MCP server is not needed at the start; it would be a thin wrapper around the same core functions if a chat client without a shell ever needs it.
 
-## Teil 4: Oberfläche
+## Part 4: Interface
 
-Screens wie im Mockup:
-1. Entdecken (Aufmacher, Sammlungen, Top-Charts, Neu aktualisiert)
-2. Kategorie und Suche
-3. Detailseite (Kopf, Screenshot-Galerie, README, Releases, Vertrauen)
-4. Installiert und Updates
-5. Dialog „Von GitHub hinzufügen“
-6. Dialog „Version wechseln“
-7. Zustände beim Installieren
-8. Einstellungen (GitHub-Token, Ordner, Standard für Updates) und Übernehmen vorhandener AppImages, ohne Mockup
+Screens as in the mockup:
+1. Discover (featured app, collections, top charts, recently updated)
+2. Category and search
+3. Detail page (header, screenshot gallery, README, releases, trust facts)
+4. Installed and updates
+5. Dialog "Add from GitHub"
+6. Dialog "Switch version"
+7. States while installing
+8. Settings (GitHub token, folders, default for updates) and adopting existing AppImages, without a mockup
 
-Ein GitHub-Link in der Suche öffnet direkt den Dialog „Von GitHub hinzufügen“.
+A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
-Auf der Detailseite ist das Repo-Tag im Kopf ein Link, der die GitHub-Seite des Projekts im Browser öffnet. Links innerhalb der README öffnen ebenfalls im Browser, relative Links werden dafür auf das Repo umgeschrieben.
+On the detail page the repository tag in the header is a link that opens the project's GitHub page in the browser. Links inside the README also open in the browser; relative links are rewritten to the repository for that.
 
-## Übersetzungen
+## Localization
 
-Paraglide JS (inlang) von Anfang an, damit keine festen Texte in den Komponenten landen.
+Paraglide JS (inlang) from the start, so no fixed texts end up in components.
 
-- **Sprachen:** Deutsch und Englisch zum Start. Englisch ist die Basissprache, weil die Zielgruppe international ist.
-- **Dateien:** `messages/en.json` und `messages/de.json`, Einstellungen in `project.inlang/settings.json`.
-- **Einbindung:** Paraglide-Plugin im Vite-Build der Oberfläche. Die Komponenten rufen die erzeugten Funktionen auf (`m.install()`, `m.update_available({ from, to })`). Nicht benutzte Texte fallen beim Build heraus.
-- **Sprachwahl:** Zuerst die Einstellung des Nutzers, sonst die Sprache des Browsers, sonst Englisch. Keine Sprache in der URL, weil die App lokal läuft und nicht indexiert wird.
-- **Texte aus dem Dienst:** Die API liefert Fehler als Code mit Parametern (`{ "code": "no_matching_asset", "arch": "x86_64" }`), übersetzt wird nur in der Oberfläche. Der Dienst selbst bleibt sprachfrei.
-- **Kommandozeile:** Ausgaben auf Englisch, mit `--json` ohnehin sprachfrei.
-- **Nicht übersetzt:** Beschreibungen aus dem Katalog und READMEs bleiben in der Sprache des Projekts, also meist Englisch. Die Kategorienamen sind eigene Texte und werden übersetzt, im Katalog stehen dafür feste Schlüssel (`development`, `games`).
-- **CI:** `checks i18n` aus `@firsttris/checks` prüft gleiche Schlüssel und Platzhalter in allen Sprachen, unbenutzte Texte und feste Texte im Code.
+- **Languages:** English and German at launch. English is the base language.
+- **Files:** `messages/en.json` and `messages/de.json`, settings in `project.inlang/settings.json`.
+- **Integration:** the Paraglide plugin in the Vite build of the interface. Components call the generated functions (`m.install()`, `m.update_available({ from, to })`). Unused messages are dropped by the build.
+- **Choosing the language:** first the user's setting, then the browser language, then English. No language in the URL, because the app runs locally and is not indexed.
+- **Texts from the service:** the API returns errors as a code with parameters (`{ "code": "no_matching_asset", "arch": "x86_64" }`); translation happens only in the interface. The service itself stays language-free.
+- **Command line:** output in English, and language-free anyway with `--json`.
+- **Not translated:** descriptions from the catalog and READMEs stay in the project's language, mostly English. Category names are our own texts and are translated; the catalog stores fixed keys (`development`, `games`).
+- **CI:** `checks i18n` from `@firsttris/checks` verifies the same keys and placeholders in every language, unused messages and fixed texts in code.
 
-## Teil 5: Tests und CI
+## Part 5: Tests and CI
 
-- **Unit (Vitest):** `assets` mit echten Release-Antworten als Fixtures (viele Fälle), Parser im Katalog-Build, Erzeugung der `.desktop`-Datei, Umschreiben der README-Links.
-- **Integration:** `installer`, `updater` und `scanner` mit temporärem `HOME` und einem kleinen Test-AppImage. GitHub wird durch einen lokalen Mock ersetzt.
-- **End-to-End (Playwright):** Ein Durchlauf: suchen, installieren, aktualisieren, Version wechseln, entfernen. Dazu ein Accessibility-Test, der jede Seite des Route-Trees öffnet (`checks pages`).
-- **Screenshots:** Für README und Doku über den Workflow „Update screenshots“.
-- **Checks:** `@firsttris/checks` mit `file-size` (400 Zeilen), `pages`, `i18n`, `cycles` und `let`, eingerichtet über `checks.json`.
-- **CI:** eigenes `ci.yml` mit dem gemeinsamen Kopf: Biome, `tsc --noEmit`, Checks, Vitest, Playwright, Build des Binarys und des AppImages.
+- **Unit (Vitest):** `assets` with real release responses as fixtures (many cases), the parsers of the catalog build, generating the `.desktop` file, rewriting README links.
+- **Integration:** `installer`, `updater` and `scanner` with a temporary `HOME` and a small test AppImage. GitHub is replaced by a local mock.
+- **End-to-end (Playwright):** one run: search, install, update, switch version, remove. Plus an accessibility test that opens every page of the route tree (`checks pages`).
+- **Screenshots:** for the README and docs through the "Update screenshots" workflow.
+- **Checks:** `@firsttris/checks` with `file-size` (400 lines), `pages`, `i18n`, `cycles` and `let`, set up through `checks.json`.
+- **CI:** own `ci.yml` with the shared header: Biome, `tsc --noEmit`, checks, Vitest, Playwright, build of the binary and the AppImage.
 
-## Repository und Auslieferung
+## Repository and delivery
 
-- **Vorlagen:** README aus `templates/README.template.md`, CLAUDE.md aus `templates/CLAUDE.template.md`, Code-Stil funktional wie dort beschrieben.
-- **Sprache:** Code, Kommentare, Doku, Commits und Pull Requests auf Englisch.
-- **Releases:** Version in `package.json`, Tag `vX.Y.Z` über den gemeinsamen Workflow `bump-version.yml`. `release.yml` ruft zuerst das eigene CI, baut das AppImage und erzeugt das GitHub-Release mit `github-release.yml`. Ein Docker-Image gibt es nicht.
-- **Selbst-Update:** Die App aktualisiert sich über ihre eigenen GitHub-Releases, mit derselben Logik wie für alle anderen Apps.
-- **Renovate:** gemeinsames Preset `renovate/default.json5`.
-- **Doku:** Seite auf GitHub Pages. `tech-stack.md` nennt dafür MkDocs Material, zuletzt war für die Apps Zensical im Gespräch. Vor dem Start klären und `tech-stack.md` angleichen.
-- **Lizenz:** GPL-3.0-only nach der Lizenztabelle (Programm, das auf dem Rechner installiert wird, wie Prefixr), mit `LICENSE` und `NOTICE`.
+- **Templates:** README from `templates/README.template.md`, CLAUDE.md from `templates/CLAUDE.template.md`, functional code style as described there.
+- **Language:** everything in English, see "Language".
+- **Releases:** version in `package.json`, tag `vX.Y.Z` through the shared `bump-version.yml` workflow. `release.yml` calls the project's CI first, builds the AppImage and creates the GitHub release with `github-release.yml`. There is no Docker image.
+- **Self-update:** the app updates itself from its own GitHub releases, with the same logic as for every other app.
+- **Renovate:** shared preset `renovate/default.json5`.
+- **Docs:** a site on GitHub Pages. `tech-stack.md` names MkDocs Material; Zensical has been used for the apps lately. Decide before the docs are set up and align `tech-stack.md`.
+- **License:** GPL-3.0-only according to the license table (a program installed on a machine, like Prefixr), with `LICENSE` and `NOTICE`.
 
-## Reihenfolge
+## Order of work
 
-| Schritt | Inhalt | Ergebnis |
+| Step | Content | Result |
 |---|---|---|
-| 1 | Katalog-Build, `catalog` | `catalog.json` steht, Suche funktioniert |
-| 2 | `github`, Detailseite | Stöbern mit README |
-| 3 | `assets`, `installer`, `registry`, Kommandozeile mit `--json` | Installieren und Entfernen, ab hier nutzbar, auch für Agenten |
-| 4 | `updater`, Releases-Tab, Version wechseln | Vollständige Verwaltung |
-| 5 | „Von GitHub hinzufügen“, `scanner` | Alles außerhalb des Katalogs |
-| 6 | Einstellungen, Fehlerfälle, Timer | Alltagstauglich |
-| 7 | Verpackung als AppImage, Selbst-Update, Doku | Veröffentlichung |
+| 1 | Catalog build, `catalog` | `catalog.json` exists, search works |
+| 2 | `github`, detail page | browsing with README |
+| 3 | `assets`, `installer`, `registry`, command line with `--json` | install and remove; usable from here on, also for agents |
+| 4 | `updater`, releases tab, switch version | complete management |
+| 5 | "Add from GitHub", `scanner` | everything outside the catalog |
+| 6 | Settings, error cases, timer | fit for daily use |
+| 7 | Packaging as an AppImage, self-update, docs | release |
 
-## Abnahme pro Schritt
+## Acceptance per step
 
-Damit ein Agent jeden Schritt selbst abschließen kann, hat jeder ein prüfbares Ziel:
+So that an agent can finish each step on its own, each has a verifiable goal:
 
-| Schritt | Fertig, wenn |
+| Step | Done when |
 |---|---|
-| 1 | `catalog.json` enthält über 9.000 Einträge mit Repo, Kategorie und Icon, `laden search api --json` liefert Treffer |
-| 2 | Die Detailseite zeigt für 50 Stichproben aus dem Katalog README und Bilder ohne tote Links |
-| 3 | `laden install`, `laden list` und `laden remove` laufen im Integrationstest mit temporärem `HOME` durch, der Startmenü-Eintrag ist gültig (`desktop-file-validate`) |
-| 4 | Update, Versionswechsel und Pinnen laufen im Integrationstest gegen den GitHub-Mock |
-| 5 | Ein Repo außerhalb des Katalogs lässt sich hinzufügen, ein vorhandenes AppImage übernehmen |
-| 6 | Jeder Fehlerfall hat einen Test und eine übersetzte Meldung |
-| 7 | Das veröffentlichte AppImage richtet sich auf einem frischen System selbst ein und aktualisiert sich |
+| 1 | `catalog.json` holds more than 9,000 entries with repository, category and icon; `laden search api --json` returns hits |
+| 2 | For 50 samples from the catalog the detail page shows README and images without dead links |
+| 3 | `laden install`, `laden list` and `laden remove` pass the integration test with a temporary `HOME`; the start menu entry is valid (`desktop-file-validate`) |
+| 4 | Update, switching version and pinning pass the integration test against the GitHub mock |
+| 5 | A repository outside the catalog can be added, an existing AppImage adopted |
+| 6 | Every error case has a test and a translated message |
+| 7 | The published AppImage sets itself up on a fresh system and updates itself |
 
-## Spätere Ideen
+## Later ideas
 
-- Liste der installierten Apps exportieren und importieren
-- Sauberes Deinstallieren inklusive Konfiguration (`--appimage-portable-home`)
-- Community-Sammlungen per Pull Request
-- „Zu Steam hinzufügen“ nur bei Spielen
-- Sandbox pro App über bubblewrap
-- Native Fensterhülle
+- Export and import the list of installed apps
+- Clean uninstall including configuration (`--appimage-portable-home`)
+- Community collections by pull request
+- "Add to Steam", for games only
+- Per-app sandbox with bubblewrap
+- Native window shell
 
-## Offene Entscheidungen
+## Open decisions
 
-- Lizenz der Katalogdaten (AM) und des Katalog-Repos
-- Doku-Werkzeug: MkDocs Material oder Zensical
-- Hosting der `catalog.json`
-- Befehl `laden`: prüfen, ob es ein gleichnamiges Programm oder Paket gibt
+- License of the catalog data (AM) and of the catalog itself
+- Docs tool: MkDocs Material or Zensical
+- Where `catalog.json` is hosted (GitHub Pages is the likely choice)
+- The command `laden`: check for an existing program or package with the same name

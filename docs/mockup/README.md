@@ -16,3 +16,7 @@ texts; `canvas.json` lists the screens and their sizes.
 | `Versionen.dc.html` | Dialog: switch version |
 
 All app names, versions, star counts and sizes in the mockup are sample data.
+
+The texts in the mockup are German: they show the German translation of the interface. English is
+the base language of the app, so take the wording as a guide for `messages/de.json` and write the
+English messages to match.
