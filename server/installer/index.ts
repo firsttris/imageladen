@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Release } from "../../shared/github.ts";
 import type { InstalledApp, Progress } from "../../shared/installed.ts";
-import { type Arch, pickRelease } from "../assets/index.ts";
+import { type Arch, latestFor, pickRelease } from "../assets/index.ts";
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
@@ -34,6 +34,8 @@ export type Plan = {
   release: Release;
   asset: { name: string; size: number | null; url: string; digest: string | null };
   file: string;
+  /** What an update check of the same releases stores once this release is active (`latestFor`) */
+  latest: string;
 };
 
 export type InstallOptions = {
@@ -129,6 +131,7 @@ export function planFrom(
     release,
     asset: pick.asset,
     file: join(ctx.paths.applications, id, versionFile(release.tag)),
+    latest: latestFor(releases, release.tag, app.entry?.assetPattern),
   };
 }
 
@@ -216,6 +219,7 @@ export async function install(
       name: plan.name,
       repo: plan.repo,
       source: plan.source,
+      latest: plan.latest,
       ...integration,
       version: {
         version: plan.release.tag,

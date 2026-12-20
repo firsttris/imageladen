@@ -9,7 +9,7 @@ import {
   pinnedVersion,
   type UpdateStatus,
 } from "../../shared/installed.ts";
-import { pickRelease } from "../assets/index.ts";
+import { isNewer, pickRelease, sameTag } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchFeed, fetchReleases } from "../github/index.ts";
@@ -33,14 +33,8 @@ import { deleteVersion, getInstalled, listInstalled, recordCheck, setPinned } fr
  */
 
 const strip = (tag: string) => tag.replace(/^v/i, "");
-export const sameTag = (a: string, b: string) => a === b || strip(a) === strip(b);
 
-/** Whether `latest` is newer than `current`, by the order of the releases (newest first) */
-export function isNewer(tags: string[], latest: string | null, current: string): boolean {
-  if (latest === null || sameTag(latest, current)) return false;
-  const at = (tag: string) => tags.findIndex((item) => sameTag(item, tag));
-  return at(current) === -1 || at(latest) < at(current);
-}
+export { isNewer, sameTag };
 
 /** The versions cleanup keeps: the active one, the previous one (activated last before it) and the pinned one */
 export function keptVersions(app: InstalledApp): Set<string> {

@@ -75,6 +75,8 @@ export type Installed = {
   source: "catalog" | "github";
   desktopFile: string;
   iconFiles: string[];
+  /** The newest release of the list it was installed from, stored as an update check */
+  latest?: string;
   version: Omit<InstalledVersion, "installedAt" | "activatedAt" | "pinned">;
 };
 
@@ -89,6 +91,8 @@ export function recordInstall(db: Db, item: Installed, now = Date.now()): Instal
       desktopFile: item.desktopFile,
       iconFiles: JSON.stringify(item.iconFiles),
       updatedAt: now,
+      // A check from before is about another active version: a newer one may now be older
+      ...(item.latest !== undefined ? { latestVersion: item.latest, checkedAt: now } : {}),
     };
     tx.insert(installedApps)
       .values({ id: item.id, ...fields, installedAt: now })

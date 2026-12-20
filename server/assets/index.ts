@@ -100,3 +100,30 @@ export function pickRelease(
   const release = withAsset ?? stable[0];
   return release ? { release, pick: pickAsset(release, options) } : undefined;
 }
+
+const stripV = (tag: string) => tag.replace(/^v/i, "");
+export const sameTag = (a: string, b: string) => a === b || stripV(a) === stripV(b);
+
+/** Whether `latest` is newer than `current`, by the order of the releases (newest first) */
+export function isNewer(tags: string[], latest: string | null, current: string): boolean {
+  if (latest === null || sameTag(latest, current)) return false;
+  const at = (tag: string) => tags.findIndex((item) => sameTag(item, tag));
+  return at(current) === -1 || at(latest) < at(current);
+}
+
+/**
+ * What an update check of these releases finds once `current` is active: the newest release when it is newer,
+ * else `current` itself
+ */
+export function latestFor(releases: Release[], current: string, pattern?: string): string {
+  const chosen = pickRelease(releases, { pattern });
+  const latest = chosen && "pick" in chosen ? chosen.release.tag : null;
+  return latest !== null &&
+    isNewer(
+      releases.map((release) => release.tag),
+      latest,
+      current,
+    )
+    ? latest
+    : current;
+}
