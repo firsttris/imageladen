@@ -16,9 +16,12 @@ export const allowedHosts = (port: number): string[] => [`127.0.0.1:${port}`, `l
 const tokenOf = (authorization: string | undefined, query: string | undefined): string | undefined =>
   authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : query;
 
+// timingSafeEqual throws on buffers of different byte length, so compare the bytes, not the string length
 const sameToken = (a: string | undefined, b: string): boolean => {
-  if (a === undefined || a.length !== b.length) return false;
-  return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  if (a === undefined) return false;
+  const given = Buffer.from(a);
+  const expected = Buffer.from(b);
+  return given.length === expected.length && timingSafeEqual(given, expected);
 };
 
 export function guard(token: string, port: number): MiddlewareHandler {
