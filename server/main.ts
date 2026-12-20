@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import type { StaticFiles } from "./api/static.ts";
 import { runCli } from "./cli/index.ts";
-import { processIo } from "./cli/output.ts";
+import { print, processIo, usage } from "./cli/output.ts";
 import { createContext } from "./context.ts";
 import { openInterface } from "./open.ts";
 import { ownImage } from "./self/index.ts";
@@ -13,6 +13,19 @@ import { DEFAULT_PORT, serve } from "./serve.ts";
  * other command runs in this process. The compiled binary passes the embedded interface and catalog snapshot.
  */
 export type Embedded = { files?: StaticFiles; snapshot?: string };
+
+/** The options of `laden open`; a message when they are wrong */
+function parseOpen(args: string[]) {
+  try {
+    return parseArgs({
+      args,
+      allowPositionals: true,
+      options: { updates: { type: "boolean" }, installed: { type: "boolean" } },
+    });
+  } catch (error) {
+    return (error as Error).message;
+  }
+}
 
 export async function main(argv: string[], embedded: Embedded = {}): Promise<void> {
   if (argv[0] === "serve") {
@@ -33,11 +46,12 @@ export async function main(argv: string[], embedded: Embedded = {}): Promise<voi
   // The AppImage started without a command (start menu, double click) opens the interface, as `laden open` does
   const help = argv.includes("--help") || argv.includes("-h");
   if ((argv[0] === "open" && !help) || (argv.length === 0 && ownImage(process.env))) {
-    const { values, positionals } = parseArgs({
-      args: argv.slice(1),
-      allowPositionals: true,
-      options: { updates: { type: "boolean" }, installed: { type: "boolean" } },
-    });
+    const parsed = parseOpen(argv.slice(1));
+    if (typeof parsed === "string") {
+      process.exitCode = print(processIo, false, usage(parsed));
+      return;
+    }
+    const { values, positionals } = parsed;
     const page = values.updates ? "updates" : values.installed ? "installed" : "start";
     const ctx = createContext({ snapshot: embedded.snapshot });
     await openInterface({ ctx, io: processIo, file: positionals[0], page, files: embedded.files });
