@@ -95,6 +95,9 @@ function Layout() {
             <CategoryLinks />
             <div className="flex-auto" />
             <AddButton />
+            <Link to="/settings" className={`${navLink} mt-2`} activeProps={activeLink}>
+              {m.nav_settings()}
+            </Link>
             {version && (
               <p className="px-3 pt-4 text-xs text-muted-foreground">
                 {m.app_version({ version: version.version })}

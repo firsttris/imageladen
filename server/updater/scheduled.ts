@@ -1,0 +1,36 @@
+import type { Context } from "../context.ts";
+import { notify } from "../notify.ts";
+import { getInstalled } from "../registry/index.ts";
+import { readSettings } from "../settings/index.ts";
+import { checkUpdates, update } from "./index.ts";
+
+/**
+ * What the daily timer runs (`laden update --scheduled`): every app is checked, then its mode decides. `auto`
+ * installs, `notify` is named in a notification, `manual` is left alone. Pinned apps never update.
+ */
+export type ScheduledRun = {
+  updated: { app: string; from: string; to: string }[];
+  available: { app: string; latest: string }[];
+  failed: { app: string; code: string }[];
+};
+
+export async function runScheduled(ctx: Context): Promise<ScheduledRun> {
+  const statuses = await checkUpdates(ctx);
+  const run: ScheduledRun = { updated: [], available: [], failed: [] };
+  for (const status of statuses.filter((item) => item.available && item.latest)) {
+    const mode = getInstalled(ctx.db, status.app)?.mode;
+    if (mode === "notify") run.available.push({ app: status.app, latest: status.latest ?? "" });
+    if (mode !== "auto") continue;
+    const result = await update(ctx, status.app);
+    if ("ok" in result) run.failed.push({ app: status.app, code: result.code });
+    else if (result.to) run.updated.push({ app: status.app, from: result.from, to: result.to });
+  }
+  if (readSettings(ctx.db, ctx.paths.home).notifications) {
+    const names = (apps: { app: string }[]) =>
+      apps.map((item) => getInstalled(ctx.db, item.app)?.name ?? item.app).join(", ");
+    if (run.updated.length > 0) notify(ctx, "notify_updated", { apps: names(run.updated) });
+    if (run.available.length > 0) notify(ctx, "notify_available", { apps: names(run.available) });
+    if (run.failed.length > 0) notify(ctx, "notify_failed", { apps: names(run.failed) });
+  }
+  return run;
+}

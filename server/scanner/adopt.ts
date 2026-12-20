@@ -10,6 +10,7 @@ import { extract } from "../installer/extract.ts";
 import { type Failure, fail, parseAppRef, repoId, setUp, versionFile } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { getInstalled, recordInstall } from "../registry/index.ts";
+import { readSettings } from "../settings/index.ts";
 import { describeFile, nameStem } from "./index.ts";
 import { hasAppImageMagic } from "./update-info.ts";
 
@@ -92,13 +93,15 @@ export async function adopt(
   onProgress: (progress: Progress) => void = () => {},
 ): Promise<InstalledApp | Failure> {
   const version = plan.version ?? (await embeddedVersion(ctx, plan.path)) ?? "unknown";
-  const installed = getInstalled(ctx.db, plan.id);
-  if (installed && installed.repo !== plan.repo) return fail("already_installed", { app: plan.id, version });
-  const same = installed?.versions.find((item) => item.version === version);
-  if (same && existsSync(same.file)) return fail("already_installed", { app: plan.id, version });
   const lock = acquireLock(join(ctx.paths.data, "locks"), plan.id);
   if (!lock) return fail("busy", { app: plan.id });
   try {
+    // Checked under the lock: two adopts of the same app must not both pass before either has recorded it
+    const installed = getInstalled(ctx.db, plan.id);
+    if (installed && installed.repo !== plan.repo)
+      return fail("already_installed", { app: plan.id, version });
+    const same = installed?.versions.find((item) => item.version === version);
+    if (same && existsSync(same.file)) return fail("already_installed", { app: plan.id, version });
     const file = join(ctx.paths.applications, plan.id, versionFile(version));
     mkdirSync(join(ctx.paths.applications, plan.id), { recursive: true });
     if (plan.path !== file) move(plan.path, file);
@@ -109,6 +112,7 @@ export async function adopt(
       name,
       repo: plan.repo,
       source: plan.source,
+      mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
       ...integration,
       version: {
         version,

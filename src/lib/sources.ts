@@ -7,10 +7,6 @@ import { installedQuery } from "./installed.ts";
 
 /** "Add from GitHub" and adopting AppImages on disk (PLAN.md, `POST /api/sources/github/preview`, `/api/scan`) */
 
-/** `github.com/owner/repo` in any form a browser's address bar gives it */
-export const isGithubLink = (text: string) =>
-  /^(?:https?:\/\/)?(?:www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/.test(text.trim());
-
 export const usePreview = () =>
   useMutation({
     mutationFn: (url: string) => answer<GithubPreview>(api.sources.github.preview.$post({ json: { url } })),

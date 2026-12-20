@@ -7,13 +7,9 @@ import type { Context } from "../../context.ts";
 import type { Jobs } from "../../jobs.ts";
 import { getInstalled, listInstalled, setMode } from "../../registry/index.ts";
 import { applyUpdate, checkUpdates, onDisk, planUpdate, switchVersion, update } from "../../updater/index.ts";
-import { apiError, isFailure, STATUS } from "./failure.ts";
+import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
-
-const invalid = (result: { success: boolean }, c: { json: (body: ApiError, status: 400) => Response }) => {
-  if (!result.success) return c.json({ code: "invalid_input" }, 400);
-};
 
 const reportFailure =
   (report: Parameters<Parameters<Jobs["start"]>[1]>[0], app: string) => (result: object) => {
@@ -28,7 +24,7 @@ export const updatesRoutes = (ctx: Context, jobs: Jobs) =>
   new Hono()
     .post(
       "/updates/check",
-      zValidator("json", z.object({ force: z.boolean().optional() }), invalid),
+      zValidator("json", z.object({ force: z.boolean().optional() }), invalidBody),
       async (c) => {
         // The interface checks on opening; a check younger than a day is answered from the database
         const { force } = c.req.valid("json");
@@ -55,7 +51,7 @@ export const updatesRoutes = (ctx: Context, jobs: Jobs) =>
       if (!started) return c.json({ code: "busy", params: { app: id } } satisfies ApiError, 409);
       return c.json({ app: id, version: plan.release.tag }, 202);
     })
-    .post("/installed/:id/version", zValidator("json", versionRequestSchema, invalid), async (c) => {
+    .post("/installed/:id/version", zValidator("json", versionRequestSchema, invalidBody), async (c) => {
       const id = c.req.param("id");
       const request = c.req.valid("json");
       const app = getInstalled(ctx.db, id);
@@ -71,7 +67,7 @@ export const updatesRoutes = (ctx: Context, jobs: Jobs) =>
       if (!started) return c.json({ code: "busy", params: { app: id } } satisfies ApiError, 409);
       return c.json({ app: id, version: request.version }, 202);
     })
-    .patch("/installed/:id", zValidator("json", modeRequestSchema, invalid), (c) => {
+    .patch("/installed/:id", zValidator("json", modeRequestSchema, invalidBody), (c) => {
       const id = c.req.param("id");
       if (!getInstalled(ctx.db, id))
         return c.json({ code: "not_installed", params: { app: id } } satisfies ApiError, 404);

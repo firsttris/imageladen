@@ -7,6 +7,7 @@ import { installCommand, installHelp, listCommand, listHelp, removeCommand, remo
 import { type Io, type Outcome, print, usage } from "./output.ts";
 import { adoptCommand, adoptHelp, scanCommand, scanHelp } from "./scan.ts";
 import { search, searchHelp } from "./search.ts";
+import { scheduledCommand, settingsCommand, settingsHelp } from "./settings.ts";
 import {
   modeCommand,
   modeHelp,
@@ -37,6 +38,7 @@ commands:
   remove <id>     remove an app with its start menu entry
   scan            AppImages on disk that are not managed yet
   adopt <path>    take an AppImage on disk under management
+  settings        show or change the settings (set <key> <value>, unset <key>)
   open            start the service and open the interface
   serve           the service only
 
@@ -60,6 +62,7 @@ const HELP: Record<string, string> = {
   mode: modeHelp,
   scan: scanHelp,
   adopt: adoptHelp,
+  settings: settingsHelp,
 };
 
 type Values = ReturnType<typeof parseOptions>["values"];
@@ -80,6 +83,7 @@ const parseOptions = (args: string[]) =>
       "dry-run": { type: "boolean" },
       updates: { type: "boolean" },
       check: { type: "boolean" },
+      scheduled: { type: "boolean" },
       pin: { type: "boolean" },
       unpin: { type: "boolean" },
       repo: { type: "string" },
@@ -105,7 +109,9 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
     }),
   list: ({ ctx, values }) => (values.updates ? updatesCommand(ctx()) : listCommand(ctx())),
   update: ({ ctx, io, rest, values }) =>
-    updateCommand(ctx(), io, { ref: rest, check: values.check, dryRun: values["dry-run"] }),
+    values.scheduled
+      ? scheduledCommand(ctx())
+      : updateCommand(ctx(), io, { ref: rest, check: values.check, dryRun: values["dry-run"] }),
   version: ({ ctx, io, rest, values }) =>
     versionCommand(ctx(), io, { ref: rest, pin: values.pin, unpin: values.unpin, asset: values.asset }),
   mode: ({ ctx, rest }) => modeCommand(ctx(), { ref: rest }),
@@ -118,6 +124,7 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
       version: values.version,
       dryRun: values["dry-run"],
     }),
+  settings: ({ ctx, rest }) => settingsCommand(ctx(), { ref: rest }),
   remove: ({ ctx, rest, values }) => removeCommand(ctx(), { ref: rest, dryRun: values["dry-run"] }),
 };
 

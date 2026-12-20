@@ -2,12 +2,13 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, rmdirSync, rmSync } from
 import { join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Release } from "../../shared/github.ts";
-import type { InstalledApp, Progress } from "../../shared/installed.ts";
+import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
 import { type Arch, latestFor, pickRelease } from "../assets/index.ts";
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
-import { getInstalled, recordActivation, recordInstall, removeRecord } from "../registry/index.ts";
+import { getInstalled, recordActivation, recordInstall, removeRecord, setPinned } from "../registry/index.ts";
+import { readSettings } from "../settings/index.ts";
 import { download } from "./download.ts";
 import { extract } from "./extract.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
@@ -178,12 +179,24 @@ export async function activate(
 
 /**
  * Downloads, checks, extracts and integrates; the lock keeps a second install of the same app out. A version
- * that is already on disk is only made the active one again.
+ * that is already on disk is only made the active one again. Installing another version of a pinned app is a
+ * switch, so the pin moves to it, as `laden version` without --pin/--unpin does (PLAN.md, "Settled in step 4").
  */
 export async function install(
   ctx: Context,
   plan: Plan,
   options: InstallOptions = {},
+): Promise<InstalledApp | Failure> {
+  const before = getInstalled(ctx.db, plan.id);
+  const result = await installPlan(ctx, plan, options);
+  if ("ok" in result || !before || pinnedVersion(before) === undefined) return result;
+  return pinnedVersion(result) === plan.release.tag ? result : setPinned(ctx.db, plan.id, plan.release.tag);
+}
+
+async function installPlan(
+  ctx: Context,
+  plan: Plan,
+  options: InstallOptions,
 ): Promise<InstalledApp | Failure> {
   const { onProgress = () => {}, signal } = options;
   const installed = getInstalled(ctx.db, plan.id);
@@ -219,6 +232,7 @@ export async function install(
       name: plan.name,
       repo: plan.repo,
       source: plan.source,
+      mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
       latest: plan.latest,
       ...integration,
       version: {
@@ -251,7 +265,9 @@ export function remove(ctx: Context, id: string): InstalledApp | Failure {
   if (!lock) return fail("busy", { app: id });
   try {
     for (const file of filesOf(app)) rmSync(file, { force: true });
-    for (const version of app.versions) rmSync(`${version.file}.part`, { force: true });
+    for (const version of app.versions)
+      for (const leftover of [`${version.file}.part`, `${version.file}.part.from`])
+        rmSync(leftover, { force: true });
     const folder = join(ctx.paths.applications, id);
     if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
     removeRecord(ctx.db, id);

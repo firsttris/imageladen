@@ -52,6 +52,9 @@ export const versionRequestSchema = z.object({
 });
 export type VersionRequest = z.infer<typeof versionRequestSchema>;
 
+/** Opening an app; `extractAndRun` starts it unpacked, for a system without libfuse2 */
+export const openRequestSchema = z.object({ extractAndRun: z.boolean().optional() });
+
 export const modeRequestSchema = z.object({ mode: updateModeSchema });
 
 /** What the update check found for one app */

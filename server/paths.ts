@@ -9,6 +9,8 @@ export type Paths = {
   database: string;
   desktopEntries: string;
   icons: string;
+  /** systemd user units: the timer for the daily update check */
+  userUnits: string;
 };
 
 export function resolvePaths(env: Record<string, string | undefined> = process.env): Paths {
@@ -24,5 +26,6 @@ export function resolvePaths(env: Record<string, string | undefined> = process.e
     database: join(data, "imageladen.db"),
     desktopEntries: join(dataHome, "applications"),
     icons: join(dataHome, "icons", "hicolor"),
+    userUnits: join(env.XDG_CONFIG_HOME || join(home, ".config"), "systemd", "user"),
   };
 }

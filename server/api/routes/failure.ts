@@ -28,3 +28,11 @@ export const apiError = (failure: Failure) => {
 };
 
 export const isFailure = (value: object): value is Failure => "ok" in value && value.ok === false;
+
+/** The hook for `zValidator`: a body that does not fit its schema answers `invalid_input` */
+export const invalidBody = (
+  result: { success: boolean },
+  c: { json: (body: ApiError, status: 400) => Response },
+) => {
+  if (!result.success) return c.json({ code: "invalid_input" }, 400);
+};

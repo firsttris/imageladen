@@ -1,6 +1,7 @@
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import type { ApiError } from "../../shared/errors.ts";
 import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
@@ -9,6 +10,7 @@ import { createJobs, type Jobs } from "../jobs.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
 import { installedRoutes } from "./routes/installed.ts";
+import { settingsRoutes } from "./routes/settings.ts";
 import { sourcesRoutes } from "./routes/sources.ts";
 import { updatesRoutes } from "./routes/updates.ts";
 import { guard, hostGuard } from "./security.ts";
@@ -34,7 +36,8 @@ const api = (ctx: Context, onActivity: () => void, jobs: Jobs = createJobs()) =>
     .route("/", appRoutes(ctx))
     .route("/", installedRoutes(ctx, jobs))
     .route("/", updatesRoutes(ctx, jobs))
-    .route("/", sourcesRoutes(ctx));
+    .route("/", sourcesRoutes(ctx))
+    .route("/", settingsRoutes(ctx));
 
 export type ApiType = ReturnType<typeof api>;
 
@@ -108,6 +111,9 @@ export function createApp({ token, port, ctx, files, onActivity = () => {} }: Ap
       return res ? withPolicy(res, policy) : c.notFound();
     })
     .onError((error, c) => {
+      // A body that is no JSON at all is the caller's mistake, like one that does not fit its schema
+      if (error instanceof HTTPException && error.status === 400)
+        return c.json({ code: "invalid_input" } satisfies ApiError, 400);
       console.error(error);
       return c.json({ code: "internal" } satisfies ApiError, 500);
     });

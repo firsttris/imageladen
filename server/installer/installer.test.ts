@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Fetcher } from "../github/http.ts";
 import { download } from "./download.ts";
 import { appImageType, extract, iconFolder, pngSize } from "./extract.ts";
-import { acquireLock } from "./lock.ts";
+import { acquireLock, takeOverStale } from "./lock.ts";
 import { fakeAppImage, pngHeader, sha256Of } from "./testing.ts";
 
 const temp = () => mkdtempSync(join(tmpdir(), "imageladen-installer-"));
@@ -16,6 +16,7 @@ describe("download", () => {
     const dir = temp();
     const file = join(dir, "a.AppImage");
     writeFileSync(`${file}.part`, data.slice(0, 400));
+    writeFileSync(`${file}.part.from`, "u");
     const asked: string[] = [];
     const fetcher: Fetcher = async (_url, init) => {
       const range = (init?.headers as Record<string, string> | undefined)?.range ?? "";
@@ -26,6 +27,30 @@ describe("download", () => {
     expect(asked).toEqual(["bytes=400-"]);
     expect(result).toEqual({ ok: true, digest: sha256Of(data), size: 1000 });
     expect(existsSync(`${file}.part`)).toBe(false);
+    expect(existsSync(`${file}.part.from`)).toBe(false);
+  });
+
+  it("never resumes a part of another download", async () => {
+    const dir = temp();
+    const file = join(dir, "a.AppImage");
+    writeFileSync(`${file}.part`, "from another asset");
+    writeFileSync(`${file}.part.from`, "other");
+    const asked: string[] = [];
+    const fetcher: Fetcher = async (_url, init) => {
+      asked.push((init?.headers as Record<string, string> | undefined)?.range ?? "");
+      return new Response(data);
+    };
+    expect(await download({ url: "u", file, digest: null, fetcher })).toMatchObject({ ok: true, size: 1000 });
+    expect(asked).toEqual([""]);
+    expect(readFileSync(file)).toEqual(Buffer.from(data));
+  });
+
+  it("remembers where a kept part came from", async () => {
+    const file = join(temp(), "a.AppImage");
+    const fetcher: Fetcher = async () =>
+      new Response(data.slice(0, 300), { headers: { "content-length": "1000" } });
+    await download({ url: "u", file, digest: null, fetcher });
+    expect(readFileSync(`${file}.part.from`, "utf8")).toBe("u");
   });
 
   it("starts over when the server ignores Range", async () => {
@@ -54,6 +79,7 @@ describe("download", () => {
     const dir = temp();
     const file = join(dir, "a.AppImage");
     writeFileSync(`${file}.part`, data);
+    writeFileSync(`${file}.part.from`, "u");
     const fetcher: Fetcher = async (_url, init) =>
       (init?.headers as Record<string, string> | undefined)?.range
         ? new Response("", { status: 416 })
@@ -85,6 +111,19 @@ describe("lock", () => {
     expect(acquireLock(dir, "app")).toBeDefined();
     writeFileSync(join(dir, "stale.lock"), "2147483646");
     expect(acquireLock(dir, "stale")).toBeDefined();
+    expect(readdirSync(dir).filter((name) => name.endsWith(".stale"))).toEqual([]);
+  });
+
+  it("leaves a live lock alone and moves a stale one aside", () => {
+    const dir = temp();
+    const live = join(dir, "live.lock");
+    writeFileSync(live, String(process.pid));
+    expect(takeOverStale(live)).toBe(false);
+    expect(readFileSync(live, "utf8")).toBe(String(process.pid));
+    const stale = join(dir, "stale.lock");
+    writeFileSync(stale, "2147483646");
+    expect(takeOverStale(stale, 1234)).toBe(true);
+    expect(readdirSync(dir).sort()).toEqual(["live.lock"]);
   });
 });
 

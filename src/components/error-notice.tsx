@@ -1,55 +1,49 @@
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
-import type { ApiError } from "../../shared/errors.ts";
+import type { ApiError, ErrorCode } from "../../shared/errors.ts";
 
-/** The text for an error code of the API; only the interface translates them */
-export function errorText(error: ApiError): string {
-  switch (error.code) {
-    case "rate_limited":
-      return typeof error.params?.reset === "string"
-        ? m.error_rate_limited_until({ time: formatDateTime(error.params.reset) })
-        : m.error_rate_limited();
-    case "github_unavailable":
-      return m.error_github_unavailable();
-    case "not_found":
-      return m.error_not_found();
-    case "catalog_unavailable":
-      return m.error_catalog_unavailable();
-    case "no_release":
-      return m.error_no_release();
-    case "version_not_found":
-      return m.error_version_not_found();
-    case "no_matching_asset":
-      return m.error_no_matching_asset();
-    case "ambiguous_asset":
-      return m.error_ambiguous_asset();
-    case "download_interrupted":
-      return m.error_download_interrupted();
-    case "checksum_mismatch":
-      return m.error_checksum_mismatch();
-    case "disk_full":
-      return m.error_disk_full();
-    case "busy":
-      return m.error_busy();
-    case "not_installed":
-      return m.error_not_installed();
-    case "cancelled":
-      return m.error_cancelled();
-    case "pinned":
-      return m.error_pinned({ version: String(error.params?.version ?? "") });
-    case "version_not_on_disk":
-      return m.error_version_not_on_disk();
-    case "not_appimage":
-      return m.error_not_appimage();
-    case "already_installed":
-      return m.error_already_installed();
-    case "not_scanned":
-      return m.error_not_scanned();
-    default:
-      return m.error_generic();
-  }
-}
+type Params = ApiError["params"];
+
+/**
+ * The text for each error code of the API; only the interface translates them. A `Record` over every code, so
+ * a new code does not compile until it has a text. The codes in `genericErrors` say nothing a user can act on.
+ */
+const TEXT: Record<ErrorCode, (params: Params) => string> = {
+  unauthorized: m.error_generic,
+  forbidden_origin: m.error_generic,
+  invalid_input: m.error_generic,
+  internal: m.error_generic,
+  timer_failed: m.error_timer_failed,
+  rate_limited: (params) =>
+    typeof params?.reset === "string"
+      ? m.error_rate_limited_until({ time: formatDateTime(params.reset) })
+      : m.error_rate_limited(),
+  github_unavailable: m.error_github_unavailable,
+  not_found: m.error_not_found,
+  catalog_unavailable: m.error_catalog_unavailable,
+  no_release: m.error_no_release,
+  version_not_found: m.error_version_not_found,
+  no_matching_asset: m.error_no_matching_asset,
+  ambiguous_asset: m.error_ambiguous_asset,
+  download_interrupted: m.error_download_interrupted,
+  checksum_mismatch: m.error_checksum_mismatch,
+  disk_full: m.error_disk_full,
+  busy: m.error_busy,
+  not_installed: m.error_not_installed,
+  cancelled: m.error_cancelled,
+  pinned: (params) => m.error_pinned({ version: String(params?.version ?? "") }),
+  version_not_on_disk: m.error_version_not_on_disk,
+  not_appimage: m.error_not_appimage,
+  already_installed: m.error_already_installed,
+  not_scanned: m.error_not_scanned,
+  fuse_missing: m.error_fuse_missing,
+  open_failed: m.error_open_failed,
+};
+
+/** A code the interface does not know (a newer service) still gets a text */
+export const errorText = (error: ApiError): string =>
+  (Object.hasOwn(TEXT, error.code) ? TEXT[error.code] : m.error_generic)(error.params);
 
 export function ErrorNotice({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {
   return (

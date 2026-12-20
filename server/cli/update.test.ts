@@ -186,3 +186,19 @@ describe("laden version and pinning", () => {
     expect(json()).toMatchObject({ mode: "notify" });
   });
 });
+
+describe("laden install on a pinned app", () => {
+  it("moves the pin to the version it installs, as switching does", async () => {
+    const { run, json } = kapitaen();
+    expect(await run("install", "kapitaen", "--version", "v1.1.0")).toBe(0);
+    expect(await run("version", "kapitaen", "v1.1.0", "--pin")).toBe(0);
+    expect(await run("install", "kapitaen", "--version", "v1.2.0")).toBe(0);
+    expect(await run("list", "--json")).toBe(0);
+    const pinned = () => json()[0].versions.filter((item: { pinned: boolean }) => item.pinned);
+    expect(json()[0].activeVersion).toBe("v1.2.0");
+    expect(pinned().map((item: { version: string }) => item.version)).toEqual(["v1.2.0"]);
+    expect(await run("install", "kapitaen", "--version", "v1.1.0")).toBe(0);
+    expect(await run("list", "--json")).toBe(0);
+    expect(pinned().map((item: { version: string }) => item.version)).toEqual(["v1.1.0"]);
+  });
+});

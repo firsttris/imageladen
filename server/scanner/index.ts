@@ -6,12 +6,14 @@ import { isAppImage } from "../assets/index.ts";
 import { findByRepo, getEntry } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { listInstalled } from "../registry/index.ts";
+import { readSettings } from "../settings/index.ts";
 import { parseUpdateInfo, readUpdateInfo } from "./update-info.ts";
 
 /**
- * Finds AppImages Imageladen does not manage yet (PLAN.md, module `scanner`): in `~/Downloads` and
- * `~/Applications`, one folder deep there, files ending in `.AppImage`. The repository comes from the embedded
- * update information, else from a catalog app whose id the file name starts with.
+ * Finds AppImages Imageladen does not manage yet (PLAN.md, module `scanner`): in the folders of the setting
+ * `scanFolders` (`~/Downloads` by default) and in `~/Applications`, one folder deep there, files ending in
+ * `.AppImage`. The repository comes from the embedded update information, else from a catalog app whose id
+ * the file name starts with.
  */
 
 const ARCH_WORDS = new Set([
@@ -96,7 +98,8 @@ export function scan(ctx: Context, folders = defaultFolders(ctx)): ScanItem[] {
     .map((path) => describeFile(ctx, path));
 }
 
+/** The folders of the setting `scanFolders` (top level) and ~/Applications, one folder deep */
 export const defaultFolders = (ctx: Context) => [
-  { path: join(ctx.paths.home, "Downloads"), depth: 0 },
+  ...readSettings(ctx.db, ctx.paths.home).scanFolders.map((path) => ({ path, depth: 0 })),
   { path: ctx.paths.applications, depth: 1 },
 ];

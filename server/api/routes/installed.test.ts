@@ -96,6 +96,8 @@ describe("installed API", () => {
 
   it("opens only installed apps", async () => {
     const { request } = setup();
-    expect((await request("/api/installed/kapitaen/open", { method: "POST" })).status).toBe(404);
+    const open = (body: string) => request("/api/installed/kapitaen/open", { method: "POST", body });
+    expect((await open("{}")).status).toBe(404);
+    expect(await (await open("")).json()).toEqual({ code: "invalid_input" });
   });
 });

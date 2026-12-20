@@ -211,6 +211,18 @@ All testable without the interface.
 - The API adopts only a file the scan lists (`not_scanned` otherwise), so the interface cannot make the service move and run any file; `laden adopt <path>` takes any path. New error codes: `not_appimage`, `already_installed`, `not_scanned`.
 - A file the kernel cannot run (`ENOEXEC`, a broken AppImage) no longer throws during extraction; it gets the minimal entry.
 
+**Settled in step 6**
+- Settings, stored per key as JSON in the `settings` table and validated on reading (a value that no longer fits falls back to its default): `githubToken` (never sent back; the API and `laden settings` say only whether one is set and whether `IMAGELADEN_GITHUB_TOKEN` overrides it), `defaultMode` (the update mode of a newly installed or adopted app, `auto` by default), `scanFolders` (absolute paths scanned at the top level besides `~/Applications`, `~/Downloads` by default, at most 20) and `notifications` (on by default). `dailyCheck` is no stored value but whether the timer's units exist. `GET`/`PUT /api/settings`; `laden settings [set <key> <value> | unset github-token]` with the keys `github-token`, `default-mode`, `scan-folders` (separated by `:`), `notifications` and `daily-check` (`on`/`off`).
+- GitHub's device flow is postponed: it needs an OAuth app registered for Imageladen, which is the maintainer's decision. Until then the settings page takes a token pasted by hand.
+- The timer is a systemd **user** unit pair, `imageladen-update.timer` (`OnCalendar=daily`, `Persistent=true`, `RandomizedDelaySec=1h`) and `imageladen-update.service` (`Type=oneshot`), in `$XDG_CONFIG_HOME/systemd/user`. `ExecStart` runs the program itself: the AppImage it runs from (`$APPIMAGE`), else the compiled binary, else Bun with the entry script, each argument quoted for systemd (`%` and `$` doubled). The timer is enabled first (`systemctl --user enable`, which only links files and so works without a running user manager), then started; when starting fails (no user manager, as over SSH or in a container) it is set up and runs from the next login, and the answer says so. Without `systemctl`, or when it refuses to enable, the units are removed again and the error is `timer_failed`. Step 7 turns it on at the first start.
+- `laden update --scheduled` is what the timer runs: every app is checked, `auto` apps are updated, `notify` apps are named in a notification, `manual` apps are left alone, pinned apps never update. One `notify-send` per kind (updated, available, failed), unless notifications are off. The texts are the interface's own (`messages/*.json`, read directly because Paraglide's compiled messages exist only in the Vite build), in German when `LC_ALL`, `LC_MESSAGES` or `LANG` says so.
+- Opening an app (`POST /api/installed/:id/open {extractAndRun?}`) watches its first two seconds: its output goes to `~/.local/share/imageladen/logs/<id>.log`, and an exit with a FUSE message in that output (`libfuse.so.2`, `AppImages require FUSE`, `fusermount`, `fuse: device not found`) is `fuse_missing`, any other non-zero exit `open_failed`. After `fuse_missing` the interface offers "Start unpacked", which passes `--appimage-extract-and-run`.
+- A download remembers its URL next to the part (`<file>.part.from`); a part from another URL is discarded instead of resumed, which a missing digest would otherwise not catch. A stale lock is renamed aside before it is taken over, so two processes that both found it stale cannot remove each other's new lock.
+- Installing another version of a pinned app moves the pin to it, as switching does.
+- A body that is no JSON at all answers `invalid_input` like one that does not fit its schema; a POST without a body (and without `Content-Type`) counts as `{}`.
+- Every error code has a text in English and German, or is listed in `genericErrors` (codes that mean a bug or a misused API and show "Something went wrong"); `shared/messages.test.ts` holds both languages to the same keys and placeholders. New error codes: `fuse_missing`, `open_failed`, `timer_failed`.
+- A GitHub link opens "Add from GitHub" when it arrives in the search at once (pasted or dropped); one typed key by key waits for Enter.
+
 **Layout on disk**
 ```
 ~/Applications/<id>/<version>.AppImage
@@ -308,6 +320,8 @@ laden list [--updates]
 laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden mode <id> <auto|notify|manual>
+laden update --scheduled   (what the daily timer runs)
+laden settings [set <key> <value> | unset <key>]
 laden scan
 laden adopt <path> [--repo owner/repo] [--id id] [--version v]
 laden open            (starts the service and opens the interface)

@@ -5,6 +5,8 @@ import { ScanBanner } from "@/components/adopt-dialog";
 import { AppIcon } from "@/components/app-icon";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
+import { modeName } from "@/components/mode";
+import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
 import { VersionDialog } from "@/components/version-dialog";
@@ -12,7 +14,6 @@ import { formatRelative } from "@/lib/format";
 import {
   installedQuery,
   useCheckUpdates,
-  useOpen,
   useRemove,
   useSetMode,
   useUpdate,
@@ -27,8 +28,6 @@ import {
   updateModeSchema,
   updateModes,
 } from "../../shared/installed.ts";
-
-const modeName = { auto: m.mode_auto, notify: m.mode_notify, manual: m.mode_manual };
 
 /** Removing asks once more in place: the first click arms the button, the second removes */
 function RemoveButton({ app }: { app: InstalledApp }) {
@@ -123,7 +122,6 @@ function AppName({ app }: { app: InstalledApp }) {
 }
 
 function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
-  const open = useOpen();
   const update = useUpdate();
   const progress = useAppProgress(app.id);
   const running = progress?.phase === "download" || progress?.phase === "setup";
@@ -145,9 +143,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
             {m.update()}
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={() => open.mutate(app.id)}>
-          {m.open()}
-        </Button>
+        <OpenButton id={app.id} size="sm" />
         <Button variant="outline" size="sm" onClick={onSwitch}>
           {m.switch_version()}
         </Button>
