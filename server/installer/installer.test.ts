@@ -50,6 +50,20 @@ describe("download", () => {
     expect(readFileSync(`${file}.part`).length).toBe(300);
   });
 
+  it("starts over when the server refuses the range of a part that is already complete", async () => {
+    const dir = temp();
+    const file = join(dir, "a.AppImage");
+    writeFileSync(`${file}.part`, data);
+    const fetcher: Fetcher = async (_url, init) =>
+      (init?.headers as Record<string, string> | undefined)?.range
+        ? new Response("", { status: 416 })
+        : new Response(data);
+    expect(await download({ url: "u", file, digest: sha256Of(data), fetcher })).toMatchObject({
+      ok: true,
+      size: 1000,
+    });
+  });
+
   it("reports a refused download with its status", async () => {
     const result = await download({
       url: "u",
