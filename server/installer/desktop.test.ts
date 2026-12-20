@@ -97,9 +97,12 @@ describe("Exec", () => {
     expect(quoteExec("/home/u/100%f.AppImage")).toBe('"/home/u/100%%f.AppImage"');
   });
 
-  it.skipIf(!hasValidator && !process.env.CI)("passes desktop-file-validate with a percent sign in the path", () => {
-    expect(validate(desktopEntry(ownEntry, { ...facts, file: "/home/u%x/v1.AppImage" }))).toBe("");
-  });
+  it.skipIf(!hasValidator && !process.env.CI)(
+    "passes desktop-file-validate with a percent sign in the path",
+    () => {
+      expect(validate(desktopEntry(ownEntry, { ...facts, file: "/home/u%x/v1.AppImage" }))).toBe("");
+    },
+  );
 
   it.each([
     ["AppRun %U", "%U"],

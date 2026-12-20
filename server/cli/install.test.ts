@@ -179,7 +179,9 @@ describe("laden install and remove, edge cases", () => {
 
   it("keeps a repository outside the catalog apart from an installed app of the same name", async () => {
     const fork = release("v1.2.0");
-    fork.assets = [{ ...fork.assets[0], browser_download_url: "https://github.com/matrose/kapitaen/k" }] as typeof fork.assets;
+    fork.assets = [
+      { ...fork.assets[0], browser_download_url: "https://github.com/matrose/kapitaen/k" },
+    ] as typeof fork.assets;
     const { run, json } = setup({
       "https://api.github.com/repos/matrose/kapitaen/releases?per_page=20": { body: JSON.stringify([fork]) },
       "https://github.com/matrose/kapitaen/k": binary(appImage),
@@ -188,10 +190,11 @@ describe("laden install and remove, edge cases", () => {
     expect(await run("install", "matrose/kapitaen", "--json")).toBe(0);
     expect(json()).toMatchObject({ repo: "matrose/kapitaen", source: "github" });
     await run("list", "--json");
-    expect(json().map((app: { repo: string }) => app.repo).sort()).toEqual([
-      "matrose/kapitaen",
-      "seefahrt/kapitaen",
-    ]);
+    expect(
+      json()
+        .map((app: { repo: string }) => app.repo)
+        .sort(),
+    ).toEqual(["matrose/kapitaen", "seefahrt/kapitaen"]);
   });
 
   it("ends with the right codes for unknown apps, versions and removals", async () => {
