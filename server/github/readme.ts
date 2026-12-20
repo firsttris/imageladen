@@ -1,5 +1,6 @@
 import type { Readme } from "../../shared/github.ts";
 import type { GithubContext, GithubResult } from "./context.ts";
+import type { Endpoints } from "./endpoints.ts";
 import { cachedBody, cachedGet } from "./http.ts";
 import { renderReadme } from "./render.ts";
 
@@ -7,6 +8,10 @@ import { renderReadme } from "./render.ts";
 export type ReadmeSource = { repo: string; defaultBranch: string; readmePath: string | null };
 
 const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+
+/** Where the README's text is: raw.githubusercontent.com, README.md when the catalog names none */
+export const readmeUrl = (endpoints: Endpoints, source: ReadmeSource) =>
+  `${endpoints.raw}/${source.repo}/${encodePath(source.defaultBranch)}/${encodePath(source.readmePath ?? "README.md")}`;
 
 /**
  * The README of a repository, rendered for the detail page. It comes from raw.githubusercontent.com, not from the
@@ -17,7 +22,7 @@ export async function fetchReadme(gh: GithubContext, source: ReadmeSource): Prom
   const { endpoints, db, fetcher } = gh;
   const path = source.readmePath ?? "README.md";
   const branch = source.defaultBranch;
-  const url = `${endpoints.raw}/${source.repo}/${encodePath(branch)}/${encodePath(path)}`;
+  const url = readmeUrl(endpoints, source);
   const page = `${endpoints.web}/${source.repo}${source.readmePath ? `/blob/${branch}/${encodePath(path)}` : ""}`;
   const location = { repo: source.repo, branch, path, endpoints };
   const got = await cachedGet(url, { db, fetcher });

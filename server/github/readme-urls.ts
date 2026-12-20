@@ -1,4 +1,3 @@
-import { posix } from "node:path";
 import type { Endpoints } from "./endpoints.ts";
 
 /** Where a README lives, to resolve its relative links and images the way GitHub does */
@@ -15,15 +14,18 @@ function rawOfBlob(url: string, { endpoints }: ReadmeLocation): string | undefin
   return match ? `${endpoints.raw}/${match[1]}/${match[2]}/${match[3]}` : undefined;
 }
 
-/** A path relative to the README (or to the repository root with a leading slash), never above the root */
-const repoPath = (url: string, readmePath: string): string => {
-  const joined = url.startsWith("/") ? url.slice(1) : posix.join(posix.dirname(readmePath), url);
-  return posix
-    .normalize(joined)
-    .replace(/^(\.\.\/)+/, "")
-    .replace(/^\.\//, "")
-    .replace(/^\.\.$/, "");
-};
+const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+
+/**
+ * GitHub resolves a relative URL in a README against the file's page, `github.com/<repo>/blob/<branch>/<path>`,
+ * so `../../releases` leads to the repository's releases. A leading slash means the repository root.
+ */
+function onGithub(url: string, { repo, branch, path, endpoints }: ReadmeLocation): string {
+  const root = `${endpoints.web}/${repo}/blob/${encodePath(branch)}/`;
+  return url.startsWith("/")
+    ? new URL(url.replace(/^\/+/, ""), root).href
+    : new URL(url, `${root}${encodePath(path)}`).href;
+}
 
 /**
  * The URL a link or image of the README points to. Relative images come from raw.githubusercontent.com,
@@ -40,11 +42,8 @@ export function resolveReadmeUrl(
   if (ABSOLUTE.test(trimmed)) return kind === "image" ? (rawOfBlob(trimmed, location) ?? trimmed) : trimmed;
   if (kind === "link" && (trimmed.startsWith("#") || /^mailto:/i.test(trimmed))) return trimmed;
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return undefined;
-  const { repo, branch, endpoints } = location;
-  const path = repoPath(trimmed, location.path);
-  return kind === "image"
-    ? `${endpoints.raw}/${repo}/${branch}/${path}`
-    : `${endpoints.web}/${repo}/${path === "" ? "" : `blob/${branch}/${path}`}`.replace(/\/$/, "");
+  const page = onGithub(trimmed, location);
+  return kind === "image" ? (rawOfBlob(page, location) ?? page) : page.replace(/\/$/, "");
 }
 
 const BADGE_HOSTS =

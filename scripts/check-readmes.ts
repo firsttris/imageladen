@@ -5,12 +5,17 @@
  *
  *   bun scripts/check-readmes.ts catalog/out/catalog.json [--sample 50] [--seed 1] [--out readme-check.json]
  *
- * Exit code 1 when a README cannot be fetched or a picture or repository link is dead.
+ * Dead links are split by whose they are: `asWritten` are absolute URLs the README itself contains (dead on
+ * GitHub as well), `rewritten` are relative ones Imageladen resolved, which are the ones to look at by hand: a
+ * file the README links that the repository does not have is dead on GitHub too. Exit code 1 when a README cannot
+ * be fetched.
  */
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { openDatabase } from "../server/db/client.ts";
+import { cachedBody } from "../server/github/http.ts";
 import { createGithubContext, fetchReadme } from "../server/github/index.ts";
+import { readmeUrl } from "../server/github/readme.ts";
 import { decode } from "../server/github/text.ts";
 import { type CatalogEntry, catalogSchema } from "../shared/catalog.ts";
 
@@ -70,7 +75,7 @@ type Report = {
   repo: string;
   readme: "ok" | "missing" | string;
   checked: number;
-  dead: { url: string; status: number }[];
+  dead: { url: string; status: number; asWritten: boolean }[];
 };
 
 async function check(
@@ -81,6 +86,7 @@ async function check(
   const result = await fetchReadme(gh, entry);
   if (!result.ok) return { id: entry.id, repo: entry.repo, readme: result.code, checked: 0, dead: [] };
   const { html, images } = result.value;
+  const text = cachedBody(gh.db, readmeUrl(gh.endpoints, entry)) ?? "";
   const repoPrefix = `${web}/${entry.repo}/`;
   const urls = [
     ...new Set([
@@ -96,7 +102,9 @@ async function check(
     repo: entry.repo,
     readme: html === "" ? "missing" : "ok",
     checked: urls.length,
-    dead: statuses.filter((item) => item.status === 0 || item.status >= 400),
+    dead: statuses
+      .filter((item) => item.status === 0 || item.status >= 400)
+      .map((item) => ({ ...item, asWritten: text.includes(item.url) })),
   };
 }
 
@@ -115,8 +123,13 @@ const summary = {
   missing: reports.filter((report) => report.readme === "missing").map((report) => report.id),
   failed: reports.filter((report) => !["ok", "missing"].includes(report.readme)).map((report) => report.id),
   checked: reports.reduce((sum, report) => sum + report.checked, 0),
-  dead: reports.flatMap((report) => report.dead.map((dead) => ({ id: report.id, ...dead }))),
+  rewritten: reports.flatMap((report) =>
+    report.dead.filter((dead) => !dead.asWritten).map(({ url, status }) => ({ id: report.id, url, status })),
+  ),
+  asWritten: reports.flatMap((report) =>
+    report.dead.filter((dead) => dead.asWritten).map(({ url, status }) => ({ id: report.id, url, status })),
+  ),
 };
 if (values.out) writeFileSync(values.out, JSON.stringify({ summary, reports }, null, 2));
 console.log(JSON.stringify(summary, null, 2));
-process.exitCode = summary.failed.length > 0 || summary.dead.length > 0 ? 1 : 0;
+process.exitCode = summary.failed.length > 0 ? 1 : 0;

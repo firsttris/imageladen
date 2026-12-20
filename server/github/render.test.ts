@@ -14,7 +14,11 @@ describe("resolveReadmeUrl", () => {
     ["docs/shot.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png"],
     ["./docs/shot.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/docs/shot.png"],
     ["/assets/a.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/assets/a.png"],
-    ["../../../etc/a.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/etc/a.png"],
+    ["../../releases", "link", "https://github.com/usebruno/bruno/releases"],
+    ["../../releases/latest", "link", "https://github.com/usebruno/bruno/releases/latest"],
+    ["../../issues", "link", "https://github.com/usebruno/bruno/issues"],
+    ["../../raw/main/a.png", "image", "https://raw.githubusercontent.com/usebruno/bruno/main/a.png"],
+    ["../../wiki", "link", "https://github.com/usebruno/bruno/wiki"],
     [
       "https://github.com/usebruno/bruno/blob/main/a.png",
       "image",
