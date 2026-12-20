@@ -127,12 +127,16 @@ function Discover() {
   const featured = useQuery(featuredQuery);
   const top = useQuery(catalogQuery({ sort: "popular", limit: 9 }));
   const fresh = useQuery(catalogQuery({ sort: "updated", limit: 6 }));
-  const failed = [featured.data, top.data].find((answer) => answer && !answer.ok);
+  const queries = [featured, top, fresh];
+  const failed = queries.map((query) => query.data).find((answer) => answer && !answer.ok);
+  const retry = () => {
+    for (const query of queries) if (query.data && !query.data.ok) query.refetch();
+  };
   return (
     <>
       <h1 className="sr-only">{m.discover_title()}</h1>
       <SearchBox />
-      {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={() => featured.refetch()} />}
+      {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={retry} />}
       {featured.data?.ok && (
         <div className="flex flex-wrap gap-4">
           <AppOfTheWeek featured={featured.data.data} />
