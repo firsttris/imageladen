@@ -1,0 +1,90 @@
+# The documentation as a website on GitHub Pages, built with Zensical (.github/workflows/docs.yml), set up
+# like Speicherstadt/haben; Zensical reads this file as MkDocs did (https://zensical.org/docs/setup/basics/).
+# Locally: pip install -r requirements-docs.txt && zensical serve
+site_name: Imageladen
+site_description: >-
+  Imageladen, an app store for AppImages on Linux: browse a catalog, read the project's README, install with one
+  click, keep apps up to date, switch back to an older version. With a command line for agents.
+site_url: https://firsttris.github.io/imageladen/
+repo_url: https://github.com/firsttris/imageladen
+repo_name: firsttris/imageladen
+edit_uri: edit/main/docs/
+copyright: Imageladen is free software under the GPL-3.0. AppImages are made and published by their projects.
+
+docs_dir: docs
+# Pages as install.html, not install/: the relative image paths then work on GitHub too
+use_directory_urls: false
+# The plan and the mockup are for development; they stay in the repository and out of the site
+exclude_docs: |
+  PLAN.md
+  mockup/
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Using Imageladen: using.md
+  - Updates and versions: updates.md
+  - Settings: settings.md
+  - Command line and agents: command-line.md
+  - Troubleshooting: troubleshooting.md
+  - Development: development.md
+
+theme:
+  name: material
+  language: en
+  logo: assets/icon.svg
+  favicon: assets/favicon.png
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    # Follows the system, like the app; switchable
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - toc.follow
+    - content.code.copy
+    - content.action.edit
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+plugins:
+  - search
+  # Fonts and other external files are downloaded at build time and served from the site itself, so readers'
+  # browsers ask no Google Fonts or CDN. Only in CI (GitHub sets CI=true): offline, --strict would fail locally.
+  - privacy:
+      enabled: !ENV [CI, false]
+
+markdown_extensions:
+  - admonition
+  # GitHub-style notes (> [!NOTE]) as boxes, on GitHub and on the site alike
+  - pymdownx.quotes:
+      callouts: true
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences

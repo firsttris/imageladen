@@ -1,0 +1,121 @@
+/* The colours of the app (src/styles.css, shadcn zinc) and the start page: large pictures, little text, one
+   feature per row, as on the start page of Speicherstadt/haben (docs/assets/stylesheets/startseite.css). */
+
+:root {
+  --md-primary-fg-color: #18181b;
+  --md-primary-fg-color--light: #3f3f46;
+  --md-primary-fg-color--dark: #09090b;
+  --md-accent-fg-color: #16a34a;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #09090b;
+  --md-primary-fg-color--light: #a1a1aa;
+  --md-accent-fg-color: #22c55e;
+  --md-default-bg-color: #09090b;
+}
+
+.showcase-hero {
+  text-align: center;
+  margin: 1rem 0 2.5rem;
+}
+
+.md-typeset .showcase-hero h1 {
+  margin: 0 auto 0.8rem;
+  max-width: 22em;
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--md-default-fg-color);
+}
+
+.showcase-claim {
+  margin: 0 auto 1.4rem;
+  max-width: 36em;
+  font-size: 1.05rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.showcase-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--md-accent-fg-color);
+}
+
+/* The pictures carry their size, so the page does not jump while loading */
+.md-typeset .showcase-shot img {
+  display: block;
+  height: auto;
+  border-radius: 0.6rem;
+}
+
+[data-md-color-scheme="default"] .md-typeset .showcase-shot img {
+  box-shadow:
+    0 0 0 1px var(--md-default-fg-color--lightest),
+    0 0.8rem 2.4rem rgb(0 0 0 / 14%);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .showcase-shot img {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+}
+
+.showcase-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 2.5rem;
+  align-items: center;
+  margin: 4.5rem 0;
+}
+
+.showcase-feature--flip {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+
+.showcase-feature--flip > :first-child {
+  order: 2;
+}
+
+.md-typeset .showcase-feature h2 {
+  margin-top: 0.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.showcase-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 3rem;
+}
+
+.md-typeset .showcase-cards > div {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+}
+
+.md-typeset .showcase-cards p {
+  margin: 0.3rem 0 0;
+}
+
+@media screen and (max-width: 60em) {
+  .showcase-feature,
+  .showcase-feature--flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    margin: 3rem 0;
+  }
+
+  .showcase-feature--flip > :first-child {
+    order: 0;
+  }
+}
+
+/* The picture of the other colour scheme stays hidden (#only-light, #only-dark): display: block on the pictures
+   above is as specific as the theme's rule and comes after it */
+[data-md-color-scheme="default"] .md-typeset img[src$="#only-dark"],
+[data-md-color-scheme="slate"] .md-typeset img[src$="#only-light"] {
+  display: none;
+}

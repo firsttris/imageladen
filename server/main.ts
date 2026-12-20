@@ -4,6 +4,8 @@ import type { StaticFiles } from "./api/static.ts";
 import { runCli } from "./cli/index.ts";
 import { processIo } from "./cli/output.ts";
 import { createContext } from "./context.ts";
+import { openInterface } from "./open.ts";
+import { ownImage } from "./self/index.ts";
 import { DEFAULT_PORT, serve } from "./serve.ts";
 
 /**
@@ -26,6 +28,19 @@ export async function main(argv: string[], embedded: Embedded = {}): Promise<voi
       ctx: createContext({ snapshot: embedded.snapshot }),
     });
     console.error(`Imageladen is running at ${url.href}`);
+    return;
+  }
+  // The AppImage started without a command (start menu, double click) opens the interface, as `laden open` does
+  const help = argv.includes("--help") || argv.includes("-h");
+  if ((argv[0] === "open" && !help) || (argv.length === 0 && ownImage(process.env))) {
+    const { values, positionals } = parseArgs({
+      args: argv.slice(1),
+      allowPositionals: true,
+      options: { updates: { type: "boolean" }, installed: { type: "boolean" } },
+    });
+    const page = values.updates ? "updates" : values.installed ? "installed" : "start";
+    const ctx = createContext({ snapshot: embedded.snapshot });
+    await openInterface({ ctx, io: processIo, file: positionals[0], page, files: embedded.files });
     return;
   }
   process.exitCode = await runCli(argv, {

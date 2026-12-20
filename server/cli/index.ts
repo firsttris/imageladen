@@ -7,6 +7,7 @@ import { installCommand, installHelp, listCommand, listHelp, removeCommand, remo
 import { type Io, type Outcome, print, usage } from "./output.ts";
 import { adoptCommand, adoptHelp, scanCommand, scanHelp } from "./scan.ts";
 import { search, searchHelp } from "./search.ts";
+import { setupCommand, setupHelp } from "./self.ts";
 import { scheduledCommand, settingsCommand, settingsHelp } from "./settings.ts";
 import {
   modeCommand,
@@ -39,7 +40,8 @@ commands:
   scan            AppImages on disk that are not managed yet
   adopt <path>    take an AppImage on disk under management
   settings        show or change the settings (set <key> <value>, unset <key>)
-  open            start the service and open the interface
+  setup           set Imageladen up from its AppImage, without opening the interface
+  open [<file>]   start the service and open the interface (a file: offer to adopt it)
   serve           the service only
 
 options (every command):
@@ -48,6 +50,18 @@ options (every command):
   --version   print the version
 
 exit codes: 0 success, 1 error, 2 wrong usage, 3 not found, 4 ambiguous, 5 network or GitHub rate limit`;
+
+const openHelp = `usage: laden open [<file>] [--installed | --updates]
+
+Starts the service and opens the interface in the browser; the service ends by itself a while after the
+interface is closed. Started from its AppImage for the first time, Imageladen first sets itself up under
+~/Applications/imageladen with a start menu entry, the command laden in ~/.local/bin and the daily update
+check. A file is an AppImage to take under management: the interface opens with the adopt dialog.
+--installed opens the installed apps, --updates the same after checking for updates now.
+
+examples:
+  laden open
+  laden open ~/Downloads/Some-App-1.2.0-x86_64.AppImage`;
 
 const HELP: Record<string, string> = {
   search: searchHelp,
@@ -63,6 +77,8 @@ const HELP: Record<string, string> = {
   scan: scanHelp,
   adopt: adoptHelp,
   settings: settingsHelp,
+  setup: setupHelp,
+  open: openHelp,
 };
 
 type Values = ReturnType<typeof parseOptions>["values"];
@@ -125,6 +141,7 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
       dryRun: values["dry-run"],
     }),
   settings: ({ ctx, rest }) => settingsCommand(ctx(), { ref: rest }),
+  setup: ({ ctx }) => setupCommand(ctx()),
   remove: ({ ctx, rest, values }) => removeCommand(ctx(), { ref: rest, dryRun: values["dry-run"] }),
 };
 

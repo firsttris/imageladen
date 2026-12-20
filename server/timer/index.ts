@@ -16,18 +16,26 @@ export const unitArgument = (arg: string) =>
   `"${arg.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/%/g, "%%").replace(/\$/g, "$$$$")}"`;
 
 /**
- * How this program is started again: the AppImage it runs from (`APPIMAGE`, set by the AppImage runtime), the
- * compiled binary, or Bun with the entry script while developing. The runtime sets `APPIMAGE` and `APPDIR` for
- * every process below it, so they are this program's own only when it runs from inside `APPDIR`; otherwise
- * they came from another AppImage that started it, such as a terminal.
+ * The AppImage this program runs from (`APPIMAGE`, set by the AppImage runtime). The runtime sets `APPIMAGE` and
+ * `APPDIR` for every process below it, so they are this program's own only when it runs from inside `APPDIR`;
+ * otherwise they came from another AppImage that started it, such as a terminal.
  */
+export function ownAppImage(
+  env: Record<string, string | undefined>,
+  exec = process.execPath,
+): string | undefined {
+  const insideAppDir = !env.APPDIR || exec.startsWith(`${env.APPDIR.replace(/\/+$/, "")}/`);
+  return env.APPIMAGE && insideAppDir ? env.APPIMAGE : undefined;
+}
+
+/** How this program is started again: its own AppImage, the compiled binary, or Bun with the entry script */
 export function selfCommand(
   env: Record<string, string | undefined>,
   main = Bun.main,
   exec = process.execPath,
 ): string[] {
-  const insideAppDir = !env.APPDIR || exec.startsWith(`${env.APPDIR.replace(/\/+$/, "")}/`);
-  if (env.APPIMAGE && insideAppDir) return [env.APPIMAGE];
+  const image = ownAppImage(env, exec);
+  if (image) return [image];
   return /\.[cm]?[jt]s$/.test(main) ? [exec, main] : [exec];
 }
 
@@ -75,7 +83,7 @@ const removeUnits = (ctx: Context) => {
  * and runs from the next login (`running: false`). Without systemctl, or when it refuses to enable, the units
  * are taken away again and the error is `timer_failed`.
  */
-export function installTimer(ctx: Context, command = selfCommand(ctx.env)): TimerResult {
+export function installTimer(ctx: Context, command: string[]): TimerResult {
   const { service, timer } = files(ctx);
   mkdirSync(ctx.paths.userUnits, { recursive: true });
   writeFileSync(service, serviceUnit(command));

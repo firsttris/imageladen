@@ -11,6 +11,8 @@ export type Paths = {
   icons: string;
   /** systemd user units: the timer for the daily update check */
   userUnits: string;
+  /** Where the `laden` link goes; on PATH in the common desktop distributions */
+  bin: string;
 };
 
 export function resolvePaths(env: Record<string, string | undefined> = process.env): Paths {
@@ -27,5 +29,6 @@ export function resolvePaths(env: Record<string, string | undefined> = process.e
     desktopEntries: join(dataHome, "applications"),
     icons: join(dataHome, "icons", "hicolor"),
     userUnits: join(env.XDG_CONFIG_HOME || join(home, ".config"), "systemd", "user"),
+    bin: join(home, ".local", "bin"),
   };
 }

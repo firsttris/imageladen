@@ -1,0 +1,60 @@
+---
+description: >-
+  Updates in Imageladen: the daily check, the update mode of each app (automatic, notify, manual), switching to
+  an older version, pinning, and how Imageladen updates itself.
+---
+
+# Updates and versions
+
+![Installed apps with an update](screenshot-installed.png#only-light){ width="1440" height="900" loading="lazy" }
+![Installed apps with an update](screenshot-installed-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+
+## Update modes
+
+Each app has a mode, set next to it on the *Installed* page or with `laden mode <app> <mode>`:
+
+| Mode | What the daily check does |
+|---|---|
+| Automatic | installs the update and tells you afterwards |
+| Notify | tells you that an update is there |
+| Manual | nothing; you update when you choose |
+
+New apps start with the mode chosen in the [settings](settings.md) (Automatic unless you change it). *Update* and
+*Update all* on the *Installed* page, or `laden update`, install updates whatever the mode.
+
+An update never replaces the running file: the new version goes next to it and the start menu entry switches to
+it. Imageladen keeps the current and the previous version on disk and deletes older ones; a pinned version always
+stays.
+
+## The daily check
+
+Once a day a systemd user timer runs `laden update --scheduled`, also while the interface is closed. If the
+computer was off, it catches up after the next start. You get a desktop notification for what it did, in the
+language of your desktop; both the check and the notifications can be switched off in the settings.
+
+Opening the *Installed* page checks too, at most once a day; *Check for updates* checks now.
+
+## Switching version and pinning
+
+*Switch version* lists every release. A version still on disk is active at once, without a download; older ones
+are downloaded again. *Pin* keeps an app on its version: no update touches it until you lift the pin, and the
+list still tells you when a newer version is out.
+
+![Switch version](screenshot-versions.png#only-light){ width="1440" height="900" loading="lazy" }
+![Switch version](screenshot-versions-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+
+```bash
+laden version kapitaen v1.1.0 --pin
+laden version kapitaen v1.2.0 --unpin
+```
+
+## Imageladen updates itself
+
+Imageladen is one of the installed apps and updates from its own releases, by the same rules: its mode decides
+what the daily check does. The command `laden` and the timer follow the active version.
+
+## GitHub's limit
+
+Without a token GitHub answers 60 requests an hour. Imageladen spends them carefully: a detail page costs at most
+one, and the daily check reads each project's release feed first, which costs none. With many apps, a
+[token in the settings](settings.md#github-token) raises the limit to 5,000.

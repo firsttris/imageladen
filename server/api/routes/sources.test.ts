@@ -10,7 +10,7 @@ import { createApp } from "../app.ts";
 
 const LOGBUCH = "https://api.github.com/repos/matrose/logbuch";
 
-function setup() {
+function setup(offered: (home: string) => string[] = () => []) {
   const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
   writeFileSync(join(home, "catalog.json"), JSON.stringify(sampleCatalog));
   const asset = (name: string) => ({
@@ -46,7 +46,7 @@ function setup() {
     env: { HOME: home, IMAGELADEN_CATALOG: join(home, "catalog.json") },
     fetcher: fetcher as typeof fetch,
   });
-  const app = createApp({ token: "t", port: 47004, ctx });
+  const app = createApp({ token: "t", port: 47004, ctx, offered: offered(home) });
   const headers = { host: "127.0.0.1:47004", authorization: "Bearer t", "content-type": "application/json" };
   const post = (path: string, body: unknown) =>
     app.request(path, { method: "POST", headers, body: JSON.stringify(body) });
@@ -98,6 +98,23 @@ describe("sources API", () => {
     expect(adopted.status).toBe(200);
     expect(await adopted.json()).toMatchObject({ id: "kapitaen", activeVersion: "1.1.0" });
     expect(existsSync(file)).toBe(false);
+    expect(await (await get("/api/scan")).json()).toEqual([]);
+  });
+
+  it("offers an AppImage opened with Imageladen for adopting, wherever it lies, and nothing else", async () => {
+    const opened = (home: string) => join(home, "Software", "Logbuch-0.9.2-x86_64.AppImage");
+    const { get, post, home } = setup((home) => [opened(home)]);
+    mkdirSync(join(home, "Software"), { recursive: true });
+    writeFileSync(opened(home), appImage, { mode: 0o755 });
+    writeFileSync(join(home, "Software", "Other-1.0-x86_64.AppImage"), appImage, { mode: 0o755 });
+    const listed = (await (await get("/api/scan")).json()) as { path: string }[];
+    expect(listed.map((item) => item.path)).toEqual([opened(home)]);
+    const refused = await post("/api/scan/adopt", {
+      path: join(home, "Software", "Other-1.0-x86_64.AppImage"),
+    });
+    expect(refused.status).toBe(404);
+    expect((await post("/api/scan/adopt", { path: opened(home) })).status).toBe(200);
+    expect(existsSync(opened(home))).toBe(false);
     expect(await (await get("/api/scan")).json()).toEqual([]);
   });
 });
