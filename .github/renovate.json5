@@ -1,0 +1,14 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>firsttris/workflows//renovate/default.json5"],
+  packageRules: [
+    {
+      // Bun is what the binary is compiled with: its own pull request, merged by a person
+      matchDepNames: ["bun", "oven-sh/setup-bun"],
+      groupName: "Bun",
+      schedule: ["at any time"],
+      automerge: false,
+      dependencyDashboardApproval: false,
+    },
+  ],
+}

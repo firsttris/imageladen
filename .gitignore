@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.cache/
+*.tsbuildinfo
+src/paraglide/
+test-results/
+playwright-report/
+catalog/out/
+catalog/.cache/
+.env
+dist-bin/
