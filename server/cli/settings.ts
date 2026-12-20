@@ -1,4 +1,4 @@
-import { isAbsolute } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { EXIT } from "../../shared/exit-codes.ts";
 import { type Settings, type SettingsUpdate, settingsUpdateSchema } from "../../shared/settings.ts";
 import type { Context } from "../context.ts";
@@ -27,12 +27,19 @@ examples:
 
 const onOff = (value: string) => (value === "on" ? true : value === "off" ? false : undefined);
 
+/** A leading ~ as the home folder: the shell expands only the first one of `~/a:~/b` */
+const expandHome = (path: string, home: string) =>
+  path === "~" || path.startsWith("~/") ? join(home, path.slice(1)) : path;
+
 /** Each key's text form turned into the update the API takes; undefined for a value that does not fit */
-const PARSE: Record<string, (value: string) => SettingsUpdate | undefined> = {
+const PARSE: Record<string, (value: string, home: string) => SettingsUpdate | undefined> = {
   "github-token": (value) => ({ githubToken: value }),
   "default-mode": (value) => ({ defaultMode: value as SettingsUpdate["defaultMode"] }),
-  "scan-folders": (value) => {
-    const folders = value.split(":").filter(Boolean);
+  "scan-folders": (value, home) => {
+    const folders = value
+      .split(":")
+      .filter(Boolean)
+      .map((folder) => expandHome(folder, home));
     return folders.every(isAbsolute) ? { scanFolders: folders } : undefined;
   },
   notifications: (value) => (onOff(value) === undefined ? undefined : { notifications: onOff(value) }),
@@ -72,7 +79,7 @@ export function settingsCommand(ctx: Context, args: { ref: string[] }): Outcome 
       ? change(ctx, { githubToken: null })
       : usage("only github-token can be unset");
   if (action !== "set" || value === undefined || extra.length > 0) return usage(settingsHelp);
-  const parsed = settingsUpdateSchema.safeParse(PARSE[key]?.(value));
+  const parsed = settingsUpdateSchema.safeParse(PARSE[key]?.(value, ctx.paths.home));
   if (!parsed.success || Object.keys(parsed.data).length === 0)
     return usage(`not a value for ${key}: ${value}\n\n${settingsHelp}`);
   return change(ctx, parsed.data);
