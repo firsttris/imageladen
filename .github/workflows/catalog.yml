@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 60
     env:
       # A pull request rehearses on 500 entries; the night and a run by hand without a limit build all
-      LIMIT: ${{ github.event_name == 'pull_request' && '500' || inputs.limit }}
+      LIMIT: ${{ inputs.limit }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2

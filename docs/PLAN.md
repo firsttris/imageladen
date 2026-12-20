@@ -129,7 +129,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 `overrides.json` next to the build, maintained by pull request. Per app it can override the category, repository, asset selection pattern, icon and screenshot, or block the entry. Without it wrong data from the sources cannot be fixed.
 
 **Scale of the build**
-Querying about 10,800 repositories one by one exceeds every limit. The build fetches repository data in batches through the GraphQL API (40 repositories per request as aliased fields, with the CI token) and refreshes per night only entries whose data is older than a week, oldest first. The data lives in `catalog/.cache/github.json`, kept between runs with `actions/cache`. A batch costs a few points; the build stops before the points run out and continues the next night. A pull request that touches the build rehearses on 500 entries.
+Querying about 10,800 repositories one by one exceeds every limit. The build fetches repository data in batches through the GraphQL API (40 repositories per request as aliased fields, with the CI token) and refreshes per night only entries whose data is older than a week, oldest first. The data lives in `catalog/.cache/github.json`, kept between runs with `actions/cache`. A batch costs a few points; the build stops before the points run out and continues the next night. A pull request that touches the build rehearses on 500 entries. Measured on the rehearsal: about 1 GraphQL point per batch of 40 (the CI token has 5,000 per hour), 9 of 500 entries dropped for lack of an AppImage, 40 % of the entries in "other" (the topic table needs to grow).
 
 Note: GitHub disables scheduled workflows after 60 days without repository activity. If the job only publishes to Pages and commits nothing, add a small commit per run (for example a timestamp).
 
@@ -211,7 +211,10 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - **Releases** are the one API request per detail page, with ETag and a cache in SQLite. Fallback when the limit is reached: the repository's `releases.atom` feed, which gives versions and notes but no file sizes.
 - **Update check:** one request per installed app and day, also with ETag.
 - **Token:** optional in the settings, most easily through GitHub's device flow instead of a hand-made token. That raises the limit to 5,000 requests per hour.
-- To verify: whether unchanged responses (304) without a token spare the limit.
+- Verified in step 1 (2026-12-20, from a GitHub runner): **without a token, a 304 answer counts against the limit** like any other request (60 → 57 → 56 → 55 → 54 over three conditional requests). Only authenticated 304s are free. Consequences:
+  - Without a token the ETag cache saves bandwidth but not requests.
+  - The daily update check without a token reads the `releases.atom` feed of each repository first (no API request) and asks the API only for an app whose feed shows a new version, to get the asset list.
+  - The interface suggests the token once more than a few apps are installed.
 
 ## First start and system integration
 
