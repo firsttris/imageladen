@@ -64,6 +64,11 @@ export async function download(options: DownloadOptions): Promise<DownloadResult
     });
     if (!res.ok) {
       await res.body?.cancel();
+      // 416: the part is as long as the file or longer (a re-uploaded asset); it cannot be resumed
+      if (res.status === 416 && start > 0) {
+        rmSync(part, { force: true });
+        return download(options);
+      }
       return { ok: false, code: "download_interrupted", received: start, reason: `HTTP ${res.status}` };
     }
     // A server that ignores Range sends the whole file again
