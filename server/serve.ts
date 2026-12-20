@@ -17,7 +17,7 @@ export function serve({ port, token = randomToken(), exitWhenIdle, files }: Serv
   const server = Bun.serve({ hostname: "127.0.0.1", port, fetch: (request) => app.fetch(request) });
   const app = createApp({
     token,
-    port: server.port,
+    port: server.port ?? port,
     files: files ?? diskFiles(join(import.meta.dir, "..", "dist")),
     onActivity: idle.touch,
   });
