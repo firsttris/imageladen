@@ -21,7 +21,10 @@ describe("timer", () => {
     // them on to a `laden` started in it
     const env = { APPIMAGE: "/home/u/Applications/Terminal.AppImage", APPDIR: "/tmp/.mount_TermXy" };
     expect(selfCommand(env, "/$bunfs/root/laden", "/usr/local/bin/laden")).toEqual(["/usr/local/bin/laden"]);
-    expect(selfCommand(env, "/repo/server/main.ts", "/bin/bun")).toEqual(["/bin/bun", "/repo/server/main.ts"]);
+    expect(selfCommand(env, "/repo/server/main.ts", "/bin/bun")).toEqual([
+      "/bin/bun",
+      "/repo/server/main.ts",
+    ]);
     expect(
       selfCommand(
         { APPIMAGE: "/opt/Imageladen.AppImage", APPDIR: "/tmp/.mount_ImageA" },
