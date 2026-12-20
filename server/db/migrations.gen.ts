@@ -16,4 +16,8 @@ export const migrations: { tag: string; sql: string }[] = [
     tag: "0003_http_cache",
     sql: "CREATE TABLE `http_cache` (\n\t`url` text PRIMARY KEY NOT NULL,\n\t`etag` text,\n\t`body` text NOT NULL,\n\t`fetched_at` integer NOT NULL\n);\n",
   },
+  {
+    tag: "0004_registry",
+    sql: "CREATE TABLE `installed_apps` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`repo` text NOT NULL,\n\t`source` text NOT NULL,\n\t`active_version` text NOT NULL,\n\t`mode` text DEFAULT 'auto' NOT NULL,\n\t`desktop_file` text NOT NULL,\n\t`icon_files` text DEFAULT '[]' NOT NULL,\n\t`installed_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);\n--> statement-breakpoint\nCREATE TABLE `installed_versions` (\n\t`app_id` text NOT NULL,\n\t`version` text NOT NULL,\n\t`file` text NOT NULL,\n\t`asset` text NOT NULL,\n\t`size` integer NOT NULL,\n\t`digest` text NOT NULL,\n\t`pinned` integer DEFAULT false NOT NULL,\n\t`installed_at` integer NOT NULL,\n\tPRIMARY KEY(`app_id`, `version`),\n\tFOREIGN KEY (`app_id`) REFERENCES `installed_apps`(`id`) ON UPDATE no action ON DELETE cascade\n);\n",
+  },
 ];

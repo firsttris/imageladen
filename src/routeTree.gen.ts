@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BrowseRouteImport } from './routes/browse'
+import { Route as InstalledRouteImport } from './routes/installed'
 import { Route as AppsIdRouteImport } from './routes/apps.$id'
 import { Route as CollectionsIdRouteImport } from './routes/collections.$id'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const BrowseRoute = BrowseRouteImport.update({
   id: '/browse',
   path: '/browse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstalledRoute = InstalledRouteImport.update({
+  id: '/installed',
+  path: '/installed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppsIdRoute = AppsIdRouteImport.update({
@@ -38,12 +44,14 @@ const CollectionsIdRoute = CollectionsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/browse': typeof BrowseRoute
+  '/installed': typeof InstalledRoute
   '/apps/$id': typeof AppsIdRoute
   '/collections/$id': typeof CollectionsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/browse': typeof BrowseRoute
+  '/installed': typeof InstalledRoute
   '/apps/$id': typeof AppsIdRoute
   '/collections/$id': typeof CollectionsIdRoute
 }
@@ -51,20 +59,28 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/browse': typeof BrowseRoute
+  '/installed': typeof InstalledRoute
   '/apps/$id': typeof AppsIdRoute
   '/collections/$id': typeof CollectionsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/browse' | '/apps/$id' | '/collections/$id'
+  fullPaths: '/' | '/browse' | '/installed' | '/apps/$id' | '/collections/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/browse' | '/apps/$id' | '/collections/$id'
-  id: '__root__' | '/' | '/browse' | '/apps/$id' | '/collections/$id'
+  to: '/' | '/browse' | '/installed' | '/apps/$id' | '/collections/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/browse'
+    | '/installed'
+    | '/apps/$id'
+    | '/collections/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BrowseRoute: typeof BrowseRoute
+  InstalledRoute: typeof InstalledRoute
   AppsIdRoute: typeof AppsIdRoute
   CollectionsIdRoute: typeof CollectionsIdRoute
 }
@@ -83,6 +99,13 @@ declare module '@tanstack/react-router' {
       path: '/browse'
       fullPath: '/browse'
       preLoaderRoute: typeof BrowseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/installed': {
+      id: '/installed'
+      path: '/installed'
+      fullPath: '/installed'
+      preLoaderRoute: typeof InstalledRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apps/$id': {
@@ -105,6 +128,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BrowseRoute: BrowseRoute,
+  InstalledRoute: InstalledRoute,
   AppsIdRoute: AppsIdRoute,
   CollectionsIdRoute: CollectionsIdRoute,
 }

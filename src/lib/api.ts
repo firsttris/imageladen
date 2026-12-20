@@ -93,3 +93,6 @@ export const releasesQuery = (id: string) =>
     queryFn: () => answer<ReleasesResult>(api.apps[":id"].releases.$get({ param: { id } })),
     staleTime: 10 * 60 * 1000,
   });
+
+/** The Server-Sent Events of the service; EventSource cannot send headers, so the token goes in the query */
+export const eventsUrl = () => `/api/events?token=${encodeURIComponent(token)}`;

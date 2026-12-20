@@ -13,6 +13,16 @@ export const errorCodes = [
   "catalog_unavailable",
   "rate_limited",
   "github_unavailable",
+  "no_release",
+  "version_not_found",
+  "no_matching_asset",
+  "ambiguous_asset",
+  "download_interrupted",
+  "checksum_mismatch",
+  "disk_full",
+  "busy",
+  "not_installed",
+  "cancelled",
 ] as const;
 
 export const apiErrorSchema = z.object({

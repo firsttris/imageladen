@@ -1,0 +1,102 @@
+import type { Asset, Release } from "../../shared/github.ts";
+
+/**
+ * Picks the AppImage of a release for this machine (PLAN.md, module `assets`): files ending in `.AppImage`, no
+ * `.zsync`, the machine's architecture. A name that names no architecture counts only when none names this one.
+ * When more than one file is left, all of them are returned and the caller asks (the command line ends with
+ * the list, see `--asset`).
+ */
+
+export type Arch = "x86_64" | "aarch64" | "armhf" | "i686";
+
+/** Spellings of each architecture in file names (regular expressions), matched as whole words */
+const ALIASES: Record<Arch, string[]> = {
+  x86_64: ["x86[-_]64", "amd64", "x64", "linux64"],
+  aarch64: ["aarch64", "arm64", "armv8"],
+  armhf: ["armhf", "armv7l", "armv7", "arm32", "armel"],
+  // `x86` alone is 32 bit; `x86_64` and `x86-64` are not
+  i686: ["i686", "i386", "x86(?![-_]64)", "ia32", "linux32"],
+};
+
+/** process.arch as the names in release files call it */
+export const hostArch = (arch: string = process.arch): Arch | undefined =>
+  ({ x64: "x86_64", arm64: "aarch64", arm: "armhf", ia32: "i686" })[arch] as Arch | undefined;
+
+/** The architectures a file name names; `x86_64` is one word despite the underscore */
+export function archesOf(name: string): Arch[] {
+  const lower = name.toLowerCase();
+  return (Object.keys(ALIASES) as Arch[]).filter((arch) =>
+    ALIASES[arch].some((alias) => new RegExp(`(^|[^a-z0-9])${alias}($|[^a-z0-9])`).test(lower)),
+  );
+}
+
+export const isAppImage = (name: string) => /\.appimage$/i.test(name);
+
+export type Pick =
+  | { ok: true; asset: Asset }
+  | { ok: false; code: "no_matching_asset"; arch: Arch | undefined }
+  | { ok: false; code: "ambiguous_asset"; candidates: Asset[] };
+
+export type PickOptions = {
+  arch?: Arch;
+  /** `assetPattern` of the catalog entry, a regular expression on the file name */
+  pattern?: string;
+  /** `--asset`: the exact file name */
+  name?: string;
+};
+
+export function pickAsset(release: Release, { arch = hostArch(), pattern, name }: PickOptions = {}): Pick {
+  const appImages = release.assets.filter((asset) => isAppImage(asset.name));
+  if (name !== undefined) {
+    const named = appImages.find((asset) => asset.name === name);
+    return named ? { ok: true, asset: named } : { ok: false, code: "no_matching_asset", arch };
+  }
+  const matching = pattern
+    ? appImages.filter((asset) => safeRegExp(pattern)?.test(asset.name) ?? true)
+    : appImages;
+  const forArch = matching.filter((asset) => arch !== undefined && archesOf(asset.name).includes(arch));
+  // A name without an architecture is the x86_64 build in nearly every project that has one
+  const neutral = matching.filter((asset) => archesOf(asset.name).length === 0);
+  const candidates = forArch.length > 0 ? forArch : arch === "x86_64" ? neutral : [];
+  const [only] = candidates;
+  if (candidates.length === 1 && only) return { ok: true, asset: only };
+  if (candidates.length === 0) return { ok: false, code: "no_matching_asset", arch };
+  return { ok: false, code: "ambiguous_asset", candidates };
+}
+
+const safeRegExp = (source: string) => {
+  try {
+    return new RegExp(source, "i");
+  } catch {
+    return undefined;
+  }
+};
+
+export type ReleasePick = { release: Release; pick: Pick };
+
+/**
+ * The release to install: the given version (tag, with or without a leading `v`), else the newest release that
+ * is no pre-release and has an AppImage for this machine (projects that publish Windows builds first leave
+ * a release without one now and then). Drafts never come from the API without a token.
+ */
+export function pickRelease(
+  releases: Release[],
+  options: PickOptions & { version?: string } = {},
+): ReleasePick | { ok: false; code: "version_not_found"; version: string } | undefined {
+  const { version } = options;
+  if (version !== undefined) {
+    const strip = (tag: string) => tag.replace(/^v/i, "");
+    const release = releases.find((item) => item.tag === version || strip(item.tag) === strip(version));
+    return release
+      ? { release, pick: pickAsset(release, options) }
+      : { ok: false, code: "version_not_found", version };
+  }
+  const stable = releases.filter((release) => !release.prerelease);
+  // An ambiguous newest release is still the newest: the caller lists its files instead of falling back
+  const withAsset = stable.find((release) => {
+    const pick = pickAsset(release, options);
+    return pick.ok || pick.code === "ambiguous_asset";
+  });
+  const release = withAsset ?? stable[0];
+  return release ? { release, pick: pickAsset(release, options) } : undefined;
+}

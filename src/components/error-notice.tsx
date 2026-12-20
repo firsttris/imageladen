@@ -16,6 +16,26 @@ export function errorText(error: ApiError): string {
       return m.error_not_found();
     case "catalog_unavailable":
       return m.error_catalog_unavailable();
+    case "no_release":
+      return m.error_no_release();
+    case "version_not_found":
+      return m.error_version_not_found();
+    case "no_matching_asset":
+      return m.error_no_matching_asset();
+    case "ambiguous_asset":
+      return m.error_ambiguous_asset();
+    case "download_interrupted":
+      return m.error_download_interrupted();
+    case "checksum_mismatch":
+      return m.error_checksum_mismatch();
+    case "disk_full":
+      return m.error_disk_full();
+    case "busy":
+      return m.error_busy();
+    case "not_installed":
+      return m.error_not_installed();
+    case "cancelled":
+      return m.error_cancelled();
     default:
       return m.error_generic();
   }

@@ -1,4 +1,5 @@
 import { sampleCatalog } from "../server/catalog/testing.ts";
+import { fakeAppImage, pngHeader, sha256Of } from "../server/installer/testing.ts";
 
 /** What the e2e run serves: the sample catalog, an editorial page and a fake GitHub on its own port */
 export const MOCK_GITHUB_PORT = 47898;
@@ -38,6 +39,16 @@ export const PNG = Uint8Array.from(
   (char) => char.charCodeAt(0),
 );
 
+/** The AppImage the e2e run installs: answers --appimage-extract like the real runtime */
+export const kapitaenAppImage = fakeAppImage({
+  files: {
+    "kapitaen.desktop":
+      "[Desktop Entry]\nType=Application\nName=Kapitän\nExec=AppRun %U\nIcon=kapitaen\nCategories=Game;\n",
+    "kapitaen.png": pngHeader(256),
+  },
+  links: { ".DirIcon": "kapitaen.png" },
+});
+
 export const kapitaenReleases = [
   {
     tag_name: "v1.2.0",
@@ -50,10 +61,9 @@ export const kapitaenReleases = [
     assets: [
       {
         name: "Kapitaen-1.2.0-x86_64.AppImage",
-        size: 98765432,
-        browser_download_url:
-          "https://github.com/seefahrt/kapitaen/releases/download/v1.2.0/Kapitaen-1.2.0-x86_64.AppImage",
-        digest: null,
+        size: kapitaenAppImage.length,
+        browser_download_url: `${mockGithub}/download/kapitaen/v1.2.0/Kapitaen-1.2.0-x86_64.AppImage`,
+        digest: sha256Of(kapitaenAppImage),
       },
     ],
   },
