@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Installiert und Updates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#09090b}
+a{color:#a1a1aa;text-decoration:none}a:hover{color:#fafafa}
+button{font:inherit}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #09090b; color: #fafafa; font-family: Inter, system-ui, sans-serif; font-size: 14px">
+  <nav style="flex: 1 1 220px; box-sizing: border-box; background: #0c0c0e; border-right: 1px solid #27272a; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px">
+      <div aria-hidden="true" style="width: 28px; height: 28px; border-radius: 7px; background: #fafafa; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700">I</div>
+      <div style="font-weight: 600; font-size: 16px">Imageladen</div>
+    </div>
+    <a href="Main.dc.html" style="padding: 12px; border-radius: 8px; font-weight: 500">Entdecken</a>
+    <a href="Installiert.dc.html" style="padding: 12px; border-radius: 8px; background: #27272a; color: #fafafa; display: flex; justify-content: space-between; align-items: center; font-weight: 500">Installiert <span style="background: #14532d; color: #86efac; border-radius: 999px; padding: 2px 8px; font-size: 12px">2 Updates</span></a>
+    <div style="flex: 1 1 auto; min-height: 20px"></div>
+    <button style="padding: 12px; border-radius: 8px; border: 1px dashed #3f3f46; background: transparent; color: #fafafa; cursor: pointer; text-align: left">+ Von GitHub hinzufügen</button>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600">Installiert</h1>
+        <div style="color: #a1a1aa; font-size: 13px">5 Apps · zuletzt geprüft vor 12 Minuten</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #27272a; background: #18181b; color: #fafafa; cursor: pointer">Liste exportieren</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #fafafa; color: #09090b; font-weight: 600; cursor: pointer">Alle aktualisieren (2)</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{apps}}" as="a" hint-placeholder-count="5">
+        <div style="border: 1px solid #27272a; border-radius: 12px; background: #18181b; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+          <div aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 10px; background: {{a.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #09090b">{{a.initial}}</div>
+          <div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <a href="Detail.dc.html" style="font-weight: 600; font-size: 15px; color: #fafafa">{{a.name}}</a>
+            <div style="font-size: 13px; color: {{a.statusColor}}">{{a.status}}</div>
+          </div>
+          <div style="font-size: 12px; color: #a1a1aa; border: 1px solid #27272a; border-radius: 999px; padding: 4px 10px">{{a.mode}}</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-if value="{{a.hasUpdate}}" hint-placeholder-val="{{ false }}">
+              <button style="height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: #fafafa; color: #09090b; font-weight: 600; cursor: pointer">Aktualisieren</button>
+            </sc-if>
+            <button style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #3f3f46; background: transparent; color: #fafafa; cursor: pointer">Version wechseln</button>
+            <button style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #3f3f46; background: transparent; color: #fca5a5; cursor: pointer">Entfernen</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="border: 1px dashed #3f3f46; border-radius: 12px; padding: 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between">
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-weight: 600">3 AppImages gefunden, die noch nicht verwaltet werden</div>
+        <div style="color: #a1a1aa; font-size: 13px; line-height: 1.5">In <code>~/Downloads</code> und <code>~/Applications</code>. Beim Übernehmen bekommen sie einen Startmenü-Eintrag und, wenn das Repo erkannt wird, Updates.</div>
+      </div>
+      <button style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #27272a; background: #18181b; color: #fafafa; cursor: pointer">Ansehen und übernehmen</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['Bruno', '#fbbf24', 'Update verfügbar: v2.3.1 → v2.4.0', '#86efac', 'Automatisch', true],
+      ['Heroic', '#60a5fa', 'Update verfügbar: v2.17.0 → v2.18.0', '#86efac', 'Manuell', true],
+      ['Obsidian', '#c084fc', 'v1.8.4 · aktuell', '#a1a1aa', 'Automatisch', false],
+      ['OrcaSlicer', '#4ade80', 'v2.2.0 · gepinnt, neuere Version v2.3.0 vorhanden', '#fcd34d', 'Gepinnt', false],
+      ['Zen Browser', '#f87171', 'v1.12 · aktuell', '#a1a1aa', 'Automatisch', false]
+    ];
+    return {
+      apps: raw.map(([name, tint, status, statusColor, mode, hasUpdate]) => ({
+        name, tint, status, statusColor, mode, hasUpdate, initial: name[0]
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

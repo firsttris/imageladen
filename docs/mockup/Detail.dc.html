@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Detailseite mit README</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#09090b}
+a{color:#a1a1aa;text-decoration:none}a:hover{color:#fafafa}
+button{font:inherit}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #09090b; color: #fafafa; font-family: Inter, system-ui, sans-serif; font-size: 14px">
+  <nav style="flex: 1 1 220px; box-sizing: border-box; background: #0c0c0e; border-right: 1px solid #27272a; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px">
+      <div aria-hidden="true" style="width: 28px; height: 28px; border-radius: 7px; background: #fafafa; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700">I</div>
+      <div style="font-weight: 600; font-size: 16px">Imageladen</div>
+    </div>
+    <a href="Main.dc.html" style="padding: 12px; border-radius: 8px; background: #27272a; color: #fafafa; font-weight: 500">Entdecken</a>
+    <a href="Installiert.dc.html" style="padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 500">Installiert <span style="background: #14532d; color: #86efac; border-radius: 999px; padding: 2px 8px; font-size: 12px">2 Updates</span></a>
+    <div style="flex: 1 1 auto; min-height: 20px"></div>
+    <button style="padding: 12px; border-radius: 8px; border: 1px dashed #3f3f46; background: transparent; color: #fafafa; cursor: pointer; text-align: left">+ Von GitHub hinzufügen</button>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+    <a href="Main.dc.html" style="font-size: 13px">← Zurück zu Entdecken</a>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+      <div aria-hidden="true" style="width: 72px; height: 72px; flex: none; border-radius: 16px; background: #fbbf24; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 32px">B</div>
+      <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 600">Bruno</h1>
+        <div style="color: #d4d4d8">Offener API-Client, der Collections als Dateien im Repo speichert.</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px">
+          <span style="border: 1px solid #166534; color: #86efac; border-radius: 999px; padding: 3px 10px">Offizielles Repo</span>
+          <a href="https://github.com/usebruno/bruno" style="border: 1px solid #1e3a8a; color: #93c5fd; border-radius: 999px; padding: 3px 10px">github.com/usebruno/bruno <span aria-hidden="true">↗</span></a>
+          <span style="border: 1px solid #27272a; color: #d4d4d8; border-radius: 999px; padding: 3px 10px">Entwicklung</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #fafafa; color: #09090b; font-weight: 600; cursor: pointer">Installieren · v2.4.0</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px">
+        <sc-for list="{{shots}}" as="s" hint-placeholder-count="3">
+          <div role="img" aria-label="{{s.label}}" style="flex: 1 0 300px; aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid #27272a; background: #18181b; display: flex">
+            <div style="width: 26%; border-right: 1px solid #27272a; padding: 12px; display: flex; flex-direction: column; gap: 9px">
+              <div style="height: 7px; width: 70%; border-radius: 4px; background: #3f3f46"></div>
+              <div style="height: 7px; width: 52%; border-radius: 4px; background: {{s.accent}}"></div>
+              <div style="height: 7px; width: 60%; border-radius: 4px; background: #3f3f46"></div>
+            </div>
+            <div style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 9px">
+              <div style="height: 18px; width: {{s.bar}}; border-radius: 5px; background: {{s.accent}}"></div>
+              <div style="flex: 1; border-radius: 6px; background: #0c0c0e; border: 1px solid #27272a"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size: 12px; color: #a1a1aa">Screenshots automatisch aus den Bildern der README</div>
+    </div>
+    <div style="display: flex; gap: 4px; border-bottom: 1px solid #27272a">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+        <button onClick="{{t.pick}}" style="height: 44px; padding: 0 16px; background: transparent; border: 0; border-bottom: 2px solid {{t.line}}; color: {{t.fg}}; font-weight: 500; cursor: pointer">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+      <div style="flex: 999 1 440px; min-width: 0">
+        <sc-if value="{{showReadme}}" hint-placeholder-val="{{ true }}">
+          <article style="border: 1px solid #27272a; border-radius: 12px; background: #0c0c0e; padding: 28px; display: flex; flex-direction: column; gap: 16px; line-height: 1.65; color: #e4e4e7">
+            <div style="font-size: 12px; color: #a1a1aa">README.md · direkt aus dem GitHub-Repo</div>
+            <h2 style="margin: 0; font-size: 24px; color: #fafafa; padding-bottom: 10px; border-bottom: 1px solid #27272a">Bruno</h2>
+            <p style="margin: 0">Ein schneller, quelloffener API-Client. Collections liegen als Textdateien direkt in deinem Projektordner und lassen sich mit Git versionieren.</p>
+            <div role="img" aria-label="Screenshot aus der README" style="border: 1px solid #27272a; border-radius: 10px; background: #18181b; aspect-ratio: 16 / 8; display: flex">
+              <div style="width: 26%; border-right: 1px solid #27272a; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+                <div style="height: 8px; width: 70%; border-radius: 4px; background: #3f3f46"></div>
+                <div style="height: 8px; width: 50%; border-radius: 4px; background: #3f3f46"></div>
+                <div style="height: 8px; width: 62%; border-radius: 4px; background: #fbbf24"></div>
+                <div style="height: 8px; width: 44%; border-radius: 4px; background: #3f3f46"></div>
+              </div>
+              <div style="flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+                <div style="height: 22px; border-radius: 6px; background: #27272a"></div>
+                <div style="flex: 1; border-radius: 6px; background: #0c0c0e; border: 1px solid #27272a"></div>
+              </div>
+            </div>
+            <h3 style="margin: 4px 0 0; font-size: 17px; color: #fafafa">Funktionen</h3>
+            <ul style="margin: 0; padding-left: 20px">
+              <li>Arbeitet komplett offline, ohne Konto</li>
+              <li>Collections als Dateien, ideal für Git</li>
+              <li>Skripte und Tests pro Request</li>
+            </ul>
+            <h3 style="margin: 4px 0 0; font-size: 17px; color: #fafafa">Installation</h3>
+            <pre style="margin: 0; padding: 14px; border-radius: 8px; background: #18181b; border: 1px solid #27272a; overflow-x: auto; font-size: 13px; color: #d4d4d8">chmod +x bruno_x86_64_linux.AppImage
+./bruno_x86_64_linux.AppImage</pre>
+          </article>
+        </sc-if>
+        <sc-if value="{{showReleases}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{releases}}" as="r" hint-placeholder-count="4">
+              <div style="border: 1px solid #27272a; border-radius: 12px; background: #18181b; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+                <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                  <div style="font-weight: 600; font-size: 15px">{{r.version}} <span style="font-weight: 400; color: #a1a1aa; font-size: 13px">· {{r.date}}</span></div>
+                  <div style="color: #d4d4d8; line-height: 1.5">{{r.notes}}</div>
+                </div>
+                <button style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #3f3f46; background: transparent; color: #fafafa; cursor: pointer">Diese Version installieren</button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="border: 1px solid #27272a; border-radius: 12px; background: #18181b; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-weight: 600">Vertrauen</div>
+          <sc-for list="{{facts}}" as="f" hint-placeholder-count="6">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px">
+              <span style="color: #a1a1aa">{{f.k}}</span><span style="text-align: right; color: {{f.c}}">{{f.v}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="border: 1px solid #27272a; border-radius: 12px; background: #18181b; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5">
+          <div style="font-weight: 600; font-size: 14px">Beim Installieren</div>
+          <div style="color: #d4d4d8">Die Datei landet in <code>~/Applications</code>, bekommt einen Eintrag im Startmenü mit Icon und wird ab dann automatisch aktualisiert.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1370}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || 'README';
+    const tabs = ['README', 'Releases'].map((label) => ({
+      label,
+      line: label === tab ? '#fafafa' : 'transparent',
+      fg: label === tab ? '#fafafa' : '#a1a1aa',
+      pick: () => this.setState({ tab: label })
+    }));
+    return {
+      tabs,
+      showReadme: tab === 'README',
+      showReleases: tab === 'Releases',
+      releases: [
+        { version: 'v2.4.0', date: 'vor 3 Tagen', notes: 'Neue Umgebungsvariablen-Ansicht, schnellere Suche in großen Collections.' },
+        { version: 'v2.3.1', date: 'vor 3 Wochen', notes: 'Fehlerbehebung beim Import von OpenAPI-Dateien.' },
+        { version: 'v2.3.0', date: 'vor 6 Wochen', notes: 'gRPC-Unterstützung, überarbeitete Einstellungen.' },
+        { version: 'v2.2.0', date: 'vor 3 Monaten', notes: 'Neuer Antwort-Viewer mit Filter.' }
+      ],
+      shots: [
+        { label: 'Screenshot 1: Request-Ansicht', accent: '#fbbf24', bar: '100%' },
+        { label: 'Screenshot 2: Umgebungen', accent: '#60a5fa', bar: '60%' },
+        { label: 'Screenshot 3: Tests', accent: '#4ade80', bar: '40%' }
+      ],
+      facts: [
+        { k: 'Quelle', v: 'GitHub Releases', c: '#fafafa' },
+        { k: 'Sterne', v: '38.200', c: '#fafafa' },
+        { k: 'Letztes Release', v: 'vor 3 Tagen', c: '#86efac' },
+        { k: 'Lizenz', v: 'MIT', c: '#fafafa' },
+        { k: 'Größe', v: '142 MB', c: '#fafafa' },
+        { k: 'Prüfsumme', v: 'SHA-256 geprüft', c: '#86efac' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

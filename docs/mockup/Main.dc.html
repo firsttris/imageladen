@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Entdecken</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#09090b}
+a{color:#a1a1aa;text-decoration:none}a:hover{color:#fafafa}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #09090b; color: #fafafa; font-family: Inter, system-ui, sans-serif; font-size: 14px">
+  <nav style="flex: 1 1 220px; box-sizing: border-box; background: #0c0c0e; border-right: 1px solid #27272a; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px">
+      <div aria-hidden="true" style="width: 28px; height: 28px; border-radius: 7px; background: #fafafa; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700">I</div>
+      <div style="font-weight: 600; font-size: 16px">Imageladen</div>
+    </div>
+    <a href="Main.dc.html" style="padding: 12px; border-radius: 8px; background: #27272a; color: #fafafa; font-weight: 500">Entdecken</a>
+    <a href="Installiert.dc.html" style="padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 500">Installiert <span style="background: #14532d; color: #86efac; border-radius: 999px; padding: 2px 8px; font-size: 12px">2 Updates</span></a>
+    <div style="padding: 20px 12px 6px; font-size: 12px; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.06em">Kategorien</div>
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+      <a href="Kategorie.dc.html" style="padding: 10px 12px; border-radius: 8px">{{c}}</a>
+    </sc-for>
+    <div style="flex: 1 1 auto; min-height: 20px"></div>
+    <button style="padding: 12px; border-radius: 8px; border: 1px dashed #3f3f46; background: transparent; color: #fafafa; cursor: pointer; text-align: left">+ Von GitHub hinzufügen</button>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+      <label for="q" style="position: absolute; left: -9999px">Apps suchen</label>
+      <input id="q" type="search" placeholder="Apps suchen oder GitHub-Link einfügen …" style="flex: 1 1 320px; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1px solid #27272a; background: #18181b; color: #fafafa">
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <a href="Detail.dc.html" style="flex: 2 1 480px; min-width: 0; min-height: 300px; box-sizing: border-box; border-radius: 20px; background: #1e1b4b; color: #fafafa; padding: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+        <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #c7d2fe">App der Woche</div>
+          <h1 style="margin: 0; font-size: 40px; font-weight: 700; line-height: 1.1">Bruno</h1>
+          <div style="font-size: 16px; line-height: 1.5; color: #e0e7ff">Der API-Client, der deine Collections als Dateien im Repo speichert. Ohne Konto, ohne Cloud.</div>
+          <div style="display: flex; align-items: center; gap: 14px; padding-top: 8px">
+            <span style="background: #fafafa; color: #09090b; border-radius: 999px; padding: 11px 24px; font-weight: 600">Installieren</span>
+            <span style="font-size: 13px; color: #c7d2fe">Entwicklung · 142 MB</span>
+          </div>
+        </div>
+        <div aria-hidden="true" style="flex: 1 1 240px; min-width: 0; aspect-ratio: 16 / 10; border-radius: 12px; background: #0f0d2e; border: 1px solid #3730a3; display: flex">
+          <div style="width: 28%; border-right: 1px solid #3730a3; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <div style="height: 8px; width: 70%; border-radius: 4px; background: #4338ca"></div>
+            <div style="height: 8px; width: 50%; border-radius: 4px; background: #4338ca"></div>
+            <div style="height: 8px; width: 62%; border-radius: 4px; background: #fbbf24"></div>
+            <div style="height: 8px; width: 44%; border-radius: 4px; background: #4338ca"></div>
+          </div>
+          <div style="flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <div style="height: 20px; border-radius: 6px; background: #312e81"></div>
+            <div style="flex: 1; border-radius: 6px; background: #1e1b4b"></div>
+          </div>
+        </div>
+      </a>
+      <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <a href="Main.dc.html" style="flex: 1 1 auto; border-radius: 20px; background: #052e16; color: #fafafa; padding: 24px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; min-height: 110px">
+          <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #86efac">Sammlung</div>
+          <div style="font-size: 20px; font-weight: 600">KI lokal nutzen</div>
+          <div style="color: #bbf7d0; font-size: 13px">8 Apps für Modelle auf dem eigenen Rechner</div>
+        </a>
+        <a href="Main.dc.html" style="flex: 1 1 auto; border-radius: 20px; background: #431407; color: #fafafa; padding: 24px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; min-height: 110px">
+          <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #fdba74">Sammlung</div>
+          <div style="font-size: 20px; font-weight: 600">Werkstatt und 3D-Druck</div>
+          <div style="color: #fed7aa; font-size: 13px">CAD, Slicer und Werkzeuge</div>
+        </a>
+      </div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 600">Top-Charts</h2>
+        <a href="Main.dc.html" style="font-size: 13px; color: #93c5fd">Alle anzeigen</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); column-gap: 28px">
+        <sc-for list="{{charts}}" as="a" hint-placeholder-count="9">
+          <a href="Detail.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #1f1f23; color: #fafafa">
+            <div style="width: 20px; flex: none; text-align: center; font-weight: 600; font-size: 16px; color: #a1a1aa">{{a.rank}}</div>
+            <div aria-hidden="true" style="width: 56px; height: 56px; flex: none; border-radius: 14px; background: {{a.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; color: #09090b">{{a.initial}}</div>
+            <div style="flex: 1 1 auto; min-width: 0">
+              <div style="font-weight: 600; font-size: 15px">{{a.name}}</div>
+              <div style="color: #a1a1aa; font-size: 13px">{{a.cat}}</div>
+            </div>
+            <span style="flex: none; background: #27272a; color: {{a.btnColor}}; border-radius: 999px; padding: 8px 18px; font-weight: 600; font-size: 13px">{{a.btn}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 600">Neu aktualisiert</h2>
+        <a href="Main.dc.html" style="font-size: 13px; color: #93c5fd">Alle anzeigen</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px">
+        <sc-for list="{{fresh}}" as="f" hint-placeholder-count="6">
+          <a href="Detail.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 12px; border-radius: 16px; background: #18181b; color: #fafafa; text-align: center">
+            <div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 18px; background: {{f.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 30px; color: #09090b">{{f.initial}}</div>
+            <div style="font-weight: 600">{{f.name}}</div>
+            <div style="color: #a1a1aa; font-size: 12px">{{f.when}}</div>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['Bruno', 'Entwicklung', '#fbbf24', true],
+      ['Krita', 'Grafik', '#f472b6', false],
+      ['LM Studio', 'KI-Tools', '#a78bfa', false],
+      ['Heroic', 'Spiele', '#60a5fa', true],
+      ['Kdenlive', 'Multimedia', '#38bdf8', false],
+      ['Obsidian', 'Büro', '#c084fc', true],
+      ['FreeCAD', 'Technik', '#fb923c', false],
+      ['OrcaSlicer', 'Technik', '#4ade80', true],
+      ['Zen Browser', 'Internet', '#f87171', true]
+    ];
+    const charts = raw.map(([name, cat, tint, installed], i) => ({
+      rank: i + 1, name, cat, tint, initial: name[0],
+      btn: installed ? 'Öffnen' : 'Laden',
+      btnColor: installed ? '#86efac' : '#93c5fd'
+    }));
+    const fresh = [
+      ['Audacity', '#fb7185', 'gestern'],
+      ['Inkscape', '#e5e7eb', 'gestern'],
+      ['Jan', '#fcd34d', 'vor 2 Tagen'],
+      ['Joplin', '#7dd3fc', 'vor 2 Tagen'],
+      ['MuseScore', '#a5b4fc', 'vor 3 Tagen'],
+      ['RustDesk', '#6ee7b7', 'vor 4 Tagen']
+    ].map(([name, tint, when]) => ({ name, tint, when, initial: name[0] }));
+    return {
+      cats: ['Werkzeuge', 'Entwicklung', 'Spiele', 'Multimedia', 'Büro', 'Internet', 'Grafik', 'KI-Tools'],
+      charts, fresh
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kategorie und Suche</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#09090b}
+a{color:#a1a1aa;text-decoration:none}a:hover{color:#fafafa}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #09090b; color: #fafafa; font-family: Inter, system-ui, sans-serif; font-size: 14px">
+  <nav style="flex: 1 1 220px; box-sizing: border-box; background: #0c0c0e; border-right: 1px solid #27272a; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px">
+      <div aria-hidden="true" style="width: 28px; height: 28px; border-radius: 7px; background: #fafafa; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700">I</div>
+      <div style="font-weight: 600; font-size: 16px">Imageladen</div>
+    </div>
+    <a href="Main.dc.html" style="padding: 12px; border-radius: 8px; font-weight: 500">Entdecken</a>
+    <a href="Installiert.dc.html" style="padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 500">Installiert <span style="background: #14532d; color: #86efac; border-radius: 999px; padding: 2px 8px; font-size: 12px">2 Updates</span></a>
+    <div style="padding: 20px 12px 6px; font-size: 12px; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.06em">Kategorien</div>
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+      <a href="Kategorie.dc.html" style="padding: 10px 12px; border-radius: 8px; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</a>
+    </sc-for>
+    <div style="flex: 1 1 auto; min-height: 20px"></div>
+    <button style="padding: 12px; border-radius: 8px; border: 1px dashed #3f3f46; background: transparent; color: #fafafa; cursor: pointer; text-align: left">+ Von GitHub hinzufügen</button>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+    <label for="q" style="position: absolute; left: -9999px">Apps suchen</label>
+    <input id="q" type="search" value="api" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1px solid #3f3f46; background: #18181b; color: #fafafa">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">Entwicklung</h1>
+        <div style="color: #a1a1aa; font-size: 13px">37 Treffer für „api“ in dieser Kategorie</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{sorts}}" as="s" hint-placeholder-count="3">
+          <button onClick="{{s.pick}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #27272a; cursor: pointer; background: {{s.bg}}; color: {{s.fg}}">{{s.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{apps}}" as="a" hint-placeholder-count="7">
+        <a href="Detail.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #1f1f23; color: #fafafa">
+          <div aria-hidden="true" style="width: 60px; height: 60px; flex: none; border-radius: 15px; background: {{a.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 26px; color: #09090b">{{a.initial}}</div>
+          <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <div style="font-weight: 600; font-size: 16px">{{a.name}}</div>
+            <div style="color: #d4d4d8; line-height: 1.45">{{a.desc}}</div>
+            <div style="color: #a1a1aa; font-size: 12px">{{a.meta}}</div>
+          </div>
+          <span style="flex: none; background: #27272a; color: {{a.btnColor}}; border-radius: 999px; padding: 9px 20px; font-weight: 600; font-size: 13px">{{a.btn}}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="color: #a1a1aa; font-size: 13px; line-height: 1.5">Nicht dabei? Füge den GitHub-Link oben in die Suche ein, dann wird die App direkt aus dem Repo hinzugefügt.</div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sort = (this.state && this.state.sort) || 'Beliebt';
+    const sorts = ['Beliebt', 'Zuletzt aktualisiert', 'Name'].map((label) => ({
+      label,
+      bg: label === sort ? '#fafafa' : '#18181b',
+      fg: label === sort ? '#09090b' : '#fafafa',
+      pick: () => this.setState({ sort: label })
+    }));
+    const cats = ['Werkzeuge', 'Entwicklung', 'Spiele', 'Multimedia', 'Büro', 'Internet', 'Grafik', 'KI-Tools'].map((label) => ({
+      label,
+      bg: label === 'Entwicklung' ? '#27272a' : 'transparent',
+      fg: label === 'Entwicklung' ? '#fafafa' : '#a1a1aa'
+    }));
+    const raw = [
+      ['Bruno', '#fbbf24', 'Offener API-Client, der Collections als Dateien im Repo speichert.', '38.200 Sterne · Release vor 3 Tagen', true],
+      ['Hoppscotch', '#34d399', 'Leichtgewichtiger API-Client für REST, GraphQL und WebSocket.', '71.500 Sterne · Release vor 1 Woche', false],
+      ['Insomnia', '#a78bfa', 'API-Client mit Umgebungen, Tests und Design-Ansicht.', '36.900 Sterne · Release vor 2 Wochen', false],
+      ['Yaak', '#f472b6', 'Schneller API-Client für REST, gRPC und GraphQL.', '14.300 Sterne · Release vor 5 Tagen', false],
+      ['HTTPie Desktop', '#86efac', 'API-Tests mit aufgeräumter Oberfläche.', '1.900 Sterne · Release vor 4 Monaten', false],
+      ['Mockoon', '#60a5fa', 'Mock-APIs lokal in Sekunden aufsetzen.', '7.600 Sterne · Release vor 3 Wochen', false],
+      ['Altair', '#fb923c', 'GraphQL-Client mit Schema-Dokumentation.', '5.500 Sterne · Release vor 1 Monat', false]
+    ];
+    const apps = raw.map(([name, tint, desc, meta, installed]) => ({
+      name, tint, desc, meta, initial: name[0],
+      btn: installed ? 'Öffnen' : 'Laden',
+      btnColor: installed ? '#86efac' : '#93c5fd'
+    }));
+    return { sorts, cats, apps };
+  }
+}
+</script>
+</body>
+</html>

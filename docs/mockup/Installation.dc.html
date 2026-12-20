@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Installation läuft</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#09090b}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 760px; height: 700px; box-sizing: border-box; background: #09090b; padding: 36px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #fafafa">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Zustände beim Installieren</h1>
+    <div style="color: #a1a1aa">So sieht der Kopf der Detailseite in jedem Schritt aus.</div>
+  </div>
+  <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+    <div style="border: 1px solid #27272a; border-radius: 12px; background: #18181b; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #a1a1aa">{{s.step}}</div>
+      <div style="display: flex; gap: 14px; align-items: center">
+        <div aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 11px; background: #fbbf24; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px">B</div>
+        <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-weight: 600">Bruno <span style="font-weight: 400; font-size: 13px; color: {{s.color}}">· {{s.status}}</span></div>
+          <sc-if value="{{s.showBar}}" hint-placeholder-val="{{ false }}">
+            <div role="img" aria-label="Fortschritt" style="height: 6px; border-radius: 3px; background: #27272a">
+              <div style="height: 6px; border-radius: 3px; background: #fafafa; width: {{s.width}}"></div>
+            </div>
+          </sc-if>
+        </div>
+        <button style="flex: none; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid {{s.btnBorder}}; background: {{s.btnBg}}; color: {{s.btnFg}}; font-weight: 600; cursor: pointer">{{s.btn}}</button>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ghost = { btnBorder: '#3f3f46', btnBg: 'transparent', btnFg: '#fafafa' };
+    const solid = { btnBorder: '#fafafa', btnBg: '#fafafa', btnFg: '#09090b' };
+    return {
+      steps: [
+        { step: '1 · Download', status: '88 von 142 MB', color: '#a1a1aa', showBar: true, width: '62%', btn: 'Abbrechen', ...ghost },
+        { step: '2 · Prüfen und einrichten', status: 'Prüfsumme stimmt, Startmenü-Eintrag wird angelegt', color: '#a1a1aa', showBar: true, width: '100%', btn: 'Abbrechen', ...ghost },
+        { step: '3 · Fertig', status: 'v2.4.0 installiert, im Startmenü zu finden', color: '#86efac', showBar: false, width: '0%', btn: 'Öffnen', ...solid },
+        { step: 'Fehlerfall', status: 'Download abgebrochen, 88 MB bleiben für den nächsten Versuch erhalten', color: '#fca5a5', showBar: false, width: '0%', btn: 'Erneut versuchen', ...ghost }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

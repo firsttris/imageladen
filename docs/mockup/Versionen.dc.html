@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Version wechseln</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#050506}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="width: 760px; height: 700px; box-sizing: border-box; background: #050506; padding: 40px; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #fafafa">
+  <div role="dialog" aria-labelledby="t" style="width: 100%; max-width: 600px; box-sizing: border-box; background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; gap: 14px; align-items: center">
+      <div aria-hidden="true" style="width: 48px; height: 48px; flex: none; border-radius: 12px; background: #4ade80; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px">O</div>
+      <div>
+        <h1 id="t" style="margin: 0; font-size: 20px; font-weight: 600">Version wechseln</h1>
+        <div style="color: #a1a1aa; font-size: 13px">OrcaSlicer · aktuell v2.2.0</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{versions}}" as="v" hint-placeholder-count="4">
+        <div style="border: 1px solid {{v.border}}; border-radius: 10px; background: #0c0c0e; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <div style="font-weight: 600">{{v.version}} <span style="font-weight: 400; color: #a1a1aa; font-size: 13px">· {{v.date}}</span></div>
+            <div style="font-size: 13px; color: {{v.noteColor}}">{{v.note}}</div>
+          </div>
+          <sc-if value="{{v.hasAction}}" hint-placeholder-val="{{ true }}">
+            <button style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #3f3f46; background: transparent; color: #fafafa; cursor: pointer">{{v.action}}</button>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <label style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+      <input type="checkbox" checked> <span>Auf v2.2.0 bleiben und keine Updates einspielen (pinnen)</span>
+    </label>
+    <div style="color: #a1a1aa; font-size: 13px; line-height: 1.5">Auf der Platte bleiben die aktuelle und die vorherige Version, gepinnte Versionen immer. Ältere werden bei Bedarf neu geladen.</div>
+    <div style="display: flex; justify-content: flex-end">
+      <button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #fafafa; color: #09090b; font-weight: 600; cursor: pointer">Fertig</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['v2.3.0', 'vor 5 Tagen', 'Neueste Version', '#93c5fd', 'Installieren', '#27272a'],
+      ['v2.2.0', 'vor 2 Monaten', 'Installiert · gepinnt', '#fcd34d', '', '#a16207'],
+      ['v2.1.1', 'vor 4 Monaten', 'Noch auf der Platte, sofort verfügbar', '#86efac', 'Zurückspringen', '#27272a'],
+      ['v2.1.0', 'vor 5 Monaten', 'Wird neu geladen, 118 MB', '#a1a1aa', 'Herunterladen', '#27272a']
+    ];
+    return {
+      versions: raw.map(([version, date, note, noteColor, action, border]) => ({
+        version, date, note, noteColor, action, border, hasAction: action !== ''
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

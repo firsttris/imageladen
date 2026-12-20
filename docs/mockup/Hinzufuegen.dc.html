@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Von GitHub hinzufügen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#050506}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="width: 760px; height: 700px; box-sizing: border-box; background: #050506; padding: 40px; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #fafafa">
+  <div role="dialog" aria-labelledby="t" style="width: 100%; max-width: 600px; box-sizing: border-box; background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 id="t" style="margin: 0; font-size: 20px; font-weight: 600">Von GitHub hinzufügen</h1>
+      <div style="color: #a1a1aa; line-height: 1.5">Für Apps, die nicht im Katalog stehen. Der Link zum Repo reicht.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="u" style="font-size: 13px; font-weight: 500">Repo-Link</label>
+      <input id="u" type="url" value="https://github.com/beispiel/notizkiste" style="height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: #fafafa">
+    </div>
+    <div style="border: 1px solid #27272a; border-radius: 12px; background: #0c0c0e; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 14px; align-items: center">
+        <div aria-hidden="true" style="width: 48px; height: 48px; flex: none; border-radius: 12px; background: #7dd3fc; color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px">N</div>
+        <div style="min-width: 0">
+          <div style="font-weight: 600; font-size: 16px">Notizkiste</div>
+          <div style="color: #a1a1aa; font-size: 13px">beispiel/notizkiste · 1.240 Sterne · Release vor 6 Tagen</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+        <div style="color: #86efac">✓ AppImage im neuesten Release gefunden</div>
+        <div style="color: #86efac">✓ README vorhanden, wird als Beschreibung angezeigt</div>
+        <div style="color: #86efac">✓ Updates über GitHub Releases möglich</div>
+        <div style="color: #fcd34d">! Nicht im Katalog und von niemandem geprüft</div>
+      </div>
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="padding: 0 0 8px; font-size: 13px; font-weight: 500">Datei aus Release v0.9.2</legend>
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #3f3f46; border-radius: 8px; background: #18181b">
+          <input type="radio" name="asset" checked> <span style="flex: 1">Notizkiste-0.9.2-x86_64.AppImage</span> <span style="color: #a1a1aa; font-size: 12px">96 MB · passt zu diesem PC</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #27272a; border-radius: 8px; color: #a1a1aa">
+          <input type="radio" name="asset"> <span style="flex: 1">Notizkiste-0.9.2-aarch64.AppImage</span> <span style="font-size: 12px">91 MB · ARM</span>
+        </label>
+      </fieldset>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px">
+      <button style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #3f3f46; background: transparent; color: #fafafa; cursor: pointer">Abbrechen</button>
+      <button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #fafafa; color: #09090b; font-weight: 600; cursor: pointer">Hinzufügen und installieren</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
