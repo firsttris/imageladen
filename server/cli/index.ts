@@ -152,7 +152,8 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
     io.out(HELP[command] ?? USAGE);
     return EXIT.ok;
   }
-  const run = COMMANDS[command];
+  // Own keys only: `constructor` or `toString` are no commands
+  const run = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
   return print(
     io,
     json,
