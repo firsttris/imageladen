@@ -1,18 +1,159 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { versionQuery } from "@/lib/api";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { AppIcon } from "@/components/app-icon";
+import { categoryName } from "@/components/category";
+import { ErrorNotice } from "@/components/error-notice";
+import { SearchBox } from "@/components/search-box";
+import { catalogQuery, type Featured, featuredQuery } from "@/lib/api";
+import { formatRelative, localized } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
+import type { CatalogEntry } from "../../shared/catalog.ts";
 
-function Discover() {
-  const version = useQuery(versionQuery);
+/** Background and label colours of the collection cards, from the mockup */
+const CARD_TONES = [
+  { card: "bg-[#052e16]", kicker: "text-[#86efac]", text: "text-[#bbf7d0]" },
+  { card: "bg-[#431407]", kicker: "text-[#fdba74]", text: "text-[#fed7aa]" },
+];
+
+function AppOfTheWeek({ featured }: { featured: Featured }) {
+  const pick = featured.appOfTheWeek;
+  const entry = featured.apps.find((app) => app.id === pick?.id);
+  if (!pick || !entry) return null;
+  return (
+    <Link
+      to="/apps/$id"
+      params={{ id: entry.id }}
+      className="flex min-h-[300px] min-w-0 flex-[2_1_480px] flex-wrap items-center gap-6 rounded-[20px] bg-[#1e1b4b] p-8 text-[#fafafa] hover:text-[#fafafa]"
+    >
+      <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-3">
+        <div className="text-xs font-semibold tracking-[0.08em] text-[#c7d2fe] uppercase">
+          {m.app_of_the_week()}
+        </div>
+        <h2 className="m-0 text-[40px] leading-[1.1] font-bold">{entry.name}</h2>
+        <p className="m-0 text-base leading-normal text-[#e0e7ff]">{localized(pick.text) || entry.summary}</p>
+        <div className="pt-2 text-[13px] text-[#c7d2fe]">{categoryName[entry.category]()}</div>
+      </div>
+      <AppIcon id={entry.id} name={entry.name} icon={entry.icon} size="md" />
+    </Link>
+  );
+}
+
+function Collections({ featured }: { featured: Featured }) {
+  return (
+    <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-4">
+      {featured.collections.map((collection, index) => {
+        const tone = CARD_TONES[index % CARD_TONES.length] ?? CARD_TONES[0];
+        return (
+          <Link
+            key={collection.id}
+            to="/collections/$id"
+            params={{ id: collection.id }}
+            className={`flex min-h-[110px] flex-auto flex-col justify-end gap-2 rounded-[20px] p-6 text-[#fafafa] hover:text-[#fafafa] ${tone?.card}`}
+          >
+            <div className={`text-xs font-semibold tracking-[0.08em] uppercase ${tone?.kicker}`}>
+              {m.collection()}
+            </div>
+            <div className="text-xl font-semibold">{localized(collection.title)}</div>
+            <div className={`text-[13px] ${tone?.text}`}>{localized(collection.text)}</div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function Section({
+  title,
+  sort,
+  children,
+}: {
+  title: string;
+  sort: "popular" | "updated";
+  children: React.ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-2">
-      <h1 className="m-0 text-2xl font-semibold">{m.discover_title()}</h1>
-      <p className="text-muted-foreground">{m.discover_empty()}</p>
-      {version.data && (
-        <p className="text-xs text-muted-foreground">{m.app_version({ version: version.data.version })}</p>
-      )}
+      <div className="flex items-baseline justify-between">
+        <h2 className="m-0 text-[22px] font-semibold">{title}</h2>
+        <Link to="/browse" search={{ sort }} className="text-[13px] text-accent">
+          {m.show_all()}
+        </Link>
+      </div>
+      {children}
     </section>
+  );
+}
+
+const TopChart = ({ entries }: { entries: CatalogEntry[] }) => (
+  <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-x-7 p-0">
+    {entries.map((entry, index) => (
+      <li key={entry.id}>
+        <Link
+          to="/apps/$id"
+          params={{ id: entry.id }}
+          className="flex items-center gap-3.5 border-b border-border py-3.5 text-foreground"
+        >
+          <div className="w-5 flex-none text-center text-base font-semibold text-muted-foreground">
+            {index + 1}
+          </div>
+          <AppIcon id={entry.id} name={entry.name} icon={entry.icon} />
+          <div className="min-w-0 flex-auto">
+            <div className="truncate font-semibold">{entry.name}</div>
+            <div className="text-[13px] text-muted-foreground">{categoryName[entry.category]()}</div>
+          </div>
+        </Link>
+      </li>
+    ))}
+  </ol>
+);
+
+const Fresh = ({ entries }: { entries: CatalogEntry[] }) => (
+  <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4 p-0">
+    {entries.map((entry) => (
+      <li key={entry.id}>
+        <Link to="/apps/$id" params={{ id: entry.id }} className="flex flex-col gap-2 text-foreground">
+          <AppIcon id={entry.id} name={entry.name} icon={entry.icon} />
+          <div className="truncate font-semibold">{entry.name}</div>
+          {entry.lastRelease && (
+            <div className="text-[13px] text-muted-foreground">{formatRelative(entry.lastRelease)}</div>
+          )}
+        </Link>
+      </li>
+    ))}
+  </ul>
+);
+
+function Discover() {
+  const featured = useQuery(featuredQuery);
+  const top = useQuery(catalogQuery({ sort: "popular", limit: 9 }));
+  const fresh = useQuery(catalogQuery({ sort: "updated", limit: 6 }));
+  const queries = [featured, top, fresh];
+  const failed = queries.map((query) => query.data).find((answer) => answer && !answer.ok);
+  const retry = () => {
+    for (const query of queries) if (query.data && !query.data.ok) query.refetch();
+  };
+  return (
+    <>
+      <h1 className="sr-only">{m.discover_title()}</h1>
+      <SearchBox />
+      {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={retry} />}
+      {featured.data?.ok && (
+        <div className="flex flex-wrap gap-4">
+          <AppOfTheWeek featured={featured.data.data} />
+          <Collections featured={featured.data.data} />
+        </div>
+      )}
+      {top.data?.ok && (
+        <Section title={m.top_charts()} sort="popular">
+          <TopChart entries={top.data.data.entries} />
+        </Section>
+      )}
+      {fresh.data?.ok && (
+        <Section title={m.recently_updated()} sort="updated">
+          <Fresh entries={fresh.data.data.entries} />
+        </Section>
+      )}
+    </>
   );
 }
 

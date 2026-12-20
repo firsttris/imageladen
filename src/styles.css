@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* Design tokens as CSS variables, light and dark (shadcn/zinc, as in docs/mockup) */
 :root {

@@ -1,0 +1,127 @@
+import { marked } from "marked";
+import sanitizeHtml from "sanitize-html";
+import { isGalleryImage, type ReadmeLocation, resolveReadmeUrl } from "./readme-urls.ts";
+
+export type Rendered = { html: string; images: { src: string; alt: string }[] };
+
+const MAX_GALLERY = 10;
+const MARKDOWN = /\.(md|markdown|mdown)$/i;
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+
+/**
+ * Renders a README for the detail page. The HTML is sanitized: it is shown inside the interface, which holds
+ * the token of the service, so no script, style, form or event handler may pass. Links open outside the app.
+ */
+export function renderReadme(text: string, location: ReadmeLocation): Rendered {
+  const isMarkdown = MARKDOWN.test(location.path) || !/\.[a-z]+$/i.test(location.path);
+  return sanitize(isMarkdown ? markdown(text) : `<pre>${escapeHtml(text)}</pre>`, location, README_TOP);
+}
+
+/** Release notes: Markdown from the API, HTML from the Atom feed; relative links resolve against the tag */
+export const renderNotes = (text: string, format: "markdown" | "html", location: ReadmeLocation): string =>
+  sanitize(format === "markdown" ? markdown(text) : text, location, NOTES_TOP).html;
+
+/**
+ * The page has its own h1 (the app's name), a release its h2; a README's or a note's top heading goes one level
+ * below, the others keep their distance to it, so the outline of the page stays in order.
+ */
+const README_TOP = 2;
+const NOTES_TOP = 3;
+
+const HEADING = /^h([1-6])$/;
+
+function headingShift(raw: string, top: number): (tag: string) => string {
+  const levels = [...raw.matchAll(/<h([1-6])[\s>]/gi)].map(([, level]) => Number(level));
+  const shift = levels.length > 0 ? top - Math.min(...levels) : 0;
+  return (tag) => {
+    const level = Number(HEADING.exec(tag)?.[1]);
+    return `h${Math.min(6, Math.max(1, level + shift))}`;
+  };
+}
+
+const markdown = (text: string) => marked.parse(text, { gfm: true, async: false }) as string;
+
+function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered {
+  const images: Rendered["images"] = [];
+  const heading = headingShift(raw, top);
+  const headings = Object.fromEntries(
+    ["h1", "h2", "h3", "h4", "h5", "h6"].map((tag) => [
+      tag,
+      (_: string, attribs: sanitizeHtml.Attributes) => ({ tagName: heading(tag), attribs }),
+    ]),
+  );
+  const html = sanitizeHtml(raw, {
+    allowedTags: [
+      ...sanitizeHtml.defaults.allowedTags.filter((tag) => tag !== "style"),
+      "img",
+      "picture",
+      "source",
+      "details",
+      "summary",
+      "h1",
+      "h2",
+      "kbd",
+      "del",
+      "ins",
+      "sup",
+      "sub",
+      "input",
+    ],
+    allowedAttributes: {
+      a: ["href", "title", "target", "rel"],
+      img: ["src", "alt", "title", "width", "height", "align", "loading"],
+      source: ["srcset", "media", "type"],
+      input: ["type", "checked", "disabled"],
+      td: ["align"],
+      th: ["align"],
+      p: ["align"],
+      div: ["align"],
+      h1: ["align"],
+      h2: ["align"],
+      h3: ["align"],
+      details: ["open"],
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowedSchemesByTag: {},
+    allowProtocolRelative: false,
+    transformTags: {
+      ...headings,
+      a: (tagName, attribs) => {
+        const href = attribs.href ? resolveReadmeUrl(attribs.href, "link", location) : undefined;
+        const external = href !== undefined && !href.startsWith("#");
+        return {
+          tagName,
+          attribs: {
+            ...(attribs.title ? { title: attribs.title } : {}),
+            ...(href ? { href } : {}),
+            ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+          },
+        };
+      },
+      img: (tagName, attribs) => {
+        const src = attribs.src ? resolveReadmeUrl(attribs.src, "image", location) : undefined;
+        const alt = attribs.alt ?? "";
+        if (
+          src &&
+          isGalleryImage(src, alt, attribs.width, attribs.height) &&
+          !images.some((image) => image.src === src)
+        ) {
+          images.push({ src, alt });
+        }
+        const { srcset: _srcset, ...rest } = attribs;
+        // A picture without a text says nothing to a screen reader either way; marked as decorative it is skipped
+        return { tagName, attribs: { ...rest, alt, ...(src ? { src } : {}), loading: "lazy" } };
+      },
+      source: (tagName, attribs) => {
+        const first = attribs.srcset?.split(",")[0]?.trim().split(/\s+/)[0];
+        const srcset = first ? resolveReadmeUrl(first, "image", location) : undefined;
+        return { tagName, attribs: { ...attribs, ...(srcset ? { srcset } : { srcset: "" }) } };
+      },
+      input: (tagName, attribs) => ({ tagName, attribs: { ...attribs, disabled: "" } }),
+    },
+    exclusiveFilter: (frame) => frame.tag === "input" && frame.attribs.type !== "checkbox",
+  });
+  return { html, images: images.slice(0, MAX_GALLERY) };
+}

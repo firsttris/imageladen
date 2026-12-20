@@ -7,7 +7,12 @@ on:
     - cron: "17 2 * * *"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ["catalog/**", "shared/catalog.ts", ".github/workflows/catalog.yml"]
+    paths:
+      - "catalog/**"
+      - "shared/catalog.ts"
+      - "server/github/**"
+      - "scripts/check-readmes.ts"
+      - ".github/workflows/catalog.yml"
   workflow_dispatch:
     inputs:
       limit:
@@ -59,6 +64,9 @@ jobs:
             bun server/main.ts search api --json | jq '.total')
           echo "laden search api --json: $hits hit(s)"
           [ "$hits" -gt 0 ]
+      # Acceptance of step 2: README and pictures of 50 sample apps without dead links
+      - name: README check
+        run: bun scripts/check-readmes.ts catalog/out/catalog.json --sample 50 --out readme-check.json
       - name: Summary
         if: always()
         run: |
@@ -66,5 +74,9 @@ jobs:
             echo '### Catalog'
             echo '```json'
             cat catalog/out/stats.json 2>/dev/null || echo '{}'
+            echo '```'
+            echo '### README check'
+            echo '```json'
+            jq '.summary' readme-check.json 2>/dev/null || echo '{}'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

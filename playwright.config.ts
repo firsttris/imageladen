@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { MOCK_GITHUB_PORT } from "./e2e/fixtures.ts";
 
 // The service with the built interface and a fixed token, on a port no running instance uses
 const port = 47899;
@@ -20,10 +21,18 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `bun server/main.ts serve --port ${port} --token ${token} --no-exit`,
-    url: `http://127.0.0.1:${port}/healthz`,
-    reuseExistingServer: false,
-    env: { HOME: `${import.meta.dirname}/test-results/e2e-home` },
-  },
+  webServer: [
+    {
+      command: "bun e2e/mock-github.ts",
+      url: `http://127.0.0.1:${MOCK_GITHUB_PORT}/healthz`,
+      reuseExistingServer: false,
+    },
+    {
+      // The fixture catalog and the GitHub mock, set up by e2e/service.ts
+      command: `bun e2e/service.ts serve --port ${port} --token ${token} --no-exit`,
+      url: `http://127.0.0.1:${port}/healthz`,
+      reuseExistingServer: false,
+      env: { HOME: `${import.meta.dirname}/test-results/e2e-home` },
+    },
+  ],
 });

@@ -11,6 +11,8 @@ export const errorCodes = [
   "invalid_input",
   "internal",
   "catalog_unavailable",
+  "rate_limited",
+  "github_unavailable",
 ] as const;
 
 export const apiErrorSchema = z.object({

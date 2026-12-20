@@ -103,3 +103,18 @@ describe("catalog API", () => {
     ).toBe(403);
   });
 });
+
+describe("interface files", () => {
+  it("sends the Content-Security-Policy with HTML, not with other files", async () => {
+    const files = async (path: string) =>
+      path.endsWith(".js")
+        ? new Response("x", { headers: { "content-type": "text/javascript" } })
+        : new Response("<!doctype html>", { headers: { "content-type": "text/html;charset=utf-8" } });
+    const withFiles = createApp({ token: "secret", port, ctx, files });
+    const html = await withFiles.request("/apps/bruno", { headers: host });
+    expect(html.headers.get("content-security-policy")).toContain("script-src 'self'");
+    expect(html.headers.get("referrer-policy")).toBe("no-referrer");
+    const script = await withFiles.request("/assets/app.js", { headers: host });
+    expect(script.headers.get("content-security-policy")).toBeNull();
+  });
+});

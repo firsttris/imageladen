@@ -1,0 +1,48 @@
+import { expect, test } from "@playwright/test";
+import { token } from "../playwright.config.ts";
+
+test("Discover shows the app of the week, a collection and the top charts", async ({ page }) => {
+  await page.goto(`/?token=${token}`);
+  await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
+  await page.getByRole("link", { name: /Works offline/ }).click();
+  await expect(page.getByRole("heading", { name: "Works offline" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Notizkiste/ })).toBeVisible();
+});
+
+test("a category lists its apps and the search narrows them", async ({ page }) => {
+  await page.goto(`/?token=${token}`);
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Games" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Games" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Kapitän/ })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search apps" }).fill("notes");
+  await expect(page).toHaveURL(/q=notes/);
+  await expect(page.getByText("0 results for “notes”")).toBeVisible();
+});
+
+test("search over all apps, sorted by name", async ({ page }) => {
+  await page.goto(`/browse?q=api&token=${token}`);
+  await expect(page.getByText(/results for “api”/)).toBeVisible();
+  await page.getByRole("link", { name: "Name" }).click();
+  await expect(page).toHaveURL(/sort=name/);
+  const names = await page.getByRole("main").getByRole("listitem").allInnerTexts();
+  expect(names.length).toBeGreaterThan(1);
+});
+
+test("Retry on Discover loads the top charts again after they failed", async ({ page }) => {
+  let failures = 1;
+  await page.route(/\/api\/catalog\?.*sort=popular/, async (route) => {
+    if (failures-- > 0)
+      return route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: '{"code":"catalog_unavailable"}',
+      });
+    return route.fallback();
+  });
+  await page.goto(`/?token=${token}`);
+  await page.getByRole("alert").getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "Top charts" })).toBeVisible();
+});

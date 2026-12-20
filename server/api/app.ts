@@ -5,6 +5,7 @@ import type { ApiError } from "../../shared/errors.ts";
 import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
+import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
 import { guard, hostGuard } from "./security.ts";
 import type { StaticFiles } from "./static.ts";
@@ -25,7 +26,8 @@ const api = (ctx: Context, onActivity: () => void) =>
       await next();
     })
     .get("/version", (c) => c.json(versionInfo))
-    .route("/", catalogRoutes(ctx));
+    .route("/", catalogRoutes(ctx))
+    .route("/", appRoutes(ctx));
 
 export type ApiType = ReturnType<typeof api>;
 
@@ -43,7 +45,47 @@ async function catalogFile(ctx: Context, path: string): Promise<Response | undef
     : undefined;
 }
 
+/**
+ * The interface renders README HTML from other projects. The service sanitizes it; this policy is the second
+ * line: no scripts but our own, no frames, no forms, requests only to the service. Pictures may come from anywhere
+ * over https, as READMEs embed them from many hosts.
+ */
+export const contentSecurityPolicy = (imageOrigins: string[] = []) =>
+  [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    ["img-src 'self' https: data:", ...imageOrigins].join(" "),
+    "connect-src 'self'",
+    "font-src 'self'",
+    "object-src 'none'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+
+/** The GitHub hosts as configured: a local mock in the e2e run is http, which `https:` does not cover */
+const githubOrigins = (ctx: Context) =>
+  [ctx.github.endpoints.raw, ctx.github.endpoints.web].flatMap((url) => {
+    try {
+      const { protocol, origin } = new URL(url);
+      return protocol === "http:" ? [origin] : [];
+    } catch {
+      return [];
+    }
+  });
+
+const withPolicy = (res: Response, policy: string) => {
+  if (res.headers.get("content-type")?.startsWith("text/html")) {
+    res.headers.set("content-security-policy", policy);
+    res.headers.set("referrer-policy", "no-referrer");
+  }
+  return res;
+};
+
 export function createApp({ token, port, ctx, files, onActivity = () => {} }: AppOptions) {
+  const policy = contentSecurityPolicy(githubOrigins(ctx));
   return new Hono()
     .get("/healthz", (c) => c.text("ok"))
     .use("/api/*", guard(token, port))
@@ -54,7 +96,10 @@ export function createApp({ token, port, ctx, files, onActivity = () => {} }: Ap
       `${CATALOG_FILES}*`,
       async (c) => (await catalogFile(ctx, c.req.path.slice(CATALOG_FILES.length))) ?? c.notFound(),
     )
-    .get("*", async (c) => (files && (await files(c.req.path))) ?? c.notFound())
+    .get("*", async (c) => {
+      const res = files && (await files(c.req.path));
+      return res ? withPolicy(res, policy) : c.notFound();
+    })
     .onError((error, c) => {
       console.error(error);
       return c.json({ code: "internal" } satisfies ApiError, 500);
