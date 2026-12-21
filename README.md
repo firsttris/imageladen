@@ -227,7 +227,7 @@ request, `bun run typecheck`, `bun run lint`, `bun run test` and `bun run e2e` m
 [Report a bug](https://github.com/firsttris/imageladen/issues/new) &nbsp;·&nbsp; [Documentation](https://firsttris.github.io/imageladen/) &nbsp;·&nbsp; [Releases](https://github.com/firsttris/imageladen/releases)
 
 <sub>License: <a href="LICENSE">GPL-3.0</a> · © Tristan Teufel and contributors<br>
-Changed versions you pass on must offer their source code under the GPL; a commercial license without these obligations is available via <a href="https://teufel-it.de">teufel-it.de</a>.<br>
+Changed versions you pass on must offer their source code under the GPL.<br>
 The apps are made and published by their projects under their own licenses. Imageladen is not affiliated with the AppImage project, GitHub, AppImageLauncher, Gear Lever, AM, Flathub or the Snap Store.</sub>
 
 </div>
