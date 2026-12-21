@@ -112,11 +112,16 @@ export const logbuchReleases = [
  */
 export const EGLANTINE = "Eglantine-Community/Eglantine";
 
+/** Eglantine's AppImage: its own entry names the app, as the recorded name comes from it */
+export const eglantineAppImage = fakeAppImage({
+  files: { "eglantine.desktop": "[Desktop Entry]\nType=Application\nName=Eglantine\nExec=AppRun %U\n" },
+});
+
 const eglantineAsset = (tag: string, name: string) => ({
   name,
-  size: kapitaenAppImage.length,
+  size: eglantineAppImage.length,
   browser_download_url: `${mockGithub}/download/eglantine/${tag}/${name}`,
-  digest: sha256Of(kapitaenAppImage),
+  digest: sha256Of(eglantineAppImage),
 });
 
 const eglantineRelease = (tag: string, names: string[]) => ({

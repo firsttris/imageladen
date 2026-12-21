@@ -1,5 +1,6 @@
 import {
   EGLANTINE,
+  eglantineAppImage,
   eglantineReleases,
   kapitaenAppImage,
   kapitaenReadme,
@@ -30,10 +31,13 @@ const routes: Record<string, () => Response> = {
 /** Every release of an app serves the same stand-in AppImage */
 const download = (pathname: string) => {
   const app =
-    /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(?:Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.exec(pathname)?.[1] ??
+    /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(?:Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.exec(
+      pathname,
+    )?.[1] ??
     (/^\/download\/eglantine\/v[\d.]+\/eglantine[\w.-]*\.AppImage$/.test(pathname) ? "eglantine" : undefined);
   if (!app) return undefined;
-  return new Response((app === "logbuch" ? logbuchAppImage : kapitaenAppImage) as Uint8Array<ArrayBuffer>);
+  const image = { kapitaen: kapitaenAppImage, logbuch: logbuchAppImage, eglantine: eglantineAppImage }[app];
+  return new Response(image as Uint8Array<ArrayBuffer>);
 };
 
 Bun.serve({

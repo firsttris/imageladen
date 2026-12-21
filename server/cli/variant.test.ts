@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { openDatabase } from "../db/client.ts";
 import { installedApps, installedVersions } from "../db/schema.ts";
 import { apiRelease } from "../github/testing.ts";
-import { sha256Of } from "../installer/testing.ts";
+import { fakeAppImage, sha256Of } from "../installer/testing.ts";
 import { resolvePaths } from "../paths.ts";
-import { appImage, binary, setup } from "./testing.ts";
+import { binary, setup } from "./testing.ts";
 
 /*
  * Choosing among several AppImages of one release, with the file names of Eglantine-Community/Eglantine
@@ -17,6 +17,10 @@ const REPO = "Eglantine-Community/Eglantine";
 const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=20`;
 const DOWNLOAD = `https://github.com/${REPO}/releases/download`;
 const PGO = "eglantine_{version}_linux-x86_64-pgo.appimage";
+/** A stand-in whose own entry names Eglantine, as the recorded name comes from it */
+const appImage = fakeAppImage({
+  files: { "eglantine.desktop": "[Desktop Entry]\nType=Application\nName=Eglantine\nExec=AppRun\n" },
+});
 
 const eglantine = (tag: string, builds: string[], prerelease = false) =>
   apiRelease(tag, {
