@@ -37,6 +37,7 @@ export const MESSAGES: Record<string, (params: Record<string, string | number>) 
   checksum_mismatch: (p) =>
     `checksum mismatch: expected ${p.expected}, got ${p.actual}; the file was deleted`,
   disk_full: () => "the disk is full",
+  folder_unavailable: (p) => `the folder ${p.folder} cannot be created; choose another install folder`,
   busy: (p) => `${p.app} is being changed by another process`,
   cancelled: (p) => `${p.app}: cancelled`,
   pinned: (p) =>

@@ -220,7 +220,7 @@ All testable without the interface.
 - A download remembers its URL next to the part (`<file>.part.from`); a part from another URL is discarded instead of resumed, which a missing digest would otherwise not catch. A stale lock is renamed aside before it is taken over, so two processes that both found it stale cannot remove each other's new lock. A lock without a process id yet (created, the pid not yet written) counts as held for ten seconds, then as stale.
 - Installing another version of a pinned app moves the pin to it, as switching does.
 - A body that is no JSON at all answers `invalid_input` like one that does not fit its schema; a POST without a body (and without `Content-Type`) counts as `{}`.
-- Every error code has a text in English and German, or is listed in `genericErrors` (codes that mean a bug or a misused API and show "Something went wrong"); `shared/messages.test.ts` holds both languages to the same keys and placeholders. New error codes: `fuse_missing`, `open_failed`, `timer_failed`.
+- Every error code has a text in English and German, or is listed in `genericErrors` (codes that mean a bug or a misused API and show "Something went wrong"); `shared/messages.test.ts` holds both languages to the same keys and placeholders. New error codes: `fuse_missing`, `open_failed`, `timer_failed`, and `folder_unavailable` (`{folder}`) when the folder of an app in the install folder cannot be created.
 - A GitHub link opens "Add from GitHub" when it arrives in the search at once (pasted or dropped); one typed key by key waits for Enter.
 
 **Layout on disk**

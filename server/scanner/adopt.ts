@@ -7,7 +7,7 @@ import type { Context } from "../context.ts";
 import { entryValue, parseDesktop } from "../installer/desktop.ts";
 import { sha256 } from "../installer/download.ts";
 import { extract } from "../installer/extract.ts";
-import { appFolder } from "../installer/folder.ts";
+import { appFolder, makeFolder } from "../installer/folder.ts";
 import { type Failure, fail, parseAppRef, repoId, setUp, versionFile } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { getInstalled, recordInstall } from "../registry/index.ts";
@@ -104,7 +104,7 @@ export async function adopt(
     const same = installed?.versions.find((item) => item.version === version);
     if (same && existsSync(same.file)) return fail("already_installed", { app: plan.id, version });
     const file = join(appFolder(ctx, plan.id), versionFile(version));
-    mkdirSync(dirname(file), { recursive: true });
+    if (!makeFolder(dirname(file))) return fail("folder_unavailable", { folder: dirname(file) });
     if (plan.path !== file) move(plan.path, file);
     const { id, name, category } = plan;
     const integration = await setUp(ctx, { id, name, category, version, file }, onProgress);

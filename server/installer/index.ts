@@ -13,7 +13,7 @@ import { readSettings } from "../settings/index.ts";
 import { followSelf, unlinkSelf } from "../timer/link.ts";
 import { download } from "./download.ts";
 import { extract } from "./extract.ts";
-import { appFolder } from "./folder.ts";
+import { appFolder, makeFolder } from "./folder.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
 
@@ -214,7 +214,7 @@ async function installPlan(
   const lock = acquireLock(join(ctx.paths.data, "locks"), plan.id);
   if (!lock) return fail("busy", { app: plan.id });
   try {
-    mkdirSync(dirname(plan.file), { recursive: true });
+    if (!makeFolder(dirname(plan.file))) return fail("folder_unavailable", { folder: dirname(plan.file) });
     const result = await download({
       url: plan.asset.url,
       file: plan.file,

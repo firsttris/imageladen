@@ -90,6 +90,7 @@
   "error_download_interrupted": "The download was interrupted. What arrived is kept for the next try.",
   "error_checksum_mismatch": "The checksum does not match. The file was deleted.",
   "error_disk_full": "The disk is full.",
+  "error_folder_unavailable": "The folder {folder} cannot be created. Choose another install folder in the settings.",
   "error_busy": "This app is being changed right now. Try again in a moment.",
   "error_not_installed": "This app is not installed.",
   "error_cancelled": "Cancelled. What arrived is kept for the next try.",

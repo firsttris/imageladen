@@ -90,6 +90,7 @@
   "error_download_interrupted": "Download abgebrochen. Was schon da ist, bleibt für den nächsten Versuch erhalten.",
   "error_checksum_mismatch": "Die Prüfsumme stimmt nicht. Die Datei wurde gelöscht.",
   "error_disk_full": "Die Festplatte ist voll.",
+  "error_folder_unavailable": "Der Ordner {folder} lässt sich nicht anlegen. Wähle in den Einstellungen einen anderen Installationsordner.",
   "error_busy": "Diese App wird gerade geändert. Versuche es gleich noch einmal.",
   "error_not_installed": "Diese App ist nicht installiert.",
   "error_cancelled": "Abgebrochen. Was schon da ist, bleibt für den nächsten Versuch erhalten.",

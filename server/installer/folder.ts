@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { SELF } from "../../shared/self.ts";
 import type { Context } from "../context.ts";
@@ -16,4 +17,14 @@ export function appFolder(ctx: Context, id: string): string {
   const file = active?.file ?? installed?.versions[0]?.file;
   if (file) return dirname(file);
   return join(readSettings(ctx.db, ctx.paths.home).installFolder, id);
+}
+
+/** Creates an app's folder; false when it cannot be made (a file in the way, no permission, a read-only mount) */
+export function makeFolder(folder: string): boolean {
+  try {
+    mkdirSync(folder, { recursive: true });
+    return true;
+  } catch {
+    return false;
+  }
 }
