@@ -34,6 +34,20 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.getByRole("button", { name: "Update", exact: true }).click();
   await expect(page.getByText("v1.2.0 · up to date")).toBeVisible();
 
+  // The update mode: the interface's own dropdown, with the keyboard as with the mouse
+  const mode = page.getByRole("combobox", { name: "Updates for Kapitän" });
+  await expect(mode).toHaveText("Automatic");
+  await mode.click();
+  await expect(page.getByRole("option", { name: /Notify/ })).toBeVisible();
+  await page.getByRole("option", { name: /Manual/ }).click();
+  await expect(mode).toHaveText("Manual");
+  await mode.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("option", { name: /Automatic/ }).press("Enter");
+  await expect(mode).toHaveText("Automatic");
+  // Saving the choice keeps the keyboard on the dropdown instead of dropping it to the page
+  await expect(mode).toBeFocused();
+
   await page.getByRole("button", { name: "Switch version" }).click();
   const dialog = page.getByRole("dialog", { name: "Switch version" });
   await expect(dialog.getByText("Still on disk, available at once")).toBeVisible();

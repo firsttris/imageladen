@@ -122,6 +122,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 - First source: the images in the README, fetched at runtime (module `github`). Badges, logos and tiny images are filtered out. Settled in step 2: left out are SVGs, images from badge and donation services (shields.io, badgen, CI hosts, Ko-fi, Flathub badges and the like), files or alt texts named like a logo, icon, badge or button, and images set smaller than 200 px; at most 10 per app. Pictures that fail to load in the browser drop out of the gallery.
 - Second source: AppImageHub, where 5,445 entries have a `screenshot.png`. The catalog build stores its address as `screenshot` in the entry. These images mostly show the window right after start and can be old, so they are a fallback only.
 - If an app has nothing from either source, the detail page shows no gallery.
+- The gallery (changed at the user's request, 2026-12-21): a single picture stands in the middle at up to 760 px; several form a row without a visible scroll bar that the arrow buttons scroll. A click shows a picture at the size of the window (`<dialog>`), with arrows and the arrow keys for the others; Escape, the close button or a click beside it closes it.
 - Possible later: screenshot addresses from the AppStream data inside the AppImage (`usr/share/metainfo`), read after installation and fed back into the catalog.
 
 **Manual corrections**
@@ -368,7 +369,11 @@ Screens as in the mockup:
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
+Dropdowns are one component, `src/components/ui/select.tsx` (shadcn's Select on `@radix-ui/react-select`, 2026-12-21, at the user's request): a trigger like the outline buttons and a list in the card colours, each update mode with a line on what it does; no native `<select>`.
+
 Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (top charts, recently updated) with twelve apps as cards: icon, name, the one sentence from the catalog, a category chip, the stars and the rank or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them. Tabs for trending and new apps follow, once the catalog carries when a repository was created.
+
+"Back" at the top of the detail and collection pages returns to the page the user came from (a category, a search, Discover), or to Discover when the page was opened directly.
 
 On the detail page the repository tag in the header is a link that opens the project's GitHub page in the browser. Links inside the README also open in the browser; relative links are rewritten to the repository for that.
 

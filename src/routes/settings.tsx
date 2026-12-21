@@ -3,12 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Folder, X } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { ErrorNotice, errorText } from "@/components/error-notice";
-import { modeName } from "@/components/mode";
+import { modeOptions } from "@/components/mode";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { applicationsFolder, folderToAdd, tildePath } from "@/lib/paths";
 import { type SavedSettings, settingsQuery, useSaveSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
-import { updateModeSchema, updateModes } from "../../shared/installed.ts";
 import type { Settings } from "../../shared/settings.ts";
 
 /** The settings page (PLAN.md, "Part 4: Interface" 8); each section saves on its own and says so */
@@ -92,29 +92,16 @@ function TokenSection({ token }: { token: Settings["githubToken"] }) {
 
 function ModeSection({ mode }: { mode: Settings["defaultMode"] }) {
   const save = useSaveSettings();
-  const id = useId();
   const shown = save.isPending ? (save.variables.defaultMode ?? mode) : mode;
   return (
     <Section title={m.settings_default_mode()}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <label htmlFor={id} className="sr-only">
-          {m.settings_default_mode()}
-        </label>
-        <select
-          id={id}
+        <Select
+          label={m.settings_default_mode()}
           value={shown}
-          onChange={(event) => {
-            const next = updateModeSchema.safeParse(event.target.value);
-            if (next.success) save.mutate({ defaultMode: next.data });
-          }}
-          className={field}
-        >
-          {updateModes.map((item) => (
-            <option key={item} value={item}>
-              {modeName[item]()}
-            </option>
-          ))}
-        </select>
+          options={modeOptions()}
+          onChange={(mode) => save.mutate({ defaultMode: mode })}
+        />
         <Outcome save={save} />
       </div>
     </Section>
