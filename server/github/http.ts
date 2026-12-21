@@ -1,9 +1,5 @@
-import { eq } from "drizzle-orm";
-import type { Db } from "../db/client.ts";
-import { httpCache } from "../db/schema.ts";
-
 /**
- * GET with an ETag cache in SQLite. An answer of 304 gives the cached body; with a token GitHub does not count
+ * GET with an ETag cache (SQLite in the service, server/github/sqlite-cache.ts; memory in the demo). An answer of 304 gives the cached body; with a token GitHub does not count
  * it against the rate limit (without a token it does, PLAN.md "Handling the GitHub rate limit").
  */
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
@@ -12,13 +8,24 @@ export type Got =
   | { ok: true; body: string; fromCache: boolean }
   | { ok: false; status: number; headers: Headers; error?: string };
 
-export type GetOptions = { db: Db; fetcher?: Fetcher; headers?: Record<string, string>; now?: () => number };
+/** Where answers are kept with their ETag; passed in, so the module also runs in the browser (the demo) */
+export type HttpCache = {
+  get: (url: string) => { etag: string | null; body: string } | undefined;
+  put: (url: string, entry: { etag: string | null; body: string; fetchedAt: number }) => void;
+};
+
+export type GetOptions = {
+  cache: HttpCache;
+  fetcher?: Fetcher;
+  headers?: Record<string, string>;
+  now?: () => number;
+};
 
 export async function cachedGet(
   url: string,
-  { db, fetcher = fetch, headers = {}, now = Date.now }: GetOptions,
+  { cache, fetcher = fetch, headers = {}, now = Date.now }: GetOptions,
 ): Promise<Got> {
-  const cached = db.select().from(httpCache).where(eq(httpCache.url, url)).get();
+  const cached = cache.get(url);
   const conditional: Record<string, string> = cached?.etag ? { "if-none-match": cached.etag } : {};
   const res = await fetcher(url, {
     headers: { "user-agent": "imageladen", ...headers, ...conditional },
@@ -28,16 +35,12 @@ export async function cachedGet(
   if (!res.ok) return { ok: false, status: res.status, headers: res.headers };
   const body = await res.text();
   const etag = res.headers.get("etag");
-  db.insert(httpCache)
-    .values({ url, etag, body, fetchedAt: now() })
-    .onConflictDoUpdate({ target: httpCache.url, set: { etag, body, fetchedAt: now() } })
-    .run();
+  cache.put(url, { etag, body, fetchedAt: now() });
   return { ok: true, body, fromCache: false };
 }
 
 /** The last good answer, for when GitHub cannot be reached */
-export const cachedBody = (db: Db, url: string): string | undefined =>
-  db.select({ body: httpCache.body }).from(httpCache).where(eq(httpCache.url, url)).get()?.body;
+export const cachedBody = (cache: HttpCache, url: string): string | undefined => cache.get(url)?.body;
 
 /** GitHub's answer when the rate limit is used up: 403 or 429 with no requests left */
 export const isRateLimited = (status: number, headers: Headers): boolean =>

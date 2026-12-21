@@ -98,3 +98,22 @@ export type SearchQuery = z.infer<typeof searchQuerySchema>;
 
 export const searchResultSchema = z.object({ total: z.number(), entries: z.array(catalogEntrySchema) });
 export type SearchResult = z.infer<typeof searchResultSchema>;
+
+/**
+ * Icons and screenshots may be relative to the catalog. Against a remote catalog they become absolute URLs;
+ * against a local one they become `localPrefix` + path, served by the service from the catalog's folder
+ * (without a prefix, file URLs, for the command line).
+ */
+export function resolveAssets(entry: CatalogEntry, base: string, localPrefix?: string): CatalogEntry {
+  const resolveOne = (path: string) => {
+    if (/^https?:\/\//.test(path)) return path;
+    return base.startsWith("file:") && localPrefix !== undefined
+      ? `${localPrefix}${path}`
+      : new URL(path, base).href;
+  };
+  return {
+    ...entry,
+    icon: resolveOne(entry.icon),
+    ...(entry.screenshot ? { screenshot: resolveOne(entry.screenshot) } : {}),
+  };
+}

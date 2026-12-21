@@ -1,7 +1,8 @@
+import { resolveAssets } from "../../shared/catalog.ts";
 import { EXIT } from "../../shared/exit-codes.ts";
 import { readmeSchema, releasesResultSchema } from "../../shared/github.ts";
 import { type AppRef, ensureCatalog, lookupApp } from "../catalog/index.ts";
-import { resolveAssets } from "../catalog/source.ts";
+
 import type { Context } from "../context.ts";
 import { fetchReadme, fetchReleases, type GithubFailure } from "../github/index.ts";
 import { htmlToText } from "../github/text.ts";

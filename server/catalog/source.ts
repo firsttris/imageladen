@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Catalog, type CatalogEntry, catalogSchema } from "../../shared/catalog.ts";
+import { type Catalog, catalogSchema } from "../../shared/catalog.ts";
 
 /**
  * Where the catalog comes from: a URL (downloaded with ETag and kept in the data folder) or a local file.
@@ -74,22 +74,3 @@ export const loadCatalog = (location: string, cacheDir: string, fetcher?: typeof
   /^https?:\/\//.test(location)
     ? fetchCatalog(location, cacheDir, fetcher)
     : Promise.resolve(readCatalogFile(location));
-
-/**
- * Icons and screenshots may be relative to the catalog. Against a remote catalog they become absolute URLs;
- * against a local one they become `localPrefix` + path, served by the service from the catalog's folder
- * (without a prefix, file URLs, for the command line).
- */
-export function resolveAssets(entry: CatalogEntry, base: string, localPrefix?: string): CatalogEntry {
-  const resolveOne = (path: string) => {
-    if (/^https?:\/\//.test(path)) return path;
-    return base.startsWith("file:") && localPrefix !== undefined
-      ? `${localPrefix}${path}`
-      : new URL(path, base).href;
-  };
-  return {
-    ...entry,
-    icon: resolveOne(entry.icon),
-    ...(entry.screenshot ? { screenshot: resolveOne(entry.screenshot) } : {}),
-  };
-}

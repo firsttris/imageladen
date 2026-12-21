@@ -110,7 +110,7 @@ export function parseFeed(gh: GithubContext, repo: string, xml: string): Release
  */
 export async function fetchFeed(gh: GithubContext, repo: string): Promise<Release[] | undefined> {
   const feed = await cachedGet(`${gh.endpoints.web}/${repo}/releases.atom`, {
-    db: gh.db,
+    cache: gh.cache,
     fetcher: gh.fetcher,
   });
   return feed.ok ? parseFeed(gh, repo, feed.body) : undefined;
@@ -121,18 +121,18 @@ export async function fetchFeed(gh: GithubContext, repo: string): Promise<Releas
  * reached, the Atom feed stands in, then the last API answer (PLAN.md, "Handling the GitHub rate limit").
  */
 export async function fetchReleases(gh: GithubContext, repo: string): Promise<GithubResult<ReleasesResult>> {
-  const { db, fetcher, endpoints } = gh;
+  const { cache, fetcher, endpoints } = gh;
   const url = releasesUrl(gh, repo);
-  const got = await cachedGet(url, { db, fetcher, headers: apiHeaders(gh) });
+  const got = await cachedGet(url, { cache, fetcher, headers: apiHeaders(gh) });
   if (got.ok) {
     const releases = parseApiReleases(gh, repo, got.body);
     if (releases) return { ok: true, value: { source: "api", releases } };
     return { ok: false, code: "github_unavailable", reason: "unexpected answer from the GitHub API" };
   }
   if (got.status === 404) return { ok: false, code: "not_found" };
-  const feed = await cachedGet(`${endpoints.web}/${repo}/releases.atom`, { db, fetcher });
+  const feed = await cachedGet(`${endpoints.web}/${repo}/releases.atom`, { cache, fetcher });
   if (feed.ok) return { ok: true, value: { source: "feed", releases: parseFeed(gh, repo, feed.body) } };
-  const stale = cachedBody(db, url);
+  const stale = cachedBody(cache, url);
   const releases = stale === undefined ? undefined : parseApiReleases(gh, repo, stale);
   if (releases) return { ok: true, value: { source: "api", releases } };
   return isRateLimited(got.status, got.headers)
@@ -150,7 +150,7 @@ export async function fetchReleasePage(
   page: number,
 ): Promise<Release[] | undefined> {
   const got = await cachedGet(releasesUrl(gh, repo, page), {
-    db: gh.db,
+    cache: gh.cache,
     fetcher: gh.fetcher,
     headers: apiHeaders(gh),
   });

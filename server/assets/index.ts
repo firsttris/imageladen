@@ -1,4 +1,5 @@
 import type { Asset, Release } from "../../shared/github.ts";
+import type { InstalledApp } from "../../shared/installed.ts";
 
 /**
  * Picks the AppImage of a release for this machine (PLAN.md, module `assets`): files ending in `.AppImage`, no
@@ -152,4 +153,15 @@ export function latestFor(releases: Release[], current: string, pattern?: string
     )
     ? latest
     : current;
+}
+
+/**
+ * What settles a release with several files for this machine: the choice remembered for the app, else the
+ * installed file's name with its version taken out. A remembered choice that matches no file or several is not
+ * replaced by a guess; the release stays ambiguous and the user is asked.
+ */
+export function variantFor(app: InstalledApp): string | undefined {
+  if (app.assetChoice !== null) return app.assetChoice;
+  const active = app.versions.find((version) => version.version === app.activeVersion);
+  return active ? variantOf(active.asset, active.version) : undefined;
 }

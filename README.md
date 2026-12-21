@@ -19,14 +19,16 @@ projects' GitHub releases, for your user only, no root needed.
 [![CI](https://github.com/firsttris/imageladen/actions/workflows/ci.yml/badge.svg)](https://github.com/firsttris/imageladen/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/firsttris/imageladen?logo=github&label=release)](https://github.com/firsttris/imageladen/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/Docs-firsttris.github.io-18181b?logo=materialformkdocs&logoColor=white)](https://firsttris.github.io/imageladen/)
+[![Demo](https://img.shields.io/badge/Demo-in%20the%20browser-2563eb)](https://firsttris.github.io/imageladen/)
+[![Docs](https://img.shields.io/badge/Docs-firsttris.github.io-18181b?logo=materialformkdocs&logoColor=white)](https://firsttris.github.io/imageladen/docs/)
 ![Linux x86_64 · aarch64](https://img.shields.io/badge/Linux-x86__64%20%C2%B7%20aarch64-fcc624?logo=linux&logoColor=black)
 
+[Live demo](https://firsttris.github.io/imageladen/) •
 [Why?](#why-imageladen) •
 [Features](#features) •
 [Install](#install) •
 [FAQ](#faq) •
-[Documentation](https://firsttris.github.io/imageladen/) •
+[Documentation](https://firsttris.github.io/imageladen/docs/) •
 [Development](#development)
 
 </div>
@@ -52,23 +54,23 @@ project released on GitHub, checked against the SHA-256 digest GitHub publishes 
 
 ## Features
 
-Short per area; the details are on the linked page of the [documentation](https://firsttris.github.io/imageladen/).
+Short per area; the details are on the linked page of the [documentation](https://firsttris.github.io/imageladen/docs/).
 
 | Area | What Imageladen does |
 |---|---|
-| 🔎 [Discover and search](https://firsttris.github.io/imageladen/using.html#discover-and-search) | App of the week, collections, top charts, categories; a full-text search that runs on your machine |
-| 📖 [Detail page](https://firsttris.github.io/imageladen/using.html#the-detail-page) | The project's README with its pictures, stars, last release, license, and every release with its files |
-| ⬇️ [Install](https://firsttris.github.io/imageladen/using.html#installing-and-opening) | One click: the right file for your architecture, checked against GitHub's SHA-256 digest where it has one, a start menu entry with the app's own icon and actions; downloads resume |
-| 🔄 [Updates](https://firsttris.github.io/imageladen/updates.html#update-modes) | Per app: install automatically, only notify, or leave alone; a daily check as a systemd user timer, with a desktop notification |
-| ⏪ [Versions](https://firsttris.github.io/imageladen/updates.html#switching-version-and-pinning) | The previous version stays on disk, any older release is one click away, a pin keeps an app where it is |
-| 🔗 [Add from GitHub](https://firsttris.github.io/imageladen/using.html#add-from-github) | Paste or drop a repository link to install any project that releases an AppImage, also outside the catalog |
-| 📂 [Adopt](https://firsttris.github.io/imageladen/using.html#adopting-appimages-you-already-have) | AppImages already in `~/Applications`, `~/AppImages` (Gear Lever), `~/Downloads` or folders you add taken under management, with updates where the repository is known and recognised by their SHA-256, so nothing is managed twice; or double-click one, with Imageladen as the default for AppImage files |
-| ⌨️ [Command line](https://firsttris.github.io/imageladen/command-line.html) | `laden search`, `install`, `update`, `version`, `adopt` and more, `--json` on every command, `--dry-run`, never a prompt |
+| 🔎 [Discover and search](https://firsttris.github.io/imageladen/docs/using.html#discover-and-search) | App of the week, collections, top charts, categories; a full-text search that runs on your machine |
+| 📖 [Detail page](https://firsttris.github.io/imageladen/docs/using.html#the-detail-page) | The project's README with its pictures, stars, last release, license, and every release with its files |
+| ⬇️ [Install](https://firsttris.github.io/imageladen/docs/using.html#installing-and-opening) | One click: the right file for your architecture, checked against GitHub's SHA-256 digest where it has one, a start menu entry with the app's own icon and actions; downloads resume |
+| 🔄 [Updates](https://firsttris.github.io/imageladen/docs/updates.html#update-modes) | Per app: install automatically, only notify, or leave alone; a daily check as a systemd user timer, with a desktop notification |
+| ⏪ [Versions](https://firsttris.github.io/imageladen/docs/updates.html#switching-version-and-pinning) | The previous version stays on disk, any older release is one click away, a pin keeps an app where it is |
+| 🔗 [Add from GitHub](https://firsttris.github.io/imageladen/docs/using.html#add-from-github) | Paste or drop a repository link to install any project that releases an AppImage, also outside the catalog |
+| 📂 [Adopt](https://firsttris.github.io/imageladen/docs/using.html#adopting-appimages-you-already-have) | AppImages already in `~/Applications`, `~/AppImages` (Gear Lever), `~/Downloads` or folders you add taken under management, with updates where the repository is known and recognised by their SHA-256, so nothing is managed twice; or double-click one, with Imageladen as the default for AppImage files |
+| ⌨️ [Command line](https://firsttris.github.io/imageladen/docs/command-line.html) | `laden search`, `install`, `update`, `version`, `adopt` and more, `--json` on every command, `--dry-run`, never a prompt |
 
-Also: [GitHub token](https://firsttris.github.io/imageladen/settings.html#github-token) for 5,000 instead of 60 requests an hour,
-[folders to scan](https://firsttris.github.io/imageladen/settings.html#folders-to-scan), a [fallback](https://firsttris.github.io/imageladen/troubleshooting.html#an-app-does-not-start) that
+Also: [GitHub token](https://firsttris.github.io/imageladen/docs/settings.html#github-token) for 5,000 instead of 60 requests an hour,
+[folders to scan](https://firsttris.github.io/imageladen/docs/settings.html#folders-to-scan), a [fallback](https://firsttris.github.io/imageladen/docs/troubleshooting.html#an-app-does-not-start) that
 starts an app unpacked when FUSE is missing, the interface in English and German, and
-[Imageladen updates itself](https://firsttris.github.io/imageladen/updates.html#imageladen-updates-itself) like every app it installed, from a button in its sidebar, and restarts into the new version.
+[Imageladen updates itself](https://firsttris.github.io/imageladen/docs/updates.html#imageladen-updates-itself) like every app it installed, from a button in its sidebar, and restarts into the new version.
 
 ## Screenshots
 
@@ -112,11 +114,11 @@ Imageladen is an AppImage itself and runs on any recent Linux desktop, x86_64 or
 The first start moves it to `~/Applications/imageladen/` and adds a start menu entry, the command `laden` in
 `~/.local/bin` and the daily update check. From then on Imageladen updates itself like any app it installed. Over SSH
 or in a script, `./Imageladen-*.AppImage setup` does the same without the browser. Details in
-[Install](https://firsttris.github.io/imageladen/install.html).
+[Install](https://firsttris.github.io/imageladen/docs/install.html).
 
 **From an agent:** give Claude Code or another coding agent a shell and say: "Install Imageladen from
 github.com/firsttris/imageladen and use `laden` to install Obsidian." The command line is made for that, and
-[SKILL.md](SKILL.md) tells an agent how to use it; see [Command line and agents](https://firsttris.github.io/imageladen/command-line.html).
+[SKILL.md](SKILL.md) tells an agent how to use it; see [Command line and agents](https://firsttris.github.io/imageladen/docs/command-line.html).
 
 ## FAQ
 
@@ -158,7 +160,7 @@ of an app is read from its feed where possible. A token in the settings (or `IMA
 <summary><b>An app does not start.</b></summary>
 
 Most often FUSE 2 is missing (`sudo apt install libfuse2` on Ubuntu 22.04 and newer); Imageladen then offers to start
-the app unpacked. More in [Troubleshooting](https://firsttris.github.io/imageladen/troubleshooting.html).
+the app unpacked. More in [Troubleshooting](https://firsttris.github.io/imageladen/docs/troubleshooting.html).
 </details>
 
 <details>
@@ -178,9 +180,9 @@ updating itself.
 
 ## Documentation
 
-Everything in detail, with search: **[firsttris.github.io/imageladen](https://firsttris.github.io/imageladen/)**. To get started
-[Install](https://firsttris.github.io/imageladen/install.html) and [Using Imageladen](https://firsttris.github.io/imageladen/using.html), for the background
-[Updates and versions](https://firsttris.github.io/imageladen/updates.html), for agents [Command line and agents](https://firsttris.github.io/imageladen/command-line.html). The plan behind
+Everything in detail, with search: **[firsttris.github.io/imageladen/docs](https://firsttris.github.io/imageladen/docs/)**. To get started
+[Install](https://firsttris.github.io/imageladen/docs/install.html) and [Using Imageladen](https://firsttris.github.io/imageladen/docs/using.html), for the background
+[Updates and versions](https://firsttris.github.io/imageladen/docs/updates.html), for agents [Command line and agents](https://firsttris.github.io/imageladen/docs/command-line.html). The plan behind
 the project is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Development
@@ -201,7 +203,7 @@ bun run dev        # service on 127.0.0.1:47800 and the Vite dev server
 ```
 
 Then open <http://localhost:5173/?token=dev>. Checks, the AppImage build and releases are described in
-[Development](https://firsttris.github.io/imageladen/development.html).
+[Development](https://firsttris.github.io/imageladen/docs/development.html).
 
 | Folder | Content |
 |---|---|
@@ -224,7 +226,7 @@ request, `bun run typecheck`, `bun run lint`, `bun run test` and `bun run e2e` m
 
 ⭐ **Like Imageladen?** A [star on GitHub](https://github.com/firsttris/imageladen) helps others find it.
 
-[Report a bug](https://github.com/firsttris/imageladen/issues/new) &nbsp;·&nbsp; [Documentation](https://firsttris.github.io/imageladen/) &nbsp;·&nbsp; [Releases](https://github.com/firsttris/imageladen/releases)
+[Report a bug](https://github.com/firsttris/imageladen/issues/new) &nbsp;·&nbsp; [Documentation](https://firsttris.github.io/imageladen/docs/) &nbsp;·&nbsp; [Releases](https://github.com/firsttris/imageladen/releases)
 
 <sub>License: <a href="LICENSE">GPL-3.0</a> · © Tristan Teufel and contributors<br>
 Changed versions you pass on must offer their source code under the GPL.<br>

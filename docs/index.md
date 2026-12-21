@@ -20,7 +20,7 @@ hide:
 <p class="showcase-claim">Imageladen finds AppImages, shows the project's own README, installs with one click and
 keeps every app up to date. Straight from the projects' GitHub releases, for your user only, no root needed.</p>
 
-[Install](install.md){ .md-button .md-button--primary } [Source on GitHub](https://github.com/firsttris/imageladen){ .md-button }
+[Install](install.md){ .md-button .md-button--primary } [Try the demo](../){ .md-button } [Source on GitHub](https://github.com/firsttris/imageladen){ .md-button }
 
 </div>
 

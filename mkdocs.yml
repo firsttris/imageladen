@@ -5,7 +5,7 @@ site_name: Imageladen
 site_description: >-
   Imageladen, an app store for AppImages on Linux: browse a catalog, read the project's README, install with one
   click, keep apps up to date, switch back to an older version. With a command line for agents.
-site_url: https://firsttris.github.io/imageladen/
+site_url: https://firsttris.github.io/imageladen/docs/
 repo_url: https://github.com/firsttris/imageladen
 repo_name: firsttris/imageladen
 edit_uri: edit/main/docs/

@@ -233,5 +233,10 @@
   "self_update": "Update to {version}",
   "self_updating": "Updating …",
   "self_restart": "Restart to use {version}",
-  "self_restarting": "Imageladen restarts in a new window."
+  "self_restarting": "Imageladen restarts in a new window.",
+  "error_not_in_demo": "This needs Imageladen on your computer; the demo cannot do it.",
+  "demo_label": "Demo",
+  "demo_text": "This is a demo in your browser. Install downloads the AppImage; to set apps up and keep them updated, get Imageladen.",
+  "demo_get": "Download Imageladen",
+  "nav_docs": "Documentation"
 }

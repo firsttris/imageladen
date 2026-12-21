@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { AddFromGithubProvider, useAddFromGithub } from "@/components/add-github";
 import { categoryName } from "@/components/category";
+import { DemoBanner } from "@/components/demo-banner";
 import { ProgressProvider } from "@/components/progress-provider";
 import { SelfUpdate } from "@/components/self-update";
 import { categoriesQuery } from "@/lib/api";
@@ -10,6 +11,9 @@ import { installedQuery } from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
 import { categories } from "../../shared/catalog.ts";
 import { pendingUpdate } from "../../shared/installed.ts";
+
+/** The documentation on GitHub Pages, next to the demo */
+const DOCS_URL = "https://firsttris.github.io/imageladen/docs/";
 
 const navLink = "rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:text-foreground";
 const activeLink = { className: "bg-muted text-foreground" };
@@ -74,6 +78,7 @@ function Layout() {
   return (
     <ProgressProvider>
       <AddFromGithubProvider>
+        {import.meta.env.VITE_DEMO && <DemoBanner />}
         <div className="flex min-h-screen flex-col bg-background text-foreground min-[780px]:flex-row">
           {/* From 780px on the sidebar stays in the window while the page scrolls past it; only the category
               list scrolls when the sidebar is taller than the window. Below that it sits above the page. */}
@@ -101,6 +106,9 @@ function Layout() {
             <Link to="/settings" className={`${navLink} mt-2`} activeProps={activeLink}>
               {m.nav_settings()}
             </Link>
+            <a href={DOCS_URL} target="_blank" rel="noreferrer" className={navLink}>
+              {m.nav_docs()}
+            </a>
             <SelfUpdate />
           </nav>
           <main className="flex min-w-0 flex-auto flex-col gap-8 px-8 pt-6 pb-10">

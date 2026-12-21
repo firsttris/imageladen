@@ -1,7 +1,12 @@
-import { type SearchQuery, searchQuerySchema, searchResultSchema } from "../../shared/catalog.ts";
+import {
+  resolveAssets,
+  type SearchQuery,
+  searchQuerySchema,
+  searchResultSchema,
+} from "../../shared/catalog.ts";
 import { EXIT } from "../../shared/exit-codes.ts";
 import { ensureCatalog, searchCatalog } from "../catalog/index.ts";
-import { resolveAssets } from "../catalog/source.ts";
+
 import type { Context } from "../context.ts";
 import { failure, type Outcome, success, usage } from "./output.ts";
 

@@ -11,3 +11,4 @@ catalog/.cache/
 dist-bin/
 dist-appimage/
 site/
+dist-demo/

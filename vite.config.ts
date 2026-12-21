@@ -3,13 +3,23 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 // The service runs on this port during development; Vite proxies /api to it
 const servicePort = Number(process.env.IMAGELADEN_PORT ?? 47800);
 
-export default defineConfig({
+/** The demo (`--mode demo`) starts from src/demo/main.ts, which puts the demo's API in place first */
+const demoEntry = (): Plugin => ({
+  name: "imageladen-demo-entry",
+  // "pre": before Vite reads the entry script out of the page
+  transformIndexHtml: { order: "pre", handler: (html) => html.replace("/src/main.tsx", "/src/demo/main.ts") },
+});
+
+export default defineConfig(({ mode }) => ({
+  // The demo lives in a folder of GitHub Pages, so its files are addressed relative to the page
+  base: mode === "demo" ? "./" : "/",
   plugins: [
+    ...(mode === "demo" ? [demoEntry()] : []),
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
     tailwindcss(),
@@ -31,5 +41,5 @@ export default defineConfig({
       },
     },
   },
-  build: { outDir: "dist" },
-});
+  build: { outDir: mode === "demo" ? "dist-demo" : "dist" },
+}));

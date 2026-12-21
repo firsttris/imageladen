@@ -9,7 +9,7 @@ import {
   pinnedVersion,
   type UpdateStatus,
 } from "../../shared/installed.ts";
-import { isNewer, pickRelease, sameTag, variantOf } from "../assets/index.ts";
+import { isNewer, pickRelease, sameTag, variantFor } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchFeed, fetchReleases } from "../github/index.ts";
@@ -32,7 +32,7 @@ import { deleteVersion, getInstalled, listInstalled, recordCheck, setPinned } fr
  * when needed.
  */
 
-export { isNewer, sameTag };
+export { isNewer, sameTag, variantFor };
 
 /** The versions cleanup keeps: the active one, the previous one (activated last before it) and the pinned one */
 export function keptVersions(app: InstalledApp): Set<string> {
@@ -63,17 +63,6 @@ export function cleanup(ctx: Context, id: string): string[] {
   } finally {
     lock.release();
   }
-}
-
-/**
- * What settles a release with several files for this machine: the choice remembered for the app, else the
- * installed file's name with its version taken out. A remembered choice that matches no file or several is not
- * replaced by a guess; the release stays ambiguous and the user is asked.
- */
-export function variantFor(app: InstalledApp): string | undefined {
-  if (app.assetChoice !== null) return app.assetChoice;
-  const active = app.versions.find((version) => version.version === app.activeVersion);
-  return active ? variantOf(active.asset, active.version) : undefined;
 }
 
 const appRefOf = (ctx: Context, app: InstalledApp) =>
