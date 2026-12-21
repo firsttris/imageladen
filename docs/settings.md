@@ -1,7 +1,7 @@
 ---
 description: >-
   The settings of Imageladen: a GitHub token, the update mode of new apps, the folders to scan for AppImages,
-  notifications and the daily update check; in the interface and with laden settings.
+  notifications, the daily update check and the own window; in the interface and with laden settings.
 ---
 
 # Settings
@@ -18,6 +18,7 @@ The settings page is linked at the bottom of the navigation; `laden settings` sh
 | Folders to scan | `~/Downloads` | `laden settings set scan-folders ~/Downloads:~/Software` |
 | Notifications after the daily check | on | `laden settings set notifications on\|off` |
 | Daily update check | on after the first start | `laden settings set daily-check on\|off` |
+| Open in its own window | on | `laden settings set own-window on\|off` |
 
 ## GitHub token
 
@@ -30,3 +31,9 @@ repositories and no other permission is enough. Imageladen stores it on your com
 
 Besides `~/Applications`, which is always looked at, Imageladen looks for AppImages at the top level of these
 folders; one per line, as full paths.
+
+## Own window
+
+Imageladen opens in a window of its own through the app mode of Chrome, Chromium, Edge or Brave, installed or as a
+Flatpak, with a browser profile of its own. Without one of them, or with this setting off, it opens as a tab of
+your default browser. The change applies from the next start.

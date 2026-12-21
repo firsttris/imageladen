@@ -10,6 +10,8 @@ export const storedSettingsSchema = z.object({
   scanFolders: z.array(z.string().startsWith("/")).max(20),
   /** notify-send after the daily check */
   notifications: z.boolean(),
+  /** The interface in its own window (Chromium app mode) rather than a tab of the default browser */
+  ownWindow: z.boolean(),
 });
 export type StoredSettings = z.infer<typeof storedSettingsSchema>;
 

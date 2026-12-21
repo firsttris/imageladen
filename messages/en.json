@@ -188,5 +188,8 @@
   "settings_not_running": "The daily check is set up and starts with your next login.",
   "catalog_credit_from": "Catalog built from",
   "catalog_credit_and": "and",
-  "catalog_credit_owners": "App names, descriptions and logos belong to their projects."
+  "catalog_credit_owners": "App names, descriptions and logos belong to their projects.",
+  "settings_window": "Window",
+  "settings_own_window": "Open Imageladen in its own window",
+  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start."
 }

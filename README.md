@@ -106,7 +106,8 @@ Imageladen is an AppImage itself and runs on any recent Linux desktop, x86_64 or
 1. Download `Imageladen-<version>-x86_64.AppImage` (or `-aarch64`) from the
    [newest release](https://github.com/firsttris/imageladen/releases/latest).
 2. Make it executable: in the file manager under *Properties → Permissions*, or `chmod +x Imageladen-*.AppImage`.
-3. Start it with a double click. The interface opens in your browser.
+3. Start it with a double click. The interface opens in a window of its own (with Chrome, Chromium, Edge or Brave),
+   otherwise in your browser.
 
 The first start moves it to `~/Applications/imageladen/` and adds a start menu entry, the command `laden` in
 `~/.local/bin` and the daily update check. From then on Imageladen updates itself like any app it installed. Over SSH
@@ -142,7 +143,7 @@ release. It is rebuilt every night and published under GPL-3.0 with the docs, at
 As safe as the project you install: Imageladen takes the file its makers released on GitHub, checks it against the
 SHA-256 digest GitHub shows for it, and never runs it as root. It does not review apps and does not sandbox them; an AppImage
 can do what your user can do. The service behind the interface listens on `127.0.0.1` only and answers only your
-browser tab, through a key that changes with every start.
+window, through a key that changes with every start.
 </details>
 
 <details>

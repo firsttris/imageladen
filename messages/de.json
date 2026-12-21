@@ -188,5 +188,8 @@
   "settings_not_running": "Die tägliche Prüfung ist eingerichtet und startet mit der nächsten Anmeldung.",
   "catalog_credit_from": "Katalog aus",
   "catalog_credit_and": "und",
-  "catalog_credit_owners": "Namen, Beschreibungen und Logos der Apps gehören ihren Projekten."
+  "catalog_credit_owners": "Namen, Beschreibungen und Logos der Apps gehören ihren Projekten.",
+  "settings_window": "Fenster",
+  "settings_own_window": "Imageladen im eigenen Fenster öffnen",
+  "settings_own_window_hint": "Braucht Chrome, Chromium, Edge oder Brave; sonst öffnet sich Imageladen als Tab im Browser. Gilt ab dem nächsten Start."
 }

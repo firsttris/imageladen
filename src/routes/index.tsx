@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { z } from "zod";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
@@ -184,4 +185,20 @@ function Discover() {
   );
 }
 
-export const Route = createFileRoute("/")({ component: Discover });
+/**
+ * `?open=` from the start of the program (server/open.ts): the window always opens at `/`, and this sends it on to
+ * the page it was opened for.
+ */
+const searchSchema = z.object({
+  open: z.enum(["installed", "updates", "adopt"]).optional().catch(undefined),
+});
+
+const forwarded = { installed: {}, updates: { check: 1 }, adopt: { adopt: 1 } } as const;
+
+export const Route = createFileRoute("/")({
+  validateSearch: searchSchema,
+  beforeLoad: ({ search }) => {
+    if (search.open) throw redirect({ to: "/installed", search: forwarded[search.open], replace: true });
+  },
+  component: Discover,
+});

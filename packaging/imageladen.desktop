@@ -12,6 +12,7 @@ Categories=System;PackageManager;
 Keywords=AppImage;apps;store;install;update;
 Keywords[de]=AppImage;Apps;Store;installieren;aktualisieren;
 MimeType=application/vnd.appimage;application/x-iso9660-appimage;
+StartupWMClass=Imageladen
 Actions=updates;installed;
 
 [Desktop Action updates]
