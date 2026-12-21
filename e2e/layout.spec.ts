@@ -1,0 +1,143 @@
+import { expect, type Page, test } from "@playwright/test";
+import { token } from "../playwright.config.ts";
+import { categories } from "../shared/catalog.ts";
+
+const TOTAL = 400;
+
+/**
+ * A category with many apps, served page by page like the real catalog (limit and offset). Every entry copies the
+ * first app of the fixture's first page, fetched once: later pages of the fixture are empty, and a request still
+ * open when the test leaves the page loses its answer.
+ */
+const longCategory = async (page: Page) => {
+  let template: Promise<{ entries: Record<string, unknown>[] }> | undefined;
+  await page.route(/\/api\/catalog\?.*category=games/, async (route) => {
+    const url = new URL(route.request().url());
+    const firstPage = new URL(url);
+    firstPage.searchParams.set("offset", "0");
+    template ??= route.fetch({ url: firstPage.toString() }).then((response) => response.json());
+    const body = await template;
+    const [first] = body.entries;
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? 50);
+    const entries = Array.from({ length: Math.max(0, Math.min(limit, TOTAL - offset)) }, (_, index) => ({
+      ...first,
+      id: `game-${offset + index}`,
+      name: `Game ${offset + index}`,
+      repo: `example/game-${offset + index}`,
+    }));
+    await route.fulfill({ json: { ...body, entries, total: TOTAL } });
+  });
+};
+
+/** Every category with apps, so the sidebar holds its longest list */
+const allCategories = (page: Page) =>
+  page.route(/\/api\/categories$/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const counts = Object.fromEntries(categories.map((category) => [category, 1]));
+    await route.fulfill({ response, json: { ...body, ...counts } });
+  });
+
+const sidebar = (page: Page) => page.getByRole("navigation", { name: "Main navigation" });
+
+/** Scrolls the page to its end until the list has loaded more than the first pages */
+const scrollToEnd = async (page: Page) => {
+  await expect(page.getByRole("link", { name: /Game 0/ })).toBeVisible();
+  // The wheel over the list, not over the sidebar
+  await page.mouse.move(900, 400);
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 4000);
+      return page.evaluate(() => window.scrollY);
+    })
+    .toBeGreaterThan(6000);
+};
+
+test("the sidebar stays in the window while a long category scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await longCategory(page);
+  await page.goto(`/browse?category=games&token=${token}`);
+  await scrollToEnd(page);
+  const nav = sidebar(page);
+  await expect(nav.getByRole("link", { name: "Discover" })).toBeInViewport();
+  await expect(nav.getByRole("link", { name: "Installed" })).toBeInViewport();
+  await expect(nav.getByRole("link", { name: "Games" })).toBeInViewport();
+  await expect(nav.getByRole("link", { name: "Settings" })).toBeInViewport();
+  const add = nav.getByRole("button", { name: "+ Add from GitHub" });
+  await expect(add).toBeInViewport();
+  await add.click();
+  await expect(page.getByRole("dialog", { name: "Add from GitHub" })).toBeVisible();
+});
+
+test("a new page starts at the top and Back returns to where the list was", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await longCategory(page);
+  await page.goto(`/browse?category=games&token=${token}`);
+  await scrollToEnd(page);
+  const scrolled = await page.evaluate(() => window.scrollY);
+  await sidebar(page).getByRole("link", { name: "Installed" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Installed" })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled / 2);
+});
+
+test("in a low window only the category list scrolls, the sidebar's ends stay", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await allCategories(page);
+  await page.goto(`/browse?category=games&token=${token}`);
+  const nav = sidebar(page);
+  const last = nav.getByRole("link", { name: "Other" });
+  await expect(last).toBeAttached();
+  await expect(last).not.toBeInViewport();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  await expect(nav.getByRole("link", { name: "Discover" })).toBeInViewport();
+  await expect(nav.getByRole("button", { name: "+ Add from GitHub" })).toBeInViewport();
+  await expect(nav.getByRole("link", { name: "Settings" })).toBeInViewport();
+  // The page itself did not move, and nothing beside the sidebar scrolls sideways
+  expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("in a narrow window the sidebar sits above the page and scrolls with it", async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 800 });
+  await longCategory(page);
+  await page.goto(`/browse?category=games&token=${token}`);
+  const nav = await sidebar(page).boundingBox();
+  const main = await page.getByRole("main").boundingBox();
+  if (!nav || !main) throw new Error("no sidebar or no main");
+  expect(nav.width).toBe(600);
+  expect(main.y).toBeGreaterThanOrEqual(nav.y + nav.height - 1);
+  await expect(page.getByRole("link", { name: /Game 0/ })).toBeVisible();
+  await page.mouse.move(300, 400);
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  await expect(sidebar(page).getByRole("link", { name: "Discover" })).not.toBeInViewport();
+});
+
+test("Back from an app returns to the same apps of a long category", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await longCategory(page);
+  await page.goto(`/browse?category=games&token=${token}`);
+  await scrollToEnd(page);
+  /** The name of the first app link whose top is in the window */
+  const firstInView = () =>
+    page.evaluate(() => {
+      const links = [...document.querySelectorAll("main a[href^='/apps/']")] as HTMLElement[];
+      return links.find((link) => link.getBoundingClientRect().top >= 0)?.textContent?.match(/Game \d+/)?.[0];
+    });
+  const before = await firstInView();
+  expect(before).toBeDefined();
+  // The list may still be loading pages below: click the link where it is now
+  await page.evaluate((name) => {
+    const links = [...document.querySelectorAll("main a[href^='/apps/']")] as HTMLElement[];
+    links.find((link) => link.textContent?.match(/Game \d+/)?.[0] === name)?.click();
+  }, before);
+  await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
+  await expect.poll(firstInView).toBe(before);
+});

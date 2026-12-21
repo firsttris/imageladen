@@ -385,6 +385,8 @@ Screens as in the mockup:
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
+The sidebar stays in the window while the page scrolls past it (2026-12-21, at the user's request: in a long category "Add from GitHub" at its bottom moved away with every page that loaded). It is as high as the window and sticky (`position: sticky`), so the window stays the one scroll container and the virtual lists, the reset to the top on a new page and the restored position on Back and Forward (`scrollRestoration` of TanStack Router) keep working on it (a list left for an app keeps its measured rows and width, so Back shows the same apps, not only the same offset); when the sidebar is higher than the window, only its category list scrolls, the links above it and "Add from GitHub" and Settings below it stay. Below 780 px wide the sidebar sits above the page and scrolls with it, as before.
+
 Dropdowns are one component, `src/components/ui/select.tsx` (shadcn's Select on `@radix-ui/react-select`, 2026-12-21, at the user's request): a trigger like the outline buttons and a list in the card colours, each update mode with a line on what it does; no native `<select>`.
 
 Search and categories show the apps as a grid of the cards from Discover (as many columns as fit, at least 280 px each) or as a list, one app per row with its category; a toggle beside the sort switches, grid by default, and the browser keeps the choice (`localStorage`, 2026-12-21, at the user's request). Both are virtual lists of rows.

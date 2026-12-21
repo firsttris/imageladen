@@ -74,10 +74,12 @@ function Layout() {
   return (
     <ProgressProvider>
       <AddFromGithubProvider>
-        <div className="flex min-h-screen flex-wrap bg-background text-foreground">
+        <div className="flex min-h-screen flex-col bg-background text-foreground min-[780px]:flex-row">
+          {/* From 780px on the sidebar stays in the window while the page scrolls past it; only the category
+              list scrolls when the sidebar is taller than the window. Below that it sits above the page. */}
           <nav
             aria-label={m.nav_label()}
-            className="flex flex-[1_1_220px] flex-col gap-0.5 border-r border-border bg-sidebar px-3 py-5"
+            className="flex flex-col gap-0.5 border-r border-border bg-sidebar px-3 py-5 min-[780px]:sticky min-[780px]:top-0 min-[780px]:h-dvh min-[780px]:w-[220px] min-[780px]:shrink-0 min-[780px]:overflow-y-auto"
           >
             <div className="flex items-center gap-2.5 px-3 pt-1 pb-5">
               <div
@@ -92,8 +94,9 @@ function Layout() {
               {m.nav_discover()}
             </Link>
             <InstalledLink />
-            <CategoryLinks />
-            <div className="flex-auto" />
+            <div className="-mx-3 flex min-h-0 flex-auto flex-col gap-0.5 px-3 py-0.5 [scrollbar-width:thin] min-[780px]:overflow-y-auto">
+              <CategoryLinks />
+            </div>
             <AddButton />
             <Link to="/settings" className={`${navLink} mt-2`} activeProps={activeLink}>
               {m.nav_settings()}
@@ -104,7 +107,7 @@ function Layout() {
               </p>
             )}
           </nav>
-          <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-8 px-8 pt-6 pb-10">
+          <main className="flex min-w-0 flex-auto flex-col gap-8 px-8 pt-6 pb-10">
             <Outlet />
           </main>
         </div>
