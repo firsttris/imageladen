@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useState } from "react";
+import { useWindowVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { AppCard } from "@/components/app-card";
 import { AppRow } from "@/components/app-row";
@@ -55,6 +55,12 @@ function SortButtons({ current }: { current: Sort }) {
 }
 
 /**
+ * The width and the measured rows of each list when it was left, so Back finds the rows where the restored scroll
+ * position expects them: rows only estimated would sit higher or lower than they did, and other apps would show
+ */
+const leftLists = new Map<string, { width: number; rows: VirtualItem[] }>();
+
+/**
  * The results as a virtual list of rows: cards side by side in the grid, one app per row in the list. Only the
  * visible rows are in the page; more are loaded near the end.
  */
@@ -62,7 +68,9 @@ function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: V
   const pages = useInfiniteQuery(catalogPagesQuery(query));
   const entries = pages.data?.pages.flatMap((page) => (page.ok ? page.data.entries : [])) ?? [];
   const [list, setList] = useState<HTMLUListElement | null>(null);
-  const width = useWidth(list);
+  const key = JSON.stringify([query, view]);
+  const [left] = useState(() => leftLists.get(key));
+  const width = useWidth(list, left?.width);
   const columns = view === "grid" ? columnsFor(width) : 1;
   const rows = rowsOf(entries, columns);
   const virtualizer = useWindowVirtualizer({
@@ -70,7 +78,16 @@ function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: V
     estimateSize: () => (view === "grid" ? 132 : 89),
     overscan: 6,
     scrollMargin: list?.offsetTop ?? 0,
+    initialMeasurementsCache: left?.rows,
   });
+  const widthNow = useRef(width);
+  widthNow.current = width;
+  useEffect(
+    () => () => {
+      leftLists.set(key, { width: widthNow.current, rows: virtualizer.takeSnapshot() });
+    },
+    [key, virtualizer],
+  );
   const items = virtualizer.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
