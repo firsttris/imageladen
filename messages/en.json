@@ -24,7 +24,6 @@
   "sort_name": "Name",
   "stars_count": "{count} stars",
   "released_ago": "Release {when}",
-  "back_to_discover": "← Back to Discover",
   "opens_in_browser": "(opens in the browser)",
   "archived": "Archived",
   "screenshot_alt": "Screenshot {number}",
@@ -191,5 +190,10 @@
   "catalog_credit_owners": "App names, descriptions and logos belong to their projects.",
   "settings_window": "Window",
   "settings_own_window": "Open Imageladen in its own window",
-  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start."
+  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start.",
+  "previous_picture": "Previous picture",
+  "next_picture": "Next picture",
+  "open_picture": "Show {name} large",
+  "picture_of": "{number} of {count}",
+  "back": "Back"
 }

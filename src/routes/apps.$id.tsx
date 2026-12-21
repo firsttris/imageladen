@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
+import { BackLink } from "@/components/back-link";
 import { Facts } from "@/components/detail/facts";
 import { Gallery } from "@/components/detail/gallery";
 import { DetailHeader } from "@/components/detail/header";
@@ -45,11 +46,7 @@ function Detail() {
   const app = useQuery(appQuery(id));
   const readme = useQuery(readmeQuery(id));
   const releases = useQuery({ ...releasesQuery(id), enabled: tab === "releases" });
-  const back = (
-    <Link to="/" className="text-[13px]">
-      {m.back_to_discover()}
-    </Link>
-  );
+  const back = <BackLink />;
   if (!app.data) return back;
   if (!app.data.ok)
     return (
