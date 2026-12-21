@@ -359,7 +359,7 @@ laden serve           (the service only)
 ## Part 4: Interface
 
 Screens as in the mockup:
-1. Discover (featured app, collections, top charts, recently updated)
+1. Discover (featured app, collections, the lists Trending, Popular, New and Updated)
 2. Category and search
 3. Detail page (header, screenshot gallery, README, releases, trust facts)
 4. Installed and updates
