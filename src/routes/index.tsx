@@ -1,61 +1,119 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { z } from "zod";
+import { AppCard } from "@/components/app-card";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
 import { SearchBox } from "@/components/search-box";
-import { catalogQuery, type Featured, featuredQuery } from "@/lib/api";
+import { catalogQuery, type Featured, featuredQuery, readmeQuery } from "@/lib/api";
+import { heroPicture, onePerRepo } from "@/lib/discover";
 import { formatRelative, localized } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
-/** Background and label colours of the collection cards, from the mockup */
+/** Colours of the collection cards, from the mockup, with a glow so the card is not one flat colour */
 const CARD_TONES = [
-  { card: "bg-[#052e16]", kicker: "text-[#86efac]", text: "text-[#bbf7d0]" },
-  { card: "bg-[#431407]", kicker: "text-[#fdba74]", text: "text-[#fed7aa]" },
+  {
+    card: "bg-[radial-gradient(120%_140%_at_100%_0%,#166534_0%,#052e16_60%)]",
+    kicker: "text-[#86efac]",
+    text: "text-[#bbf7d0]",
+  },
+  {
+    card: "bg-[radial-gradient(120%_140%_at_100%_0%,#9a3412_0%,#431407_60%)]",
+    kicker: "text-[#fdba74]",
+    text: "text-[#fed7aa]",
+  },
 ];
+
+/** The hero card's picture: the README's first or the catalog's screenshot, undefined until known or when it fails */
+function useHeroPicture(entry: CatalogEntry) {
+  const readme = useQuery(readmeQuery(entry.id));
+  const [failed, setFailed] = useState(false);
+  const picture = readme.isPending
+    ? undefined
+    : heroPicture(readme.data?.ok ? readme.data.data.images : [], entry);
+  return { picture: failed ? undefined : picture, fail: () => setFailed(true) };
+}
 
 function AppOfTheWeek({ featured }: { featured: Featured }) {
   const pick = featured.appOfTheWeek;
   const entry = featured.apps.find((app) => app.id === pick?.id);
   if (!pick || !entry) return null;
+  return <Hero entry={entry} text={localized(pick.text) || entry.summary} />;
+}
+
+/** With a picture the icon sits above the name and the picture fills the right; without one a large icon does */
+function Hero({ entry, text }: { entry: CatalogEntry; text: string }) {
+  const { picture, fail } = useHeroPicture(entry);
   return (
     <Link
       to="/apps/$id"
       params={{ id: entry.id }}
-      className="flex min-h-[300px] min-w-0 flex-[2_1_480px] flex-wrap items-center gap-6 rounded-[20px] bg-[#1e1b4b] p-8 text-[#fafafa] hover:text-[#fafafa]"
+      className="flex min-h-[300px] min-w-0 flex-[2_1_480px] items-center gap-8 overflow-hidden rounded-[20px] bg-[radial-gradient(120%_140%_at_100%_0%,#4338ca_0%,#1e1b4b_55%)] px-8 text-[#fafafa] hover:text-[#fafafa]"
     >
-      <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-3">
-        <div className="text-xs font-semibold tracking-[0.08em] text-[#c7d2fe] uppercase">
+      <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-3 py-8">
+        {picture && <AppIcon id={entry.id} name={entry.name} icon={entry.icon} size="md" />}
+        <div className="pt-2 text-xs font-semibold tracking-[0.08em] text-[#c7d2fe] uppercase">
           {m.app_of_the_week()}
         </div>
         <h2 className="m-0 text-[40px] leading-[1.1] font-bold">{entry.name}</h2>
-        <p className="m-0 text-base leading-normal text-[#e0e7ff]">{localized(pick.text) || entry.summary}</p>
+        <p className="m-0 text-base leading-normal text-[#e0e7ff]">{text}</p>
         <div className="pt-2 text-[13px] text-[#c7d2fe]">{categoryName[entry.category]()}</div>
       </div>
-      <AppIcon id={entry.id} name={entry.name} icon={entry.icon} size="md" />
+      {picture ? (
+        <div className="relative hidden min-h-[240px] flex-[1.3_1_0] self-stretch md:block">
+          <img
+            src={picture}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={fail}
+            className="absolute inset-x-0 top-8 h-full w-full rounded-t-xl object-cover object-top-left shadow-2xl ring-1 ring-white/10"
+          />
+        </div>
+      ) : (
+        <div className="hidden flex-none md:block">
+          <AppIcon id={entry.id} name={entry.name} icon={entry.icon} size="lg" />
+        </div>
+      )}
     </Link>
   );
 }
 
+/** The icons of a collection's first apps, side by side, as the card's picture */
+const CollectionIcons = ({ apps }: { apps: CatalogEntry[] }) => (
+  <div aria-hidden="true" className="flex flex-none gap-2">
+    {apps.slice(0, 4).map((app) => (
+      <div key={app.id} className="rounded-2xl bg-white/10 p-1.5 ring-1 ring-white/10">
+        <AppIcon id={app.id} name={app.name} icon={app.icon} />
+      </div>
+    ))}
+  </div>
+);
+
 function Collections({ featured }: { featured: Featured }) {
+  const byId = new Map(featured.apps.map((app) => [app.id, app]));
   return (
     <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-4">
       {featured.collections.map((collection, index) => {
         const tone = CARD_TONES[index % CARD_TONES.length] ?? CARD_TONES[0];
+        const apps = collection.apps.flatMap((id) => byId.get(id) ?? []);
         return (
           <Link
             key={collection.id}
             to="/collections/$id"
             params={{ id: collection.id }}
-            className={`flex min-h-[110px] flex-auto flex-col justify-end gap-2 rounded-[20px] p-6 text-[#fafafa] hover:text-[#fafafa] ${tone?.card}`}
+            className={`flex min-h-[110px] flex-auto flex-col justify-between gap-4 rounded-[20px] p-6 text-[#fafafa] hover:text-[#fafafa] ${tone?.card}`}
           >
-            <div className={`text-xs font-semibold tracking-[0.08em] uppercase ${tone?.kicker}`}>
-              {m.collection()}
+            <CollectionIcons apps={apps} />
+            <div className="flex flex-col gap-2">
+              <div className={`text-xs font-semibold tracking-[0.08em] uppercase ${tone?.kicker}`}>
+                {m.collection()}
+              </div>
+              <div className="text-xl font-semibold">{localized(collection.title)}</div>
+              <div className={`text-[13px] ${tone?.text}`}>{localized(collection.text)}</div>
             </div>
-            <div className="text-xl font-semibold">{localized(collection.title)}</div>
-            <div className={`text-[13px] ${tone?.text}`}>{localized(collection.text)}</div>
           </Link>
         );
       })}
@@ -63,66 +121,65 @@ function Collections({ featured }: { featured: Featured }) {
   );
 }
 
-function Section({
-  title,
-  sort,
-  children,
-}: {
-  title: string;
-  sort: "popular" | "updated";
-  children: React.ReactNode;
-}) {
+const CardGrid = ({ children }: { children: React.ReactNode }) => (
+  <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3 p-0">{children}</ol>
+);
+
+/** The lists of Discover, as tabs: each a sort of the catalog */
+const LISTS = {
+  popular: { label: () => m.top_charts(), meta: (_: CatalogEntry, index: number) => `#${index + 1}` },
+  updated: {
+    label: () => m.recently_updated(),
+    meta: (entry: CatalogEntry) => (entry.lastRelease ? formatRelative(entry.lastRelease) : undefined),
+  },
+} as const;
+type List = keyof typeof LISTS;
+const LIST_KEYS = Object.keys(LISTS) as List[];
+
+function Lists() {
+  const [list, setList] = useState<List>("popular");
+  // More than shown, as builds of one repository count once (onePerRepo)
+  const answer = useQuery(catalogQuery({ sort: list, limit: 24 }));
+  const entries = answer.data?.ok ? onePerRepo(answer.data.data.entries, 12) : [];
   return (
-    <section className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between">
-        <h2 className="m-0 text-[22px] font-semibold">{title}</h2>
-        <Link to="/browse" search={{ sort }} className="text-[13px] text-accent">
-          {m.show_all()}
-        </Link>
+    <section className="flex flex-col items-center gap-4">
+      <h2 className="sr-only">{LISTS[list].label()}</h2>
+      <div role="tablist" className="flex rounded-full bg-card p-1">
+        {LIST_KEYS.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={key === list}
+            onClick={() => setList(key)}
+            className={`rounded-full px-5 py-1.5 text-sm font-semibold ${key === list ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {LISTS[key].label()}
+          </button>
+        ))}
       </div>
-      {children}
+      {answer.data && !answer.data.ok && (
+        <ErrorNotice error={answer.data.error} onRetry={() => answer.refetch()} />
+      )}
+      <div role="tabpanel" className="w-full">
+        <CardGrid>
+          {entries.map((entry, index) => (
+            <li key={entry.id}>
+              <AppCard entry={entry} meta={LISTS[list].meta(entry, index)} />
+            </li>
+          ))}
+        </CardGrid>
+      </div>
+      <Link
+        to="/browse"
+        search={{ sort: list }}
+        className="rounded-full bg-card px-5 py-2 text-sm font-semibold text-foreground hover:bg-muted"
+      >
+        {m.show_all()}
+      </Link>
     </section>
   );
 }
-
-const TopChart = ({ entries }: { entries: CatalogEntry[] }) => (
-  <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-x-7 p-0">
-    {entries.map((entry, index) => (
-      <li key={entry.id}>
-        <Link
-          to="/apps/$id"
-          params={{ id: entry.id }}
-          className="flex items-center gap-3.5 border-b border-border py-3.5 text-foreground"
-        >
-          <div className="w-5 flex-none text-center text-base font-semibold text-muted-foreground">
-            {index + 1}
-          </div>
-          <AppIcon id={entry.id} name={entry.name} icon={entry.icon} />
-          <div className="min-w-0 flex-auto">
-            <div className="truncate font-semibold">{entry.name}</div>
-            <div className="text-[13px] text-muted-foreground">{categoryName[entry.category]()}</div>
-          </div>
-        </Link>
-      </li>
-    ))}
-  </ol>
-);
-
-const Fresh = ({ entries }: { entries: CatalogEntry[] }) => (
-  <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4 p-0">
-    {entries.map((entry) => (
-      <li key={entry.id}>
-        <Link to="/apps/$id" params={{ id: entry.id }} className="flex flex-col gap-2 text-foreground">
-          <AppIcon id={entry.id} name={entry.name} icon={entry.icon} />
-          <div className="truncate font-semibold">{entry.name}</div>
-          {entry.lastRelease && (
-            <div className="text-[13px] text-muted-foreground">{formatRelative(entry.lastRelease)}</div>
-          )}
-        </Link>
-      </li>
-    ))}
-  </ul>
-);
 
 const creditLinks = [
   { name: "AM", href: "https://github.com/ivan-hc/AM" },
@@ -152,35 +209,21 @@ const CatalogCredit = () => {
 
 function Discover() {
   const featured = useQuery(featuredQuery);
-  const top = useQuery(catalogQuery({ sort: "popular", limit: 9 }));
-  const fresh = useQuery(catalogQuery({ sort: "updated", limit: 6 }));
-  const queries = [featured, top, fresh];
-  const failed = queries.map((query) => query.data).find((answer) => answer && !answer.ok);
-  const retry = () => {
-    for (const query of queries) if (query.data && !query.data.ok) query.refetch();
-  };
   return (
     <>
       <h1 className="sr-only">{m.discover_title()}</h1>
       <SearchBox />
-      {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={retry} />}
+      {featured.data && !featured.data.ok && (
+        <ErrorNotice error={featured.data.error} onRetry={() => featured.refetch()} />
+      )}
       {featured.data?.ok && (
         <div className="flex flex-wrap gap-4">
           <AppOfTheWeek featured={featured.data.data} />
           <Collections featured={featured.data.data} />
         </div>
       )}
-      {top.data?.ok && (
-        <Section title={m.top_charts()} sort="popular">
-          <TopChart entries={top.data.data.entries} />
-        </Section>
-      )}
-      {fresh.data?.ok && (
-        <Section title={m.recently_updated()} sort="updated">
-          <Fresh entries={fresh.data.data.entries} />
-        </Section>
-      )}
-      {top.data?.ok && <CatalogCredit />}
+      <Lists />
+      {featured.data?.ok && <CatalogCredit />}
     </>
   );
 }

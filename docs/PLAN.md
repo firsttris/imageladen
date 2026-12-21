@@ -368,6 +368,8 @@ Screens as in the mockup:
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
+Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (top charts, recently updated) with twelve apps as cards: icon, name, the one sentence from the catalog, a category chip, the stars and the rank or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them. Tabs for trending and new apps follow, once the catalog carries when a repository was created.
+
 On the detail page the repository tag in the header is a link that opens the project's GitHub page in the browser. Links inside the README also open in the browser; relative links are rewritten to the repository for that.
 
 ## Localization

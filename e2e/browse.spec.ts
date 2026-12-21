@@ -44,5 +44,19 @@ test("Retry on Discover loads the top charts again after they failed", async ({ 
   });
   await page.goto(`/?token=${token}`);
   await page.getByRole("alert").getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("heading", { name: "Top charts" })).toBeVisible();
+  await expect(page.getByRole("tabpanel").getByRole("link", { name: /Pinselstrich/ })).toBeVisible();
+});
+
+test("Discover shows the lists as tabs, each app with what it is and its stars", async ({ page }) => {
+  await page.goto(`/?token=${token}`);
+  const panel = page.getByRole("tabpanel");
+  await expect(page.getByRole("tab", { name: "Top charts" })).toHaveAttribute("aria-selected", "true");
+  await expect(
+    panel.getByRole("link", { name: /Pinselstrich.*Painting program.*2,200 stars/ }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "Recently updated" }).click();
+  await expect(page.getByRole("tab", { name: "Recently updated" })).toHaveAttribute("aria-selected", "true");
+  await expect(panel.getByRole("listitem").first()).toContainText("Kapitän");
+  await page.getByRole("link", { name: "Show all" }).click();
+  await expect(page).toHaveURL(/\/browse\?.*sort=updated/);
 });

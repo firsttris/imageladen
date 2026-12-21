@@ -72,3 +72,27 @@ export function filterFeatured(featured: Featured, ids: Set<string>): Featured {
     .filter((collection) => collection.apps.length > 0);
   return { ...(appOfTheWeek ? { appOfTheWeek } : {}), collections };
 }
+
+/** "nvim-nightly" next to "nvim" → "Nightly"; undefined when the id is not another id with a suffix */
+const variantOf = (id: string, ids: string[]): string | undefined => {
+  const base = ids.filter((other) => id.startsWith(`${other}-`)).sort((a, b) => b.length - a.length)[0];
+  const suffix = base && id.slice(base.length + 1);
+  return suffix ? suffix.charAt(0).toUpperCase() + suffix.slice(1) : undefined;
+};
+
+/**
+ * AM lists the builds of one repository as apps of their own (`nvim`, `nvim-nightly`), which then share a name.
+ * The variant gets its build in brackets, "Neovim (Nightly)", so lists can tell them apart.
+ */
+export function nameVariants(entries: CatalogEntry[]): CatalogEntry[] {
+  const byRepo = Map.groupBy(entries, (entry) => `${entry.repo.toLowerCase()}\n${entry.name}`);
+  return entries.map((entry) => {
+    const siblings = byRepo.get(`${entry.repo.toLowerCase()}\n${entry.name}`) ?? [];
+    if (siblings.length < 2) return entry;
+    const variant = variantOf(
+      entry.id,
+      siblings.map((sibling) => sibling.id),
+    );
+    return variant ? { ...entry, name: `${entry.name} (${variant})` } : entry;
+  });
+}
