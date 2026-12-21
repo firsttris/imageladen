@@ -349,7 +349,7 @@ laden serve           (the service only)
 - `--help` on every command, with examples.
 - A lock file per app guards concurrent access by the service and the command line.
 
-**Plus a skill:** `SKILL.md` in the repository describes the commands and typical flows ("find and install X", "keep everything up to date"). An MCP server is not needed at the start; it would be a thin wrapper around the same core functions if a chat client without a shell ever needs it.
+**Plus a skill:** `SKILL.md` in the repository describes the commands and typical flows ("find and install X", "keep everything up to date"). An MCP server is not needed at the start; it would be a thin wrapper around the same core functions if a chat client without a shell ever needs it. Written (2026-12-21) as an Agent Skill at the root of the repository (`SKILL.md`, with `name` and `description` in its front matter): setting up, the exit codes and what to do on each, finding and installing, updates, versions and pins, adopting, removing; linked from the README and the command line page.
 
 ## Part 4: Interface
 

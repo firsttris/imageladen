@@ -29,7 +29,8 @@ laden open [<file>] [--installed | --updates]   # start the service and open the
 laden serve [--port n]               # the service only
 ```
 
-`laden <command> --help` explains a command with examples.
+`laden <command> --help` explains a command with examples. For coding agents, [SKILL.md](https://github.com/firsttris/imageladen/blob/main/SKILL.md)
+describes the commands and the typical flows as an Agent Skill.
 
 ## Rules that make it usable for agents
 

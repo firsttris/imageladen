@@ -114,8 +114,8 @@ or in a script, `./Imageladen-*.AppImage setup` does the same without the browse
 [Install](https://firsttris.github.io/imageladen/install.html).
 
 **From an agent:** give Claude Code or another coding agent a shell and say: "Install Imageladen from
-github.com/firsttris/imageladen and use `laden` to install Obsidian." The command line is made for that; see
-[Command line and agents](https://firsttris.github.io/imageladen/command-line.html).
+github.com/firsttris/imageladen and use `laden` to install Obsidian." The command line is made for that, and
+[SKILL.md](SKILL.md) tells an agent how to use it; see [Command line and agents](https://firsttris.github.io/imageladen/command-line.html).
 
 ## FAQ
 
