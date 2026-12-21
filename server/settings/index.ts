@@ -14,6 +14,7 @@ export const defaultSettings = (home: string): StoredSettings => ({
   defaultMode: "auto",
   // ~/AppImages is where Gear Lever keeps them (its default folder)
   scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
+  installFolder: join(home, "Applications"),
   notifications: true,
   ownWindow: true,
 });

@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { InstalledApp, Progress } from "../../shared/installed.ts";
 import { findByRepo, getEntry } from "../catalog/index.ts";
@@ -7,6 +7,7 @@ import type { Context } from "../context.ts";
 import { entryValue, parseDesktop } from "../installer/desktop.ts";
 import { sha256 } from "../installer/download.ts";
 import { extract } from "../installer/extract.ts";
+import { appFolder } from "../installer/folder.ts";
 import { type Failure, fail, parseAppRef, repoId, setUp, versionFile } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { getInstalled, recordInstall } from "../registry/index.ts";
@@ -102,8 +103,8 @@ export async function adopt(
       return fail("already_installed", { app: plan.id, version });
     const same = installed?.versions.find((item) => item.version === version);
     if (same && existsSync(same.file)) return fail("already_installed", { app: plan.id, version });
-    const file = join(ctx.paths.applications, plan.id, versionFile(version));
-    mkdirSync(join(ctx.paths.applications, plan.id), { recursive: true });
+    const file = join(appFolder(ctx, plan.id), versionFile(version));
+    mkdirSync(dirname(file), { recursive: true });
     if (plan.path !== file) move(plan.path, file);
     const { id, name, category } = plan;
     const integration = await setUp(ctx, { id, name, category, version, file }, onProgress);

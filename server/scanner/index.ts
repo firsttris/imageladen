@@ -98,8 +98,13 @@ export function scan(ctx: Context, folders = defaultFolders(ctx)): ScanItem[] {
     .map((path) => describeFile(ctx, path));
 }
 
-/** The folders of the setting `scanFolders` (top level) and ~/Applications, one folder deep */
+/** The folders of the setting `scanFolders` (top level), ~/Applications and the install folder, one folder deep */
 export const defaultFolders = (ctx: Context) => [
   ...readSettings(ctx.db, ctx.paths.home).scanFolders.map((path) => ({ path, depth: 0 })),
-  { path: ctx.paths.applications, depth: 1 },
+  ...[...new Set([ctx.paths.applications, readSettings(ctx.db, ctx.paths.home).installFolder])].map(
+    (path) => ({
+      path,
+      depth: 1,
+    }),
+  ),
 ];

@@ -1,5 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readdirSync, rmdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Release } from "../../shared/github.ts";
 import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
@@ -13,6 +13,7 @@ import { readSettings } from "../settings/index.ts";
 import { followSelf, unlinkSelf } from "../timer/link.ts";
 import { download } from "./download.ts";
 import { extract } from "./extract.ts";
+import { appFolder } from "./folder.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
 
@@ -133,7 +134,7 @@ export function planFrom(
     category: app.entry?.category ?? "other",
     release,
     asset: pick.asset,
-    file: join(ctx.paths.applications, id, versionFile(release.tag)),
+    file: join(appFolder(ctx, id), versionFile(release.tag)),
     latest: latestFor(releases, release.tag, app.entry?.assetPattern),
   };
 }
@@ -213,7 +214,7 @@ async function installPlan(
   const lock = acquireLock(join(ctx.paths.data, "locks"), plan.id);
   if (!lock) return fail("busy", { app: plan.id });
   try {
-    mkdirSync(join(ctx.paths.applications, plan.id), { recursive: true });
+    mkdirSync(dirname(plan.file), { recursive: true });
     const result = await download({
       url: plan.asset.url,
       file: plan.file,
@@ -268,12 +269,13 @@ export function remove(ctx: Context, id: string): InstalledApp | Failure {
   const lock = acquireLock(join(ctx.paths.data, "locks"), id);
   if (!lock) return fail("busy", { app: id });
   try {
+    const folders = new Set(app.versions.map((version) => dirname(version.file)));
     for (const file of filesOf(app)) rmSync(file, { force: true });
     for (const version of app.versions)
       for (const leftover of [`${version.file}.part`, `${version.file}.part.from`])
         rmSync(leftover, { force: true });
-    const folder = join(ctx.paths.applications, id);
-    if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
+    for (const folder of folders)
+      if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
     removeRecord(ctx.db, id);
     if (id === SELF.id) unlinkSelf(ctx);
     refreshMenus(ctx.paths);

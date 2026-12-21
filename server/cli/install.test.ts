@@ -60,6 +60,30 @@ describe("laden install, list and remove", () => {
     expect(await run("install", "seefahrt/kapitaen", "--version", "v1.1.0", "--json")).toBe(0);
     expect(downloads()).toBe(1);
   });
+
+  it("installs new apps into the install folder; an installed app keeps its folder, also when it updates", async () => {
+    const { run, json, home } = setup();
+    expect(await run("install", "kapitaen", "--version", "1.1.0", "--json")).toBe(0);
+    expect(await run("settings", "set", "install-folder", "~/Software")).toBe(0);
+    // A newer version of an app installed before the change goes next to the old one
+    expect(await run("install", "kapitaen", "--json")).toBe(0);
+    expect(
+      json()
+        .versions.map((version: { file: string }) => version.file)
+        .toSorted(),
+    ).toEqual([
+      join(home, "Applications", "kapitaen", "v1.1.0.AppImage"),
+      join(home, "Applications", "kapitaen", "v1.2.0.AppImage"),
+    ]);
+    expect(await run("remove", "kapitaen")).toBe(0);
+    expect(existsSync(join(home, "Applications", "kapitaen"))).toBe(false);
+    // Installed afresh, it goes to the new folder, and is removed from there without leftovers
+    expect(await run("install", "kapitaen", "--json")).toBe(0);
+    expect(json().versions[0].file).toBe(join(home, "Software", "kapitaen", "v1.2.0.AppImage"));
+    expect(existsSync(join(home, "Software", "kapitaen", "v1.2.0.AppImage"))).toBe(true);
+    expect(await run("remove", "kapitaen")).toBe(0);
+    expect(existsSync(join(home, "Software", "kapitaen"))).toBe(false);
+  });
 });
 
 describe("laden install and remove, edge cases", () => {

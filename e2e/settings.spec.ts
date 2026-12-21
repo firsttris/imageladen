@@ -48,3 +48,19 @@ test("add a folder to scan as ~/…, see it on Installed and remove it again", a
   await expect(added).toBeHidden();
   await expect(page.getByRole("button", { name: "Remove ~/AppImages" })).toBeVisible();
 });
+
+test("the install folder shows as ~/… and takes only a new absolute folder", async ({ page }) => {
+  // Saving another folder would move the installs of the specs running at the same time; the command line
+  // tests cover that it is used (server/cli/install.test.ts)
+  await page.goto(`/settings?token=${token}`);
+  const field = page.getByLabel("Install folder");
+  await expect(field).toHaveValue("~/Applications");
+  const save = page.locator("#install-folder").getByRole("button", { name: "Save" });
+  await expect(save).toBeDisabled();
+  await field.fill("Software");
+  await expect(save).toBeDisabled();
+  await field.fill("~/Applications/");
+  await expect(save).toBeDisabled();
+  await field.fill("~/Software");
+  await expect(save).toBeEnabled();
+});

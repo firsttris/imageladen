@@ -209,5 +209,7 @@
   "settings_scan_placeholder": "~/Software",
   "view_label": "Ansicht",
   "view_grid": "Kacheln",
-  "view_list": "Liste"
+  "view_list": "Liste",
+  "settings_install_folder": "Installationsordner",
+  "settings_install_folder_hint": "Neue Apps landen hier, jede in einem eigenen Ordner. Bereits installierte Apps bleiben, wo sie sind; Imageladen selbst bleibt in ~/Applications."
 }

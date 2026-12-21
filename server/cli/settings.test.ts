@@ -15,6 +15,7 @@ const defaults = (home: string) => ({
   githubToken: { set: false, fromEnvironment: false },
   defaultMode: "auto",
   scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
+  installFolder: join(home, "Applications"),
   notifications: true,
   ownWindow: true,
   dailyCheck: false,
@@ -38,8 +39,10 @@ describe("laden settings", () => {
     expect(await run("settings", "set", "default-mode", "notify")).toBe(0);
     expect(await run("settings", "set", "scan-folders", "/data/apps:/opt/images")).toBe(0);
     expect(await run("settings", "set", "notifications", "off")).toBe(0);
-    expect(await run("settings", "set", "own-window", "off", "--json")).toBe(0);
+    expect(await run("settings", "set", "own-window", "off")).toBe(0);
+    expect(await run("settings", "set", "install-folder", "/data/apps/", "--json")).toBe(0);
     expect(json()).toMatchObject({
+      installFolder: "/data/apps",
       defaultMode: "notify",
       scanFolders: ["/data/apps", "/opt/images"],
       notifications: false,
@@ -49,6 +52,7 @@ describe("laden settings", () => {
     expect(await run("settings", "set", "scan-folders", "relative/path")).toBe(2);
     expect(await run("settings", "set", "notifications", "yes")).toBe(2);
     expect(await run("settings", "set", "own-window", "maybe")).toBe(2);
+    expect(await run("settings", "set", "install-folder", "apps")).toBe(2);
     expect(await run("settings", "set", "colour", "red")).toBe(2);
     expect(await run("settings", "unset", "default-mode")).toBe(2);
   });
