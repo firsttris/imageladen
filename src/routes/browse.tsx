@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AppCard } from "@/components/app-card";
 import { AppRow } from "@/components/app-row";
@@ -51,14 +51,16 @@ function SortButtons({ current }: { current: Sort }) {
   );
 }
 
-/** The width of an element, kept up to date as it resizes */
-function useWidth(element: React.RefObject<HTMLElement | null>): number {
+/**
+ * The width of an element, kept up to date as it resizes. The element is state, not a ref, so the observer
+ * follows it when it is mounted later, after an error or an empty result
+ */
+function useWidth(element: HTMLElement | null): number {
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    const target = element.current;
-    if (!target) return;
+    if (!element) return;
     const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
-    observer.observe(target);
+    observer.observe(element);
     return () => observer.disconnect();
   }, [element]);
   return width;
@@ -71,7 +73,7 @@ function useWidth(element: React.RefObject<HTMLElement | null>): number {
 function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: View }) {
   const pages = useInfiniteQuery(catalogPagesQuery(query));
   const entries = pages.data?.pages.flatMap((page) => (page.ok ? page.data.entries : [])) ?? [];
-  const list = useRef<HTMLUListElement>(null);
+  const [list, setList] = useState<HTMLUListElement | null>(null);
   const width = useWidth(list);
   const columns = view === "grid" ? columnsFor(width) : 1;
   const rows = rowsOf(entries, columns);
@@ -79,7 +81,7 @@ function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: V
     count: rows.length,
     estimateSize: () => (view === "grid" ? 132 : 89),
     overscan: 6,
-    scrollMargin: list.current?.offsetTop ?? 0,
+    scrollMargin: list?.offsetTop ?? 0,
   });
   const items = virtualizer.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
@@ -91,7 +93,7 @@ function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: V
   if (first && !first.ok) return <ErrorNotice error={first.error} onRetry={() => pages.refetch()} />;
   if (first?.ok && first.data.total === 0) return <p className="text-muted-foreground">{m.no_results()}</p>;
   return (
-    <ul ref={list} className="relative m-0 list-none p-0" style={{ height: virtualizer.getTotalSize() }}>
+    <ul ref={setList} className="relative m-0 list-none p-0" style={{ height: virtualizer.getTotalSize() }}>
       {items.map((item) => {
         const row = rows[item.index] ?? [];
         return (
