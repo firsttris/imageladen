@@ -5,6 +5,7 @@ import type { Candidate } from "../../shared/errors.ts";
 import type { Release } from "../../shared/github.ts";
 import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
 import { SELF } from "../../shared/self.ts";
+import { displayVersion } from "../../shared/tag.ts";
 import {
   type Arch,
   latestFor,
@@ -32,6 +33,7 @@ import { extract } from "./extract.ts";
 import { appFolder, makeFolder } from "./folder.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
+import { chooseName, embeddedName } from "./name.ts";
 import { type Recognised, recogniseLocal } from "./recognise.ts";
 
 /**
@@ -96,6 +98,22 @@ export function parseAppRef(text: string): string {
 
 /** A file name for a version: the tag with anything but letters, digits and `._+@-` replaced */
 export const versionFile = (version: string) => `${version.replace(/[^A-Za-z0-9._+@-]/g, "_")}.AppImage`;
+
+/**
+ * Where a version of an app goes: named by the version its tag shows (`windows-v3.3.0` → `v3.3.0.AppImage`), or by
+ * the whole tag when another version of the app already holds that file (`linux-v3.3.0` next to `windows-v3.3.0`),
+ * else by the whole tag and a number (`v3.3.0_2` when `linux-v3.3.0` took `v3.3.0.AppImage` first)
+ */
+export function versionPath(ctx: Context, id: string, tag: string): string {
+  const folder = appFolder(ctx, id);
+  const others = (getInstalled(ctx.db, id)?.versions ?? []).filter((item) => item.version !== tag);
+  const free = (name: string) => !others.some((item) => item.file === join(folder, name));
+  const whole = versionFile(tag);
+  // One more name than there are other versions: one of them is free
+  const numbered = others.map((_, index) => whole.replace(/\.AppImage$/, `_${index + 2}.AppImage`));
+  const name = [versionFile(displayVersion(tag)), whole, ...numbered].find(free);
+  return join(folder, name ?? whole);
+}
 
 /**
  * The id of a repository outside the catalog: its name, or `owner-name` when the name is a catalog id or an
@@ -167,7 +185,7 @@ export function planFrom(
     category: app.entry?.category ?? "other",
     release,
     asset: pick.asset,
-    file: join(appFolder(ctx, id), versionFile(release.tag)),
+    file: versionPath(ctx, id, release.tag),
     latest: latestFor(releases, release.tag, app.entry?.assetPattern),
     ...choiceOf(release, pick.asset.name, options.asset !== undefined ? pickOptions : undefined),
   };
@@ -182,7 +200,10 @@ function choiceOf(release: Release, name: string, options?: PickOptions) {
 
 export type SetUp = { id: string; name: string; category: Category; version: string; file: string };
 
-/** Extracts the entry and icon of a file on disk and writes them, replacing the app's previous icons */
+/**
+ * Extracts the entry and icon of a file on disk and writes them, replacing the app's previous icons; also answers
+ * the name the AppImage's own entry gives
+ */
 export async function setUp(ctx: Context, target: SetUp, onProgress: (progress: Progress) => void) {
   onProgress({ phase: "setup", app: target.id, step: "extract" });
   chmodSync(target.file, 0o755);
@@ -190,7 +211,11 @@ export async function setUp(ctx: Context, target: SetUp, onProgress: (progress: 
   mkdirSync(workDir, { recursive: true });
   const extracted = await extract(target.file, workDir);
   onProgress({ phase: "setup", app: target.id, step: "integrate" });
-  return integrate({ paths: ctx.paths, ...target, extracted }, getInstalled(ctx.db, target.id)?.iconFiles);
+  const integration = integrate(
+    { paths: ctx.paths, ...target, extracted },
+    getInstalled(ctx.db, target.id)?.iconFiles,
+  );
+  return { integration, entryName: embeddedName(extracted.desktop) };
 }
 
 /**
@@ -213,7 +238,8 @@ export async function activate(
   try {
     const category = getEntry(ctx.db, id)?.category ?? "other";
     const target = { id, name: app.name, category, version, file: onDisk.file };
-    const result = recordActivation(ctx.db, id, version, await setUp(ctx, target, onProgress));
+    const { integration } = await setUp(ctx, target, onProgress);
+    const result = recordActivation(ctx.db, id, version, integration);
     followSelf(ctx, result);
     onProgress({ phase: "done", app: id, version });
     return result;
@@ -268,7 +294,7 @@ async function attach(
     for (const file of [app.desktopFile, ...app.iconFiles]) rmSync(file, { force: true });
     const category = getEntry(ctx.db, attached.id)?.category ?? "other";
     const target = { id: attached.id, name: attached.name, category };
-    const integration = await setUp(
+    const { integration } = await setUp(
       ctx,
       { ...target, version: active.version, file: active.file },
       onProgress,
@@ -312,10 +338,14 @@ async function installPlan(
       return fail(code, params as Failure["params"]);
     }
     const { id, name, category, file } = plan;
-    const integration = await setUp(ctx, { id, name, category, file, version: plan.release.tag }, onProgress);
+    const { integration, entryName } = await setUp(
+      ctx,
+      { id, name, category, file, version: plan.release.tag },
+      onProgress,
+    );
     const app = recordInstall(ctx.db, {
       id: plan.id,
-      name: plan.name,
+      name: chooseName(installed?.name, entryName, plan.name),
       repo: plan.repo,
       source: plan.source,
       mode: readSettings(ctx.db, ctx.paths.home).defaultMode,

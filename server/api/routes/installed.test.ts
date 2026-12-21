@@ -10,7 +10,7 @@ import { fakeAppImage, sha256Of } from "../../installer/testing.ts";
 import { createApp } from "../app.ts";
 
 const appImage = fakeAppImage({
-  files: { "k.desktop": "[Desktop Entry]\nType=Application\nName=K\nExec=AppRun\n" },
+  files: { "k.desktop": "[Desktop Entry]\nType=Application\nName=Captain\nExec=AppRun\n" },
 });
 const DOWNLOAD = "https://github.com/seefahrt/kapitaen/releases/download/v1.2.0/k.AppImage";
 

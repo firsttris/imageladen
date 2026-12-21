@@ -7,9 +7,10 @@ import type { Context } from "../context.ts";
 import { entryValue, parseDesktop } from "../installer/desktop.ts";
 import { sha256 } from "../installer/download.ts";
 import { extract } from "../installer/extract.ts";
-import { appFolder, makeFolder } from "../installer/folder.ts";
-import { type Failure, fail, parseAppRef, repoId, setUp, versionFile } from "../installer/index.ts";
+import { makeFolder } from "../installer/folder.ts";
+import { type Failure, fail, parseAppRef, repoId, setUp, versionPath } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
+import { chooseName, titleOf } from "../installer/name.ts";
 import { releaseOfDigest } from "../installer/recognise.ts";
 import { getInstalled, recordInstall } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
@@ -32,6 +33,7 @@ export type AdoptOptions = { repo?: string; id?: string; version?: string };
 export type AdoptPlan = {
   path: string;
   id: string;
+  /** Taken when the AppImage's own entry names none and the app is not recorded yet (`chooseName`) */
   name: string;
   repo: string;
   source: InstalledApp["source"];
@@ -44,9 +46,6 @@ export type AdoptPlan = {
    */
   guessed?: boolean;
 };
-
-const titleOf = (words: string[]) =>
-  words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
 export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}): AdoptPlan | Failure {
   if (!existsSync(path) || !statSync(path).isFile()) return fail("not_found", { app: path });
@@ -131,14 +130,15 @@ export async function adopt(
         version: twin.version,
         path: plan.path,
       });
-    const file = join(appFolder(ctx, plan.id), versionFile(version));
+    const file = versionPath(ctx, plan.id, version);
     if (!makeFolder(dirname(file))) return fail("folder_unavailable", { folder: dirname(file) });
     if (plan.path !== file) move(plan.path, file);
-    const { id, name, category } = plan;
-    const integration = await setUp(ctx, { id, name, category, version, file }, onProgress);
+    const { id, category } = plan;
+    const name = installed?.name ?? plan.name;
+    const { integration, entryName } = await setUp(ctx, { id, name, category, version, file }, onProgress);
     const app = recordInstall(ctx.db, {
       id,
-      name,
+      name: chooseName(installed?.name, entryName, plan.name),
       repo: plan.repo,
       source: plan.source,
       mode: readSettings(ctx.db, ctx.paths.home).defaultMode,

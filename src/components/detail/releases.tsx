@@ -10,6 +10,7 @@ import { installedQuery, useInstall, useSwitchVersion } from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ReleasesResult } from "../../../shared/github.ts";
+import { displayVersion } from "../../../shared/tag.ts";
 
 /**
  * Installs a release, or switches an installed app to it: from disk when it is still there, else downloaded
@@ -45,7 +46,7 @@ function ReleaseAction({ id, tag }: { id: string; tag: string }) {
         size="sm"
         disabled={busy}
         aria-busy={waiting}
-        aria-label={`${app ? m.release_switch() : m.release_install()} ${tag}`}
+        aria-label={`${app ? m.release_switch() : m.release_install()} ${displayVersion(tag)}`}
         onClick={() => run()}
       >
         {waiting && <Spinner />}

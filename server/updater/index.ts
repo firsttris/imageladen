@@ -13,7 +13,6 @@ import { isNewer, pickRelease, sameTag, variantOf } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchFeed, fetchReleases } from "../github/index.ts";
-import { appFolder } from "../installer/folder.ts";
 import {
   activate,
   type Failure,
@@ -22,7 +21,7 @@ import {
   install,
   type Plan,
   planFrom,
-  versionFile,
+  versionPath,
 } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { deleteVersion, getInstalled, listInstalled, recordCheck, setPinned } from "../registry/index.ts";
@@ -96,7 +95,7 @@ function planVersion(
     ...plan,
     id: app.id,
     name: app.name,
-    file: join(appFolder(ctx, app.id), versionFile(plan.release.tag)),
+    file: versionPath(ctx, app.id, plan.release.tag),
   };
 }
 

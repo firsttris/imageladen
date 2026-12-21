@@ -175,6 +175,70 @@ describe("extract", () => {
     expect(await extract(broken, dir)).toEqual({});
   });
 
+  // The layout linuxdeploy gives, as in the official Epic Games Launcher v2 AppImage (2026-12-21)
+  const linuxdeploy = (files: Record<string, string | Uint8Array>, links: Record<string, string> = {}) => {
+    const file = join(temp(), "egl.AppImage");
+    const entry = "[Desktop Entry]\nType=Application\nName=Epic Games Launcher\nIcon=EpicGamesLauncher\n";
+    writeFileSync(
+      file,
+      fakeAppImage({
+        files: { "usr/share/applications/epic-games-launcher.desktop": entry, ...files },
+        links: {
+          "epic-games-launcher.desktop": "usr/share/applications/epic-games-launcher.desktop",
+          ".DirIcon":
+            "/runner/_work/egl-v2/egl-v2/backend/target/release/bundle/appimage/epic-games-launcher.AppDir/epic-games-launcher.png",
+          ...links,
+        },
+      }),
+      { mode: 0o755 },
+    );
+    return file;
+  };
+
+  it("follows a desktop file linked into usr/share/applications and finds the largest theme icon", async () => {
+    const file = linuxdeploy(
+      {
+        "usr/share/icons/hicolor/32x32/apps/EpicGamesLauncher.png": pngHeader(32),
+        "usr/share/icons/hicolor/256x256/apps/EpicGamesLauncher.png": pngHeader(256),
+        "epic-games-launcher.png": pngHeader(256),
+      },
+      { "EpicGamesLauncher.png": "usr/share/icons/hicolor/32x32/apps/EpicGamesLauncher.png" },
+    );
+    const result = await extract(file, temp());
+    expect(result.desktop).toContain("Name=Epic Games Launcher");
+    expect(result.icon && pngSize(result.icon.data)).toBe(256);
+  });
+
+  it("ignores a .DirIcon pointing outside the image and takes the picture named like the desktop file", async () => {
+    expect(
+      (await extract(linuxdeploy({ "epic-games-launcher.png": pngHeader(128) }), temp())).icon?.kind,
+    ).toBe("png");
+    expect((await extract(linuxdeploy({}), temp())).icon).toBeUndefined();
+  });
+
+  it("follows .DirIcon through several links inside the image, as in ES-DE", async () => {
+    const file = join(temp(), "esde.AppImage");
+    writeFileSync(
+      file,
+      fakeAppImage({
+        files: {
+          "usr/share/applications/org.es_de.frontend.desktop": "[Desktop Entry]\nName=ES-DE\nIcon=other\n",
+          "usr/share/icons/hicolor/scalable/apps/org.es_de.frontend.svg":
+            "<svg xmlns='http://www.w3.org/2000/svg'/>",
+        },
+        links: {
+          "org.es_de.frontend.desktop": "usr/share/applications/org.es_de.frontend.desktop",
+          ".DirIcon": "org.es_de.frontend.svg",
+          "org.es_de.frontend.svg": "usr/share/icons/hicolor/scalable/apps/org.es_de.frontend.svg",
+        },
+      }),
+      { mode: 0o755 },
+    );
+    const result = await extract(file, temp());
+    expect(result.desktop).toContain("Name=ES-DE");
+    expect(result.icon?.kind).toBe("svg");
+  });
+
   it("knows type 1 and type 2 by their magic bytes", () => {
     const head = (type: number) => Uint8Array.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0x41, 0x49, type]);
     expect(appImageType(head(1))).toBe(1);

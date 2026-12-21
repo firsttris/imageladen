@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 
 /**
  * A stand-in AppImage for tests: a shell script that answers `--appimage-extract <pattern>` the way the AppImage
- * runtime does (files matching the pattern land in ./squashfs-root, `*` also matches `/`). Real AppImages need
- * FUSE or a built runtime; the installer only relies on this interface.
+ * runtime does (files matching the pattern land in ./squashfs-root). The runtime matches with
+ * `fnmatch(pattern, path, FNM_FILE_NAME | FNM_LEADING_DIR)` (AppImage/type2-runtime, `src/runtime/runtime.c`), so
+ * `*` does not match `/`: here a match also needs as many `/` in the path as in the pattern. A link is extracted as
+ * a link, without its target. Real AppImages need FUSE or a built runtime; the installer only relies on this.
  */
 export type FakeAppImage = { files: Record<string, string | Uint8Array>; links?: Record<string, string> };
 
@@ -14,9 +16,11 @@ export function fakeAppImage({ files, links = {} }: FakeAppImage): Uint8Array {
   const link = Object.entries(links).map(([path, target]) => `  link '${path}' '${target}'`);
   return new TextEncoder().encode(`#!/bin/sh
 if [ "$1" = "--appimage-extract" ]; then
-  pattern="\${2:-*}"
-  put() { case "$1" in $pattern) mkdir -p "squashfs-root/$(dirname "$1")"; printf '%s' "$2" | base64 -d > "squashfs-root/$1";; esac; }
-  link() { case "$1" in $pattern) mkdir -p squashfs-root; ln -sf "$2" "squashfs-root/$1";; esac; }
+  pattern="$2"
+  slashes() { printf '%s' "$1" | tr -cd / | wc -c; }
+  matches() { [ -z "$pattern" ] && return 0; case "$1" in $pattern) [ "$(slashes "$1")" -eq "$(slashes "$pattern")" ];; *) false;; esac; }
+  put() { if matches "$1"; then mkdir -p "squashfs-root/$(dirname "$1")"; printf '%s' "$2" | base64 -d > "squashfs-root/$1"; fi; }
+  link() { if matches "$1"; then mkdir -p "squashfs-root/$(dirname "$1")"; ln -sf "$2" "squashfs-root/$1"; fi; }
 ${[...put, ...link].join("\n")}
   exit 0
 fi

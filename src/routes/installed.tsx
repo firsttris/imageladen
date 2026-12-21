@@ -33,6 +33,7 @@ import {
   pendingUpdate,
   pinnedVersion,
 } from "../../shared/installed.ts";
+import { displayVersion } from "../../shared/tag.ts";
 
 /** Removing asks once more in place: the first click arms the button, the second removes */
 function RemoveButton({ app }: { app: InstalledApp }) {
@@ -61,8 +62,9 @@ function RemoveButton({ app }: { app: InstalledApp }) {
 
 /** The status line of the mockup: an update, up to date, or pinned with a newer version waiting */
 function statusOf(app: InstalledApp): { text: string; tone: string } {
-  const newer = newerVersion(app);
-  const version = app.activeVersion;
+  const latest = newerVersion(app);
+  const newer = latest && displayVersion(latest);
+  const version = displayVersion(app.activeVersion);
   if (pinnedVersion(app))
     return {
       text: newer ? m.status_pinned_newer({ version, newer }) : m.status_pinned({ version }),

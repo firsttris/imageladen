@@ -113,7 +113,8 @@ describe("laden scan and adopt", () => {
     expect(await run("adopt", file, "--json")).toBe(0);
     expect(json()).toMatchObject({
       id: "my-tool",
-      name: "My Tool",
+      // The name the AppImage's own entry gives wins over one made from the file name
+      name: "Tool",
       source: "local",
       repo: "",
       activeVersion: "3.0",
