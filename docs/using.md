@@ -9,7 +9,7 @@ description: >-
 ## Discover and search
 
 *Discover* shows the app of the week, collections and, as tabs, the most popular and the recently updated apps,
-each with what it does, its category and its stars; the categories on the left list everything in a category. Type into the search to look through names, descriptions and repositories; it runs on
+each with what it does, its category and its stars; the categories on the left list everything in a category, as a grid of cards or as a list (the toggle beside the sort). Type into the search to look through names, descriptions and repositories; it runs on
 your computer, so it is instant.
 
 ## The detail page

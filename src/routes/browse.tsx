@@ -1,14 +1,17 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
+import { AppCard } from "@/components/app-card";
 import { AppRow } from "@/components/app-row";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
 import { SearchBox } from "@/components/search-box";
+import { useView, ViewToggle } from "@/components/view-toggle";
 import { catalogPagesQuery } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
+import { columnsFor, rowsOf, type View } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import { categorySchema, type Sort, sortSchema, sorts } from "../../shared/catalog.ts";
@@ -48,35 +51,75 @@ function SortButtons({ current }: { current: Sort }) {
   );
 }
 
-/** The results as a virtual list: only the visible rows are in the page, more are loaded near the end */
-function Results({ query }: { query: z.infer<typeof searchSchema> }) {
+/**
+ * The width of an element, kept up to date as it resizes. The element is state, not a ref, so the observer
+ * follows it when it is mounted later, after an error or an empty result
+ */
+function useWidth(element: HTMLElement | null): number {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return width;
+}
+
+/**
+ * The results as a virtual list of rows: cards side by side in the grid, one app per row in the list. Only the
+ * visible rows are in the page; more are loaded near the end.
+ */
+function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: View }) {
   const pages = useInfiniteQuery(catalogPagesQuery(query));
   const entries = pages.data?.pages.flatMap((page) => (page.ok ? page.data.entries : [])) ?? [];
-  const virtualizer = useWindowVirtualizer({ count: entries.length, estimateSize: () => 89, overscan: 8 });
+  const [list, setList] = useState<HTMLUListElement | null>(null);
+  const width = useWidth(list);
+  const columns = view === "grid" ? columnsFor(width) : 1;
+  const rows = rowsOf(entries, columns);
+  const virtualizer = useWindowVirtualizer({
+    count: rows.length,
+    estimateSize: () => (view === "grid" ? 132 : 89),
+    overscan: 6,
+    scrollMargin: list?.offsetTop ?? 0,
+  });
   const items = virtualizer.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
   useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && last >= entries.length - 10) fetchNextPage();
-  }, [last, entries.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (hasNextPage && !isFetchingNextPage && last >= rows.length - 4) fetchNextPage();
+  }, [last, rows.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
   const first = pages.data?.pages[0];
   if (first && !first.ok) return <ErrorNotice error={first.error} onRetry={() => pages.refetch()} />;
   if (first?.ok && first.data.total === 0) return <p className="text-muted-foreground">{m.no_results()}</p>;
   return (
-    <ul className="relative m-0 list-none p-0" style={{ height: virtualizer.getTotalSize() }}>
+    <ul ref={setList} className="relative m-0 list-none p-0" style={{ height: virtualizer.getTotalSize() }}>
       {items.map((item) => {
-        const entry = entries[item.index];
-        return entry ? (
+        const row = rows[item.index] ?? [];
+        return (
           <li
-            key={entry.id}
+            key={`${view}-${columns}-${item.index}`}
             data-index={item.index}
             ref={virtualizer.measureElement}
             className="absolute top-0 left-0 w-full"
             style={{ transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)` }}
           >
-            <AppRow entry={entry} />
+            {view === "grid" ? (
+              <ul
+                className="m-0 grid list-none gap-3 p-0 pb-3"
+                style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+              >
+                {row.map((entry) => (
+                  <li key={entry.id}>
+                    <AppCard entry={entry} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              row[0] && <AppRow entry={row[0]} />
+            )}
           </li>
-        ) : null;
+        );
       })}
     </ul>
   );
@@ -84,6 +127,7 @@ function Results({ query }: { query: z.infer<typeof searchSchema> }) {
 
 function Browse() {
   const query = Route.useSearch();
+  const [view, setView] = useView();
   const sort = query.sort ?? (query.q ? undefined : "popular");
   const pages = useInfiniteQuery(catalogPagesQuery({ ...query, sort }));
   const first = pages.data?.pages[0];
@@ -101,9 +145,12 @@ function Browse() {
             </p>
           )}
         </div>
-        <SortButtons current={sort ?? "popular"} />
+        <div className="flex flex-wrap items-center gap-3">
+          <SortButtons current={sort ?? "popular"} />
+          <ViewToggle view={view} onChange={setView} />
+        </div>
       </div>
-      <Results query={{ ...query, sort }} />
+      <Results query={{ ...query, sort }} view={view} />
     </>
   );
 }

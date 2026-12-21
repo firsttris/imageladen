@@ -206,5 +206,8 @@
   "settings_scan_remove": "{folder} entfernen",
   "settings_scan_new": "Neuer Ordner",
   "settings_scan_add": "Ordner hinzufügen",
-  "settings_scan_placeholder": "~/Software"
+  "settings_scan_placeholder": "~/Software",
+  "view_label": "Ansicht",
+  "view_grid": "Kacheln",
+  "view_list": "Liste"
 }
