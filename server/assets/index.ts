@@ -57,9 +57,13 @@ export function variantOf(name: string, tag: string): string {
   const lower = name.toLowerCase();
   const version = [tag, stripV(tag)]
     .map((item) => item.toLowerCase())
-    .find((item) => item.length > 1 && lower.includes(item));
-  return version ? lower.split(version).join("{version}") : lower;
+    .find((item) => item.length > 1 && versionIn(item).test(lower));
+  return version ? lower.replace(versionIn(version, "g"), "{version}") : lower;
 }
+
+/** The version where it stands alone: `22.0` is not the version in `ubuntu22.04` */
+const versionIn = (version: string, flags = "") =>
+  new RegExp(`(?<![0-9]|[0-9]\\.)${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![0-9]|\\.[0-9])`, flags);
 
 export function pickAsset(
   release: Release,
