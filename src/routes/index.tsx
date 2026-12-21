@@ -123,7 +123,10 @@ function Collections({ featured }: { featured: Featured }) {
   );
 }
 
-/** The height of the window below an element's top, as on a page scrolled to the top; follows resizes */
+/**
+ * The height of the window below an element's top, as on a page scrolled to the top; follows resizes of the window
+ * and of the page, as content loaded above the element (the app of the week) moves it down
+ */
 function useSpaceBelow(element: HTMLElement | null): number {
   const [space, setSpace] = useState(0);
   useEffect(() => {
@@ -131,8 +134,13 @@ function useSpaceBelow(element: HTMLElement | null): number {
     const measure = () =>
       setSpace(window.innerHeight - (element.getBoundingClientRect().top + window.scrollY));
     measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [element]);
   return space;
 }
