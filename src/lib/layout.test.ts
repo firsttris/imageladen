@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnsFor, rowsOf, storedView } from "./layout.ts";
+import { CARD_ROW, cardsToFill, columnsFor, rowsOf, storedView } from "./layout.ts";
 
 describe("layout", () => {
   it("fits as many card columns as the width allows, at least one", () => {
@@ -21,5 +21,13 @@ describe("layout", () => {
     expect(storedView("list")).toBe("list");
     expect(storedView(null)).toBe("grid");
     expect(storedView("tiles")).toBe("grid");
+  });
+
+  it("fills full rows down to the window's bottom, between two and six rows", () => {
+    expect(cardsToFill({ width: 1780, height: 600 })).toBe(6 * 5);
+    expect(cardsToFill({ width: 1780, height: 0 })).toBe(6 * 2);
+    expect(cardsToFill({ width: 1780, height: -300 })).toBe(6 * 2);
+    expect(cardsToFill({ width: 1780, height: 5000 })).toBe(6 * 6);
+    expect(cardsToFill({ width: 300, height: 3 * CARD_ROW })).toBe(3);
   });
 });

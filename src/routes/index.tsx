@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AppCard } from "@/components/app-card";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
 import { SearchBox } from "@/components/search-box";
+import { useWidth } from "@/components/use-width";
 import { catalogQuery, type Featured, featuredQuery, readmeQuery } from "@/lib/api";
 import { heroPicture, onePerRepo } from "@/lib/discover";
 import { formatRelative, localized } from "@/lib/format";
+import { cardsToFill, columnsFor } from "@/lib/layout";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
@@ -121,9 +123,22 @@ function Collections({ featured }: { featured: Featured }) {
   );
 }
 
-const CardGrid = ({ children }: { children: React.ReactNode }) => (
-  <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3 p-0">{children}</ol>
-);
+/** The height of the window below an element's top, as on a page scrolled to the top; follows resizes */
+function useSpaceBelow(element: HTMLElement | null): number {
+  const [space, setSpace] = useState(0);
+  useEffect(() => {
+    if (!element) return;
+    const measure = () =>
+      setSpace(window.innerHeight - (element.getBoundingClientRect().top + window.scrollY));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [element]);
+  return space;
+}
+
+/** The most cards Discover shows (six rows), with room for builds of one repository that count once (onePerRepo) */
+const LIST_LIMIT = 100;
 
 const since = (date: string | null | undefined) => (date ? formatRelative(date) : undefined);
 
@@ -139,9 +154,12 @@ const LIST_KEYS = Object.keys(LISTS) as List[];
 
 function Lists() {
   const [list, setList] = useState<List>("trending");
-  // More than shown, as builds of one repository count once (onePerRepo)
-  const answer = useQuery(catalogQuery({ sort: list, limit: 24 }));
-  const entries = answer.data?.ok ? onePerRepo(answer.data.data.entries, 12) : [];
+  const answer = useQuery(catalogQuery({ sort: list, limit: LIST_LIMIT }));
+  // Full rows down to the window's bottom, so a wide window shows no half-empty row and no empty space below
+  const [grid, setGrid] = useState<HTMLOListElement | null>(null);
+  const width = useWidth(grid);
+  const count = cardsToFill({ width, height: useSpaceBelow(grid) });
+  const entries = answer.data?.ok ? onePerRepo(answer.data.data.entries, count) : [];
   // The featured apps come from the same catalog: one notice for both, as both fail together without one
   const featured = useQuery(featuredQuery);
   const queries = [answer, featured];
@@ -168,13 +186,17 @@ function Lists() {
       </div>
       {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={retry} />}
       <div role="tabpanel" className="w-full">
-        <CardGrid>
+        <ol
+          ref={setGrid}
+          className="m-0 grid list-none gap-3 p-0"
+          style={{ gridTemplateColumns: `repeat(${columnsFor(width)}, minmax(0, 1fr))` }}
+        >
           {entries.map((entry, index) => (
             <li key={entry.id}>
               <AppCard entry={entry} meta={LISTS[list].meta(entry, index)} />
             </li>
           ))}
-        </CardGrid>
+        </ol>
       </div>
       <Link
         to="/browse"
