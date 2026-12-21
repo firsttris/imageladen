@@ -8,10 +8,7 @@ import { createApp } from "./app.ts";
 
 const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
 writeFileSync(join(home, "catalog.json"), JSON.stringify(sampleCatalog));
-writeFileSync(
-  join(home, "featured.json"),
-  JSON.stringify({ appOfTheWeek: { id: "postbote", text: { en: "x" } }, collections: [] }),
-);
+writeFileSync(join(home, "featured.json"), JSON.stringify({ collections: [] }));
 const ctx = createContext({ env: { HOME: home, IMAGELADEN_CATALOG: join(home, "catalog.json") } });
 const port = 47000;
 const app = createApp({ token: "secret", port, ctx });
@@ -90,8 +87,8 @@ describe("catalog API", () => {
       development: 2,
     });
     const featured = await (await app.request("/api/featured", { headers: authed })).json();
-    expect(featured.appOfTheWeek.id).toBe("postbote");
-    expect(featured.apps.map((entry: { id: string }) => entry.id)).toEqual(["postbote"]);
+    // Chosen by the service each week (server/catalog/week.ts), and served with the apps it names
+    expect(featured.apps.map((entry: { id: string }) => entry.id)).toEqual([featured.appOfTheWeek.id]);
   });
 
   it("serves icons of a local catalog, and nothing outside its folder", async () => {

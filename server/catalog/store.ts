@@ -71,7 +71,7 @@ export function ftsQuery(text: string): string | undefined {
   return words.length === 0 ? undefined : words.map((word) => `"${word}"*`).join(" ");
 }
 
-const parse = (data: string): CatalogEntry => catalogEntrySchema.parse(JSON.parse(data));
+export const parse = (data: string): CatalogEntry => catalogEntrySchema.parse(JSON.parse(data));
 
 /** Ids matching the text, best first (name weighs most, then repository, then description) */
 function matchingIds(db: Db, text: string): string[] {

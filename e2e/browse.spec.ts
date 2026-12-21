@@ -3,7 +3,7 @@ import { token } from "../playwright.config.ts";
 
 test("Discover shows the app of the week, a collection and the top charts", async ({ page }) => {
   await page.goto(`/?token=${token}`);
-  await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /App of the week/ })).toBeVisible();
   await page.getByRole("link", { name: /Works offline/ }).click();
   await expect(page.getByRole("heading", { name: "Works offline" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Notizkiste/ })).toBeVisible();

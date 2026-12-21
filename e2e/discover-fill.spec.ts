@@ -49,7 +49,7 @@ test("Discover shows the rows that fit the window, after the app of the week has
     await route.fallback();
   });
   await page.goto(`/?token=${token}`);
-  await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /App of the week/ })).toBeVisible();
   await rowsFitTheWindow(page, 900);
 });
 
@@ -60,6 +60,6 @@ test("Discover's cards end where the window ends when their summaries take two l
     "A summary long enough to wrap onto a second line in a card of this width, and then some",
   );
   await page.goto(`/?token=${token}`);
-  await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /App of the week/ })).toBeVisible();
   await rowsFitTheWindow(page, 850);
 });

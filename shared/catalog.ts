@@ -67,9 +67,11 @@ export const catalogSchema = z.object({
 });
 export type Catalog = z.infer<typeof catalogSchema>;
 
-/** Editorial content next to the catalog: the app of the week and the collections (PLAN.md) */
+/**
+ * Editorial content next to the catalog: the collections (PLAN.md). The app of the week is chosen by the service
+ * (server/catalog/week.ts); an `appOfTheWeek` in catalogs published before is ignored.
+ */
 export const featuredSchema = z.object({
-  appOfTheWeek: z.object({ id: z.string(), text: z.record(z.string(), z.string()) }).optional(),
   collections: z.array(
     z.object({
       id: z.string(),

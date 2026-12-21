@@ -5,6 +5,7 @@ import type { ApiError } from "../../../shared/errors.ts";
 import { catalogSource, ensureCatalog, featured, getEntry, searchCatalog } from "../../catalog/index.ts";
 import { resolveAssets } from "../../catalog/source.ts";
 import { categoryCounts } from "../../catalog/store.ts";
+import { appOfTheWeek } from "../../catalog/week.ts";
 import type { Context } from "../../context.ts";
 
 /** Prefix under which the service serves icons of a local catalog (see catalogFiles) */
@@ -46,12 +47,11 @@ export const catalogRoutes = (ctx: Context) => {
       const source = await ready();
       if (source === undefined) return c.json(unavailable, 503);
       const data = featured(ctx.db);
-      const apps = [
-        ...new Set([data.appOfTheWeek?.id, ...data.collections.flatMap((collection) => collection.apps)]),
-      ]
+      const week = appOfTheWeek(ctx.db, new Date());
+      const apps = [...new Set([week?.id, ...data.collections.flatMap((collection) => collection.apps)])]
         .flatMap((id) => (id ? (getEntry(ctx.db, id) ?? []) : []))
         .map(resolve(source));
-      return c.json({ ...data, apps }, 200);
+      return c.json({ ...data, ...(week ? { appOfTheWeek: { id: week.id } } : {}), apps }, 200);
     })
     .get("/apps/:id", async (c) => {
       const source = await ready();

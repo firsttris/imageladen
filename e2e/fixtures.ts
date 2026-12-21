@@ -7,7 +7,6 @@ export const mockGithub = `http://127.0.0.1:${MOCK_GITHUB_PORT}`;
 export const catalog = sampleCatalog;
 
 export const featured = {
-  appOfTheWeek: { id: "postbote", text: { en: "Mail without the cloud.", de: "Mail ohne Cloud." } },
   collections: [
     {
       id: "offline",

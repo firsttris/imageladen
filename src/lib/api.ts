@@ -30,7 +30,8 @@ export const versionQuery = queryOptions({
 });
 
 export type Featured = {
-  appOfTheWeek?: { id: string; text: Record<string, string> };
+  /** Chosen by the service each week (server/catalog/week.ts) */
+  appOfTheWeek?: { id: string };
   collections: { id: string; title: Record<string, string>; text: Record<string, string>; apps: string[] }[];
   apps: CatalogEntry[];
 };

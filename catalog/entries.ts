@@ -66,12 +66,10 @@ export function toEntry(
 
 /** Only apps that are in the catalog; a collection left empty goes */
 export function filterFeatured(featured: Featured, ids: Set<string>): Featured {
-  const appOfTheWeek =
-    featured.appOfTheWeek && ids.has(featured.appOfTheWeek.id) ? featured.appOfTheWeek : undefined;
   const collections = featured.collections
     .map((collection) => ({ ...collection, apps: collection.apps.filter((id) => ids.has(id)) }))
     .filter((collection) => collection.apps.length > 0);
-  return { ...(appOfTheWeek ? { appOfTheWeek } : {}), collections };
+  return { collections };
 }
 
 /** The hyphen-separated start all ids share: "affine" for "affine-beta" and "affine-canary" */
