@@ -5,7 +5,7 @@ import { resolveAssets } from "../catalog/source.ts";
 import type { Context } from "../context.ts";
 import { failure, type Outcome, success, usage } from "./output.ts";
 
-export const searchHelp = `usage: laden search <text> [--category <key>] [--sort popular|updated|name] [--limit n] [--json]
+export const searchHelp = `usage: laden search <text> [--category <key>] [--sort trending|popular|new|updated|name] [--limit n] [--json]
 
 Searches the catalog by name, description and repository. Without --sort the best matches come first.
 
