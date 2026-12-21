@@ -229,5 +229,9 @@
   "settings_open_appimages_hint": "Ein Doppelklick auf eine AppImage-Datei bietet an, sie zu übernehmen. Aus gibt AppImages an die App zurück, die sie vorher geöffnet hat.",
   "handler_hint": "AppImage-Dateien mit Imageladen öffnen? Ein Doppelklick auf ein heruntergeladenes AppImage bietet dann an, es zu übernehmen.",
   "handler_hint_on": "Einschalten",
-  "handler_hint_later": "Später"
+  "handler_hint_later": "Später",
+  "self_update": "Auf {version} aktualisieren",
+  "self_updating": "Wird aktualisiert …",
+  "self_restart": "Neu starten mit {version}",
+  "self_restarting": "Imageladen startet in einem neuen Fenster neu."
 }

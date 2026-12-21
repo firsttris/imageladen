@@ -7,9 +7,11 @@ import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { createJobs, type Jobs } from "../jobs.ts";
+import { launchDetached } from "../self/update.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
 import { installedRoutes } from "./routes/installed.ts";
+import { type Restart, selfRoutes } from "./routes/self.ts";
 import { settingsRoutes } from "./routes/settings.ts";
 import { sourcesRoutes } from "./routes/sources.ts";
 import { updatesRoutes } from "./routes/updates.ts";
@@ -24,10 +26,23 @@ export type AppOptions = {
   onActivity?: () => void;
   /** AppImages the user opened with Imageladen (`laden open <file>`): adoptable like the scan's finds */
   offered?: string[];
+  restart?: Restart;
 };
 
 /** The REST API; routes call the core modules and hold no logic of their own (PLAN.md, "Part 3: API") */
-const api = (ctx: Context, onActivity: () => void, offered: string[] = [], jobs: Jobs = createJobs()) =>
+/** The real restart: the new process starts apart, and this one ends once the answer has gone out */
+const realRestart: Restart = {
+  launch: launchDetached,
+  exit: () => setTimeout(() => process.exit(0), 500),
+};
+
+const api = (
+  ctx: Context,
+  onActivity: () => void,
+  offered: string[] = [],
+  restart: Restart = realRestart,
+  jobs: Jobs = createJobs(),
+) =>
   new Hono()
     .use(async (_c, next) => {
       onActivity();
@@ -39,7 +54,8 @@ const api = (ctx: Context, onActivity: () => void, offered: string[] = [], jobs:
     .route("/", installedRoutes(ctx, jobs))
     .route("/", updatesRoutes(ctx, jobs))
     .route("/", sourcesRoutes(ctx, offered))
-    .route("/", settingsRoutes(ctx));
+    .route("/", settingsRoutes(ctx))
+    .route("/", selfRoutes(ctx, restart));
 
 export type ApiType = ReturnType<typeof api>;
 
@@ -96,12 +112,12 @@ const withPolicy = (res: Response, policy: string) => {
   return res;
 };
 
-export function createApp({ token, port, ctx, files, onActivity = () => {}, offered }: AppOptions) {
+export function createApp({ token, port, ctx, files, onActivity = () => {}, offered, restart }: AppOptions) {
   const policy = contentSecurityPolicy(githubOrigins(ctx));
   return new Hono()
     .get("/healthz", (c) => c.text("ok"))
     .use("/api/*", guard(token, port))
-    .route("/api", api(ctx, onActivity, offered))
+    .route("/api", api(ctx, onActivity, offered, restart))
     .all("/api/*", (c) => c.json({ code: "not_found" } satisfies ApiError, 404))
     .use(`${CATALOG_FILES}*`, hostGuard(port))
     .get(
