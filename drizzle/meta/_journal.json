@@ -43,6 +43,13 @@
       "when": 1797788180130,
       "tag": "0005_updater",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797840849774,
+      "tag": "0006_stale_freak",
+      "breakpoints": true
     }
   ]
 }

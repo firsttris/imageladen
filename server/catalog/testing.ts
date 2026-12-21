@@ -20,6 +20,7 @@ export const sampleCatalog: Catalog = {
   entries: [
     entry({
       id: "postbote",
+      created: "2026-09-01",
       name: "Postbote",
       summary: "Open API client that stores collections as files",
       category: "development",
@@ -28,6 +29,7 @@ export const sampleCatalog: Catalog = {
     }),
     entry({
       id: "rohrpost",
+      created: "2021-03-01",
       name: "Rohrpost",
       summary: "Lightweight API client for REST and GraphQL",
       category: "development",
@@ -44,6 +46,7 @@ export const sampleCatalog: Catalog = {
     }),
     entry({
       id: "kapitaen",
+      created: "2026-11-20",
       name: "Kapitän",
       summary: "Sea battle game",
       category: "games",
@@ -53,6 +56,7 @@ export const sampleCatalog: Catalog = {
     }),
     entry({
       id: "notizkiste",
+      created: "2023-01-01",
       name: "Notizkiste",
       summary: "Markdown notes, offline",
       category: "office",
@@ -61,6 +65,7 @@ export const sampleCatalog: Catalog = {
     }),
     entry({
       id: "pinselstrich",
+      created: "2015-05-01",
       name: "Pinselstrich",
       summary: "Painting program",
       category: "graphics",

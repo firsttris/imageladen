@@ -23,7 +23,9 @@ const searchSchema = z.object({
 });
 
 const sortName: Record<Sort, () => string> = {
+  trending: m.sort_trending,
   popular: m.sort_popular,
+  new: m.sort_new,
   updated: m.sort_updated,
   name: m.sort_name,
 };
