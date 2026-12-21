@@ -32,3 +32,19 @@ test("store a GitHub token without ever showing it, and switch notifications off
   await notifications.check();
   await expect(notifications).toBeChecked();
 });
+
+test("add a folder to scan as ~/…, see it on Installed and remove it again", async ({ page }) => {
+  await page.goto(`/installed?token=${token}`);
+  await expect(page.getByText(/Looks in ~\/Applications, ~\/AppImages, ~\/Downloads/).first()).toBeVisible();
+  await page.getByRole("link", { name: "Change folders" }).first().click();
+  await expect(page).toHaveURL(/\/settings#folders/);
+  await page.getByLabel("Folder to add").fill("~/Software/");
+  await page.getByRole("button", { name: "Add folder" }).click();
+  const added = page.getByRole("button", { name: "Remove ~/Software" });
+  await expect(added).toBeVisible();
+  await page.getByLabel("Folder to add").fill("Software");
+  await expect(page.getByRole("button", { name: "Add folder" })).toBeDisabled();
+  await added.click();
+  await expect(added).toBeHidden();
+  await expect(page.getByRole("button", { name: "Remove ~/AppImages" })).toBeVisible();
+});

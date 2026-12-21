@@ -47,7 +47,7 @@ whether the project has a README. An app added this way updates like a catalog a
 
 ## Adopting AppImages you already have
 
-AppImages in `~/Downloads` and `~/Applications` that Imageladen does not manage yet show up on the *Installed*
+AppImages in `~/Applications`, `~/AppImages`, `~/Downloads` and the folders you add in the settings that Imageladen does not manage yet show up on the *Installed*
 page. *Review and adopt* takes them under management: each moves to `~/Applications/<app>/`, gets a start menu
 entry and, when its repository is known (from the update information inside the AppImage or the catalog),
 updates. Which folders are looked at is a [setting](settings.md).
