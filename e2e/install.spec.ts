@@ -45,6 +45,8 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.keyboard.press("Enter");
   await page.getByRole("option", { name: /Automatic/ }).press("Enter");
   await expect(mode).toHaveText("Automatic");
+  // Saving the choice keeps the keyboard on the dropdown instead of dropping it to the page
+  await expect(mode).toBeFocused();
 
   await page.getByRole("button", { name: "Switch version" }).click();
   const dialog = page.getByRole("dialog", { name: "Switch version" });
