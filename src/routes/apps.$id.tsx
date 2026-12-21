@@ -65,9 +65,7 @@ function Detail() {
       {readme.data && <Gallery images={images} />}
       <Tabs current={tab} />
       <div className="flex flex-wrap items-start gap-7">
-        {/* As wide as a README on github.com (about 830 px of text): pictures set in percent, like width="100%" in a
-            table cell of storytold/photocraft, grew with a column that filled the window */}
-        <div className="min-w-0 max-w-[55.5rem] flex-[999_1_440px]">
+        <div className="min-w-0 flex-[999_1_440px]">
           {tab === "readme" ? (
             <ReadmeView query={readme} file={entry.readmePath ?? "README"} />
           ) : (

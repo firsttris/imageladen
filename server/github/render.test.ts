@@ -109,11 +109,32 @@ describe("renderReadme", () => {
     );
     const styles = [...html.matchAll(/<img height="([^"]+)"[^>]*?(?: style="([^"]*)")? loading/g)];
     expect(styles.map(([, height, style]) => [height, style])).toEqual([
-      ["40", "max-height:40px"],
-      ["50px", "max-height:50px"],
-      ["50%", undefined],
+      ["40", "max-width:min(100%,830px);max-height:40px"],
+      ["50px", "max-width:min(100%,830px);max-height:50px"],
+      ["50%", "max-width:min(100%,830px)"],
     ]);
     expect(html).not.toContain("margin");
+  });
+
+  it("keeps pictures as large as on GitHub, with the width of their table cell", () => {
+    const { html } = renderReadme(
+      '<table><tr><td width="50%" valign="top"><img width="100%" src="a.png"></td><td width="50%"><img src="b.png"></td></tr></table><img src="c.png">',
+      at(),
+    );
+    expect(html).toContain('<td width="50%" valign="top">');
+    expect([...html.matchAll(/max-width:min\(100%, ?(\d+)px\)/g)].map(([, width]) => Number(width))).toEqual([
+      415, 415, 830,
+    ]);
+  });
+
+  it("keeps each picture's width when the sanitizer drops one before it", () => {
+    const { html } = renderReadme(
+      '<table><tr><td><select><option><img src="x.png"></option></select></td><td><img src="a.png"></td></tr></table><img src="b.png">',
+      at(),
+    );
+    expect([...html.matchAll(/max-width:min\(100%, ?(\d+)px\)/g)].map(([, width]) => Number(width))).toEqual([
+      415, 830,
+    ]);
   });
 
   it("removes scripts, event handlers, styles, iframes and javascript links", () => {

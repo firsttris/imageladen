@@ -1,5 +1,6 @@
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { pictureWidths } from "./picture-width.ts";
 import { isGalleryImage, type ReadmeLocation, resolveReadmeUrl } from "./readme-urls.ts";
 
 export type Rendered = { html: string; images: { src: string; alt: string }[] };
@@ -42,6 +43,7 @@ function headingShift(raw: string, top: number): (tag: string) => string {
 }
 
 const PIXELS = /^\d+(\.\d+)?px$/;
+const WIDTH_LIMIT = /^min\(100%, ?\d+px\)$/;
 
 /**
  * GitHub shows an image's height attribute as a limit: its renderer adds `height: auto; max-height: <height>px`,
@@ -52,6 +54,46 @@ const PIXELS = /^\d+(\.\d+)?px$/;
 function heightLimit(height: string | undefined): string | undefined {
   const pixels = /^\s*(\d+(?:\.\d+)?)(?:px)?\s*$/i.exec(height ?? "")?.[1];
   return pixels ? `${pixels}px` : undefined;
+}
+
+/** Hands out the pictures' widths in the order the parser opens them */
+function pictureCursor(widths: number[]) {
+  const opened = { pictures: 0 };
+  return {
+    open: (name: string) => {
+      if (name === "img") opened.pictures += 1;
+    },
+    current: () => widths[opened.pictures - 1],
+  };
+}
+
+/**
+ * A picture's attributes for the page: its address resolved, its srcset and own style dropped, its width on GitHub
+ * and its height attribute as limits, and loaded lazily. It joins the gallery if it looks like a screenshot.
+ */
+function picture(
+  attribs: sanitizeHtml.Attributes,
+  location: ReadmeLocation,
+  width: number | undefined,
+  images: Rendered["images"],
+): sanitizeHtml.Attributes {
+  const src = attribs.src ? resolveReadmeUrl(attribs.src, "image", location) : undefined;
+  const alt = attribs.alt ?? "";
+  if (
+    src &&
+    isGalleryImage(src, alt, attribs.width, attribs.height) &&
+    !images.some((image) => image.src === src)
+  ) {
+    images.push({ src, alt });
+  }
+  const { srcset: _srcset, style: _style, ...rest } = attribs;
+  const maxHeight = heightLimit(attribs.height);
+  const style = [
+    ...(width === undefined ? [] : [`max-width:min(100%,${width}px)`]),
+    ...(maxHeight ? [`max-height:${maxHeight}`] : []),
+  ].join(";");
+  // A picture without a text says nothing to a screen reader either way; marked as decorative it is skipped
+  return { ...rest, alt, ...(src ? { src } : {}), ...(style ? { style } : {}), loading: "lazy" };
 }
 
 const markdown = (text: string) => marked.parse(text, { gfm: true, async: false }) as string;
@@ -65,6 +107,9 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
       (_: string, attribs: sanitizeHtml.Attributes) => ({ tagName: heading(tag), attribs }),
     ]),
   );
+  // Each picture's width on github.com, found in a first pass over the same HTML; the sanitizer's parser meets the
+  // pictures in the same order, and onOpenTag sees every one, also those it drops
+  const widths = pictureCursor(pictureWidths(raw));
   const html = sanitizeHtml(raw, {
     allowedTags: [
       ...sanitizeHtml.defaults.allowedTags.filter((tag) => tag !== "style"),
@@ -87,8 +132,9 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
       img: ["src", "alt", "title", "width", "height", "align", "loading", "style"],
       source: ["srcset", "media", "type"],
       input: ["type", "checked", "disabled"],
-      td: ["align"],
-      th: ["align"],
+      // GitHub keeps these on cells (html-pipeline, sanitization_filter.rb); a width sets a picture's share
+      td: ["align", "valign", "width", "colspan", "rowspan"],
+      th: ["align", "valign", "width", "colspan", "rowspan"],
       p: ["align"],
       div: ["align"],
       h1: ["align"],
@@ -96,10 +142,11 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
       h3: ["align"],
       details: ["open"],
     },
-    allowedStyles: { img: { "max-height": [PIXELS] } },
+    allowedStyles: { img: { "max-height": [PIXELS], "max-width": [WIDTH_LIMIT] } },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: {},
     allowProtocolRelative: false,
+    onOpenTag: widths.open,
     transformTags: {
       ...headings,
       a: (tagName, attribs) => {
@@ -114,30 +161,7 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
           },
         };
       },
-      img: (tagName, attribs) => {
-        const src = attribs.src ? resolveReadmeUrl(attribs.src, "image", location) : undefined;
-        const alt = attribs.alt ?? "";
-        if (
-          src &&
-          isGalleryImage(src, alt, attribs.width, attribs.height) &&
-          !images.some((image) => image.src === src)
-        ) {
-          images.push({ src, alt });
-        }
-        const { srcset: _srcset, style: _style, ...rest } = attribs;
-        const maxHeight = heightLimit(attribs.height);
-        // A picture without a text says nothing to a screen reader either way; marked as decorative it is skipped
-        return {
-          tagName,
-          attribs: {
-            ...rest,
-            alt,
-            ...(src ? { src } : {}),
-            ...(maxHeight ? { style: `max-height:${maxHeight}` } : {}),
-            loading: "lazy",
-          },
-        };
-      },
+      img: (tagName, attribs) => ({ tagName, attribs: picture(attribs, location, widths.current(), images) }),
       source: (tagName, attribs) => {
         const first = attribs.srcset?.split(",")[0]?.trim().split(/\s+/)[0];
         const srcset = first ? resolveReadmeUrl(first, "image", location) : undefined;
