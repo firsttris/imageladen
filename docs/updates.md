@@ -65,6 +65,9 @@ laden version kapitaen v1.2.0 --unpin
 Imageladen is one of the installed apps and updates from its own releases, by the same rules: its mode decides
 what the daily check does. The command `laden` and the timer follow the active version.
 
+The foot of the sidebar shows the running version. When a newer release is out, *Update to …* installs it right
+there; once it is installed, *Restart to use …* starts the new version in a new window and closes the old one.
+
 ## GitHub's limit
 
 Without a token GitHub answers 60 requests an hour. Imageladen spends them carefully: a detail page costs at most

@@ -334,6 +334,8 @@ POST   /api/installed/:id/open
 GET    /api/jobs, DELETE /api/jobs/:app   (running installs, cancel)
 GET    /api/events                   (Server-Sent Events: progress)
 GET    /api/settings, PUT /api/settings
+GET    /api/self                     (running, installed and newer version of Imageladen)
+POST   /api/self/restart             (start the installed version, end this one)
 ```
 
 Inputs and outputs are Zod schemas shared by the interface, the API and the command line. An OpenAPI document can be generated from them later.
@@ -433,7 +435,7 @@ Paraglide JS (inlang) from the start, so no fixed texts end up in components.
 - **Templates:** README from `templates/README.template.md`, CLAUDE.md from `templates/CLAUDE.template.md`, functional code style as described there.
 - **Language:** everything in English, see "Language".
 - **Releases:** version in `package.json`, tag `vX.Y.Z` through the shared `bump-version.yml` workflow. `release.yml` calls the project's CI first, builds the AppImage and creates the GitHub release with `github-release.yml`. There is no Docker image.
-- **Self-update:** the app updates itself from its own GitHub releases, with the same logic as for every other app.
+- **Self-update:** the app updates itself from its own GitHub releases, with the same logic as for every other app. The foot of the sidebar shows the running version and, when the interface opens (a check at most every six hours), the newer release as *Update to vX*, which runs the usual update job. When the installed version is not the running one, *Restart to use vX* starts the installed AppImage with `open` (without the AppImage runtime's variables) and ends the running service half a second later; the new one opens its own window, on the usual port or another free one, and the old window closes itself (decided 2026-12-21). The restart answers `busy` while an install or update job runs, and a file that does not start (missing, not executable) answers `open_failed` and keeps the service running.
 - **Renovate:** shared preset `renovate/default.json5`.
 - **Docs:** a site on GitHub Pages built with **Zensical** (decided 2026-12-20), set up the way `Speicherstadt/haben` does it. `tech-stack.md` still names MkDocs Material; align it there.
 - **README:** modelled on the README of `Speicherstadt/haben` (and `templates/README.template.md`).

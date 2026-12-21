@@ -68,7 +68,7 @@ Short per area; the details are on the linked page of the [documentation](https:
 Also: [GitHub token](https://firsttris.github.io/imageladen/settings.html#github-token) for 5,000 instead of 60 requests an hour,
 [folders to scan](https://firsttris.github.io/imageladen/settings.html#folders-to-scan), a [fallback](https://firsttris.github.io/imageladen/troubleshooting.html#an-app-does-not-start) that
 starts an app unpacked when FUSE is missing, the interface in English and German, and
-[Imageladen updates itself](https://firsttris.github.io/imageladen/updates.html#imageladen-updates-itself) like every app it installed.
+[Imageladen updates itself](https://firsttris.github.io/imageladen/updates.html#imageladen-updates-itself) like every app it installed, from a button in its sidebar, and restarts into the new version.
 
 ## Screenshots
 
