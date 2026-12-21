@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { apiRelease } from "../github/testing.ts";
@@ -175,5 +175,28 @@ describe("laden adopt with a repository that differs from the name", () => {
     const file = put("Kapitaen-v1.1.0-x86_64.AppImage", appImage);
     expect(await run("adopt", file, "--repo", "matrose/logbuch", "--dry-run", "--json")).toBe(0);
     expect(json()).toMatchObject({ repo: "matrose/logbuch", source: "github" });
+  });
+
+  it("lists a file once when two scan folders are one folder under two paths, as /home on Fedora Atomic", async () => {
+    const { run, json, put, home } = withNotes();
+    // /home is a link to /var/home there: the same Downloads under both names
+    const alias = `${home}-alias`;
+    symlinkSync(home, alias);
+    put("Kapitaen-v1.1.0-x86_64.AppImage", ownBuild);
+    expect(await run("settings", "set", "scan-folders", `${alias}/Downloads:${home}/Downloads`)).toBe(0);
+    expect(await run("scan", "--json")).toBe(0);
+    expect(json().map((item: { name: string }) => item.name)).toEqual(["Kapitaen-v1.1.0-x86_64.AppImage"]);
+  });
+
+  it("does not offer an adopted file again under the other name of its folder", async () => {
+    const { run, json, put, home } = withNotes();
+    const alias = `${home}-alias`;
+    symlinkSync(home, alias);
+    const file = put("Kapitaen-v1.1.0-x86_64.AppImage", ownBuild);
+    expect(await run("adopt", file, "--json")).toBe(0);
+    // The adopted file lives in ~/Applications; scanning that folder by its other name must not find it
+    expect(await run("settings", "set", "scan-folders", `${alias}/Applications/kapitaen`)).toBe(0);
+    expect(await run("scan", "--json")).toBe(0);
+    expect(json()).toEqual([]);
   });
 });

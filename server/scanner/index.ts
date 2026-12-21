@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, realpathSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 import type { ScanItem } from "../../shared/scan.ts";
@@ -88,14 +88,35 @@ export function describeFile(ctx: Context, path: string): ScanItem {
   };
 }
 
-/** The AppImages in the scanned folders that no installed app holds */
+/**
+ * A file's path with its links resolved, so one file is one file under every name it has: on Fedora Atomic and
+ * other image-based systems /home is a link to /var/home, and HOME may be either. The path as given when it
+ * cannot be resolved.
+ */
+export function canonical(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/** The files the installed apps hold, by their resolved paths */
+export const heldFiles = (ctx: Context): Set<string> =>
+  new Set(listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => canonical(version.file))));
+
+/**
+ * The AppImages in the scanned folders that no installed app holds. Folders can overlap, as the install folder in
+ * ~/Applications, or be one folder under two paths, so a file is listed once, under the name it was first found by
+ */
 export function scan(ctx: Context, folders = defaultFolders(ctx)): ScanItem[] {
-  const managed = new Set(
-    listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => version.file)),
-  );
-  // Folders can overlap (the install folder a scan folder or inside ~/Applications), so a file is listed once
-  const files = new Set(folders.flatMap(({ path, depth }) => appImagesIn(path, depth)));
-  return [...files].filter((path) => !managed.has(path)).map((path) => describeFile(ctx, path));
+  const held = heldFiles(ctx);
+  const found = new Map<string, string>();
+  for (const path of folders.flatMap((folder) => appImagesIn(folder.path, folder.depth))) {
+    const real = canonical(path);
+    if (!held.has(real) && !found.has(real)) found.set(real, path);
+  }
+  return [...found.values()].map((path) => describeFile(ctx, path));
 }
 
 /** The folders of the setting `scanFolders` (top level), ~/Applications and the install folder, one folder deep */
