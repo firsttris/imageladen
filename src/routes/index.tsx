@@ -11,7 +11,7 @@ import { useWidth } from "@/components/use-width";
 import { catalogQuery, type Featured, featuredQuery, readmeQuery } from "@/lib/api";
 import { heroPicture, onePerRepo } from "@/lib/discover";
 import { formatRelative, localized } from "@/lib/format";
-import { CARD_HEIGHT, cardsToFill, columnsFor } from "@/lib/layout";
+import { CARD_HEIGHT, cardsThatFit, columnsFor } from "@/lib/layout";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
@@ -163,10 +163,10 @@ const LIST_KEYS = Object.keys(LISTS) as List[];
 function Lists() {
   const [list, setList] = useState<List>("trending");
   const answer = useQuery(catalogQuery({ sort: list, limit: LIST_LIMIT }));
-  // Full rows down to the window's bottom, so a wide window shows no half-empty row and no empty space below
+  // The full rows that fit on one screen with Show all below them: no half-empty row, none cut off at the bottom
   const [grid, setGrid] = useState<HTMLOListElement | null>(null);
   const width = useWidth(grid);
-  const count = cardsToFill({ width, height: useSpaceBelow(grid) });
+  const count = cardsThatFit({ width, height: useSpaceBelow(grid) });
   const entries = answer.data?.ok ? onePerRepo(answer.data.data.entries, count) : [];
   // The featured apps come from the same catalog: one notice for both, as both fail together without one
   const featured = useQuery(featuredQuery);

@@ -44,7 +44,8 @@ test("Retry on Discover loads the top charts again after they failed", async ({ 
   });
   await page.goto(`/?token=${token}`);
   await page.getByRole("alert").getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("tabpanel").getByRole("link", { name: /Pinselstrich/ })).toBeVisible();
+  // The first app of the list; how many follow depends on the window (cardsThatFit)
+  await expect(page.getByRole("tabpanel").getByRole("link", { name: /Kapitän/ })).toBeVisible();
 });
 
 test("Discover shows one notice when the catalog cannot be loaded", async ({ page }) => {

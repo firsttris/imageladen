@@ -17,17 +17,28 @@ const manyApps = (page: Page, summary?: string) =>
     await route.fulfill({ response, json: { ...body, entries } });
   });
 
-/** No row lies wholly below the window's bottom: the last card starts inside the window */
-const lastCardStartsAbove = (page: Page, bottom: number) =>
-  expect
+/**
+ * The rows end inside the window with "Show all" below them, and one row more would not have fit: the grid shows
+ * the full rows that fit on one screen
+ */
+const rowsFitTheWindow = async (page: Page, bottom: number) => {
+  const cards = page.getByRole("tabpanel").getByRole("listitem");
+  await expect(cards.first()).toBeVisible();
+  const showAll = page.getByRole("link", { name: "Show all" });
+  await expect
     .poll(async () => {
-      const cards = page.getByRole("tabpanel").getByRole("listitem");
-      await expect(cards.first()).toBeVisible();
-      return (await cards.last().boundingBox())?.y ?? Number.POSITIVE_INFINITY;
+      const box = await showAll.boundingBox();
+      return box ? box.y + box.height : Number.POSITIVE_INFINITY;
     })
-    .toBeLessThan(bottom);
+    .toBeLessThanOrEqual(bottom);
+  const last = await cards.last().boundingBox();
+  const button = await showAll.boundingBox();
+  if (!last || !button) throw new Error("no cards or no Show all");
+  // One more row (its height and the gap) would push Show all below the window
+  expect(button.y + button.height + last.height + 12).toBeGreaterThan(bottom);
+};
 
-test("Discover's cards end where the window ends, after the app of the week has loaded above them", async ({
+test("Discover shows the rows that fit the window, after the app of the week has loaded above them", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -39,7 +50,7 @@ test("Discover's cards end where the window ends, after the app of the week has 
   });
   await page.goto(`/?token=${token}`);
   await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
-  await lastCardStartsAbove(page, 900);
+  await rowsFitTheWindow(page, 900);
 });
 
 test("Discover's cards end where the window ends when their summaries take two lines", async ({ page }) => {
@@ -50,5 +61,5 @@ test("Discover's cards end where the window ends when their summaries take two l
   );
   await page.goto(`/?token=${token}`);
   await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
-  await lastCardStartsAbove(page, 850);
+  await rowsFitTheWindow(page, 850);
 });
