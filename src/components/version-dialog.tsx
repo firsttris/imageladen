@@ -12,6 +12,7 @@ import { useSwitchVersion } from "@/lib/installed";
 import { type VersionRow, versionRows } from "@/lib/versions";
 import { m } from "@/paraglide/messages.js";
 import { type InstalledApp, pinnedVersion } from "../../shared/installed.ts";
+import { displayVersion } from "../../shared/tag.ts";
 
 const NOTE_CLASS: Record<VersionRow["note"], string> = {
   active: "text-warning",
@@ -79,7 +80,7 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
               {m.switch_version()}
             </h2>
             <div className="text-[13px] text-muted-foreground">
-              {m.versions_current({ name: app.name, version: app.activeVersion })}
+              {m.versions_current({ name: app.name, version: displayVersion(app.activeVersion) })}
             </div>
           </div>
         </div>
@@ -92,7 +93,7 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
             >
               <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-0.5">
                 <div className="font-semibold">
-                  {row.version}
+                  {displayVersion(row.version)}
                   {row.publishedAt && (
                     <span className="text-[13px] font-normal text-muted-foreground">
                       {" "}
@@ -107,7 +108,7 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
                   variant="outline"
                   size="sm"
                   disabled={busy}
-                  aria-label={`${ACTION[row.action]()} ${row.version}`}
+                  aria-label={`${ACTION[row.action]()} ${displayVersion(row.version)}`}
                   onClick={() => switching.mutate({ id: app.id, version: row.version })}
                 >
                   {ACTION[row.action]()}
@@ -137,7 +138,7 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
             disabled={busy}
             onChange={(event) => pin(event.target.checked)}
           />
-          <span>{m.pin_label({ version: app.activeVersion })}</span>
+          <span>{m.pin_label({ version: displayVersion(app.activeVersion) })}</span>
         </label>
         <p className="m-0 text-[13px] leading-normal text-muted-foreground">{m.versions_hint()}</p>
         <div className="flex justify-end">

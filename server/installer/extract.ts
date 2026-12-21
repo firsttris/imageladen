@@ -7,7 +7,10 @@ import { entryValue, parseDesktop } from "./desktop.ts";
  * Reads the start menu entry and the icon out of an AppImage with its own `--appimage-extract <pattern>`
  * (PLAN.md, module `installer`). Only the few files needed are extracted, into a temporary folder. Where to find
  * them follows the AppImage specification: one `.desktop` file in the root, icons below
- * `usr/share/icons/hicolor` named as `Icon=` says, else `<Icon>.png|svg` in the root, else `.DirIcon`.
+ * `usr/share/icons/hicolor` named as `Icon=` says (Icon Theme Specification: the largest size, `scalable` first),
+ * else `<Icon>.png|svg` in the root, else `.DirIcon`, else a picture in the root named like the desktop file.
+ * The runtime's patterns do not let `*` cross a `/` and extract a link without its target, so links in the root
+ * (linuxdeploy links the desktop file to `usr/share/applications`) are followed by extracting their targets.
  */
 
 export type Extracted = { desktop?: string; icon?: { data: Uint8Array; kind: "png" | "svg" } };
@@ -43,17 +46,29 @@ function runExtract(file: string, pattern: string, cwd: string, timeoutMs: numbe
   });
 }
 
+/**
+ * Where a link inside squashfs-root leads, relative to the root; undefined for an absolute target (it names the
+ * build machine, as linuxdeploy's `.DirIcon` can) or one that leaves the image
+ */
+function linkTarget(root: string, path: string): string | undefined {
+  const target = readlinkSync(join(root, path));
+  if (target.startsWith("/")) return undefined;
+  const next = posix.normalize(posix.join(posix.dirname(path), target));
+  return next.startsWith("../") || next === ".." ? undefined : next;
+}
+
+const isLink = (root: string, path: string) =>
+  lstatSync(join(root, path), { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
+
 /** A file inside squashfs-root, following symbolic links that stay inside it (.DirIcon often is one) */
 function readInside(root: string, path: string, hops = 5): Uint8Array | undefined {
   const full = join(root, path);
   if (!full.startsWith(root) || !existsSync(full) || hops === 0) return undefined;
-  const stat = lstatSync(full);
-  if (stat.isSymbolicLink()) {
-    const target = readlinkSync(full);
-    const next = target.startsWith("/") ? target.slice(1) : posix.join(posix.dirname(path), target);
-    return readInside(root, posix.normalize(next), hops - 1);
+  if (isLink(root, path)) {
+    const next = linkTarget(root, path);
+    return next === undefined ? undefined : readInside(root, next, hops - 1);
   }
-  return stat.isFile() ? new Uint8Array(readFileSync(full)) : undefined;
+  return lstatSync(full).isFile() ? new Uint8Array(readFileSync(full)) : undefined;
 }
 
 const SIZES = [
@@ -75,44 +90,66 @@ const kindOf = (data: Uint8Array): "png" | "svg" | undefined => {
   return /<svg[\s>]/i.test(start) ? "svg" : undefined;
 };
 
+type Run = (pattern: string) => Promise<boolean>;
+
+/** Extracts the targets of a link in the root, hop by hop, as the runtime extracts a link without its target */
+async function followLinks(root: string, path: string, run: Run, hops = 5): Promise<void> {
+  if (hops === 0 || !isLink(root, path)) return;
+  const next = linkTarget(root, path);
+  if (next === undefined || !(await run(next))) return;
+  await followLinks(root, next, run, hops - 1);
+}
+
+const IMAGE_PATTERN = (name: string) => [`${name}.svg`, `${name}.png`];
+
+/** The files that may hold the icon, best first: by `Icon=`, `.DirIcon`, then named like the desktop file */
+function iconCandidates(iconName: string | undefined, entryBase: string | undefined): string[] {
+  const named = iconName
+    ? [
+        ...SIZES.flatMap((size) => IMAGE_PATTERN(`usr/share/icons/hicolor/${size}/apps/${iconName}`)),
+        ...IMAGE_PATTERN(iconName),
+      ]
+    : [];
+  return [...named, ".DirIcon", ...(entryBase ? IMAGE_PATTERN(entryBase) : [])];
+}
+
+/** The desktop file in the root, its link followed; undefined when the file does not extract at all */
+async function readEntry(root: string, run: Run) {
+  if (!(await run("*.desktop"))) return undefined;
+  const desktopName: string | undefined = existsSync(root)
+    ? new Bun.Glob("*.desktop").scanSync({ cwd: root, onlyFiles: false }).next().value
+    : undefined;
+  if (!desktopName) return {};
+  await followLinks(root, desktopName, run);
+  const data = readInside(root, desktopName);
+  return { desktopName, desktop: data ? new TextDecoder().decode(data) : undefined };
+}
+
+const pickIcon = (root: string, candidates: string[]) =>
+  candidates
+    .map((path) => readInside(root, path))
+    .flatMap((data) => {
+      const kind = data && kindOf(data);
+      return data && kind ? [{ data, kind }] : [];
+    })[0];
+
 export async function extract(file: string, workDir: string, timeoutMs = 30_000): Promise<Extracted> {
   const dir = mkdtempSync(join(workDir, "extract-"));
   try {
     const root = join(dir, "squashfs-root");
-    const run = (pattern: string) => runExtract(file, pattern, dir, timeoutMs);
-    if (!(await run("*.desktop"))) return {};
-    const desktopName = existsSync(root)
-      ? new Bun.Glob("*.desktop").scanSync({ cwd: root, onlyFiles: false }).next().value
-      : undefined;
-    const desktop = desktopName ? new TextDecoder().decode(readInside(root, desktopName)) : undefined;
+    const run: Run = (pattern) => runExtract(file, pattern, dir, timeoutMs);
+    const entry = await readEntry(root, run);
+    if (!entry) return {};
+    const { desktopName, desktop } = entry;
     const iconName = desktop ? entryValue(parseDesktop(desktop), "Desktop Entry", "Icon") : undefined;
-    const candidates =
-      iconName && !iconName.includes("/")
-        ? [
-            ...SIZES.flatMap((size) => [
-              `usr/share/icons/hicolor/${size}/apps/${iconName}.svg`,
-              `usr/share/icons/hicolor/${size}/apps/${iconName}.png`,
-            ]),
-            `${iconName}.svg`,
-            `${iconName}.png`,
-          ]
-        : [];
-    if (iconName) await run(`usr/share/icons/hicolor/*/apps/${iconName}.*`);
-    if (iconName) await run(`${iconName}.*`);
-    await run(".DirIcon");
-    // existsSync follows the link, whose target is not extracted yet; lstat looks at the link itself
-    const dirIcon = join(root, ".DirIcon");
-    const linked = lstatSync(dirIcon, { throwIfNoEntry: false })?.isSymbolicLink()
-      ? readlinkSync(dirIcon)
-      : undefined;
-    if (linked) await run(linked.replace(/^\//, ""));
-    const icon = [...candidates, ".DirIcon"]
-      .map((path) => readInside(root, path))
-      .flatMap((data) => {
-        const kind = data && kindOf(data);
-        return data && kind ? [{ data, kind }] : [];
-      })[0];
-    return { desktop, icon };
+    const named = iconName && !iconName.includes("/") ? iconName : undefined;
+    const base = desktopName?.replace(/\.desktop$/, "");
+    if (named) await run(`usr/share/icons/hicolor/*/apps/${named}.*`);
+    for (const pattern of new Set([named && `${named}.*`, ".DirIcon", base && `${base}.*`]))
+      if (pattern) await run(pattern);
+    const candidates = iconCandidates(named, base);
+    for (const path of candidates.filter((item) => !item.includes("/"))) await followLinks(root, path, run);
+    return { desktop, icon: pickIcon(root, candidates) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

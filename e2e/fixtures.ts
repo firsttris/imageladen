@@ -79,6 +79,14 @@ export const logbuchRepo = {
   default_branch: "main",
 };
 
+/** Logbuch's AppImage: its own entry names the app "Logbuch", which wins over the repository's name `logbuch` */
+export const logbuchAppImage = fakeAppImage({
+  files: {
+    "logbuch.desktop":
+      "[Desktop Entry]\nType=Application\nName=Logbuch\nExec=AppRun %U\nCategories=Office;\n",
+  },
+});
+
 export const logbuchReleases = [
   {
     tag_name: "v0.9.2",
@@ -90,9 +98,9 @@ export const logbuchReleases = [
     html_url: "https://github.com/matrose/logbuch/releases/tag/v0.9.2",
     assets: ["x86_64", "aarch64"].map((arch) => ({
       name: `Logbuch-0.9.2-${arch}.AppImage`,
-      size: kapitaenAppImage.length,
+      size: logbuchAppImage.length,
       browser_download_url: `${mockGithub}/download/logbuch/v0.9.2/Logbuch-0.9.2-${arch}.AppImage`,
-      digest: sha256Of(kapitaenAppImage),
+      digest: sha256Of(logbuchAppImage),
     })),
   },
 ];

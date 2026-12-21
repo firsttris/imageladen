@@ -165,13 +165,14 @@ test("add a repository outside the catalog from its GitHub link", async ({ page 
   await dialog.getByRole("button", { name: "Close" }).click();
 
   await page.goto(`/installed?token=${token}`);
-  await expect(page.getByRole("link", { name: "logbuch" })).toHaveAttribute(
+  // The name the AppImage's own entry gives, not the repository's
+  await expect(page.getByRole("link", { name: "Logbuch" })).toHaveAttribute(
     "href",
     "https://github.com/matrose/logbuch",
   );
   await page.getByRole("button", { name: "Remove" }).first().click();
-  await page.getByRole("button", { name: "Really remove logbuch?" }).click();
-  await expect(page.getByRole("link", { name: "logbuch" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Really remove Logbuch?" }).click();
+  await expect(page.getByRole("link", { name: "Logbuch" })).toHaveCount(0);
 });
 
 test("a GitHub link pasted into the search opens the dialog, which leads a catalog app to its page", async ({

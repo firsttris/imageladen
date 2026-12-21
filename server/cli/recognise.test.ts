@@ -20,7 +20,8 @@ const download = (tag: string, name: string) => `https://github.com/${REPO}/rele
 /** The AppImage the user had: no update information, no version in its name or its entry */
 const gow3 = fakeAppImage({
   files: {
-    "gow3.desktop": "[Desktop Entry]\nType=Application\nName=God of War III\nExec=AppRun\nIcon=gow3\n",
+    "gow3.desktop":
+      "[Desktop Entry]\nType=Application\nName=God of War III Remastered\nExec=AppRun\nIcon=gow3\n",
     "gow3.png": pngHeader(64),
   },
 });
@@ -43,6 +44,11 @@ const pageJson = (from: number, to: number) =>
       }),
     ),
   );
+
+/** A build of Eglantine whose own entry names it */
+const eglantine = fakeAppImage({
+  files: { "eglantine.desktop": "[Desktop Entry]\nType=Application\nName=Eglantine\nExec=AppRun\n" },
+});
 
 function withSpartanPort() {
   const context = setup({
@@ -74,7 +80,7 @@ describe("installing a repository whose release is adopted already", () => {
     const app = json();
     expect(app).toMatchObject({
       id: "god-of-war-iii-remastered",
-      name: "God Of War Iii Remastered",
+      name: "God of War III Remastered",
       repo: REPO,
       source: "github",
       activeVersion: "windows-v3.3.0",
@@ -179,8 +185,8 @@ describe("adopting the same file twice", () => {
   it("adopts one of two copies and leaves the other where it is, marked in the scan", async () => {
     // The user's Gear Lever folder: eglantine.appimage and eglantine.appimage_v0_1_0-rc3.appimage, one file
     const { run, json, put } = withSpartanPort();
-    const first = put("eglantine.appimage", ownBuild);
-    const second = put("eglantine.appimage_v0_1_0-rc3.appimage", ownBuild);
+    const first = put("eglantine.appimage", eglantine);
+    const second = put("eglantine.appimage_v0_1_0-rc3.appimage", eglantine);
     expect(await run("adopt", first, "--repo", "Eglantine-Community/Eglantine", "--json")).toBe(0);
     expect(json()).toMatchObject({ id: "eglantine", repo: "Eglantine-Community/Eglantine" });
 

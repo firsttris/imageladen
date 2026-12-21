@@ -4,6 +4,7 @@ import {
   kapitaenAppImage,
   kapitaenReadme,
   kapitaenReleases,
+  logbuchAppImage,
   logbuchReleases,
   logbuchRepo,
   MOCK_GITHUB_PORT,
@@ -26,12 +27,14 @@ const routes: Record<string, () => Response> = {
   [`/api/repos/${EGLANTINE}/releases`]: () => Response.json(eglantineReleases),
 };
 
-/** Every release of the fixture serves the same stand-in AppImage */
-const download = (pathname: string) =>
-  /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.test(pathname) ||
-  /^\/download\/eglantine\/v[\d.]+\/eglantine[\w.-]*\.AppImage$/.test(pathname)
-    ? new Response(kapitaenAppImage as Uint8Array<ArrayBuffer>)
-    : undefined;
+/** Every release of an app serves the same stand-in AppImage */
+const download = (pathname: string) => {
+  const app =
+    /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(?:Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.exec(pathname)?.[1] ??
+    (/^\/download\/eglantine\/v[\d.]+\/eglantine[\w.-]*\.AppImage$/.test(pathname) ? "eglantine" : undefined);
+  if (!app) return undefined;
+  return new Response((app === "logbuch" ? logbuchAppImage : kapitaenAppImage) as Uint8Array<ArrayBuffer>);
+};
 
 Bun.serve({
   hostname: "127.0.0.1",

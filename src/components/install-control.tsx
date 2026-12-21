@@ -11,6 +11,7 @@ import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
 import type { Progress } from "../../shared/installed.ts";
+import { displayVersion } from "../../shared/tag.ts";
 
 const megabytes = (bytes: number) => formatNumber(Math.round(bytes / 1024 / 1024));
 
@@ -24,7 +25,7 @@ export function progressText(progress: Progress): string {
     case "setup":
       return progress.step === "integrate" ? m.install_integrating() : m.install_checking();
     case "done":
-      return m.install_done({ version: progress.version });
+      return m.install_done({ version: displayVersion(progress.version) });
     case "error":
       return errorText({ code: progress.code, params: progress.params } as ApiError);
   }
@@ -104,7 +105,9 @@ export function InstallControl({ id }: { id: string }) {
         {!waiting && !shown && refused && <span className="text-danger">{errorText(refused)}</span>}
         <AssetChoice error={refused} onChoose={run} />
         {!waiting && !shown && !refused && app && (
-          <span className="text-muted-foreground">{m.installed_version({ version: app.activeVersion })}</span>
+          <span className="text-muted-foreground">
+            {m.installed_version({ version: displayVersion(app.activeVersion) })}
+          </span>
         )}
       </div>
     </div>

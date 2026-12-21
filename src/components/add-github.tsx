@@ -11,6 +11,7 @@ import { usePreview } from "@/lib/sources";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
 import type { GithubPreview } from "../../shared/sources.ts";
+import { displayVersion } from "../../shared/tag.ts";
 
 /** Opens the dialog "Add from GitHub" from the navigation and from a link pasted into the search */
 const AddContext = createContext<(url?: string) => void>(() => {});
@@ -60,7 +61,9 @@ function Files({
   if (!preview.release || preview.assets.length === 0) return null;
   return (
     <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-      <legend className="pb-2 text-[13px] font-medium">{m.add_files({ tag: preview.release.tag })}</legend>
+      <legend className="pb-2 text-[13px] font-medium">
+        {m.add_files({ tag: displayVersion(preview.release.tag) })}
+      </legend>
       {preview.assets.map((asset) => (
         <label
           key={asset.name}
