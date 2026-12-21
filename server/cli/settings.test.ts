@@ -10,19 +10,22 @@ import { appImage, binary, DOWNLOAD, fakeRunner, RELEASES, release, setup } from
 
 const units = (home: string) => join(home, ".config", "systemd", "user");
 
+/** What `laden settings --json` shows before anything is set */
+const defaults = (home: string) => ({
+  githubToken: { set: false, fromEnvironment: false },
+  defaultMode: "auto",
+  scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
+  notifications: true,
+  ownWindow: true,
+  dailyCheck: false,
+  home,
+});
+
 describe("laden settings", () => {
   it("shows the defaults and never prints the token", async () => {
     const { run, json, out, home } = setup();
     expect(await run("settings", "--json")).toBe(0);
-    expect(json()).toEqual({
-      githubToken: { set: false, fromEnvironment: false },
-      defaultMode: "auto",
-      scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
-      notifications: true,
-      ownWindow: true,
-      dailyCheck: false,
-      home,
-    });
+    expect(json()).toEqual(defaults(home));
     expect(await run("settings", "set", "github-token", "ghp_secret")).toBe(0);
     expect(out.at(-1)).toContain("github-token    set");
     expect(out.join("\n")).not.toContain("ghp_secret");
