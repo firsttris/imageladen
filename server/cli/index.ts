@@ -127,7 +127,12 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
   update: ({ ctx, io, rest, values }) =>
     values.scheduled
       ? scheduledCommand(ctx())
-      : updateCommand(ctx(), io, { ref: rest, check: values.check, dryRun: values["dry-run"] }),
+      : updateCommand(ctx(), io, {
+          ref: rest,
+          check: values.check,
+          dryRun: values["dry-run"],
+          asset: values.asset,
+        }),
   version: ({ ctx, io, rest, values }) =>
     versionCommand(ctx(), io, { ref: rest, pin: values.pin, unpin: values.unpin, asset: values.asset }),
   mode: ({ ctx, rest }) => modeCommand(ctx(), { ref: rest }),

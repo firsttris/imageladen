@@ -7,7 +7,7 @@ import type { Context } from "./context.ts";
  * texts are the interface's own (`messages/*.json`); Paraglide's compiled messages exist only in the Vite build.
  */
 
-type Key = "notify_available" | "notify_updated" | "notify_failed";
+type Key = "notify_available" | "notify_updated" | "notify_failed" | "notify_choose";
 
 /** German when LC_ALL, LC_MESSAGES or LANG says so, else English, the base language */
 export const localeOf = (env: Record<string, string | undefined>) =>

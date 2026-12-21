@@ -1,0 +1,1 @@
+ALTER TABLE `installed_apps` ADD `asset_choice` text;

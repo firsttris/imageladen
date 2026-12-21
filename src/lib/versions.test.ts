@@ -27,6 +27,7 @@ const app = (active: string, onDisk: string[]): InstalledApp => ({
   updatedAt: "",
   latestVersion: null,
   checkedAt: null,
+  assetChoice: null,
   versions: onDisk.map((version) => ({
     version,
     file: "",

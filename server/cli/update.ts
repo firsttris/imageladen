@@ -8,20 +8,24 @@ import {
 import type { Context } from "../context.ts";
 import { getInstalled, setMode } from "../registry/index.ts";
 import { checkUpdates, planUpdate, switchVersion, type Updated, update } from "../updater/index.ts";
-import { fromFailure, isFailure, progressPrinter } from "./failure.ts";
+import { failureMessage, fromFailure, isFailure, progressPrinter } from "./failure.ts";
 import { type Io, type Outcome, success, usage } from "./output.ts";
 
-export const updateHelp = `usage: laden update [<id>] [--check] [--dry-run] [--json]
+export const updateHelp = `usage: laden update [<id>] [--asset name] [--check] [--dry-run] [--json]
 
 Installs the newest version of one app, or of every app with an update. The new version goes next to the
 running one and the start menu entry switches to it; the previous version stays on disk. Pinned apps are
 left alone; naming a pinned app ends with the error "pinned".
+When the release has several AppImages for this machine, the one like the installed file is taken, or the one
+chosen before; otherwise the update ends with "ambiguous_asset" and the files. --asset names the file, and
+later updates take the same kind of file.
 --check only looks for updates, --dry-run shows what would be installed. --scheduled is what the daily timer
 runs: every app by its update mode (auto installs, notify only tells), with a desktop notification.
 
 examples:
   laden update
   laden update bruno --dry-run --json
+  laden update eglantine --asset eglantine_v1.2.0_linux-x86_64-pgo.AppImage
   laden update --check`;
 
 export const versionHelp = `usage: laden version <id> <version> [--pin | --unpin] [--asset name] [--json]
@@ -68,11 +72,13 @@ const updatedText = (result: Updated) =>
     ? `${result.app.name} ${result.from} is up to date`
     : `${result.app.name} ${result.from} → ${result.to}`;
 
-export type UpdateArgs = { ref: string[]; check?: boolean; dryRun?: boolean };
+export type UpdateArgs = { ref: string[]; check?: boolean; dryRun?: boolean; asset?: string };
 
 export async function updateCommand(ctx: Context, io: Io, args: UpdateArgs): Promise<Outcome> {
   if (args.ref.length > 1) return usage(`names at most one app\n\n${updateHelp}`);
   const [id] = args.ref;
+  if (args.asset !== undefined && id === undefined)
+    return usage(`--asset needs the app it is for\n\n${updateHelp}`);
   if (id !== undefined && !getInstalled(ctx.db, id))
     return fromFailure({ ok: false, code: "not_installed", params: { app: id } });
   if (args.check) {
@@ -86,13 +92,14 @@ export async function updateCommand(ctx: Context, io: Io, args: UpdateArgs): Pro
         .join("\n"),
     );
   }
-  if (id !== undefined) return updateOne(ctx, io, id, args.dryRun);
+  if (id !== undefined) return updateOne(ctx, io, id, args);
   return updateAll(ctx, io, args.dryRun);
 }
 
-async function updateOne(ctx: Context, io: Io, id: string, dryRun?: boolean): Promise<Outcome> {
-  if (dryRun) {
-    const plan = await planUpdate(ctx, id);
+async function updateOne(ctx: Context, io: Io, id: string, args: UpdateArgs): Promise<Outcome> {
+  const { asset } = args;
+  if (args.dryRun) {
+    const plan = await planUpdate(ctx, id, { asset });
     if (plan !== null && isFailure(plan)) return fromFailure(plan);
     const json = { dryRun: true, id, version: plan?.release.tag ?? null, asset: plan?.asset.name ?? null };
     return success(
@@ -100,7 +107,7 @@ async function updateOne(ctx: Context, io: Io, id: string, dryRun?: boolean): Pr
       plan ? `would update ${id} to ${plan.release.tag} (${plan.asset.name})` : `${id} is up to date`,
     );
   }
-  const result = await update(ctx, id, { onProgress: progressPrinter(io) });
+  const result = await update(ctx, id, { asset, onProgress: progressPrinter(io) });
   return isFailure(result) ? fromFailure(result) : success(updatedJson(result), updatedText(result));
 }
 
@@ -119,7 +126,13 @@ async function updateAll(ctx: Context, io: Io, dryRun?: boolean): Promise<Outcom
     const result = await update(ctx, status.app, { onProgress: progressPrinter(io) });
     results.push(
       isFailure(result)
-        ? { app: status.app, error: result.code, params: result.params }
+        ? {
+            app: status.app,
+            error: result.code,
+            params: result.params,
+            candidates: result.candidates,
+            message: failureMessage(result),
+          }
         : updatedJson(result),
     );
   }
@@ -127,7 +140,7 @@ async function updateAll(ctx: Context, io: Io, dryRun?: boolean): Promise<Outcom
   const text = [
     ...results.map((result) =>
       "error" in result
-        ? `${result.app}: ${result.error}`
+        ? `${result.app}: ${result.message}`
         : `${result.app.name} ${result.from} → ${result.to}`,
     ),
   ].join("\n");

@@ -26,6 +26,18 @@ An update never replaces the running file: the new version goes next to it and t
 it. Imageladen keeps the current and the previous version on disk and deletes older ones; a pinned version always
 stays.
 
+## Several files in one release
+
+Some projects publish more than one AppImage for the same machine, for example a normal and an optimised (`-pgo`)
+build. Imageladen takes the same kind of file you had: the one chosen before, or the one named like the installed
+file. When nothing tells, *Update* asks which file to take, with the size of each, and remembers the choice for
+later updates. The daily check never guesses: if the remembered kind of file is gone from a release, it leaves the
+app as it is and asks you in a notification. On the command line:
+
+```bash
+laden update eglantine --asset eglantine_v1.2.0_linux-x86_64-pgo.AppImage
+```
+
 ## The daily check
 
 Once a day a systemd user timer runs `laden update --scheduled`, also while the interface is closed. If the

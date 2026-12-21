@@ -37,7 +37,8 @@ describes the commands and the typical flows as an Agent Skill.
 - `--json` on every command prints exactly one JSON document on stdout, with the same fields as the interface's
   API. Progress and hints go to stderr.
 - It never asks. Anything ambiguous ends with an error and the options, for example several AppImages in a
-  release; `--asset` settles it.
+  release; `--asset` settles it (`install`, `update <id>`, `version`), and later updates of that app take the
+  same kind of file.
 - `--dry-run` on `install`, `update`, `remove` and `adopt` shows what would happen.
 - A lock per app keeps the command line and the interface from changing the same app at once.
 
@@ -53,7 +54,7 @@ describes the commands and the typical flows as an Agent Skill.
 Errors carry a code, the same as in the interface, for example:
 
 ```json
-{"error":{"code":"ambiguous_asset","message":"…","candidates":["App-1.0-x86_64.AppImage","App-1.0-x86_64-lite.AppImage"]}}
+{"error":{"code":"ambiguous_asset","message":"…","version":"v1.0","candidates":[{"name":"App-1.0-x86_64.AppImage","size":98765432},{"name":"App-1.0-x86_64-lite.AppImage","size":54321098}]}}
 ```
 
 ## Typical flows

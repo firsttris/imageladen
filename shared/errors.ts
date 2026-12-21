@@ -45,9 +45,14 @@ export const genericErrors: readonly ErrorCode[] = [
   "internal",
 ];
 
+/** A file to choose from when a release has several for this machine (`ambiguous_asset`) */
+export const candidateSchema = z.object({ name: z.string(), size: z.number().nullable() });
+export type Candidate = z.infer<typeof candidateSchema>;
+
 export const apiErrorSchema = z.object({
   code: z.enum(errorCodes),
   params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  candidates: z.array(candidateSchema).optional(),
 });
 
 export type ApiError = z.infer<typeof apiErrorSchema>;

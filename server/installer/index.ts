@@ -1,10 +1,18 @@
 import { chmodSync, existsSync, mkdirSync, readdirSync, rmdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
+import type { Candidate } from "../../shared/errors.ts";
 import type { Release } from "../../shared/github.ts";
 import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
 import { SELF } from "../../shared/self.ts";
-import { type Arch, latestFor, pickRelease } from "../assets/index.ts";
+import {
+  type Arch,
+  latestFor,
+  type PickOptions,
+  pickAsset,
+  pickRelease,
+  variantOf,
+} from "../assets/index.ts";
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
@@ -14,6 +22,7 @@ import {
   recordActivation,
   recordInstall,
   removeRecord,
+  setAssetChoice,
   setPinned,
 } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
@@ -34,8 +43,11 @@ export type Failure = {
   ok: false;
   code: string;
   params?: Record<string, string | number>;
-  candidates?: string[];
+  /** The files to choose from, for `ambiguous_asset` */
+  candidates?: Candidate[];
 };
+
+export type { Candidate };
 
 export type Plan = {
   id: string;
@@ -50,6 +62,8 @@ export type Plan = {
   latest: string;
   /** An app adopted without a repository whose file is a release of this one: it is updated instead */
   recognised?: Recognised;
+  /** The file chosen among several (`asset`), remembered for later updates as its variant (`variantOf`) */
+  choice?: string;
 };
 
 export type InstallOptions = {
@@ -57,12 +71,14 @@ export type InstallOptions = {
   asset?: string;
   /** A regular expression on the file name, in place of the catalog's `assetPattern` */
   pattern?: string;
+  /** The variant that settles a release with several files (`PickOptions.variant`) */
+  variant?: string;
   arch?: Arch;
   onProgress?: (progress: Progress) => void;
   signal?: AbortSignal;
 };
 
-export const fail = (code: string, params?: Failure["params"], candidates?: string[]): Failure => ({
+export const fail = (code: string, params?: Failure["params"], candidates?: Candidate[]): Failure => ({
   ok: false,
   code,
   ...(params ? { params } : {}),
@@ -126,12 +142,12 @@ export function planFrom(
   releases: Release[],
   options: InstallOptions = {},
 ): Plan | Failure {
-  const chosen = pickRelease(releases, {
-    version: options.version,
-    name: options.asset,
+  const pickOptions = {
     arch: options.arch,
     pattern: options.pattern ?? app.entry?.assetPattern,
-  });
+    variant: options.variant,
+  };
+  const chosen = pickRelease(releases, { ...pickOptions, version: options.version, name: options.asset });
   if (!chosen) return fail("no_release", { repo: app.repo });
   if (!("pick" in chosen)) return fail("version_not_found", { version: chosen.version });
   const { pick, release } = chosen;
@@ -139,7 +155,7 @@ export function planFrom(
     return fail(
       "ambiguous_asset",
       { version: release.tag },
-      pick.candidates.map((asset) => asset.name),
+      pick.candidates.map(({ name, size }) => ({ name, size })),
     );
   if (!pick.ok) return fail("no_matching_asset", { version: release.tag, arch: pick.arch ?? process.arch });
   const id = app.entry?.id ?? repoId(ctx, app.repo);
@@ -153,7 +169,15 @@ export function planFrom(
     asset: pick.asset,
     file: join(appFolder(ctx, id), versionFile(release.tag)),
     latest: latestFor(releases, release.tag, app.entry?.assetPattern),
+    ...choiceOf(release, pick.asset.name, options.asset !== undefined ? pickOptions : undefined),
   };
+}
+
+/** A file named among several is remembered; a name the release would have picked anyway is not a choice */
+function choiceOf(release: Release, name: string, options?: PickOptions) {
+  if (!options) return {};
+  const pick = pickAsset(release, { ...options, variant: undefined });
+  return !pick.ok && pick.code === "ambiguous_asset" ? { choice: variantOf(name, release.tag) } : {};
 }
 
 export type SetUp = { id: string; name: string; category: Category; version: string; file: string };
@@ -213,7 +237,9 @@ export async function install(
     if ("ok" in attached) return attached;
   }
   const before = getInstalled(ctx.db, plan.id);
-  const result = await installPlan(ctx, plan, options);
+  const installed = await installPlan(ctx, plan, options);
+  const result =
+    "ok" in installed || plan.choice === undefined ? installed : setAssetChoice(ctx.db, plan.id, plan.choice);
   if ("ok" in result || !before || pinnedVersion(before) === undefined) return result;
   return pinnedVersion(result) === plan.release.tag ? result : setPinned(ctx.db, plan.id, plan.release.tag);
 }

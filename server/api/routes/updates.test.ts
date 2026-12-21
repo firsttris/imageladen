@@ -9,11 +9,11 @@ import { createContext } from "../../context.ts";
 import { fakeFetcher } from "../../github/testing.ts";
 import { createApp } from "../app.ts";
 
-function setup() {
+function setup(releases = [release("v1.2.0"), release("v1.1.0")]) {
   const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
   writeFileSync(join(home, "catalog.json"), JSON.stringify(sampleCatalog));
   const { fetcher } = fakeFetcher({
-    [RELEASES]: { body: JSON.stringify([release("v1.2.0"), release("v1.1.0")]) },
+    [RELEASES]: { body: JSON.stringify(releases) },
     [`${DOWNLOAD}/v1.2.0/k.AppImage`]: binary(appImage),
     [`${DOWNLOAD}/v1.1.0/k.AppImage`]: binary(appImage),
   });
@@ -100,5 +100,39 @@ describe("updates API", () => {
     expect(switched.status).toBe(202);
     await done(request, "v1.1.0");
     expect((await installed())?.versions.map((item) => item.version).sort()).toEqual(["v1.1.0", "v1.2.0"]);
+  });
+
+  it("answers several files with the candidates and updates with the one chosen, remembering it", async () => {
+    // v1.2.0 offers two builds, neither named like the installed `Kapitaen-v1.1.0-x86_64.AppImage`
+    const [plain] = release("v1.2.0").assets;
+    if (!plain) throw new Error("fixture missing");
+    const builds = ["lto", "pgo"].map((build) => ({
+      ...plain,
+      name: `Kapitaen-v1.2.0-x86_64-${build}.AppImage`,
+    }));
+    const { request, post, installed } = setup([release("v1.2.0", { assets: builds }), release("v1.1.0")]);
+    await post("/api/installed", { app: "kapitaen", version: "v1.1.0" });
+    await done(request, "v1.1.0");
+    await post("/api/updates/check", { force: true });
+
+    const asked = await post("/api/installed/kapitaen/update");
+    expect(asked.status).toBe(409);
+    expect(await asked.json()).toEqual({
+      code: "ambiguous_asset",
+      params: { version: "v1.2.0" },
+      candidates: builds.map(({ name, size }) => ({ name, size })),
+    });
+    const switching = await post("/api/installed/kapitaen/version", { version: "v1.2.0" });
+    expect(await switching.json()).toMatchObject({ code: "ambiguous_asset" });
+
+    const chosen = await post("/api/installed/kapitaen/update", {
+      asset: "Kapitaen-v1.2.0-x86_64-pgo.AppImage",
+    });
+    expect(chosen.status).toBe(202);
+    await done(request, "v1.2.0");
+    expect(await installed()).toMatchObject({
+      activeVersion: "v1.2.0",
+      assetChoice: "kapitaen-{version}-x86_64-pgo.appimage",
+    });
   });
 });

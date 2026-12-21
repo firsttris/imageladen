@@ -6,7 +6,7 @@ import { parseApiReleases } from "../github/releases.ts";
 // Real answers of GitHub's "List releases" for 24 projects, fetched 2026-12-20 (three releases each, files other
 // than packages left out)
 import fixtures from "./fixtures/releases.json";
-import { type Arch, archesOf, hostArch, pickAsset, pickRelease } from "./index.ts";
+import { type Arch, archesOf, hostArch, pickAsset, pickRelease, variantOf } from "./index.ts";
 
 const gh = createGithubContext(openDatabase(":memory:"), {});
 const releasesOf = (repo: string): Release[] =>
@@ -118,5 +118,118 @@ describe("architectures", () => {
     expect(hostArch("x64")).toBe("x86_64");
     expect(hostArch("arm64")).toBe("aarch64");
     expect(hostArch("riscv64")).toBeUndefined();
+  });
+});
+
+/**
+ * The Linux files of Eglantine-Community/Eglantine as GitHub lists them (`v1.1.0` and `daily-20261221`, fetched
+ * 2026-12-21); v1.2.0 is the same pattern one release later
+ */
+const eglantine = (tag: string, prerelease = false): Release => ({
+  tag,
+  name: tag,
+  publishedAt: null,
+  prerelease,
+  notes: "",
+  notesHtml: "",
+  url: `https://github.com/Eglantine-Community/Eglantine/releases/tag/${tag}`,
+  assets: ["linux-aarch64-pgo", "linux-aarch64", "linux-x86_64-pgo", "linux-x86_64"].flatMap((build) =>
+    [".AppImage", ".AppImage.zsync", ".tar.gz"].map((ending) => ({
+      name: `eglantine_${tag}_${build}${ending}`,
+      size: 76093944,
+      url: `https://example.invalid/${tag}/${build}${ending}`,
+      digest: null,
+    })),
+  ),
+});
+
+describe("variants (Eglantine)", () => {
+  const releases = [eglantine("daily-20261221", true), eglantine("v1.2.0"), eglantine("v1.1.0")];
+
+  it("leaves two x86_64 builds of the newest stable release ambiguous, the daily pre-release aside", () => {
+    expect(pickRelease(releases, { arch: "x86_64" })).toMatchObject({
+      release: { tag: "v1.2.0" },
+      pick: {
+        code: "ambiguous_asset",
+        candidates: [
+          { name: "eglantine_v1.2.0_linux-x86_64-pgo.AppImage" },
+          { name: "eglantine_v1.2.0_linux-x86_64.AppImage" },
+        ],
+      },
+    });
+  });
+
+  it("takes the version out of the name, and only the version", () => {
+    expect(variantOf("eglantine_v1.1.0_linux-x86_64-pgo.AppImage", "v1.1.0")).toBe(
+      "eglantine_{version}_linux-x86_64-pgo.appimage",
+    );
+    expect(variantOf("eglantine_v1.1.0_linux-x86_64.AppImage", "1.1.0")).toBe(
+      "eglantine_v{version}_linux-x86_64.appimage",
+    );
+    expect(variantOf("BambuStudio_ubuntu24.04-v02.09.02.65.AppImage", "v02.09.02.65")).not.toBe(
+      variantOf("BambuStudio_ubuntu22.04-v02.09.02.65.AppImage", "v02.09.02.65"),
+    );
+    // Gear Lever renames the file it manages; nothing in that name tells the build
+    expect(variantOf("eglantine.appimage", "v1.1.0")).toBe("eglantine.appimage");
+  });
+
+  it("settles the newer release with the variant of the file installed before", () => {
+    for (const build of ["linux-x86_64", "linux-x86_64-pgo"]) {
+      const variant = variantOf(`eglantine_v1.1.0_${build}.AppImage`, "v1.1.0");
+      const result = pickRelease(releases, { arch: "x86_64", variant });
+      expect(result && "pick" in result && result.pick.ok && result.pick.asset.name).toBe(
+        `eglantine_v1.2.0_${build}.AppImage`,
+      );
+    }
+  });
+
+  it("asks again when the variant matches no file", () => {
+    const [, newer] = releases;
+    if (!newer) throw new Error("fixture missing");
+    expect(pickAsset(newer, { arch: "x86_64", variant: "eglantine.appimage" })).toMatchObject({
+      ok: false,
+      code: "ambiguous_asset",
+      candidates: [
+        { name: "eglantine_v1.2.0_linux-x86_64-pgo.AppImage" },
+        { name: "eglantine_v1.2.0_linux-x86_64.AppImage" },
+      ],
+    });
+  });
+
+  it("does not let a variant pick a file of another architecture", () => {
+    const [, newer] = releases;
+    if (!newer) throw new Error("fixture missing");
+    const variant = "eglantine_{version}_linux-aarch64.appimage";
+    expect(pickAsset(newer, { arch: "x86_64", variant })).toMatchObject({ code: "ambiguous_asset" });
+    expect(pickAsset(newer, { arch: "aarch64", variant })).toMatchObject({
+      ok: true,
+      asset: { name: "eglantine_v1.2.0_linux-aarch64.AppImage" },
+    });
+  });
+});
+
+describe("variants inside longer numbers", () => {
+  const build = (tag: string, ubuntu: string) => ({
+    name: `App-${tag.replace(/^v/, "")}-ubuntu${ubuntu}-x86_64.AppImage`,
+    size: 1,
+    url: `https://example.invalid/${tag}/${ubuntu}`,
+    digest: null,
+  });
+  const release = (tag: string): Release => ({
+    tag,
+    name: tag,
+    publishedAt: null,
+    prerelease: false,
+    notes: "",
+    notesHtml: "",
+    url: `https://example.invalid/${tag}`,
+    assets: [build(tag, "22.04"), build(tag, "24.04")],
+  });
+
+  it("does not take a later release's other build for the one chosen when the version is part of another number", () => {
+    // The user chose the Ubuntu 22.04 build of v22.0; `22.0` is also the start of `22.04`
+    const variant = variantOf("App-22.0-ubuntu22.04-x86_64.AppImage", "v22.0");
+    const pick = pickAsset(release("v24.0"), { arch: "x86_64", variant });
+    expect(pick.ok ? pick.asset.name : pick.code).toBe("App-24.0-ubuntu22.04-x86_64.AppImage");
   });
 });

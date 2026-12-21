@@ -31,10 +31,10 @@ agent. The commands work on their own; no service has to run.
 | 1 | error | read `error.code` and `error.message` |
 | 2 | wrong usage | check the command against `laden <command> --help` |
 | 3 | not found | search again, or use `owner/repo` |
-| 4 | ambiguous | pick from `error.candidates` and pass it (`--asset`) |
+| 4 | ambiguous | pick a `name` from `error.candidates` and pass it (`--asset`) |
 | 5 | network or GitHub's rate limit | see above |
 
-Errors look like `{"error":{"code":"ambiguous_asset","message":"…","candidates":["…"]}}`.
+Errors look like `{"error":{"code":"ambiguous_asset","message":"…","version":"v1.2.0","candidates":[{"name":"…","size":123}]}}`.
 
 ## Find and install an app
 
@@ -65,7 +65,9 @@ laden update marktext --json    # one app
 ```
 
 An update puts the new version next to the running one and switches the start menu entry; the previous version
-stays on disk. The daily check (a systemd user timer) does this by itself according to each app's mode:
+stays on disk. When the new release has several files for this machine and neither an earlier choice nor the
+installed file's name settles it, the update ends with exit code 4 and `error.candidates`; pass one with
+`laden update <id> --asset <file name>`, and later updates take the same kind of file. The daily check (a systemd user timer) does this by itself according to each app's mode:
 `laden mode <id> auto|notify|manual`.
 
 ## Go back to a version, or stay on one

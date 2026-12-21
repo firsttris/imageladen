@@ -105,6 +105,10 @@ export async function scheduledCommand(ctx: Context): Promise<Outcome> {
     ...run.updated.map((item) => `${item.app} ${item.from} → ${item.to}`),
     ...run.available.map((item) => `${item.app}: ${item.latest} available`),
     ...run.failed.map((item) => `${item.app}: ${item.code}`),
+    ...run.choose.map(
+      (item) =>
+        `${item.app}: ${item.latest} has several AppImages for this machine; choose one with laden update ${item.app} --asset:\n${item.candidates.map((name) => `  ${name}`).join("\n")}`,
+    ),
   ].join("\n");
   if (run.failed.length > 0)
     return { ok: false, code: "update_failed", exit: EXIT.error, message: text, details: run };

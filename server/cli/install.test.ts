@@ -112,7 +112,9 @@ describe("laden install and remove, edge cases", () => {
     expect(await run("install", "kapitaen", "--json")).toBe(4);
     expect(json().error).toMatchObject({
       code: "ambiguous_asset",
-      candidates: expect.arrayContaining(["Kapitaen-v1.2.0-x86_64-legacy.AppImage"]),
+      candidates: expect.arrayContaining([
+        { name: "Kapitaen-v1.2.0-x86_64-legacy.AppImage", size: expect.any(Number) },
+      ]),
     });
     expect(
       await run("install", "kapitaen", "--asset", "Kapitaen-v1.2.0-x86_64-legacy.AppImage", "--json"),
