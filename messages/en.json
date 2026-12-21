@@ -66,6 +66,8 @@
   "open": "Open",
   "install_cancel": "Cancel",
   "install_progress": "Progress",
+  "install_looking_up": "Looking up the release …",
+  "update_looking_up": "Looking for the newest version …",
   "install_starting": "Starting the download …",
   "install_downloading": "{received} of {total} MB",
   "install_checking": "Checking the file …",
