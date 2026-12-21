@@ -101,15 +101,18 @@ export const versionFile = (version: string) => `${version.replace(/[^A-Za-z0-9.
 
 /**
  * Where a version of an app goes: named by the version its tag shows (`windows-v3.3.0` → `v3.3.0.AppImage`), or by
- * the whole tag when another version of the app already holds that file (`linux-v3.3.0` next to `windows-v3.3.0`)
+ * the whole tag when another version of the app already holds that file (`linux-v3.3.0` next to `windows-v3.3.0`),
+ * else by the whole tag and a number (`v3.3.0_2` when `linux-v3.3.0` took `v3.3.0.AppImage` first)
  */
 export function versionPath(ctx: Context, id: string, tag: string): string {
   const folder = appFolder(ctx, id);
-  const short = join(folder, versionFile(displayVersion(tag)));
-  const taken = getInstalled(ctx.db, id)?.versions.some(
-    (item) => item.file === short && item.version !== tag,
-  );
-  return taken ? join(folder, versionFile(tag)) : short;
+  const others = (getInstalled(ctx.db, id)?.versions ?? []).filter((item) => item.version !== tag);
+  const free = (name: string) => !others.some((item) => item.file === join(folder, name));
+  const whole = versionFile(tag);
+  // One more name than there are other versions: one of them is free
+  const numbered = others.map((_, index) => whole.replace(/\.AppImage$/, `_${index + 2}.AppImage`));
+  const name = [versionFile(displayVersion(tag)), whole, ...numbered].find(free);
+  return join(folder, name ?? whole);
 }
 
 /**
