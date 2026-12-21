@@ -87,3 +87,14 @@ test("search and categories show apps as a grid or a list, and keep the choice",
   await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Grid" }).click();
 });
+
+test("the grid has columns after a search without results is cleared", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/browse?q=zzzznothing&token=${token}`);
+  await expect(page.getByText(/^0 results for/)).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search apps" }).fill("");
+  const first = page.getByRole("link", { name: /Pinselstrich/ });
+  const second = page.getByRole("link", { name: /Rohrpost/ });
+  await expect(first).toBeVisible();
+  await expect.poll(async () => (await second.boundingBox())?.y).toBe((await first.boundingBox())?.y);
+});
