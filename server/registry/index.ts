@@ -173,11 +173,15 @@ export const removeRecord = (db: Db, id: string): void => {
   db.delete(installedApps).where(eq(installedApps.id, id)).run();
 };
 
-/** The installed app and version whose file has this digest (`sha256:<hex>`), if any */
-export function findByDigest(db: Db, digest: string): { app: InstalledApp; version: string } | undefined {
+/** The installed app and version whose file has this digest (`sha256:<hex>`) and passes `keep`, if any */
+export function findByDigest(
+  db: Db,
+  digest: string,
+  keep: (version: InstalledVersion) => boolean = () => true,
+): { app: InstalledApp; version: string } | undefined {
   const wanted = digest.toLowerCase();
   for (const app of listInstalled(db)) {
-    const version = app.versions.find((item) => item.digest?.toLowerCase() === wanted);
+    const version = app.versions.find((item) => item.digest?.toLowerCase() === wanted && keep(item));
     if (version) return { app, version: version.version };
   }
   return undefined;

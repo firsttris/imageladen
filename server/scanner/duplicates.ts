@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { ScanItem } from "../../shared/scan.ts";
 import type { Context } from "../context.ts";
 import { sha256 } from "../installer/download.ts";
@@ -9,6 +10,13 @@ import { findByDigest, listInstalled } from "../registry/index.ts";
  * both would make two apps. Only a file of the size of an installed version is read, so a scan stays cheap; a
  * digest is remembered for as long as the file's size and time stay the same.
  */
+
+/**
+ * The installed version whose file has this digest and is still on disk: a record whose file is gone is no
+ * copy, and adopting the file again brings that version back
+ */
+export const installedTwin = (ctx: Context, digest: string) =>
+  findByDigest(ctx.db, digest, (version) => existsSync(version.file));
 
 const known = new Map<string, string>();
 
@@ -27,7 +35,7 @@ export async function markDuplicates(ctx: Context, items: ScanItem[]): Promise<S
     items.map(async (item) => {
       if (!sizes.has(item.size)) return item;
       const twin = await digestOf(item)
-        .then((digest) => findByDigest(ctx.db, digest))
+        .then((digest) => installedTwin(ctx, digest))
         .catch(() => undefined);
       return twin
         ? { ...item, duplicate: { app: twin.app.id, name: twin.app.name, version: twin.version } }

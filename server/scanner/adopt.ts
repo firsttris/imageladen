@@ -11,8 +11,9 @@ import { appFolder, makeFolder } from "../installer/folder.ts";
 import { type Failure, fail, parseAppRef, repoId, setUp, versionFile } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { releaseOfDigest } from "../installer/recognise.ts";
-import { findByDigest, getInstalled, recordInstall } from "../registry/index.ts";
+import { getInstalled, recordInstall } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
+import { installedTwin } from "./duplicates.ts";
 import { describeFile, nameStem } from "./index.ts";
 import { hasAppImageMagic } from "./update-info.ts";
 
@@ -122,7 +123,7 @@ export async function adopt(
     const same = installed?.versions.find((item) => item.version === version);
     if (same && existsSync(same.file)) return fail("already_installed", { app: plan.id, version });
     // The same file under another name (Gear Lever's folder held two copies): left where it is, not a second app
-    const twin = findByDigest(ctx.db, digest);
+    const twin = installedTwin(ctx, digest);
     if (twin)
       return fail("duplicate", {
         app: twin.app.id,
