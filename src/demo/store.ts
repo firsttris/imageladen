@@ -1,5 +1,10 @@
-import type { InstalledApp, InstalledVersion, UpdateMode } from "../../shared/installed.ts";
-import type { StoredSettings } from "../../shared/settings.ts";
+import {
+  type InstalledApp,
+  type InstalledVersion,
+  installedAppSchema,
+  type UpdateMode,
+} from "../../shared/installed.ts";
+import { type StoredSettings, storedSettingsSchema } from "../../shared/settings.ts";
 
 /**
  * What the demo remembers between visits, in the browser's storage: the apps "installed" in it and the settings.
@@ -25,14 +30,38 @@ const KEY = "imageladen.demo";
 
 export type Store = { read: () => DemoState; write: (change: (state: DemoState) => DemoState) => DemoState };
 
-export function createStore(storage: Pick<Storage, "getItem" | "setItem">): Store {
-  const read = (): DemoState => {
+const asRecord = (value: unknown): Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+
+/**
+ * What was stored, checked: storage written by an older demo or edited by hand keeps every app and setting that
+ * still fits, and the defaults stand in for the rest, so the API answers in the service's shape
+ */
+export function parseState(text: string | null): DemoState {
+  const fallback = initial();
+  const stored = (() => {
     try {
-      return { ...initial(), ...JSON.parse(storage.getItem(KEY) ?? "{}") };
+      return asRecord(JSON.parse(text ?? "{}"));
     } catch {
-      return initial();
+      return {};
     }
+  })();
+  const apps = Array.isArray(stored.installed) ? stored.installed : [];
+  const settings = asRecord(stored.settings);
+  const shape = storedSettingsSchema.shape;
+  const valid = (Object.keys(fallback.settings) as (keyof DemoState["settings"])[]).filter(
+    (key) => shape[key].safeParse(settings[key]).success,
+  );
+  return {
+    installed: apps.flatMap((app) => installedAppSchema.safeParse(app).data ?? []),
+    settings: { ...fallback.settings, ...Object.fromEntries(valid.map((key) => [key, settings[key]])) },
   };
+}
+
+export function createStore(storage: Pick<Storage, "getItem" | "setItem">): Store {
+  const read = (): DemoState => parseState(storage.getItem(KEY));
   return {
     read,
     write: (change) => {

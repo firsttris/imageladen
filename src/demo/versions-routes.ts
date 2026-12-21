@@ -1,8 +1,9 @@
 import { Hono } from "hono";
-import { pendingUpdate } from "../../shared/installed.ts";
+import { sameTag } from "../../server/assets/index.ts";
+import { pendingUpdate, pinnedVersion } from "../../shared/installed.ts";
 import { demoApps } from "./apps.ts";
 import type { DemoDeps } from "./deps.ts";
-import { check, choose, versionFrom } from "./releases.ts";
+import { check, choose, optionsFor, versionFrom } from "./releases.ts";
 import { activate, versionOf } from "./store.ts";
 
 /** Updates, the update check and switching versions in the demo (server/api/routes/updates.ts) */
@@ -13,10 +14,13 @@ export const versionsRoutes = (deps: DemoDeps) => {
       const id = c.req.param("id");
       const app = find(id);
       if (!app) return c.json(notInstalled(id), 404);
+      // As the service: a pinned app stays where it is (server/updater, planUpdate)
+      const pinned = pinnedVersion(app);
+      if (pinned) return c.json({ code: "pinned", params: { app: id, version: pinned } }, 409);
       const { asset } = (await c.req.json().catch(() => ({}))) as { asset?: string };
-      const chosen = await choose(deps, app.repo, undefined, undefined, asset);
+      const chosen = await choose(deps, app.repo, { ...(await optionsFor(deps, app)), asset });
       if (!chosen.ok) return c.json(chosen.body, chosen.status);
-      if (chosen.tag === app.activeVersion) return c.json({ app: id, version: null }, 200);
+      if (sameTag(chosen.tag, app.activeVersion)) return c.json({ app: id, version: null }, 200);
       const record = () =>
         activate(find(id) ?? app, versionOf(id, versionFrom(chosen), now()), undefined, now());
       if (!run(id, chosen, record)) return c.json(busy(id), 409);
@@ -32,7 +36,11 @@ export const versionsRoutes = (deps: DemoDeps) => {
         save(activate(app, onDisk, request.pin, now()));
         return c.json({ app: id, version: request.version }, 200);
       }
-      const chosen = await choose(deps, app.repo, undefined, request.version, request.asset);
+      const chosen = await choose(deps, app.repo, {
+        ...(await optionsFor(deps, app)),
+        version: request.version,
+        asset: request.asset,
+      });
       if (!chosen.ok) return c.json(chosen.body, chosen.status);
       const record = () =>
         activate(find(id) ?? app, versionOf(id, versionFrom(chosen), now()), request.pin, now());
@@ -56,7 +64,7 @@ export const versionsRoutes = (deps: DemoDeps) => {
       const due = deps.store.read().installed.filter((app) => pendingUpdate(app) !== undefined);
       const started = await Promise.all(
         due.map(async (app) => {
-          const chosen = await choose(deps, app.repo, undefined);
+          const chosen = await choose(deps, app.repo, await optionsFor(deps, app));
           if (!chosen.ok) return [];
           const record = () =>
             activate(find(app.id) ?? app, versionOf(app.id, versionFrom(chosen), now()), undefined, now());

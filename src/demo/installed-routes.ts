@@ -17,7 +17,11 @@ export const installedRoutes = (deps: DemoDeps) => {
       const request = (await c.req.json()) as { app: string; version?: string; asset?: string };
       const entry = (await deps.catalog()).entries.find((item) => item.id === request.app);
       if (!entry) return c.json(notInDemo, 409);
-      const chosen = await choose(deps, entry.repo, entry.assetPattern, request.version, request.asset);
+      const chosen = await choose(deps, entry.repo, {
+        pattern: entry.assetPattern,
+        version: request.version,
+        asset: request.asset,
+      });
       if (!chosen.ok) return c.json(chosen.body, chosen.status);
       const { defaultMode } = deps.store.read().settings;
       const app = { id: entry.id, name: entry.name, repo: entry.repo, source: "catalog" as const };
