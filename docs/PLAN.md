@@ -122,6 +122,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 - First source: the images in the README, fetched at runtime (module `github`). Badges, logos and tiny images are filtered out. Settled in step 2: left out are SVGs, images from badge and donation services (shields.io, badgen, CI hosts, Ko-fi, Flathub badges and the like), files or alt texts named like a logo, icon, badge or button, and images set smaller than 200 px; at most 10 per app. Pictures that fail to load in the browser drop out of the gallery.
 - Second source: AppImageHub, where 5,445 entries have a `screenshot.png`. The catalog build stores its address as `screenshot` in the entry. These images mostly show the window right after start and can be old, so they are a fallback only.
 - If an app has nothing from either source, the detail page shows no gallery.
+- The gallery (changed at the user's request, 2026-12-21): a single picture stands in the middle at up to 760 px; several form a row without a visible scroll bar that the arrow buttons scroll. A click shows a picture at the size of the window (`<dialog>`), with arrows and the arrow keys for the others; Escape, the close button or a click beside it closes it.
 - Possible later: screenshot addresses from the AppStream data inside the AppImage (`usr/share/metainfo`), read after installation and fed back into the catalog.
 
 **Manual corrections**
@@ -367,6 +368,8 @@ Screens as in the mockup:
 8. Settings (GitHub token, folders, default for updates) and adopting existing AppImages, without a mockup
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
+
+"Back" at the top of the detail and collection pages returns to the page the user came from (a category, a search, Discover), or to Discover when the page was opened directly.
 
 On the detail page the repository tag in the header is a link that opens the project's GitHub page in the browser. Links inside the README also open in the browser; relative links are rewritten to the repository for that.
 

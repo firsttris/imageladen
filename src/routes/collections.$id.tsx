@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { AppRow } from "@/components/app-row";
+import { BackLink } from "@/components/back-link";
 import { ErrorNotice } from "@/components/error-notice";
 import { featuredQuery } from "@/lib/api";
 import { localized } from "@/lib/format";
@@ -16,9 +17,7 @@ function Collection() {
   const apps = collection.apps.flatMap((appId) => featured.data.apps.find((app) => app.id === appId) ?? []);
   return (
     <>
-      <Link to="/" className="text-[13px]">
-        {m.back_to_discover()}
-      </Link>
+      <BackLink />
       <div className="flex flex-col gap-1">
         <div className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           {m.collection()}

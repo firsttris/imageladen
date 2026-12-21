@@ -14,7 +14,8 @@ your computer, so it is instant.
 
 ## The detail page
 
-An app's page shows its project's README straight from GitHub, with the README's pictures as screenshots. The
+An app's page shows its project's README straight from GitHub, with the README's pictures as screenshots;
+click one to see it large, and use the arrows or the arrow keys to go through them. The
 facts on the right help you judge an app: where it comes from, its stars on GitHub, its last release and its
 license. The tab *Releases* lists every release with its notes and files.
 
