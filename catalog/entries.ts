@@ -72,3 +72,39 @@ export function filterFeatured(featured: Featured, ids: Set<string>): Featured {
     .filter((collection) => collection.apps.length > 0);
   return { ...(appOfTheWeek ? { appOfTheWeek } : {}), collections };
 }
+
+/** The hyphen-separated start all ids share: "affine" for "affine-beta" and "affine-canary" */
+const sharedStart = (ids: string[]): string => {
+  const [first = [], ...rest] = ids.map((id) => id.split("-"));
+  const length = first.findIndex((part, index) => rest.some((parts) => parts[index] !== part));
+  return first.slice(0, length === -1 ? first.length : length).join("-");
+};
+
+/**
+ * "nvim-nightly" next to "nvim" → "Nightly". The base is the shortest sibling the id starts with, so "nvim-dev-nightly"
+ * is "Dev-nightly" and not "Nightly" again; without one it is the start all siblings share ("affine-beta" next to
+ * "affine-canary"). Undefined when the id is that base.
+ */
+const variantOf = (id: string, ids: string[]): string | undefined => {
+  const base = ids.filter((other) => id.startsWith(`${other}-`)).sort((a, b) => a.length - b.length)[0];
+  const start = base ?? sharedStart(ids);
+  const suffix = start && id.startsWith(`${start}-`) ? id.slice(start.length + 1) : undefined;
+  return suffix ? suffix.charAt(0).toUpperCase() + suffix.slice(1) : undefined;
+};
+
+/**
+ * AM lists the builds of one repository as apps of their own (`nvim`, `nvim-nightly`), which then share a name.
+ * The variant gets its build in brackets, "Neovim (Nightly)", so lists can tell them apart.
+ */
+export function nameVariants(entries: CatalogEntry[]): CatalogEntry[] {
+  const byRepo = Map.groupBy(entries, (entry) => `${entry.repo.toLowerCase()}\n${entry.name}`);
+  return entries.map((entry) => {
+    const siblings = byRepo.get(`${entry.repo.toLowerCase()}\n${entry.name}`) ?? [];
+    if (siblings.length < 2) return entry;
+    const variant = variantOf(
+      entry.id,
+      siblings.map((sibling) => sibling.id),
+    );
+    return variant ? { ...entry, name: `${entry.name} (${variant})` } : entry;
+  });
+}
