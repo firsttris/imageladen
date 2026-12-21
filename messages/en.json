@@ -195,5 +195,8 @@
   "next_picture": "Next picture",
   "open_picture": "Show {name} large",
   "picture_of": "{number} of {count}",
-  "back": "Back"
+  "back": "Back",
+  "view_label": "View",
+  "view_grid": "Grid",
+  "view_list": "List"
 }

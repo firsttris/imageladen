@@ -69,3 +69,21 @@ test("Discover shows the lists as tabs, each app with what it is and its stars",
   await page.getByRole("link", { name: "Show all" }).click();
   await expect(page).toHaveURL(/\/browse\?.*sort=updated/);
 });
+
+test("search and categories show apps as a grid or a list, and keep the choice", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/browse?token=${token}`);
+  const grid = page.getByRole("button", { name: "Grid" });
+  await expect(grid).toHaveAttribute("aria-pressed", "true");
+  const first = page.getByRole("link", { name: /Pinselstrich/ });
+  const second = page.getByRole("link", { name: /Rohrpost/ });
+  // Side by side in the grid
+  await expect.poll(async () => (await second.boundingBox())?.y).toBe((await first.boundingBox())?.y);
+  await page.getByRole("button", { name: "List" }).click();
+  await expect
+    .poll(async () => (await second.boundingBox())?.y ?? 0)
+    .toBeGreaterThan((await first.boundingBox())?.y ?? 0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Grid" }).click();
+});
