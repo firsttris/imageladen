@@ -6,10 +6,10 @@ import { adoptRequestSchema, type ScanItem } from "../../../shared/scan.ts";
 import { githubPreviewRequestSchema } from "../../../shared/sources.ts";
 import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
-import { listInstalled } from "../../registry/index.ts";
+import { canonical } from "../../paths.ts";
 import { adopt, planAdopt } from "../../scanner/adopt.ts";
 import { markDuplicates } from "../../scanner/duplicates.ts";
-import { describeFile, scan } from "../../scanner/index.ts";
+import { describeFile, heldFiles, scan } from "../../scanner/index.ts";
 import { previewGithub } from "../../sources/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
 
@@ -21,9 +21,11 @@ const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFi
  */
 function adoptable(ctx: Context, offered: string[]): ScanItem[] {
   const found = scan(ctx);
-  const held = new Set(listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => version.file)));
+  const held = heldFiles(ctx);
+  // Compared by resolved path: the file manager may pass /var/home/… where the scan found /home/…
+  const listed = new Set(found.map((item) => canonical(item.path)));
   const extra = offered
-    .filter((path) => isFile(path) && !held.has(path) && !found.some((item) => item.path === path))
+    .filter((path) => isFile(path) && !held.has(canonical(path)) && !listed.has(canonical(path)))
     .map((path) => describeFile(ctx, path));
   return [...extra, ...found];
 }
