@@ -79,3 +79,35 @@ test("the large view stays on its picture when an earlier one fails to load whil
   await expect(large.getByRole("img", { name: "Third" })).toBeAttached();
   await expect(large.getByText("2 of 2")).toBeVisible();
 });
+
+test("the large view keeps its buttons clear of the window's edge and the page still behind it", async ({
+  page,
+}) => {
+  const shots = ["First", "Second"].map((alt) => ({ src: `https://shots.test/${alt}.png`, alt }));
+  await page.route("**/api/apps/kapitaen/readme", (route) =>
+    route.fulfill({
+      json: {
+        html: `<p>Sea battle for two.</p>${"<p>More.</p>".repeat(80)}`,
+        images: shots,
+        url: mockGithub,
+      },
+    }),
+  );
+  await page.route("https://shots.test/**", (route) =>
+    route.fulfill({ body: Buffer.from(PNG), contentType: "image/png" }),
+  );
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  await page.getByRole("button", { name: "Show First large" }).click();
+  const large = page.getByRole("dialog");
+  await expect(large.getByRole("img", { name: "First" })).toBeVisible();
+  // The page behind does not scroll, so no scroll bar sits beside the buttons
+  expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(900);
+  for (const name of ["Close", "Next picture"]) {
+    const box = await large.getByRole("button", { name }).boundingBox();
+    expect(900 - ((box?.x ?? 0) + (box?.width ?? 0))).toBeGreaterThanOrEqual(24);
+  }
+  await page.keyboard.press("Escape");
+  await expect(large).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+});
