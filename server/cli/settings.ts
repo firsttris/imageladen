@@ -1,4 +1,4 @@
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, join, normalize } from "node:path";
 import { EXIT } from "../../shared/exit-codes.ts";
 import { type Settings, type SettingsUpdate, settingsUpdateSchema } from "../../shared/settings.ts";
 import type { Context } from "../context.ts";
@@ -15,6 +15,7 @@ keys:
   github-token    a GitHub token (raises the limit of 60 requests an hour); unset removes it
   default-mode    the update mode of newly installed apps: auto, notify or manual
   scan-folders    folders the scan looks into besides ~/Applications, separated by ":"
+  install-folder  where new apps go, each in a folder of its own (installed apps stay)
   notifications   on or off: a desktop notification after the daily check
   daily-check     on or off: the systemd user timer that runs "laden update --scheduled" once a day
   own-window      on or off: the interface in its own window (needs a Chromium browser) or a browser tab
@@ -43,6 +44,10 @@ const PARSE: Record<string, (value: string, home: string) => SettingsUpdate | un
       .map((folder) => expandHome(folder, home));
     return folders.every(isAbsolute) ? { scanFolders: folders } : undefined;
   },
+  "install-folder": (value, home) => {
+    const folder = normalize(expandHome(value, home)).replace(/(.)\/$/, "$1");
+    return isAbsolute(folder) ? { installFolder: folder } : undefined;
+  },
   notifications: (value) => (onOff(value) === undefined ? undefined : { notifications: onOff(value) }),
   "daily-check": (value) => (onOff(value) === undefined ? undefined : { dailyCheck: onOff(value) }),
   "own-window": (value) => (onOff(value) === undefined ? undefined : { ownWindow: onOff(value) }),
@@ -53,6 +58,7 @@ const settingsText = (settings: Settings) =>
     `github-token    ${settings.githubToken.fromEnvironment ? "from IMAGELADEN_GITHUB_TOKEN" : settings.githubToken.set ? "set" : "not set"}`,
     `default-mode    ${settings.defaultMode}`,
     `scan-folders    ${settings.scanFolders.join(":")}`,
+    `install-folder  ${settings.installFolder}`,
     `notifications   ${settings.notifications ? "on" : "off"}`,
     `daily-check     ${settings.dailyCheck ? "on" : "off"}`,
     `own-window      ${settings.ownWindow ? "on" : "off"}`,

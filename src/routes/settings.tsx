@@ -6,7 +6,7 @@ import { ErrorNotice, errorText } from "@/components/error-notice";
 import { modeOptions } from "@/components/mode";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { applicationsFolder, folderToAdd, tildePath } from "@/lib/paths";
+import { applicationsFolder, folderToAdd, tildePath, typedFolder } from "@/lib/paths";
 import { type SavedSettings, settingsQuery, useSaveSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import type { Settings } from "../../shared/settings.ts";
@@ -109,6 +109,39 @@ function ModeSection({ mode }: { mode: Settings["defaultMode"] }) {
 }
 
 /** The scanned folders as a list: each removed on its own, a new one added by its path; every change saves */
+/** Where new apps go; saved on its own, shown as ~/… */
+function InstallFolderSection({ folder, home }: { folder: string; home: string }) {
+  const save = useSaveSettings();
+  const [typed, setTyped] = useState(tildePath(folder, home));
+  const id = useId();
+  const path = typedFolder(typed, home);
+  return (
+    <Section id="install-folder" title={m.settings_install_folder()} hint={m.settings_install_folder_hint()}>
+      <form
+        className="flex max-w-[640px] flex-wrap items-center gap-2.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (path) save.mutate({ installFolder: path });
+        }}
+      >
+        <label htmlFor={id} className="sr-only">
+          {m.settings_install_folder()}
+        </label>
+        <input
+          id={id}
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+          className={`${field} flex-[1_1_280px] font-mono text-sm`}
+        />
+        <Button type="submit" size="sm" disabled={save.isPending || !path || path === folder}>
+          {m.settings_save()}
+        </Button>
+        <Outcome save={save} />
+      </form>
+    </Section>
+  );
+}
+
 function FoldersSection({ folders, home }: { folders: string[]; home: string }) {
   const save = useSaveSettings();
   const [typed, setTyped] = useState("");
@@ -221,6 +254,7 @@ function SettingsPage() {
         <div className="flex flex-col gap-6">
           <TokenSection token={answer.data.githubToken} />
           <ModeSection mode={answer.data.defaultMode} />
+          <InstallFolderSection folder={answer.data.installFolder} home={answer.data.home} />
           <FoldersSection folders={answer.data.scanFolders} home={answer.data.home} />
           <Section title={m.settings_updates()}>
             <Toggle

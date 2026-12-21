@@ -38,3 +38,9 @@ export function folderToAdd(typed: string, home: string, folders: string[]): str
   const listed = [applicationsFolder(home), ...folders].map(normalizePath);
   return listed.includes(path) ? undefined : path;
 }
+
+/** A folder typed in as the full path, `~/…` included; undefined when it is no absolute path */
+export function typedFolder(typed: string, home: string): string | undefined {
+  const expanded = expandHome(typed.trim(), home);
+  return expanded.startsWith("/") ? normalizePath(expanded) : undefined;
+}

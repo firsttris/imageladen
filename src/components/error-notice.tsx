@@ -39,6 +39,7 @@ const TEXT: Record<ErrorCode, (params: Params) => string> = {
   not_scanned: m.error_not_scanned,
   fuse_missing: m.error_fuse_missing,
   open_failed: m.error_open_failed,
+  folder_unavailable: (params) => m.error_folder_unavailable({ folder: String(params?.folder ?? "") }),
 };
 
 /** A code the interface does not know (a newer service) still gets a text */

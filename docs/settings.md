@@ -1,6 +1,6 @@
 ---
 description: >-
-  The settings of Imageladen: a GitHub token, the update mode of new apps, the folders to scan for AppImages,
+  The settings of Imageladen: a GitHub token, the update mode of new apps, the install folder, the folders to scan for AppImages,
   notifications, the daily update check and the own window; in the interface and with laden settings.
 ---
 
@@ -15,6 +15,7 @@ The settings page is linked at the bottom of the navigation; `laden settings` sh
 |---|---|---|
 | GitHub token | none | `laden settings set github-token <token>`, `unset github-token` |
 | Update mode for new apps | Automatic | `laden settings set default-mode auto\|notify\|manual` |
+| Install folder | `~/Applications` | `laden settings set install-folder ~/Software` |
 | Folders to scan | `~/AppImages`, `~/Downloads` | `laden settings set scan-folders ~/Downloads:~/Software` |
 | Notifications after the daily check | on | `laden settings set notifications on\|off` |
 | Daily update check | on after the first start | `laden settings set daily-check on\|off` |
@@ -26,6 +27,11 @@ Optional. A token raises GitHub's limit from 60 to 5,000 requests an hour, which
 apps. A [fine-grained token](https://github.com/settings/personal-access-tokens/new) with read access to public
 repositories and no other permission is enough. Imageladen stores it on your computer and never shows it again;
 `IMAGELADEN_GITHUB_TOKEN` in the environment takes precedence over it.
+
+## Install folder
+
+New apps go here, each into a folder of its own (`~/Applications/<app>/` by default). Apps already installed
+stay where they are, also when they update; Imageladen itself always stays in `~/Applications/imageladen/`.
 
 ## Folders to scan
 

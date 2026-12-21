@@ -92,14 +92,18 @@ export function scan(ctx: Context, folders = defaultFolders(ctx)): ScanItem[] {
   const managed = new Set(
     listInstalled(ctx.db).flatMap((app) => app.versions.map((version) => version.file)),
   );
-  return folders
-    .flatMap(({ path, depth }) => appImagesIn(path, depth))
-    .filter((path) => !managed.has(path))
-    .map((path) => describeFile(ctx, path));
+  // Folders can overlap (the install folder a scan folder or inside ~/Applications), so a file is listed once
+  const files = new Set(folders.flatMap(({ path, depth }) => appImagesIn(path, depth)));
+  return [...files].filter((path) => !managed.has(path)).map((path) => describeFile(ctx, path));
 }
 
-/** The folders of the setting `scanFolders` (top level) and ~/Applications, one folder deep */
+/** The folders of the setting `scanFolders` (top level), ~/Applications and the install folder, one folder deep */
 export const defaultFolders = (ctx: Context) => [
   ...readSettings(ctx.db, ctx.paths.home).scanFolders.map((path) => ({ path, depth: 0 })),
-  { path: ctx.paths.applications, depth: 1 },
+  ...[...new Set([ctx.paths.applications, readSettings(ctx.db, ctx.paths.home).installFolder])].map(
+    (path) => ({
+      path,
+      depth: 1,
+    }),
+  ),
 ];

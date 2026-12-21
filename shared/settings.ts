@@ -8,6 +8,8 @@ export const storedSettingsSchema = z.object({
   defaultMode: updateModeSchema,
   /** Folders the scan looks into besides ~/Applications, top level only; absolute paths */
   scanFolders: z.array(z.string().startsWith("/")).max(20),
+  /** Where new apps go, each in a folder of its own; installed apps stay where they are. Absolute path */
+  installFolder: z.string().startsWith("/"),
   /** notify-send after the daily check */
   notifications: z.boolean(),
   /** The interface in its own window (Chromium app mode) rather than a tab of the default browser */

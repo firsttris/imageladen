@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expandHome, folderToAdd, tildePath } from "./paths.ts";
+import { expandHome, folderToAdd, tildePath, typedFolder } from "./paths.ts";
 
 const home = "/home/ada";
 
@@ -34,5 +34,14 @@ describe("paths with an untidy home or path", () => {
 
   it("does not add ~/Applications, which the scan always looks in", () => {
     expect(folderToAdd("~/Applications", home, [])).toBeUndefined();
+  });
+});
+
+describe("typedFolder", () => {
+  it("takes ~/… and absolute paths in their plain form, nothing relative", () => {
+    expect(typedFolder(" ~/Software/ ", "/home/ada")).toBe("/home/ada/Software");
+    expect(typedFolder("/data//apps/", "/home/ada")).toBe("/data/apps");
+    expect(typedFolder("Software", "/home/ada")).toBeUndefined();
+    expect(typedFolder("", "/home/ada")).toBeUndefined();
   });
 });

@@ -209,5 +209,8 @@
   "view_grid": "Kacheln",
   "view_list": "Liste",
   "sort_trending": "Im Trend",
-  "sort_new": "Neu"
+  "sort_new": "Neu",
+  "error_folder_unavailable": "Der Ordner {folder} lässt sich nicht anlegen. Wähle in den Einstellungen einen anderen Installationsordner.",
+  "settings_install_folder": "Installationsordner",
+  "settings_install_folder_hint": "Neue Apps landen hier, jede in einem eigenen Ordner. Bereits installierte Apps bleiben, wo sie sind; Imageladen selbst bleibt in ~/Applications."
 }

@@ -209,5 +209,8 @@
   "view_grid": "Grid",
   "view_list": "List",
   "sort_trending": "Trending",
-  "sort_new": "New"
+  "sort_new": "New",
+  "error_folder_unavailable": "The folder {folder} cannot be created. Choose another install folder in the settings.",
+  "settings_install_folder": "Install folder",
+  "settings_install_folder_hint": "New apps go here, each into a folder of its own. Apps already installed stay where they are; Imageladen itself stays in ~/Applications."
 }

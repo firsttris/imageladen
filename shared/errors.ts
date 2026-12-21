@@ -31,6 +31,7 @@ export const errorCodes = [
   "fuse_missing",
   "open_failed",
   "timer_failed",
+  "folder_unavailable",
 ] as const;
 
 /** Codes the interface shows as "Something went wrong": they mean a bug or a misused API, not a user's case */

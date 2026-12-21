@@ -13,6 +13,7 @@ import { isNewer, pickRelease, sameTag } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchFeed, fetchReleases } from "../github/index.ts";
+import { appFolder } from "../installer/folder.ts";
 import {
   activate,
   type Failure,
@@ -103,7 +104,7 @@ function planVersion(
     ...plan,
     id: app.id,
     name: app.name,
-    file: join(ctx.paths.applications, app.id, versionFile(plan.release.tag)),
+    file: join(appFolder(ctx, app.id), versionFile(plan.release.tag)),
   };
 }
 
