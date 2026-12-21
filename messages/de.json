@@ -195,5 +195,8 @@
   "next_picture": "Nächstes Bild",
   "open_picture": "{name} groß anzeigen",
   "picture_of": "{number} von {count}",
-  "back": "Zurück"
+  "back": "Zurück",
+  "mode_auto_hint": "Installiert Updates von selbst",
+  "mode_notify_hint": "Meldet sie, installiert auf Wunsch",
+  "mode_manual_hint": "Nur wenn du selbst nachsiehst"
 }

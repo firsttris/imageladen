@@ -369,6 +369,8 @@ Screens as in the mockup:
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
+Dropdowns are one component, `src/components/ui/select.tsx` (shadcn's Select on `@radix-ui/react-select`, 2026-12-21, at the user's request): a trigger like the outline buttons and a list in the card colours, each update mode with a line on what it does; no native `<select>`.
+
 Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (top charts, recently updated) with twelve apps as cards: icon, name, the one sentence from the catalog, a category chip, the stars and the rank or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them. Tabs for trending and new apps follow, once the catalog carries when a repository was created.
 
 "Back" at the top of the detail and collection pages returns to the page the user came from (a category, a search, Discover), or to Discover when the page was opened directly.

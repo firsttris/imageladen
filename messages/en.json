@@ -195,5 +195,8 @@
   "next_picture": "Next picture",
   "open_picture": "Show {name} large",
   "picture_of": "{number} of {count}",
-  "back": "Back"
+  "back": "Back",
+  "mode_auto_hint": "Installs updates by itself",
+  "mode_notify_hint": "Tells you, installs when you say so",
+  "mode_manual_hint": "Only when you check yourself"
 }
