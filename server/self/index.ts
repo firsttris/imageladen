@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import type { InstalledApp } from "../../shared/installed.ts";
 import { SELF, selfTag } from "../../shared/self.ts";
 import type { Context } from "../context.ts";
+import { canonical } from "../paths.ts";
 import { type Failure, versionFile } from "../installer/index.ts";
 import { getInstalled } from "../registry/index.ts";
 import { adopt } from "../scanner/adopt.ts";
@@ -61,7 +62,9 @@ export async function setUpSelf(ctx: Context, image: string, version: string): P
   if (installed) return { state: "managed", app: installed };
   const tag = selfTag(version);
   const file = join(ctx.paths.applications, SELF.id, versionFile(tag));
-  if (image !== file && !place(image, file)) return racedSetUp(ctx);
+  // The same file under another name (/var/home and /home on Fedora Atomic) is already in its place
+  const moved = canonical(image) !== canonical(file);
+  if (moved && !place(image, file)) return racedSetUp(ctx);
   const app = await adopt(ctx, {
     path: file,
     id: SELF.id,
@@ -72,7 +75,7 @@ export async function setUpSelf(ctx: Context, image: string, version: string): P
     version: tag,
   });
   if ("ok" in app) {
-    if (image !== file) undoPlace(image, file);
+    if (moved) undoPlace(image, file);
     return app;
   }
   followSelf(ctx, app);
