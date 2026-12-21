@@ -44,7 +44,10 @@ test("Discover's cards end where the window ends, after the app of the week has 
 
 test("Discover's cards end where the window ends when their summaries take two lines", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 850 });
-  await manyApps(page, "A summary long enough to wrap onto a second line in a card of this width, and then some");
+  await manyApps(
+    page,
+    "A summary long enough to wrap onto a second line in a card of this width, and then some",
+  );
   await page.goto(`/?token=${token}`);
   await expect(page.getByRole("link", { name: /App of the week Postbote/ })).toBeVisible();
   await lastCardStartsAbove(page, 850);

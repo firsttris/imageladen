@@ -11,7 +11,7 @@ import { useWidth } from "@/components/use-width";
 import { catalogQuery, type Featured, featuredQuery, readmeQuery } from "@/lib/api";
 import { heroPicture, onePerRepo } from "@/lib/discover";
 import { formatRelative, localized } from "@/lib/format";
-import { cardsToFill, columnsFor } from "@/lib/layout";
+import { CARD_HEIGHT, cardsToFill, columnsFor } from "@/lib/layout";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
@@ -197,7 +197,10 @@ function Lists() {
         <ol
           ref={setGrid}
           className="m-0 grid list-none gap-3 p-0"
-          style={{ gridTemplateColumns: `repeat(${columnsFor(width)}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: `repeat(${columnsFor(width)}, minmax(0, 1fr))`,
+            gridAutoRows: `${CARD_HEIGHT}px`,
+          }}
         >
           {entries.map((entry, index) => (
             <li key={entry.id}>

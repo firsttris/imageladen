@@ -16,8 +16,11 @@ export type View = (typeof views)[number];
 /** The view stored in the browser, grid when none or an unknown one is stored */
 export const storedView = (value: string | null): View => (value === "list" ? "list" : "grid");
 
+/** The height of a card on Discover, its rows' fixed height: room for a two-line summary */
+export const CARD_HEIGHT = 128;
+
 /** The height of a card row on Discover with the gap below it, in pixels */
-export const CARD_ROW = 120;
+export const CARD_ROW = CARD_HEIGHT + 12;
 
 /**
  * How many cards fill full rows down to the bottom of the window: the columns that fit the width, times the rows
