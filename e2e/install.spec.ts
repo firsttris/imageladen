@@ -1,14 +1,39 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 import { token } from "../playwright.config.ts";
 
 // Install, update, switch version, remove (PLAN.md, "Part 5"): against the GitHub mock with a stand-in AppImage.
 // Both tests change the same app of the one service, so they run one after the other.
 test.describe.configure({ mode: "serial" });
 
+/**
+ * Holds the POST to an API path until the returned function is called: the service looks up the release on
+ * GitHub before it answers, and the interface has to show that at once.
+ */
+async function holdPost(page: Page, path: string) {
+  const held = Promise.withResolvers<void>();
+  const handler = async (route: Route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await held.promise;
+    return route.fallback();
+  };
+  await page.route(`**/api/${path}`, handler);
+  return async () => {
+    held.resolve();
+    await page.unroute(`**/api/${path}`, handler);
+  };
+}
+
 test("install an app from its detail page and remove it again", async ({ page }) => {
   await page.goto(`/apps/kapitaen?token=${token}`);
-  await page.getByRole("button", { name: "Install", exact: true }).click();
+  const release = await holdPost(page, "installed");
+  const install = page.getByRole("button", { name: "Install", exact: true });
+  await install.click();
+  // Before the service answers: the button is busy and the status says what happens
+  await expect(install).toBeDisabled();
+  await expect(install).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByText("Looking up the release …")).toBeVisible();
+  await release();
   await expect(page.getByText("v1.2.0 installed, you'll find it in the start menu")).toBeVisible();
   await expect(page.getByRole("button", { name: "Open" })).toBeVisible();
 
@@ -31,7 +56,22 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.goto(`/installed?token=${token}`);
   await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
   await expect(page.getByRole("link", { name: /1 updates/ })).toBeVisible();
-  await page.getByRole("button", { name: "Update", exact: true }).click();
+  const update = page.getByRole("button", { name: "Update", exact: true });
+  // An error of the lookup shows in the row, and the button can be clicked again
+  await page.route("**/api/installed/kapitaen/update", (route) =>
+    route.fulfill({ status: 429, json: { code: "rate_limited" } }),
+  );
+  await update.click();
+  await expect(page.getByText("GitHub's request limit is used up.", { exact: false })).toBeVisible();
+  await expect(update).toBeEnabled();
+  await page.unroute("**/api/installed/kapitaen/update");
+
+  const release = await holdPost(page, "installed/kapitaen/update");
+  await update.click();
+  await expect(update).toBeDisabled();
+  await expect(update).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByText("Looking for the newest version …")).toBeVisible();
+  await release();
   await expect(page.getByText("v1.2.0 · up to date")).toBeVisible();
 
   // The update mode: the interface's own dropdown, with the keyboard as with the mouse

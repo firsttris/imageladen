@@ -3,8 +3,10 @@ import { errorText } from "@/components/error-notice";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { formatNumber } from "@/lib/format";
 import { installedQuery, useCancel, useInstall } from "@/lib/installed";
+import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
 import type { Progress } from "../../shared/installed.ts";
@@ -51,37 +53,52 @@ export function InstallControl({ id }: { id: string }) {
   const install = useInstall();
   const cancel = useCancel();
   const refused = install.data && !install.data.ok ? install.data.error : undefined;
-  const running = progress && (progress.phase === "download" || progress.phase === "setup");
+  const start = useJobStart(progress);
+  // From the click on: the service looks up the release before the download's first event
+  const waiting = start.waiting || install.isPending;
+  const running = !waiting && progress && (progress.phase === "download" || progress.phase === "setup");
   const failed = progress?.phase === "error";
-  const start = () => install.mutate({ app: id });
+  // A refusal of this click outranks how an earlier job of the app ended
+  const shown = refused && !running ? undefined : progress;
+  const run = () => {
+    start.begin();
+    install.mutate({ app: id }, { onSettled: start.settle });
+  };
   return (
     <div className="flex flex-[1_1_260px] flex-col items-end gap-2">
       {running ? (
         <Button variant="outline" onClick={() => cancel.mutate(id)}>
           {m.install_cancel()}
         </Button>
-      ) : app && !failed ? (
+      ) : app && !failed && !waiting && !refused ? (
         <OpenButton id={id} />
       ) : (
-        <Button variant={failed ? "outline" : "primary"} onClick={start} disabled={install.isPending}>
+        <Button
+          variant={failed || refused ? "outline" : "primary"}
+          onClick={run}
+          disabled={waiting}
+          aria-busy={waiting}
+        >
+          {waiting && <Spinner />}
           {failed ? m.retry() : m.install()}
         </Button>
       )}
       <div aria-live="polite" className="flex w-full flex-col items-end gap-1.5 text-right text-[13px]">
-        {progress && (
+        {waiting && <span className="text-muted-foreground">{m.install_looking_up()}</span>}
+        {!waiting && shown && (
           <>
             <span
               className={
-                failed ? "text-danger" : progress.phase === "done" ? "text-success" : "text-muted-foreground"
+                failed ? "text-danger" : shown.phase === "done" ? "text-success" : "text-muted-foreground"
               }
             >
-              {progressText(progress)}
+              {progressText(shown)}
             </span>
-            {running && <Bar progress={progress} />}
+            {running && <Bar progress={shown} />}
           </>
         )}
-        {!progress && refused && <span className="text-danger">{errorText(refused)}</span>}
-        {!progress && !refused && app && (
+        {!waiting && !shown && refused && <span className="text-danger">{errorText(refused)}</span>}
+        {!waiting && !shown && !refused && app && (
           <span className="text-muted-foreground">{m.installed_version({ version: app.activeVersion })}</span>
         )}
       </div>

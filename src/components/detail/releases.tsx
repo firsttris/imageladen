@@ -2,9 +2,11 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import type { Answer } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 import { installedQuery, useInstall, useSwitchVersion } from "@/lib/installed";
+import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ReleasesResult } from "../../../shared/github.ts";
 
@@ -20,8 +22,18 @@ function ReleaseAction({ id, tag }: { id: string; tag: string }) {
   const progress = useAppProgress(id);
   const result = app ? switching.data : install.data;
   const refused = result && !result.ok ? result.error : undefined;
-  const busy =
-    install.isPending || switching.isPending || progress?.phase === "download" || progress?.phase === "setup";
+  const start = useJobStart(progress);
+  // An install looks up the release before its job reports; a switch starts its job, or is done, at once
+  const waiting = start.waiting || install.isPending || switching.isPending;
+  const busy = waiting || progress?.phase === "download" || progress?.phase === "setup";
+  const run = () => {
+    if (app) {
+      switching.mutate({ id, version: tag });
+      return;
+    }
+    start.begin();
+    install.mutate({ app: id, version: tag }, { onSettled: start.settle });
+  };
   if (app?.activeVersion === tag)
     return <span className="text-[13px] text-success">{m.release_active()}</span>;
   return (
@@ -30,14 +42,16 @@ function ReleaseAction({ id, tag }: { id: string; tag: string }) {
         variant="outline"
         size="sm"
         disabled={busy}
+        aria-busy={waiting}
         aria-label={`${app ? m.release_switch() : m.release_install()} ${tag}`}
-        onClick={() =>
-          app ? switching.mutate({ id, version: tag }) : install.mutate({ app: id, version: tag })
-        }
+        onClick={run}
       >
+        {waiting && <Spinner />}
         {app ? m.release_switch() : m.release_install()}
       </Button>
-      {refused && <span className="text-[13px] text-danger">{errorText(refused)}</span>}
+      <span aria-live="polite" className={`text-[13px] ${refused ? "text-danger" : "text-muted-foreground"}`}>
+        {refused ? errorText(refused) : waiting && !app ? m.install_looking_up() : ""}
+      </span>
     </div>
   );
 }

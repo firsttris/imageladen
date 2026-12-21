@@ -11,6 +11,7 @@ import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { VersionDialog } from "@/components/version-dialog";
 import { formatRelative } from "@/lib/format";
 import {
@@ -21,8 +22,16 @@ import {
   useUpdate,
   useUpdateAll,
 } from "@/lib/installed";
+import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
-import { type InstalledApp, newerVersion, pendingUpdate, pinnedVersion } from "../../shared/installed.ts";
+import type { ApiError } from "../../shared/errors.ts";
+import {
+  type InstalledApp,
+  newerVersion,
+  type Progress,
+  pendingUpdate,
+  pinnedVersion,
+} from "../../shared/installed.ts";
 
 /** Removing asks once more in place: the first click arms the button, the second removes */
 function RemoveButton({ app }: { app: InstalledApp }) {
@@ -107,25 +116,45 @@ function AppName({ app }: { app: InstalledApp }) {
   );
 }
 
+/** The status line under the name: a refusal, the wait for the job, its progress or error, else the status */
+function rowText(app: InstalledApp, progress: Progress | undefined, waiting: boolean, refused?: ApiError) {
+  if (refused) return { text: errorText(refused), tone: "text-danger" };
+  if (waiting) return { text: m.update_looking_up(), tone: "text-muted-foreground" };
+  if (progress && progress.phase !== "done")
+    return {
+      text: progressText(progress),
+      tone: progress.phase === "error" ? "text-danger" : "text-muted-foreground",
+    };
+  return statusOf(app);
+}
+
 function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const update = useUpdate();
   const progress = useAppProgress(app.id);
+  const start = useJobStart(progress);
   const running = progress?.phase === "download" || progress?.phase === "setup";
-  const status = statusOf(app);
+  // From the click on: the service looks up the newest release before the download's first event
+  const busy = start.waiting || update.isPending;
   const refused = update.data && !update.data.ok ? update.data.error : undefined;
+  const status = rowText(app, progress, busy, refused);
+  const run = () => {
+    start.begin();
+    update.mutate(app.id, { onSettled: start.settle });
+  };
   return (
     <li className="flex flex-wrap items-center gap-4 border-b border-border py-4">
       <AppIcon id={app.id} name={app.name} icon="" />
       <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
         <AppName app={app} />
-        <div aria-live="polite" className={`text-[13px] ${refused ? "text-danger" : status.tone}`}>
-          {refused ? errorText(refused) : running && progress ? progressText(progress) : status.text}
+        <div aria-live="polite" className={`text-[13px] ${status.tone}`}>
+          {status.text}
         </div>
       </div>
       <ModeSelect app={app} />
       <div className="flex flex-wrap items-center gap-2">
         {pendingUpdate(app) && (
-          <Button size="sm" disabled={running || update.isPending} onClick={() => update.mutate(app.id)}>
+          <Button size="sm" disabled={running || busy} aria-busy={busy} onClick={run}>
+            {busy && <Spinner />}
             {m.update()}
           </Button>
         )}
