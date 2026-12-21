@@ -36,6 +36,17 @@ describe("own window", () => {
     expect(args).toContain("--user-data-dir=/home/u/.var/app/com.brave.Browser/data/imageladen-window");
   });
 
+  it("keeps the profile of the Chromium snap where the snap may write, not in a hidden folder", () => {
+    // Ubuntu's /usr/bin/chromium-browser only starts the snap, whose home interface leaves out hidden folders
+    const [command, args] =
+      windowCommand(url, dirs, {
+        exists: only("/usr/bin/chromium-browser", "/snap/bin/chromium"),
+        flatpaks: () => [],
+      }) ?? [];
+    expect(command).toBe("/snap/bin/chromium");
+    expect(args).toContain("--user-data-dir=/home/u/snap/chromium/common/imageladen-window");
+  });
+
   it("has no window without a Chromium browser", () => {
     expect(
       windowCommand(url, dirs, { exists: only(), flatpaks: () => ["org.mozilla.firefox"] }),
