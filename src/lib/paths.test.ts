@@ -20,3 +20,19 @@ describe("paths", () => {
     expect(folderToAdd("/", home, [])).toBe("/");
   });
 });
+
+describe("paths with an untidy home or path", () => {
+  it("knows a home folder given with a trailing slash", () => {
+    expect(tildePath("/home/ada/AppImages", "/home/ada/")).toBe("~/AppImages");
+    expect(folderToAdd("~/AppImages", "/home/ada/", ["/home/ada/AppImages"])).toBeUndefined();
+  });
+
+  it("takes a folder listed already as the same one when it is written with // or /./", () => {
+    expect(folderToAdd("/home/ada//AppImages", home, ["/home/ada/AppImages"])).toBeUndefined();
+    expect(folderToAdd("~/./AppImages", home, ["/home/ada/AppImages"])).toBeUndefined();
+  });
+
+  it("does not add ~/Applications, which the scan always looks in", () => {
+    expect(folderToAdd("~/Applications", home, [])).toBeUndefined();
+  });
+});
