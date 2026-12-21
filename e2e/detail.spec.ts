@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { token } from "../playwright.config.ts";
-import { mockGithub } from "./fixtures.ts";
+import { mockGithub, PNG } from "./fixtures.ts";
 
 test("the detail page shows the README with its pictures and links pointing to GitHub", async ({ page }) => {
   await page.goto(`/apps/kapitaen?token=${token}`);
@@ -53,4 +53,27 @@ test("a screenshot opens large and closes again; Back returns to where the app w
   await expect(large).toBeHidden();
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page).toHaveURL(/\/browse\?.*category=games/);
+});
+
+test("the large view stays on its picture when an earlier one fails to load while it is open", async ({ page }) => {
+  const shots = ["First", "Second", "Third"].map((alt) => ({ src: `https://shots.test/${alt}.png`, alt }));
+  await page.route("**/api/apps/kapitaen/readme", (route) =>
+    route.fulfill({ json: { html: "<p>Sea battle for two.</p>", images: shots, url: mockGithub } }),
+  );
+  const failSecond = Promise.withResolvers<void>();
+  await page.route("https://shots.test/**", async (route) => {
+    if (route.request().url().endsWith("Second.png")) {
+      await failSecond.promise;
+      return route.abort();
+    }
+    return route.fulfill({ body: Buffer.from(PNG), contentType: "image/png" });
+  });
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  await page.getByRole("button", { name: "Show Third large" }).click();
+  const large = page.getByRole("dialog");
+  await expect(large.getByRole("img", { name: "Third" })).toBeVisible();
+  failSecond.resolve();
+  await expect(page.getByRole("button", { name: "Show Second large" })).toHaveCount(0);
+  await expect(large.getByRole("img", { name: "Third" })).toBeAttached();
+  await expect(large.getByText("2 of 2")).toBeVisible();
 });
