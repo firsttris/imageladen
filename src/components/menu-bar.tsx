@@ -5,9 +5,12 @@ import { Brand, SIDEBAR_ID } from "@/components/sidebar";
 import { usePageLocked } from "@/components/use-page-locked";
 import { m } from "@/paraglide/messages.js";
 
+/** Where the sidebar stops being a menu and stays beside the page, as `min-[780px]:` in the classes */
+const WIDE = "(min-width: 780px)";
+
 /**
- * Whether the menu of a narrow window is open. It closes on every navigation and with Escape, and the page
- * behind holds still while it is open.
+ * Whether the menu of a narrow window is open. It closes on every navigation, with Escape and when the window
+ * grows wide enough for the sidebar, and the page behind holds still while it is open.
  */
 export function useMenu() {
   const [open, setOpen] = useState(false);
@@ -20,6 +23,13 @@ export function useMenu() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  // A widened window shows the sidebar beside the page: a menu left open there would keep the page locked
+  useEffect(() => {
+    const wide = window.matchMedia(WIDE);
+    const onChange = () => wide.matches && setOpen(false);
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, []);
   usePageLocked(open);
   return { open, toggle: () => setOpen((now) => !now), close: () => setOpen(false) };
 }

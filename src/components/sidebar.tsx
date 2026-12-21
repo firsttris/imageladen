@@ -91,13 +91,17 @@ export const SIDEBAR_ID = "sidebar";
 
 /**
  * The navigation. From 780px on it stays in the window while the page scrolls past it; only the category list
- * scrolls when the sidebar is taller than the window. Below that it is a drawer the menu button opens.
+ * scrolls when the sidebar is taller than the window. Below that it is a drawer the menu button opens, and a
+ * link followed closes it.
  */
-export function Sidebar({ open }: { open: boolean }) {
+export function Sidebar({ open, onFollowLink }: { open: boolean; onFollowLink: () => void }) {
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: it hears the clicks of its links, which Enter fires as well
     <nav
       aria-label={m.nav_label()}
       id={SIDEBAR_ID}
+      // The link of the page already open changes no address, so the change of address alone would not close the menu
+      onClick={(event) => (event.target as Element).closest("a") && onFollowLink()}
       className={`${open ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 h-dvh w-[min(280px,85vw)] flex-col gap-0.5 overflow-y-auto border-r border-border bg-sidebar px-3 py-5 shadow-xl min-[780px]:sticky min-[780px]:top-0 min-[780px]:z-auto min-[780px]:flex min-[780px]:w-[220px] min-[780px]:shrink-0 min-[780px]:shadow-none`}
     >
       <Brand className="px-3 pt-1 pb-5" />

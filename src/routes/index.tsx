@@ -185,7 +185,7 @@ function Lists() {
             role="tab"
             aria-selected={key === list}
             onClick={() => setList(key)}
-            className={`rounded-full px-5 py-1.5 text-sm font-semibold ${key === list ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-full px-3.5 py-1.5 text-sm min-[780px]:px-5 font-semibold ${key === list ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {LISTS[key].label()}
           </button>

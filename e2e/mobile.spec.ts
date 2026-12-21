@@ -39,6 +39,33 @@ test("Escape and a tap beside the menu close it", async ({ page }) => {
   await expect(nav(page)).toBeHidden();
 });
 
+test("the link of the page you are on closes the menu too", async ({ page }) => {
+  await page.goto(`/?token=${token}`);
+  await menuButton(page).click();
+  await nav(page).getByRole("link", { name: "Discover" }).click();
+  await expect(nav(page)).toBeHidden();
+  await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+});
+
+test("widening the window past the menu closes it and frees the page", async ({ page }) => {
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  await menuButton(page).click();
+  await expect(nav(page)).toBeVisible();
+  await page.setViewportSize({ width: 1200, height: 844 });
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow))
+    .not.toBe("hidden");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(nav(page)).toBeHidden();
+});
+
+test("Discover fits the narrowest common phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`/?token=${token}`);
+  await expect(page.getByRole("tab", { name: "Trending" })).toBeVisible();
+  expect(await fitsTheWidth(page)).toBe(true);
+});
+
 for (const path of ["/", "/browse?category=games", "/apps/kapitaen", "/installed", "/settings"])
   test(`${path} is no wider than a phone`, async ({ page }) => {
     await page.goto(`${path}${path.includes("?") ? "&" : "?"}token=${token}`);
