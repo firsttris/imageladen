@@ -8,13 +8,14 @@ import { token } from "../playwright.config.ts";
 async function setUpButOff(page: Page) {
   const puts: unknown[] = [];
   await page.route(/\/api\/settings/, async (route) => {
-    if (route.request().method() === "PUT") {
-      puts.push(route.request().postDataJSON());
+    const put = route.request().method() === "PUT";
+    if (put) puts.push(route.request().postDataJSON());
+    // After a PUT the page reads the settings again as on; a reload can cut a request off midway, which is fine
+    try {
       const response = await route.fetch({ method: "GET" });
-      return route.fulfill({ response, json: { ...(await response.json()), openAppImages: true } });
-    }
-    const response = await route.fetch();
-    return route.fulfill({ response, json: { ...(await response.json()), openAppImages: false } });
+      const settings = await response.json();
+      await route.fulfill({ response, json: { ...settings, openAppImages: put } });
+    } catch {}
   });
   return puts;
 }
