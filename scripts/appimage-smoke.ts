@@ -62,8 +62,17 @@ const env = {
 const laden = join(home, ".local", "bin", "laden");
 
 async function run(file: string, ...args: string[]) {
+  return runWith({}, file, ...args);
+}
+
+async function runWith(extra: Record<string, string>, file: string, ...args: string[]) {
   // Async: the stand-in for GitHub runs in this process and must keep answering
-  const child = Bun.spawn([file, ...args], { env, cwd: home, stdout: "pipe", stderr: "inherit" });
+  const child = Bun.spawn([file, ...args], {
+    env: { ...env, ...extra },
+    cwd: home,
+    stdout: "pipe",
+    stderr: "inherit",
+  });
   const out = await new Response(child.stdout).text();
   if ((await child.exited) !== 0) throw new Error(`${file} ${args.join(" ")} failed:\n${out}`);
   return out.trim();
@@ -86,6 +95,16 @@ const entry = () =>
   readFileSync(join(home, ".local", "share", "applications", "imageladen-imageladen.desktop"), "utf8");
 check("the start menu entry opens AppImages", entry().includes("MimeType=application/vnd.appimage;"));
 check("a second start changes nothing", JSON.parse(await run(laden, "setup", "--json")).state === "managed");
+if (process.env.IMAGELADEN_SMOKE_SNAPSHOT) {
+  // The catalog address answers nothing here (port 9, discard), so the hits come from the embedded catalog
+  const offline = { IMAGELADEN_CATALOG: "http://127.0.0.1:9/catalog.json" };
+  const found = JSON.parse(await runWith(offline, laden, "search", "editor", "--json"));
+  check(`the embedded catalog answers without network (${found.total} hits)`, found.total > 0);
+  check(
+    "its icons point to the published catalog",
+    /^https?:\/\//.test(String(found.entries[0]?.icon ?? "")),
+  );
+}
 
 const updated = JSON.parse(await run(laden, "update", "imageladen", "--json"));
 check(`it updates itself to ${tag}`, updated.to === tag);
