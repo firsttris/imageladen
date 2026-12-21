@@ -84,8 +84,11 @@ laden scan --json                                         # AppImages in ~/Appli
 laden adopt ~/Downloads/Some-App-2.1.0-x86_64.AppImage --repo owner/some-app --json
 ```
 
-`--repo` makes updates possible; without it the app is managed but not updated. `--dry-run` shows the result
-first.
+`--repo` makes updates possible; without it the app is managed but not updated. With a repository the version
+comes from the release whose file has the same SHA-256. `--dry-run` shows the result first. A file that is the
+same as an installed version ends with `duplicate` (exit code 1) and stays where it is; `laden scan` marks such
+files with `duplicate`. Installing a repository whose release was adopted without one updates that app instead
+of adding a second (`recognised` in the JSON).
 
 ## Remove
 

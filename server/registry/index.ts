@@ -172,3 +172,70 @@ export const deleteVersion = (db: Db, id: string, version: string): void => {
 export const removeRecord = (db: Db, id: string): void => {
   db.delete(installedApps).where(eq(installedApps.id, id)).run();
 };
+
+/** The installed app and version whose file has this digest (`sha256:<hex>`) and passes `keep`, if any */
+export function findByDigest(
+  db: Db,
+  digest: string,
+  keep: (version: InstalledVersion) => boolean = () => true,
+): { app: InstalledApp; version: string } | undefined {
+  const wanted = digest.toLowerCase();
+  for (const app of listInstalled(db)) {
+    const version = app.versions.find((item) => item.digest?.toLowerCase() === wanted && keep(item));
+    if (version) return { app, version: version.version };
+  }
+  return undefined;
+}
+
+export type Attach = {
+  /** The id the app has */
+  from: string;
+  /** The id it gets (the same, or the catalog id) */
+  id: string;
+  name: string;
+  repo: string;
+  source: InstalledApp["source"];
+  /** The version whose file was recognised, renamed to the release's tag */
+  version: string;
+  tag: string;
+};
+
+/**
+ * Puts an app adopted without a repository under the repository its file was recognised in (PLAN.md,
+ * "Recognising an AppImage by its digest"): repository, source, name, the recognised version renamed to its tag,
+ * and the id changed when it becomes a catalog app. The last update check was about no repository at all.
+ */
+export function attachRepo(db: Db, change: Attach, now = Date.now()): InstalledApp {
+  db.transaction((tx) => {
+    const row = tx.select().from(installedApps).where(eq(installedApps.id, change.from)).get();
+    if (!row) return;
+    if (change.id !== change.from) {
+      tx.insert(installedApps)
+        .values({ ...row, id: change.id })
+        .run();
+      tx.update(installedVersions)
+        .set({ appId: change.id })
+        .where(eq(installedVersions.appId, change.from))
+        .run();
+      tx.delete(installedApps).where(eq(installedApps.id, change.from)).run();
+    }
+    if (change.tag !== change.version)
+      tx.update(installedVersions)
+        .set({ version: change.tag })
+        .where(versionOf(change.id, change.version))
+        .run();
+    tx.update(installedApps)
+      .set({
+        name: change.name,
+        repo: change.repo,
+        source: change.source,
+        ...(row.activeVersion === change.version ? { activeVersion: change.tag } : {}),
+        latestVersion: null,
+        checkedAt: null,
+        updatedAt: now,
+      })
+      .where(eq(installedApps.id, change.id))
+      .run();
+  });
+  return mustGet(db, change.id);
+}

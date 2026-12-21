@@ -84,6 +84,7 @@ export function describeFile(ctx: Context, path: string): ScanItem {
     repo: fromInfo ?? entry?.repo ?? null,
     app: entry ? { id: entry.id, name: entry.name } : null,
     version: versionOf(name) ?? null,
+    duplicate: null,
   };
 }
 

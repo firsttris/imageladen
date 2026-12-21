@@ -127,6 +127,7 @@ function AddDialog({ initialUrl, onClose }: { initialUrl: string; onClose: () =>
   const preview = usePreview();
   const install = useInstall();
   const started = install.data?.ok ? install.data.data.app : undefined;
+  const recognised = install.data?.ok ? install.data.data.recognised : undefined;
   const progress = useAppProgress(started ?? "");
   const shown = preview.data?.ok ? preview.data.data : undefined;
   const refused = [preview.data, install.data].find((answer) => answer && !answer.ok);
@@ -198,6 +199,9 @@ function AddDialog({ initialUrl, onClose }: { initialUrl: string; onClose: () =>
           )}
           {!error && shown?.installedId && !started && (
             <span className="text-muted-foreground">{m.add_installed()}</span>
+          )}
+          {!error && recognised && (
+            <span className="block text-muted-foreground">{m.install_recognised(recognised)}</span>
           )}
           {!error && started && progress && (
             <span className={progress.phase === "error" ? "text-danger" : "text-muted-foreground"}>

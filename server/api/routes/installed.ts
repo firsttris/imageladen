@@ -27,8 +27,16 @@ export const installedRoutes = (ctx: Context, jobs: Jobs) =>
           report({ phase: "error", app: plan.id, code: result.code, params: result.params });
       });
       if (!started) return c.json({ code: "busy", params: { app: plan.id } } satisfies ApiError, 409);
+      // A local app recognised by its digest is updated in place; the interface says so
+      const recognised = plan.recognised && { name: plan.recognised.appName, version: plan.recognised.tag };
       return c.json(
-        { app: plan.id, version: plan.release.tag, asset: plan.asset.name, size: plan.asset.size },
+        {
+          app: plan.id,
+          version: plan.release.tag,
+          asset: plan.asset.name,
+          size: plan.asset.size,
+          ...(recognised ? { recognised } : {}),
+        },
         202,
       );
     })

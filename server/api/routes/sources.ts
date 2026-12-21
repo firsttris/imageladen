@@ -8,6 +8,7 @@ import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
 import { listInstalled } from "../../registry/index.ts";
 import { adopt, planAdopt } from "../../scanner/adopt.ts";
+import { markDuplicates } from "../../scanner/duplicates.ts";
 import { describeFile, scan } from "../../scanner/index.ts";
 import { previewGithub } from "../../sources/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
@@ -42,7 +43,7 @@ export const sourcesRoutes = (ctx: Context, offered: string[] = []) =>
     )
     .get("/scan", async (c) => {
       await ensureCatalog(ctx.catalog).catch(() => undefined);
-      return c.json(adoptable(ctx, offered), 200);
+      return c.json(await markDuplicates(ctx, adoptable(ctx, offered)), 200);
     })
     .post("/scan/adopt", zValidator("json", adoptRequestSchema, invalidBody), async (c) => {
       const request = c.req.valid("json");

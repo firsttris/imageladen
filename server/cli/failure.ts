@@ -45,6 +45,8 @@ export const MESSAGES: Record<string, (params: Record<string, string | number>) 
   version_not_on_disk: (p) => `${p.app} ${p.version} is no longer on disk`,
   not_appimage: (p) => `${p.path} is not an AppImage`,
   already_installed: (p) => `${p.app} ${p.version} is already installed`,
+  duplicate: (p) =>
+    `${p.path} is the same file as the installed ${p.app} ${p.version}; it was not adopted and stays where it is`,
   invalid_input: (p) => `not a GitHub repository: ${p.repo ?? p.url}`,
 };
 

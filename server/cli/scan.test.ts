@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { apiRelease } from "../github/testing.ts";
 import { elfAppImage, fakeAppImage, pngHeader, sha256Of } from "../installer/testing.ts";
-import { appImage, binary, setup } from "./testing.ts";
+import { appImage, binary, ownBuild, setup } from "./testing.ts";
 
 /*
  * Acceptance of step 5 (PLAN.md): a repository outside the catalog is added and updated, and AppImages already
@@ -56,7 +56,7 @@ describe("a repository outside the catalog", () => {
 describe("laden scan and adopt", () => {
   it("finds a downloaded catalog app, adopts it under its catalog id and updates it", async () => {
     const { run, json, put, home } = withNotes();
-    const file = put("Kapitaen-v1.1.0-x86_64.AppImage", appImage);
+    const file = put("Kapitaen-v1.1.0-x86_64.AppImage", ownBuild);
     expect(await run("scan", "--json")).toBe(0);
     expect(json()).toMatchObject([
       { path: file, app: { id: "kapitaen" }, repo: "seefahrt/kapitaen", version: "1.1.0", updateInfo: null },
@@ -72,7 +72,7 @@ describe("laden scan and adopt", () => {
       id: "kapitaen",
       source: "catalog",
       activeVersion: "1.1.0",
-      versions: [{ file: target, asset: "Kapitaen-v1.1.0-x86_64.AppImage", digest: sha256Of(appImage) }],
+      versions: [{ file: target, asset: "Kapitaen-v1.1.0-x86_64.AppImage", digest: sha256Of(ownBuild) }],
     });
     expect([existsSync(file), existsSync(target)]).toEqual([false, true]);
     const desktop = json().desktopFile;

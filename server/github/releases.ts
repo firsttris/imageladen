@@ -5,7 +5,20 @@ import { cachedBody, cachedGet, isRateLimited, resetOf } from "./http.ts";
 import { renderNotes } from "./render.ts";
 import { decode, field, htmlToText } from "./text.ts";
 
-const PER_PAGE = 20;
+/** Releases per page of "List releases"; the install flow reads the first page, a digest search a few more */
+export const PER_PAGE = 20;
+
+const releasesUrl = (gh: GithubContext, repo: string, page = 1) =>
+  `${gh.endpoints.api}/repos/${repo}/releases?per_page=${PER_PAGE}${page > 1 ? `&page=${page}` : ""}`;
+
+const apiHeaders = (gh: GithubContext): Record<string, string> => {
+  const token = gh.token();
+  return {
+    accept: "application/vnd.github+json",
+    "x-github-api-version": "2022-11-28",
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 /** The fields of GitHub's release object that Imageladen reads (REST "List releases") */
 const apiReleaseSchema = z.object({
@@ -109,14 +122,8 @@ export async function fetchFeed(gh: GithubContext, repo: string): Promise<Releas
  */
 export async function fetchReleases(gh: GithubContext, repo: string): Promise<GithubResult<ReleasesResult>> {
   const { db, fetcher, endpoints } = gh;
-  const token = gh.token();
-  const url = `${endpoints.api}/repos/${repo}/releases?per_page=${PER_PAGE}`;
-  const headers = {
-    accept: "application/vnd.github+json",
-    "x-github-api-version": "2022-11-28",
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  };
-  const got = await cachedGet(url, { db, fetcher, headers });
+  const url = releasesUrl(gh, repo);
+  const got = await cachedGet(url, { db, fetcher, headers: apiHeaders(gh) });
   if (got.ok) {
     const releases = parseApiReleases(gh, repo, got.body);
     if (releases) return { ok: true, value: { source: "api", releases } };
@@ -131,4 +138,21 @@ export async function fetchReleases(gh: GithubContext, repo: string): Promise<Gi
   return isRateLimited(got.status, got.headers)
     ? { ok: false, code: "rate_limited", reset: resetOf(got.headers) }
     : { ok: false, code: "github_unavailable", reason: got.error ?? `HTTP ${got.status}` };
+}
+
+/**
+ * A further page of "List releases" (`page` from 2), from the API only and with ETag: undefined when it cannot be
+ * read. Only the digest search reads these, a few at most (PLAN.md, "Recognising an AppImage by its digest").
+ */
+export async function fetchReleasePage(
+  gh: GithubContext,
+  repo: string,
+  page: number,
+): Promise<Release[] | undefined> {
+  const got = await cachedGet(releasesUrl(gh, repo, page), {
+    db: gh.db,
+    fetcher: gh.fetcher,
+    headers: apiHeaders(gh),
+  });
+  return got.ok ? parseApiReleases(gh, repo, got.body) : undefined;
 }
