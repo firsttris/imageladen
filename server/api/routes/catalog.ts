@@ -1,9 +1,9 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { searchQuerySchema } from "../../../shared/catalog.ts";
+import { resolveAssets, searchQuerySchema } from "../../../shared/catalog.ts";
 import type { ApiError } from "../../../shared/errors.ts";
 import { catalogSource, ensureCatalog, featured, getEntry, searchCatalog } from "../../catalog/index.ts";
-import { resolveAssets } from "../../catalog/source.ts";
+
 import { categoryCounts } from "../../catalog/store.ts";
 import { appOfTheWeek } from "../../catalog/week.ts";
 import type { Context } from "../../context.ts";

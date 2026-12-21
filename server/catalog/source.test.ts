@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CatalogEntry } from "../../shared/catalog.ts";
-import { fetchCatalog, readCatalogFile, resolveAssets } from "./source.ts";
+import { resolveAssets } from "../../shared/catalog.ts";
+import { fetchCatalog, readCatalogFile } from "./source.ts";
 import { sampleCatalog } from "./testing.ts";
 
 const temp = () => mkdtempSync(join(tmpdir(), "imageladen-"));
