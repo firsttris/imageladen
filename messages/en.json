@@ -238,5 +238,8 @@
   "demo_label": "Demo",
   "demo_text": "This is a demo in your browser. Install downloads the AppImage; to set apps up and keep them updated, get Imageladen.",
   "demo_get": "Download Imageladen",
-  "nav_docs": "Documentation"
+  "nav_docs": "Documentation",
+  "demo_short": "Demo in the browser: Install downloads the AppImage.",
+  "menu_open": "Open menu",
+  "menu_close": "Close menu"
 }

@@ -1,26 +1,12 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { usePageLocked } from "@/components/use-page-locked";
 import { keyStep, step } from "@/lib/gallery";
 import { m } from "@/paraglide/messages.js";
 import type { Picture } from "./gallery";
 
 const roundButton =
   "flex size-11 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/20 hover:bg-black/80";
-
-/**
- * Keeps the page behind from scrolling while the large view is open: its scroll bar would otherwise stay at the
- * window's right edge, beside the buttons, and the wheel would move the page under the picture
- */
-function usePageLocked() {
-  useEffect(() => {
-    const page = document.documentElement;
-    const before = page.style.overflow;
-    page.style.overflow = "hidden";
-    return () => {
-      page.style.overflow = before;
-    };
-  }, []);
-}
 
 /** One screenshot at the size of the window; arrows and the arrow keys move on, Escape and the backdrop close */
 export function Lightbox({
