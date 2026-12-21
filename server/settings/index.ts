@@ -14,6 +14,7 @@ export const defaultSettings = (home: string): StoredSettings => ({
   defaultMode: "auto",
   scanFolders: [join(home, "Downloads")],
   notifications: true,
+  ownWindow: true,
 });
 
 const keys = Object.keys(storedSettingsSchema.shape) as (keyof StoredSettings)[];

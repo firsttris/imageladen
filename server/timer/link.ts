@@ -1,8 +1,18 @@
-import { lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import type { InstalledApp } from "../../shared/installed.ts";
 import { SELF } from "../../shared/self.ts";
 import type { Context } from "../context.ts";
+import { windowClass, withWindowClass } from "../window.ts";
 import { installTimer, selfCommand, timerInstalled } from "./index.ts";
 
 /**
@@ -54,8 +64,21 @@ export function unlinkSelf(ctx: Context): void {
  * After Imageladen itself was installed, updated or switched: the link follows the active version. Where the
  * name is taken, the timer's unit is written again with the new file instead.
  */
+/**
+ * The start menu entry names the window the interface opens in (server/window.ts), so the taskbar shows it under
+ * Imageladen's icon; under Wayland that name is Chrome's, not the X11 class the AppImage's entry carries.
+ */
+function markWindow(desktopFile: string, env: Record<string, string | undefined>) {
+  const name = windowClass(env);
+  if (!name || !existsSync(desktopFile)) return;
+  const entry = readFileSync(desktopFile, "utf8");
+  const marked = withWindowClass(entry, name);
+  if (marked !== entry) writeFileSync(desktopFile, marked);
+}
+
 export function followSelf(ctx: Context, app: InstalledApp): void {
   if (app.id !== SELF.id) return;
+  markWindow(app.desktopFile, ctx.env);
   const file = app.versions.find((version) => version.version === app.activeVersion)?.file;
   if (!file || linkSelf(ctx, file)) return;
   if (timerInstalled(ctx)) installTimer(ctx, [file]);

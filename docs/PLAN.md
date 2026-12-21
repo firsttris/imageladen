@@ -51,13 +51,12 @@ Browser (app mode)  ──REST/SSE──>  Bun service  ──>  ~/Applications,
                                        └──>  GitHub API (README, releases)
 ```
 
-- **Start:** The `.desktop` entry starts the service and opens the interface, preferably in the app mode of Brave or Chrome (`--app=…`), otherwise in the default browser.
+- **Start:** The `.desktop` entry starts the service and opens the interface in a window of its own: the app mode (`--app=…`) of an installed Chrome, Edge, Brave or Chromium, else of one of them as a Flatpak, otherwise a tab of the default browser (see "Settled after release 0.0.1").
 - **Lifecycle:** The service exits after 10 minutes without an open interface and without a running download.
 - **Background updates:** A systemd user timer calls `laden update` once a day.
 - **Delivery:** `bun build --compile` produces one binary, packaged as an AppImage. The app manages and updates itself that way.
 - **Security:** Bind to `127.0.0.1` only. A random token per start, carried in the start URL and checked on every request. Check the `Origin` header. Without this any web page could trigger installations.
 
-Later option: a Tauri shell can show the same interface in a window of its own and use the same API, without changes to the core.
 
 ## Stack
 
@@ -275,11 +274,15 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - `laden setup` does the same without the browser (over SSH, in scripts) and answers `{state, version, timer}`; outside an AppImage it fails with `not_appimage`.
 - The command `laden` is a symlink `~/.local/bin/laden` to the active version, made only when that name is free or already ours; it follows every update and version switch and goes with `laden remove imageladen`. When the name belongs to something else the timer runs the AppImage file itself and is rewritten after each update.
 - The daily check is switched on at the first start (unless the timer already exists); its `ExecStart` is the `laden` link when it is ours.
-- `laden open [<file>] [--updates | --installed]` serves the interface on 47800 (another free port when that is taken), opens it with `xdg-open` and ends a few minutes after the last tab closed. The desktop entry runs `open %f` with the MIME types `application/vnd.appimage` and `application/x-iso9660-appimage`; a file passed this way is offered for adopting even outside the scan folders (`offered`), and the interface opens on "Installed" with the adopt dialog (`?adopt=1`). The actions run `open --updates` (`?check=1` checks at once) and `open --installed`.
+- `laden open [<file>] [--updates | --installed]` serves the interface on 47800 (another free port when that is taken), opens it in its own window (see "Settled after release 0.0.1") and ends a few minutes after the last window closed. The desktop entry runs `open %f` with the MIME types `application/vnd.appimage` and `application/x-iso9660-appimage`; a file passed this way is offered for adopting even outside the scan folders (`offered`), and the interface opens on "Installed" with the adopt dialog (`?adopt=1`). The actions run `open --updates` (`?check=1` checks at once) and `open --installed`.
 - The AppImage (`scripts/appimage.ts`) holds the compiled binary as `usr/bin/imageladen`, built with `bun build --compile` for x86_64 and aarch64, packed by appimagetool 1.9.1 with the type 2 runtime 20251108 (both pinned by SHA-256 in `.github/actions/appimage-tools`) and update information `gh-releases-zsync|firsttris|imageladen|latest|Imageladen-*-<arch>.AppImage.zsync`. CI builds both, and a smoke test (`scripts/appimage-smoke.ts`) runs the real AppImage in a temporary `HOME`: setup, a second start, a self-update from version 99.0.0 against the GitHub mock, the link, the entry and the timer.
 - Releases embed the **published catalog** as their snapshot (2026-12-21): `scripts/release-snapshot.ts` downloads `DEFAULT_CATALOG_URL` and makes its icons and screenshots absolute addresses (`catalog/snapshot.ts`), since relative ones would point into the binary; `bun run appimage` embeds it. `scripts/appimage.ts` refuses a snapshot with relative paths (such as a local build in `catalog/out`). Locally the download is optional; in CI a tag fails without it, and the smoke test checks that the embedded catalog answers with the catalog address unreachable. With network, the service then loads the published catalog as usual, which takes the snapshot's place.
 - Releases: `bump.yml` (shared `bump-version.yml`) sets the version and pushes the tag; `release.yml` runs the CI on the tag and makes the GitHub release with the AppImages and their `.zsync` files (shared `github-release.yml`).
 - Docs: Zensical (`mkdocs.yml`, `requirements-docs.txt`), built with `--strict` in pull requests and published to GitHub Pages from main together with the catalog (`pages.yml`); `docs/PLAN.md` and `docs/mockup/` are left out of the site. The pictures (`docs/screenshot-*.png`, light and dark) come from `e2e/zz-docs-screenshots.spec.ts` through `bun run docs:screenshots`, run by "Update screenshots" (`screenshots.yml`, shared `screenshots.yml`) by hand and after each release.
+
+**Settled after release 0.0.1** (2026-12-21)
+- The interface opens in its **own window**, as in `Speicherstadt/abgeholt` (`src/server/window.ts`): `server/window.ts` starts the first browser found from Chrome, Edge, Brave and Chromium (installed, then Flatpak) with `--app=<address>`, a profile of its own (`~/.local/share/imageladen/window`, for a Flatpak `~/.var/app/<id>/data/imageladen-window`, for the Chromium snap, which may not write hidden folders and comes before Ubuntu's `chromium-browser` wrapper, `~/snap/chromium/common/imageladen-window`), `--class=Imageladen` and a window of 1280×860; without one it opens a tab with `xdg-open`. Chosen over Tauri (WebKitGTK, see "No Tauri") and Electron (a second runtime of 100 MB). The setting `ownWindow` (`laden settings set own-window on|off`, default on) switches it off; it applies from the next start.
+- So that the taskbar shows the window under the entry's icon, the desktop entry carries `StartupWMClass`: `Imageladen` under X11, and under Wayland the app id Chrome gives an app window, `chrome-127.0.0.1__-Default`, which depends on host and path only. The window therefore always opens at `/` and the start page forwards `?open=installed|updates|adopt` to "Installed" with `check=1` or `adopt=1`. The class is written at every start from a graphical session (`followSelf`), so it follows a change between X11 and Wayland; the daily timer, which runs without one, leaves it as it is. The Wayland app id is the one of Chrome and Chromium; whether Edge and Brave use another prefix is not checked yet.
 
 ## Special cases with AppImages
 
@@ -440,7 +443,6 @@ So that an agent can finish each step on its own, each has a verifiable goal:
 - Community collections by pull request
 - "Add to Steam", for games only
 - Per-app sandbox with bubblewrap
-- Native window shell
 
 ## Open decisions
 

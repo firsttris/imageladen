@@ -18,9 +18,10 @@ Imageladen is an AppImage itself and runs on any recent Linux desktop, x86_64 or
 
 3. Start it with a double click, or from the terminal.
 
-The interface opens in your browser. Imageladen runs as a small local service at `127.0.0.1`, and only your
-browser tab can reach it, through a key that changes with every start. When you close the tab, the service ends
-by itself after a few minutes.
+The interface opens in a window of its own when Chrome, Chromium, Edge or Brave is on your computer (also as a
+Flatpak), otherwise as a tab of your browser. Imageladen runs as a small local service at `127.0.0.1`, and only
+that window can reach it, through a key that changes with every start. When you close the window, the service
+ends by itself after a few minutes.
 
 ## What the first start does
 

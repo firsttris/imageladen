@@ -27,8 +27,8 @@ test("search over all apps, sorted by name", async ({ page }) => {
   await expect(page.getByText(/results for “api”/)).toBeVisible();
   await page.getByRole("link", { name: "Name" }).click();
   await expect(page).toHaveURL(/sort=name/);
-  const names = await page.getByRole("main").getByRole("listitem").allInnerTexts();
-  expect(names.length).toBeGreaterThan(1);
+  // The list loads again after the sort changes; wait for it instead of reading it at once
+  await expect(page.getByRole("main").getByRole("listitem").nth(1)).toBeVisible();
 });
 
 test("Retry on Discover loads the top charts again after they failed", async ({ page }) => {

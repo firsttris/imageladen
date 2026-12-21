@@ -148,7 +148,7 @@ function Toggle({
 }: {
   label: string;
   hint?: string;
-  name: "notifications" | "dailyCheck";
+  name: "notifications" | "dailyCheck" | "ownWindow";
   value: boolean;
 }) {
   const save = useSaveSettings();
@@ -204,6 +204,14 @@ function SettingsPage() {
               label={m.settings_notifications()}
               name="notifications"
               value={answer.data.notifications}
+            />
+          </Section>
+          <Section title={m.settings_window()}>
+            <Toggle
+              label={m.settings_own_window()}
+              hint={m.settings_own_window_hint()}
+              name="ownWindow"
+              value={answer.data.ownWindow}
             />
           </Section>
         </div>

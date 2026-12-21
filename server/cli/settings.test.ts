@@ -19,6 +19,7 @@ describe("laden settings", () => {
       defaultMode: "auto",
       scanFolders: [join(home, "Downloads")],
       notifications: true,
+      ownWindow: true,
       dailyCheck: false,
     });
     expect(await run("settings", "set", "github-token", "ghp_secret")).toBe(0);
@@ -32,15 +33,18 @@ describe("laden settings", () => {
     const { run, json } = setup();
     expect(await run("settings", "set", "default-mode", "notify")).toBe(0);
     expect(await run("settings", "set", "scan-folders", "/data/apps:/opt/images")).toBe(0);
-    expect(await run("settings", "set", "notifications", "off", "--json")).toBe(0);
+    expect(await run("settings", "set", "notifications", "off")).toBe(0);
+    expect(await run("settings", "set", "own-window", "off", "--json")).toBe(0);
     expect(json()).toMatchObject({
       defaultMode: "notify",
       scanFolders: ["/data/apps", "/opt/images"],
       notifications: false,
+      ownWindow: false,
     });
     expect(await run("settings", "set", "default-mode", "often")).toBe(2);
     expect(await run("settings", "set", "scan-folders", "relative/path")).toBe(2);
     expect(await run("settings", "set", "notifications", "yes")).toBe(2);
+    expect(await run("settings", "set", "own-window", "maybe")).toBe(2);
     expect(await run("settings", "set", "colour", "red")).toBe(2);
     expect(await run("settings", "unset", "default-mode")).toBe(2);
   });

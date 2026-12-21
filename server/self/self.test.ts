@@ -21,6 +21,7 @@ import { acquireLock } from "../installer/lock.ts";
 import { fakeAppImage, pngHeader } from "../installer/testing.ts";
 import { getInstalled } from "../registry/index.ts";
 import { followSelf } from "../timer/link.ts";
+import { WAYLAND_APP_ID } from "../window.ts";
 import { ownImage, setUpSelf } from "./index.ts";
 
 /*
@@ -35,10 +36,10 @@ const image = fakeAppImage({
 });
 const tag = `v${versionInfo.version}`;
 
-function fresh() {
+function fresh(env: Record<string, string> = {}) {
   const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
   const runner = fakeRunner();
-  const ctx = createContext({ env: { HOME: home }, run: runner.run });
+  const ctx = createContext({ env: { HOME: home, ...env }, run: runner.run });
   const download = join(home, "Downloads", "Imageladen-x86_64.AppImage");
   mkdirSync(join(home, "Downloads"), { recursive: true });
   writeFileSync(download, image, { mode: 0o755 });
@@ -70,10 +71,22 @@ describe("first start", () => {
     expect(entry).toContain(`Exec="${file}" open %f`);
     expect(entry).toContain(`Exec="${file}" open --updates`);
     expect(entry).toContain("MimeType=application/vnd.appimage;application/x-iso9660-appimage;");
+    expect(entry).toContain("StartupWMClass=Imageladen\n");
 
     expect(readlinkSync(link)).toBe(file);
     expect(service()).toContain(`ExecStart="${link}" "update" "--scheduled"`);
     expect(commands[0]).toEqual(["systemctl", "--user", "enable", "imageladen-update.timer"]);
+  });
+
+  it("names the window as Chrome does under Wayland, so the taskbar shows Imageladen's icon", async () => {
+    const { ctx, download, home } = fresh({ XDG_SESSION_TYPE: "wayland" });
+    await setUpSelf(ctx, download, versionInfo.version);
+    const entry = readFileSync(
+      join(home, ".local", "share", "applications", "imageladen-imageladen.desktop"),
+      "utf8",
+    );
+    expect(entry).toContain(`StartupWMClass=${WAYLAND_APP_ID}\n`);
+    expect(entry.match(/StartupWMClass=/g)).toHaveLength(1);
   });
 
   it("changes nothing on a later start, also when the daily check was switched off", async () => {

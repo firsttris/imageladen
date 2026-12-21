@@ -5,10 +5,13 @@ import type { Io } from "./cli/output.ts";
 import type { Context } from "./context.ts";
 import { ownImage, type SelfSetUp, setUpSelf } from "./self/index.ts";
 import { DEFAULT_PORT, serve } from "./serve.ts";
+import { readSettings } from "./settings/index.ts";
+import { type OpenedAs, openWindow } from "./window.ts";
 
 /**
  * `laden open [file]`, and what the AppImage does when started without a command (from the start menu, by a
- * double click): set itself up on the first start, start the service and open the interface in the browser.
+ * double click): set itself up on the first start, start the service and open the interface, in its own window
+ * or a browser tab (server/window.ts).
  * A file is an AppImage opened with Imageladen; the interface offers to adopt it.
  */
 
@@ -37,14 +40,23 @@ const setUpText = (result: SelfSetUp) => {
   return `Imageladen ${result.app.activeVersion} is set up: start menu entry and the command laden.${timer}`;
 };
 
-/** The address the browser opens; a file opens the installed apps with the adopt dialog */
+/**
+ * The address the interface opens: always `/`, so the window keeps one name under Wayland (server/window.ts);
+ * `open` names the page Discover sends it on to. A file opens the installed apps with the adopt dialog.
+ */
 export function startUrl(base: URL, page: Page, file?: string): URL {
   const url = new URL(base);
-  if (page !== "start" || file) url.pathname = "/installed";
-  if (file) url.searchParams.set("adopt", "1");
-  else if (page === "updates") url.searchParams.set("check", "1");
+  url.pathname = "/";
+  const open = file ? "adopt" : page === "start" ? undefined : page;
+  if (open) url.searchParams.set("open", open);
   return url;
 }
+
+const openedText: Record<OpenedAs, (url: string) => string> = {
+  window: (url) => `Imageladen is running at ${url}`,
+  tab: (url) => `Imageladen is running at ${url}`,
+  none: (url) => `Open ${url} in your browser`,
+};
 
 export async function openInterface(options: OpenOptions) {
   const { ctx, io, file, files, page = "start", image = ownImage(ctx.env) } = options;
@@ -61,7 +73,11 @@ export async function openInterface(options: OpenOptions) {
     offered: file ? [resolve(file)] : [],
   });
   const url = startUrl(base, page, file);
-  const browser = ctx.run("xdg-open", [url.href]);
-  io.err(browser.ok ? `Imageladen is running at ${url.href}` : `Open ${url.href} in your browser`);
+  const opened = openWindow(url.href, {
+    ownWindow: readSettings(ctx.db, ctx.paths.home).ownWindow,
+    dirs: { data: ctx.paths.data, home: ctx.paths.home },
+    openTab: (address) => ctx.run("xdg-open", [address]).ok,
+  });
+  io.err(openedText[opened](url.href));
   return url;
 }

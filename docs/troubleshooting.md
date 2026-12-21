@@ -48,3 +48,8 @@ else is already called `laden` there, Imageladen leaves it alone; run the AppIma
 
 `laden open` prints the address when it cannot start a browser; open it yourself. The service listens on
 `127.0.0.1:47800`, or on a free port when that one is taken.
+
+## It opens as a browser tab, not a window
+
+The own window needs Chrome, Chromium, Edge or Brave, installed or as a Flatpak. Install one of them, or check
+that the setting *Open Imageladen in its own window* is on; the change applies from the next start.

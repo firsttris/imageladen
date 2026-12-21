@@ -17,6 +17,7 @@ keys:
   scan-folders    folders the scan looks into besides ~/Applications, separated by ":"
   notifications   on or off: a desktop notification after the daily check
   daily-check     on or off: the systemd user timer that runs "laden update --scheduled" once a day
+  own-window      on or off: the interface in its own window (needs a Chromium browser) or a browser tab
 
 examples:
   laden settings --json
@@ -44,6 +45,7 @@ const PARSE: Record<string, (value: string, home: string) => SettingsUpdate | un
   },
   notifications: (value) => (onOff(value) === undefined ? undefined : { notifications: onOff(value) }),
   "daily-check": (value) => (onOff(value) === undefined ? undefined : { dailyCheck: onOff(value) }),
+  "own-window": (value) => (onOff(value) === undefined ? undefined : { ownWindow: onOff(value) }),
 };
 
 const settingsText = (settings: Settings) =>
@@ -53,6 +55,7 @@ const settingsText = (settings: Settings) =>
     `scan-folders    ${settings.scanFolders.join(":")}`,
     `notifications   ${settings.notifications ? "on" : "off"}`,
     `daily-check     ${settings.dailyCheck ? "on" : "off"}`,
+    `own-window      ${settings.ownWindow ? "on" : "off"}`,
   ].join("\n");
 
 function change(ctx: Context, update: SettingsUpdate): Outcome {
