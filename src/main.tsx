@@ -7,7 +7,12 @@ import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
 const queryClient = new QueryClient();
-const router = createRouter({ routeTree, context: { queryClient } });
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  // Back and forward return to where the page was scrolled; a new page starts at the top
+  scrollRestoration: true,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {
