@@ -15,7 +15,7 @@ The settings page is linked at the bottom of the navigation; `laden settings` sh
 |---|---|---|
 | GitHub token | none | `laden settings set github-token <token>`, `unset github-token` |
 | Update mode for new apps | Automatic | `laden settings set default-mode auto\|notify\|manual` |
-| Folders to scan | `~/Downloads` | `laden settings set scan-folders ~/Downloads:~/Software` |
+| Folders to scan | `~/AppImages`, `~/Downloads` | `laden settings set scan-folders ~/Downloads:~/Software` |
 | Notifications after the daily check | on | `laden settings set notifications on\|off` |
 | Daily update check | on after the first start | `laden settings set daily-check on\|off` |
 | Open in its own window | on | `laden settings set own-window on\|off` |
@@ -30,7 +30,8 @@ repositories and no other permission is enough. Imageladen stores it on your com
 ## Folders to scan
 
 Besides `~/Applications`, which is always looked at, Imageladen looks for AppImages at the top level of these
-folders; one per line, as full paths.
+folders: `~/AppImages`, where Gear Lever keeps them, and `~/Downloads` to begin with. Remove a folder with its
+button, or type a path such as `~/Software` and add it. *Installed* says where it looked and links here.
 
 ## Own window
 

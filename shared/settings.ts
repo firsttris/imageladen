@@ -19,6 +19,8 @@ export type StoredSettings = z.infer<typeof storedSettingsSchema>;
 export const settingsSchema = storedSettingsSchema.omit({ githubToken: true }).extend({
   githubToken: z.object({ set: z.boolean(), fromEnvironment: z.boolean() }),
   dailyCheck: z.boolean(),
+  /** The home folder, so the interface can show and take paths as ~/… */
+  home: z.string(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

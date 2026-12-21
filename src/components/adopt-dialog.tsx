@@ -1,8 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { errorText } from "@/components/error-notice";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
+import { applicationsFolder, tildePath } from "@/lib/paths";
+import { settingsQuery } from "@/lib/settings";
 import { scanQuery, useAdopt } from "@/lib/sources";
 import { m } from "@/paraglide/messages.js";
 import type { ScanItem } from "../../shared/scan.ts";
@@ -79,23 +82,52 @@ export function AdoptDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** The note under the installed apps when the scan found something (mockup: Installiert) */
+/** Where the scan looks, "~/Applications, ~/AppImages and ~/Downloads", with a link to change it */
+function ScanFolders() {
+  const settings = useQuery(settingsQuery).data;
+  if (!settings?.ok) return null;
+  const { home, scanFolders } = settings.data;
+  const folders = [applicationsFolder(home), ...scanFolders]
+    .map((folder) => tildePath(folder, home))
+    .join(", ");
+  return (
+    <span>
+      {m.scan_folders({ folders })}{" "}
+      <Link to="/settings" hash="folders" className="text-accent underline underline-offset-2">
+        {m.scan_change_folders()}
+      </Link>
+    </span>
+  );
+}
+
+/**
+ * On "Installed": the AppImages the scan found, or, when it found none, a quiet line that says where it looked,
+ * so a folder it does not know can be added.
+ */
 export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
   const scan = useQuery(scanQuery).data;
   const count = scan?.ok ? scan.data.length : 0;
   const [open, setOpen] = useState(startOpen);
-  if (count === 0 && !open) return null;
   return (
     <>
-      {count > 0 && (
+      {count > 0 ? (
         <section className="flex flex-wrap items-center justify-between gap-3.5 rounded-xl border border-dashed border-muted p-[22px]">
           <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
             <h2 className="m-0 text-base font-semibold">{m.scan_found({ count })}</h2>
-            <p className="m-0 text-[13px] leading-normal text-muted-foreground">{m.scan_hint()}</p>
+            <p className="m-0 text-[13px] leading-normal text-muted-foreground">
+              <ScanFolders /> {m.scan_hint()}
+            </p>
           </div>
           <Button variant="outline" onClick={() => setOpen(true)}>
             {m.scan_review()}
           </Button>
         </section>
+      ) : (
+        scan?.ok && (
+          <p className="m-0 text-[13px] text-muted-foreground">
+            {m.scan_none()} <ScanFolders />
+          </p>
+        )
       )}
       {open && <AdoptDialog onClose={() => setOpen(false)} />}
     </>

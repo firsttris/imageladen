@@ -12,7 +12,8 @@ import { settings } from "../db/schema.ts";
 export const defaultSettings = (home: string): StoredSettings => ({
   githubToken: null,
   defaultMode: "auto",
-  scanFolders: [join(home, "Downloads")],
+  // ~/AppImages is where Gear Lever keeps them (its default folder)
+  scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
   notifications: true,
   ownWindow: true,
 });

@@ -80,7 +80,7 @@ laden version marktext v0.17.1 --unpin
 ## AppImages the user already has
 
 ```bash
-laden scan --json                                         # AppImages in ~/Downloads, ~/Applications and the scan folders
+laden scan --json                                         # AppImages in ~/Applications and the scan folders (default ~/AppImages, ~/Downloads)
 laden adopt ~/Downloads/Some-App-2.1.0-x86_64.AppImage --repo owner/some-app --json
 ```
 

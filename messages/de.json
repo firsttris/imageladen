@@ -198,5 +198,13 @@
   "back": "Zurück",
   "mode_auto_hint": "Installiert Updates von selbst",
   "mode_notify_hint": "Meldet sie, installiert auf Wunsch",
-  "mode_manual_hint": "Nur wenn du selbst nachsiehst"
+  "mode_manual_hint": "Nur wenn du selbst nachsiehst",
+  "scan_folders": "Sucht in {folders}.",
+  "scan_change_folders": "Ordner ändern",
+  "scan_none": "Keine weiteren AppImages gefunden.",
+  "settings_scan_always": "immer",
+  "settings_scan_remove": "{folder} entfernen",
+  "settings_scan_new": "Neuer Ordner",
+  "settings_scan_add": "Ordner hinzufügen",
+  "settings_scan_placeholder": "~/Software"
 }

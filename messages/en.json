@@ -198,5 +198,13 @@
   "back": "Back",
   "mode_auto_hint": "Installs updates by itself",
   "mode_notify_hint": "Tells you, installs when you say so",
-  "mode_manual_hint": "Only when you check yourself"
+  "mode_manual_hint": "Only when you check yourself",
+  "scan_folders": "Looks in {folders}.",
+  "scan_change_folders": "Change folders",
+  "scan_none": "No other AppImages found.",
+  "settings_scan_always": "always",
+  "settings_scan_remove": "Remove {folder}",
+  "settings_scan_new": "Folder to add",
+  "settings_scan_add": "Add folder",
+  "settings_scan_placeholder": "~/Software"
 }
