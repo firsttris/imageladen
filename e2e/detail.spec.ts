@@ -147,3 +147,30 @@ test("README pictures take the size GitHub gives them for their height attribute
   expect(await size("In a picture")).toEqual([200, 60]);
   expect(await size("Width")).toEqual([50, 15]);
 });
+
+test("a README picture set to the full width is no wider than on GitHub in a wide window", async ({
+  page,
+}) => {
+  // storytold/photocraft shows its screenshot with width="100%"; GitHub's README column is about 830 px wide
+  const shot =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1500"><rect width="3000" height="1500"/></svg>';
+  await page.setViewportSize({ width: 2400, height: 1000 });
+  await page.route("https://shots.test/**", (route) =>
+    route.fulfill({ body: shot, contentType: "image/svg+xml" }),
+  );
+  await page.route("**/api/apps/kapitaen/readme", (route) =>
+    route.fulfill({
+      json: {
+        html: '<p align="center"><img alt="Screenshot" width="100%" src="https://shots.test/wide.svg"></p>',
+        images: [],
+        url: mockGithub,
+      },
+    }),
+  );
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  const img = page.getByRole("article").getByRole("img", { name: "Screenshot" });
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeTruthy();
+  const box = await img.boundingBox();
+  expect(Math.round(box?.width ?? 0)).toBe(832);
+  expect(Math.round(box?.height ?? 0)).toBe(416);
+});
