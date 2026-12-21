@@ -168,7 +168,7 @@ function FoldersSection({ folders, home }: { folders: string[]; home: string }) 
         <input
           id={id}
           value={typed}
-          placeholder="~/Software"
+          placeholder={m.settings_scan_placeholder()}
           onChange={(event) => setTyped(event.target.value)}
           className={`${field} flex-[1_1_280px] font-mono text-sm`}
         />

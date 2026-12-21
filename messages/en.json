@@ -198,5 +198,6 @@
   "settings_scan_always": "always",
   "settings_scan_remove": "Remove {folder}",
   "settings_scan_new": "Folder to add",
-  "settings_scan_add": "Add folder"
+  "settings_scan_add": "Add folder",
+  "settings_scan_placeholder": "~/Software"
 }
