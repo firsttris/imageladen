@@ -1,8 +1,10 @@
+import { Database } from "bun:sqlite";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { openDatabase } from "../db/client.ts";
+import { migrate, openDatabase } from "../db/client.ts";
+import { migrations } from "../db/migrations.gen.ts";
 import { ensureCatalog, featured, searchCatalog } from "./index.ts";
 import { sampleCatalog } from "./testing.ts";
 
@@ -113,5 +115,47 @@ describe("ensureCatalog", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("ensureCatalog after an update", () => {
+  it("loads the catalog again after the update that stores the creation dates, even when it has not changed", async () => {
+    const dir = folder();
+    const path = join(dir, "imageladen.db");
+    const location = join(dir, "catalog.json");
+    const now = () => new Date("2026-12-21T12:00:00Z");
+    // A database of the version before: the same catalog loaded and just checked, without the dates (its schema
+    // did not know them, so its data has none either)
+    const sqlite = new Database(path, { create: true });
+    migrate(
+      sqlite,
+      migrations.filter((migration) => migration.tag < "0006"),
+    );
+    for (const { created: _, ...entry } of sampleCatalog.entries)
+      sqlite.run(
+        "INSERT INTO catalog_entries (id, name, summary, repo, category, stars, last_release, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+          entry.id,
+          entry.name,
+          entry.summary,
+          entry.repo,
+          entry.category,
+          entry.stars,
+          entry.lastRelease,
+          JSON.stringify(entry),
+        ],
+      );
+    const meta: [string, string][] = [
+      ["generatedAt", sampleCatalog.generatedAt],
+      ["source", `file://${location}`],
+      ["location", location],
+      ["checkedAt", String(now().getTime())],
+    ];
+    for (const [key, value] of meta)
+      sqlite.run("INSERT INTO catalog_meta (key, value) VALUES (?, ?)", [key, value]);
+    sqlite.close();
+    const db = openDatabase(path);
+    await ensureCatalog({ db, cacheDir: dir, location, now });
+    expect(searchCatalog(db, { sort: "new" }).entries[0]?.id).toBe("kapitaen");
   });
 });
