@@ -8,14 +8,17 @@
  *
  * APPIMAGETOOL names the appimagetool to run (an AppImage itself, run unpacked so it needs no FUSE) and
  * APPIMAGE_RUNTIME_DIR the folder with runtime-<arch> (type2-runtime), so the build downloads nothing.
- * The release must not carry a catalog: an embedded snapshot is refused (open decision on the AM license).
+ * An embedded catalog snapshot must be the published one with absolute addresses (scripts/release-snapshot.ts):
+ * a local build's relative icons would point into the binary, where they are not.
  */
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
+import { relativePaths } from "../catalog/snapshot.ts";
 import pkg from "../package.json" with { type: "json" };
+import { catalogSchema } from "../shared/catalog.ts";
 
 const TARGET = { x86_64: "bun-linux-x64", aarch64: "bun-linux-arm64" } as const;
 type Arch = keyof typeof TARGET;
@@ -29,8 +32,14 @@ if (!(arch in TARGET)) throw new Error(`unknown --arch ${values.arch}: x86_64 or
 const entry = ".cache/binary/entry.ts";
 if (!existsSync(entry))
   throw new Error(`${entry} is missing: run bun run build && bun scripts/binary-entry.ts`);
-if (readFileSync(entry, "utf8").includes("import snapshot"))
-  throw new Error("the binary would embed a catalog snapshot; a release must not publish the catalog yet");
+const snapshot = readFileSync(entry, "utf8").match(/^import snapshot from "\.\.\/\.\.\/(.+)" with/m)?.[1];
+if (snapshot) {
+  const relative = relativePaths(catalogSchema.parse(JSON.parse(readFileSync(snapshot, "utf8"))));
+  if (relative.length > 0)
+    throw new Error(
+      `the snapshot ${snapshot} has ${relative.length} relative path(s), such as ${relative[0]}: embed the one from scripts/release-snapshot.ts`,
+    );
+}
 
 const run = (command: string, args: string[], env: Record<string, string> = {}) => {
   const result = spawnSync(command, args, { stdio: "inherit", env: { ...process.env, ...env } });
