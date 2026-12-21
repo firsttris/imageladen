@@ -22,14 +22,19 @@ export const CARD_HEIGHT = 128;
 /** The height of a card row on Discover with the gap below it, in pixels */
 export const CARD_ROW = CARD_HEIGHT + 12;
 
+/** The room "Show all" takes below the grid on Discover: the gap above it and its height, in pixels */
+export const SHOW_ALL = 16 + 36;
+
 /**
- * How many cards fill full rows down to the bottom of the window: the columns that fit the width, times the rows
- * that fit the height left below the grid's top, at least `minRows` and at most `maxRows`
+ * How many cards Discover shows: the columns that fit the width, times the full rows that fit the height left below
+ * the grid's top with "Show all" below them, so the list fits on one screen; at least `minRows`, at most `maxRows`
  */
-export function cardsToFill(
+export function cardsThatFit(
   { width, height }: { width: number; height: number },
-  { minRows = 2, maxRows = 6 } = {},
+  { minRows = 1, maxRows = 6 } = {},
 ): number {
-  const rows = Math.min(maxRows, Math.max(minRows, Math.ceil(height / CARD_ROW)));
+  // n rows are n card rows less the gap after the last one
+  const fit = Math.floor((height - SHOW_ALL + 12) / CARD_ROW);
+  const rows = Math.min(maxRows, Math.max(minRows, fit));
   return columnsFor(width) * rows;
 }
