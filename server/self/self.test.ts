@@ -121,6 +121,25 @@ describe("first start that fails", () => {
     expect(existsSync(join(folder, `${tag}.AppImage`))).toBe(false);
   });
 
+  it("keeps the file when the started AppImage is already in its place under the other name of the home folder", async () => {
+    const { ctx, folder, home } = fresh();
+    const placed = join(folder, `${tag}.AppImage`);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(placed, image, { mode: 0o755 });
+    // Started as /var/home/… while HOME says /home/… (Fedora Atomic), and setting it up fails
+    const alias = `${home}-alias`;
+    symlinkSync(home, alias);
+    const lock = acquireLock(join(ctx.paths.data, "locks"), SELF.id);
+    const result = await setUpSelf(
+      ctx,
+      join(alias, "Applications", SELF.id, `${tag}.AppImage`),
+      versionInfo.version,
+    );
+    lock?.release();
+    expect(result).toMatchObject({ ok: false, code: "busy" });
+    expect(existsSync(placed)).toBe(true);
+  });
+
   it("answers busy, without throwing, when a second start at the same moment finds the file already moved", async () => {
     const { ctx, download, folder } = fresh();
     // The first start has moved the download and not yet recorded the app
