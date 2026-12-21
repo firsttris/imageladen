@@ -47,6 +47,15 @@ test("Retry on Discover loads the top charts again after they failed", async ({ 
   await expect(page.getByRole("tabpanel").getByRole("link", { name: /Pinselstrich/ })).toBeVisible();
 });
 
+test("Discover shows one notice when the catalog cannot be loaded", async ({ page }) => {
+  // Without a catalog every catalog request answers 503 (server/api/routes/catalog.ts)
+  await page.route(/\/api\/(featured|catalog\?)/, (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: '{"code":"catalog_unavailable"}' }),
+  );
+  await page.goto(`/?token=${token}`);
+  await expect(page.getByRole("alert")).toHaveCount(1);
+});
+
 test("Discover shows the lists as tabs, each app with what it is and its stars", async ({ page }) => {
   await page.goto(`/?token=${token}`);
   const panel = page.getByRole("tabpanel");

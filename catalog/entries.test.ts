@@ -132,4 +132,21 @@ describe("nameVariants", () => {
       "Neovim",
     ]);
   });
+
+  it("tells apart builds with several suffixes", () => {
+    const several = names([
+      entry("nvim", "Neovim"),
+      entry("nvim-nightly", "Neovim"),
+      entry("nvim-dev", "Neovim"),
+      entry("nvim-dev-nightly", "Neovim"),
+    ]);
+    expect(new Set(several).size).toBe(4);
+  });
+
+  it("tells apart builds whose base is not in the catalog", () => {
+    expect(names([entry("affine-beta", "AFFiNE"), entry("affine-canary", "AFFiNE")])).toEqual([
+      "AFFiNE (Beta)",
+      "AFFiNE (Canary)",
+    ]);
+  });
 });
