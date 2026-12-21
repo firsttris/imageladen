@@ -68,17 +68,8 @@ body {
  * to the attribute. Outside a <picture> GitHub uses the attribute as a maximum, which the service writes as a style
  * (server/github/render.ts).
  */
-/*
- * A README picture is no wider than on github.com: there the README column of a repository page is about 830 px wide
- * (1280 px container, 296 px sidebar), and a screenshot set to width="100%" (storytold/photocraft) fills that. The
- * detail page's column grows with the window, so without a limit such a picture filled a 1400 px wide column.
- */
 @layer base {
   .readme picture img[height] {
     height: revert-layer;
-  }
-
-  .readme img {
-    max-width: min(100%, 52rem);
   }
 }

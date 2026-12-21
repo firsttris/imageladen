@@ -123,6 +123,7 @@ For now the build lives in the `catalog/` folder of this repository. It moves to
 - Second source: AppImageHub, where 5,445 entries have a `screenshot.png`. The catalog build stores its address as `screenshot` in the entry. These images mostly show the window right after start and can be old, so they are a fallback only.
 - If an app has nothing from either source, the detail page shows no gallery.
 - The gallery (changed at the user's request, 2026-12-21): a single picture stands in the middle at up to 760 px; several form a row without a visible scroll bar that the arrow buttons scroll. A click shows a picture at the size of the window (`<dialog>`), with arrows and the arrow keys for the others; Escape, the close button or a click beside it closes it.
+- The README and the releases take at most the width of a README on github.com, about 830 px of text (888 px with the box), with the facts beside them (2026-12-21): README pictures sized in percent (`width="100%"`, also in table cells) are then as large as on GitHub instead of growing with the window.
 - Possible later: screenshot addresses from the AppStream data inside the AppImage (`usr/share/metainfo`), read after installation and fed back into the catalog.
 
 **Manual corrections**

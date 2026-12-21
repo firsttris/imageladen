@@ -148,10 +148,9 @@ test("README pictures take the size GitHub gives them for their height attribute
   expect(await size("Width")).toEqual([50, 15]);
 });
 
-test("a README picture set to the full width is no wider than on GitHub in a wide window", async ({
-  page,
-}) => {
-  // storytold/photocraft shows its screenshot with width="100%"; GitHub's README column is about 830 px wide
+test("README pictures sized in percent are as large as on GitHub in a wide window", async ({ page }) => {
+  // storytold/photocraft sets its screenshots to width="100%", alone and in table cells of width="50%"; on GitHub
+  // the README's text is about 830 px wide, so they grow no further than that however wide the window
   const shot =
     '<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1500"><rect width="3000" height="1500"/></svg>';
   await page.setViewportSize({ width: 2400, height: 1000 });
@@ -161,16 +160,22 @@ test("a README picture set to the full width is no wider than on GitHub in a wid
   await page.route("**/api/apps/kapitaen/readme", (route) =>
     route.fulfill({
       json: {
-        html: '<p align="center"><img alt="Screenshot" width="100%" src="https://shots.test/wide.svg"></p>',
+        html: [
+          '<p align="center"><img alt="Full" width="100%" src="https://shots.test/a.svg"></p>',
+          '<table><tr><td width="50%"><img alt="Left" width="100%" src="https://shots.test/b.svg"></td>',
+          '<td width="50%"><img alt="Right" width="100%" src="https://shots.test/c.svg"></td></tr></table>',
+        ].join(""),
         images: [],
         url: mockGithub,
       },
     }),
   );
   await page.goto(`/apps/kapitaen?token=${token}`);
-  const img = page.getByRole("article").getByRole("img", { name: "Screenshot" });
-  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeTruthy();
-  const box = await img.boundingBox();
-  expect(Math.round(box?.width ?? 0)).toBe(832);
-  expect(Math.round(box?.height ?? 0)).toBe(416);
+  const width = async (name: string) => {
+    const img = page.getByRole("article").getByRole("img", { name });
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeTruthy();
+    return Math.round((await img.boundingBox())?.width ?? 0);
+  };
+  expect(await width("Full")).toBe(830);
+  expect(await width("Left")).toBeLessThan(415);
 });
