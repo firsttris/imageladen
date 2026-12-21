@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { apiRelease } from "../github/testing.ts";
@@ -193,5 +193,19 @@ describe("adopting the same file twice", () => {
     expect(existsSync(second)).toBe(true);
     expect(await run("list", "--json")).toBe(0);
     expect(json()).toHaveLength(1);
+  });
+});
+
+describe("adopting a file whose installed copy is gone", () => {
+  it("takes it back under the app instead of refusing it as a duplicate", async () => {
+    // Adopting a version whose file is no longer on disk was allowed before (`same && existsSync(same.file)`)
+    const { run, json, put } = withSpartanPort();
+    expect(await run("adopt", put("eglantine.appimage", ownBuild), "--json")).toBe(0);
+    const gone = json().versions[0].file;
+    rmSync(gone);
+
+    expect(await run("adopt", put("eglantine.appimage", ownBuild), "--json")).toBe(0);
+    expect(json()).toMatchObject({ id: "eglantine", activeVersion: "unknown" });
+    expect(existsSync(gone)).toBe(true);
   });
 });
