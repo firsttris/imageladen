@@ -149,6 +149,26 @@ describe("self-update", () => {
     expect(existsSync(link)).toBe(false);
   });
 
+  it("moves its own link when HOME names the home folder by its other path, as /home and /var/home on Fedora Atomic", async () => {
+    const { ctx, download, folder, link, home } = fresh();
+    const set = await setUpSelf(ctx, download, versionInfo.version);
+    if ("ok" in set) throw new Error(set.code);
+    // The same home under a second name: the link and the record name the first, HOME now the second
+    const alias = `${home}-alias`;
+    symlinkSync(home, alias);
+    const aliased = createContext({ env: { HOME: alias }, run: fakeRunner().run });
+    const next = join(folder, "v99.0.0.AppImage");
+    writeFileSync(next, image);
+    followSelf(aliased, {
+      ...set.app,
+      activeVersion: "v99.0.0",
+      versions: [...set.app.versions, { ...firstVersion(set.app), version: "v99.0.0", file: next }],
+    });
+    expect(readlinkSync(link)).toBe(next);
+    expect(remove(aliased, SELF.id)).toMatchObject({ id: SELF.id });
+    expect(existsSync(link)).toBe(false);
+  });
+
   it("rewrites the timer with the new file when the name laden is taken", async () => {
     const { ctx, download, folder, link, service } = fresh();
     mkdirSync(join(ctx.paths.home, ".local", "bin"), { recursive: true });
