@@ -127,6 +127,9 @@ describe("taskbar", () => {
     expect(windowClass({ XDG_SESSION_TYPE: "x11" })).toBe("Imageladen");
     expect(windowClass({ XDG_SESSION_TYPE: "wayland" })).toBe(WAYLAND_APP_ID);
     expect(windowClass({ WAYLAND_DISPLAY: "wayland-0" })).toBe(WAYLAND_APP_ID);
+    expect(windowClass({ DISPLAY: ":0" })).toBe("Imageladen");
+    // The daily timer runs without a session; it leaves the entry as the last start wrote it
+    expect(windowClass({ HOME: "/home/someone" })).toBeUndefined();
   });
 
   it("replaces the StartupWMClass, or adds it to the Desktop Entry group before the actions", () => {

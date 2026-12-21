@@ -43,9 +43,15 @@ export const WINDOW_CLASS = "Imageladen";
  */
 export const WAYLAND_APP_ID = "chrome-127.0.0.1__-Default";
 
-/** The StartupWMClass for this session, so the taskbar puts the window under Imageladen's icon */
-export const windowClass = (env: Record<string, string | undefined>) =>
-  env.XDG_SESSION_TYPE === "wayland" || env.WAYLAND_DISPLAY ? WAYLAND_APP_ID : WINDOW_CLASS;
+/**
+ * The StartupWMClass for this session, so the taskbar puts the window under Imageladen's icon; undefined
+ * outside a graphical session (the daily timer), which cannot tell X11 from Wayland
+ */
+export function windowClass(env: Record<string, string | undefined>): string | undefined {
+  if (env.XDG_SESSION_TYPE === "wayland" || env.WAYLAND_DISPLAY) return WAYLAND_APP_ID;
+  if (env.XDG_SESSION_TYPE === "x11" || env.DISPLAY) return WINDOW_CLASS;
+  return undefined;
+}
 
 /** The entry with its StartupWMClass set to `windowClass`, added after the Desktop Entry group's lines */
 export function withWindowClass(entry: string, windowClassName: string): string {

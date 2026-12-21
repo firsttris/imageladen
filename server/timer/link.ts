@@ -69,9 +69,10 @@ export function unlinkSelf(ctx: Context): void {
  * Imageladen's icon; under Wayland that name is Chrome's, not the X11 class the AppImage's entry carries.
  */
 function markWindow(desktopFile: string, env: Record<string, string | undefined>) {
-  if (!existsSync(desktopFile)) return;
+  const name = windowClass(env);
+  if (!name || !existsSync(desktopFile)) return;
   const entry = readFileSync(desktopFile, "utf8");
-  const marked = withWindowClass(entry, windowClass(env));
+  const marked = withWindowClass(entry, name);
   if (marked !== entry) writeFileSync(desktopFile, marked);
 }
 
