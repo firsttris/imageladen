@@ -149,7 +149,7 @@
   "cancel": "Cancel",
   "close": "Close",
   "scan_found": "{count} AppImages found that are not managed yet",
-  "scan_hint": "In ~/Downloads and ~/Applications. Adopted, they get a start menu entry and, when the repository is known, updates.",
+  "scan_hint": "Adopted, they get a start menu entry and, when the repository is known, updates.",
   "scan_review": "Review and adopt",
   "adopt_title": "Adopt AppImages",
   "adopt_catalog": "Catalog app {name}",
@@ -180,7 +180,7 @@
   "settings_saved": "Saved.",
   "settings_default_mode": "Update mode for new apps",
   "settings_scan_folders": "Folders to scan",
-  "settings_scan_hint": "One folder per line, as a full path. ~/Applications is always scanned.",
+  "settings_scan_hint": "Imageladen looks for AppImages at the top level of these folders and offers to adopt them on “Installed”.",
   "settings_notifications": "Notify me after the daily check",
   "settings_daily_check": "Check for updates once a day",
   "settings_daily_check_hint": "A systemd user timer; it also runs while the interface is closed.",
@@ -191,5 +191,12 @@
   "catalog_credit_owners": "App names, descriptions and logos belong to their projects.",
   "settings_window": "Window",
   "settings_own_window": "Open Imageladen in its own window",
-  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start."
+  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start.",
+  "scan_folders": "Looks in {folders}.",
+  "scan_change_folders": "Change folders",
+  "scan_none": "No other AppImages found.",
+  "settings_scan_always": "always",
+  "settings_scan_remove": "Remove {folder}",
+  "settings_scan_new": "Folder to add",
+  "settings_scan_add": "Add folder"
 }

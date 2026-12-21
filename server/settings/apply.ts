@@ -11,6 +11,7 @@ export function settingsView(ctx: Context): Settings {
     ...rest,
     githubToken: { set: githubToken !== null, fromEnvironment: Boolean(ctx.env.IMAGELADEN_GITHUB_TOKEN) },
     dailyCheck: timerInstalled(ctx),
+    home: ctx.paths.home,
   };
 }
 

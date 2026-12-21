@@ -149,7 +149,7 @@
   "cancel": "Abbrechen",
   "close": "Schließen",
   "scan_found": "{count} AppImages gefunden, die noch nicht verwaltet werden",
-  "scan_hint": "In ~/Downloads und ~/Applications. Beim Übernehmen bekommen sie einen Startmenü-Eintrag und, wenn das Repo erkannt wird, Updates.",
+  "scan_hint": "Beim Übernehmen bekommen sie einen Startmenü-Eintrag und, wenn das Repo erkannt wird, Updates.",
   "scan_review": "Ansehen und übernehmen",
   "adopt_title": "AppImages übernehmen",
   "adopt_catalog": "Katalog-App {name}",
@@ -180,7 +180,7 @@
   "settings_saved": "Gespeichert.",
   "settings_default_mode": "Update-Modus für neue Apps",
   "settings_scan_folders": "Ordner für die Suche",
-  "settings_scan_hint": "Ein Ordner pro Zeile, als vollständiger Pfad. ~/Applications wird immer durchsucht.",
+  "settings_scan_hint": "Imageladen sucht in diesen Ordnern (oberste Ebene) nach AppImages und bietet sie unter „Installiert“ zum Übernehmen an.",
   "settings_notifications": "Nach der täglichen Prüfung benachrichtigen",
   "settings_daily_check": "Einmal am Tag nach Updates suchen",
   "settings_daily_check_hint": "Ein systemd-Timer des Benutzers; er läuft auch, wenn die Oberfläche geschlossen ist.",
@@ -191,5 +191,12 @@
   "catalog_credit_owners": "Namen, Beschreibungen und Logos der Apps gehören ihren Projekten.",
   "settings_window": "Fenster",
   "settings_own_window": "Imageladen im eigenen Fenster öffnen",
-  "settings_own_window_hint": "Braucht Chrome, Chromium, Edge oder Brave; sonst öffnet sich Imageladen als Tab im Browser. Gilt ab dem nächsten Start."
+  "settings_own_window_hint": "Braucht Chrome, Chromium, Edge oder Brave; sonst öffnet sich Imageladen als Tab im Browser. Gilt ab dem nächsten Start.",
+  "scan_folders": "Sucht in {folders}.",
+  "scan_change_folders": "Ordner ändern",
+  "scan_none": "Keine weiteren AppImages gefunden.",
+  "settings_scan_always": "immer",
+  "settings_scan_remove": "{folder} entfernen",
+  "settings_scan_new": "Neuer Ordner",
+  "settings_scan_add": "Ordner hinzufügen"
 }

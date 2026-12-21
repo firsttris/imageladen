@@ -17,10 +17,11 @@ describe("laden settings", () => {
     expect(json()).toEqual({
       githubToken: { set: false, fromEnvironment: false },
       defaultMode: "auto",
-      scanFolders: [join(home, "Downloads")],
+      scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
       notifications: true,
       ownWindow: true,
       dailyCheck: false,
+      home,
     });
     expect(await run("settings", "set", "github-token", "ghp_secret")).toBe(0);
     expect(out.at(-1)).toContain("github-token    set");

@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Folder, X } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { modeName } from "@/components/mode";
 import { Button } from "@/components/ui/button";
+import { folderToAdd, tildePath } from "@/lib/paths";
 import { type SavedSettings, settingsQuery, useSaveSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import { updateModeSchema, updateModes } from "../../shared/installed.ts";
@@ -23,9 +25,19 @@ function Outcome({ save, saved }: { save: Save; saved?: (data: SavedSettings) =>
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Section({
+  title,
+  hint,
+  id,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="flex flex-col gap-2.5 border-b border-border pb-6">
+    <section id={id} className="flex scroll-mt-6 flex-col gap-2.5 border-b border-border pb-6">
       <h2 className="m-0 text-lg font-semibold">{title}</h2>
       {hint && <p className="m-0 max-w-[640px] text-sm text-muted-foreground">{hint}</p>}
       {children}
@@ -109,32 +121,62 @@ function ModeSection({ mode }: { mode: Settings["defaultMode"] }) {
   );
 }
 
-function FoldersSection({ folders }: { folders: string[] }) {
+/** The scanned folders as a list: each removed on its own, a new one added by its path; every change saves */
+function FoldersSection({ folders, home }: { folders: string[]; home: string }) {
   const save = useSaveSettings();
-  const [text, setText] = useState(folders.join("\n"));
+  const [typed, setTyped] = useState("");
   const id = useId();
-  const lines = text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const shown = save.isPending ? (save.variables.scanFolders ?? folders) : folders;
+  const adding = folderToAdd(typed, home, shown);
   return (
-    <Section title={m.settings_scan_folders()} hint={m.settings_scan_hint()}>
-      <label htmlFor={id} className="sr-only">
-        {m.settings_scan_folders()}
-      </label>
-      <textarea
-        id={id}
-        rows={Math.max(3, lines.length + 1)}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        className="max-w-[640px] rounded-lg border border-border bg-card p-3 font-mono text-sm text-foreground"
-      />
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Button size="sm" disabled={save.isPending} onClick={() => save.mutate({ scanFolders: lines })}>
-          {m.settings_save()}
+    <Section id="folders" title={m.settings_scan_folders()} hint={m.settings_scan_hint()}>
+      <ul className="m-0 flex max-w-[640px] list-none flex-col gap-2 p-0">
+        <li className="flex h-11 items-center gap-3 rounded-lg border border-border bg-card px-3 text-sm">
+          <Folder aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
+          <span className="flex-auto truncate font-mono">{tildePath(`${home}/Applications`, home)}</span>
+          <span className="text-xs text-muted-foreground">{m.settings_scan_always()}</span>
+        </li>
+        {shown.map((folder) => (
+          <li
+            key={folder}
+            className="flex h-11 items-center gap-3 rounded-lg border border-border bg-card pr-1.5 pl-3 text-sm"
+          >
+            <Folder aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
+            <span className="flex-auto truncate font-mono">{tildePath(folder, home)}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={m.settings_scan_remove({ folder: tildePath(folder, home) })}
+              disabled={save.isPending}
+              onClick={() => save.mutate({ scanFolders: shown.filter((other) => other !== folder) })}
+            >
+              <X aria-hidden="true" className="size-4" />
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex max-w-[640px] flex-wrap items-center gap-2.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (adding) save.mutate({ scanFolders: [...shown, adding] }, { onSuccess: () => setTyped("") });
+        }}
+      >
+        <label htmlFor={id} className="sr-only">
+          {m.settings_scan_new()}
+        </label>
+        <input
+          id={id}
+          value={typed}
+          placeholder="~/Software"
+          onChange={(event) => setTyped(event.target.value)}
+          className={`${field} flex-[1_1_280px] font-mono text-sm`}
+        />
+        <Button type="submit" size="sm" disabled={save.isPending || !adding}>
+          {m.settings_scan_add()}
         </Button>
         <Outcome save={save} />
-      </div>
+      </form>
     </Section>
   );
 }
@@ -192,7 +234,7 @@ function SettingsPage() {
         <div className="flex flex-col gap-6">
           <TokenSection token={answer.data.githubToken} />
           <ModeSection mode={answer.data.defaultMode} />
-          <FoldersSection folders={answer.data.scanFolders} />
+          <FoldersSection folders={answer.data.scanFolders} home={answer.data.home} />
           <Section title={m.settings_updates()}>
             <Toggle
               label={m.settings_daily_check()}
