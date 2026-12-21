@@ -26,6 +26,6 @@ export const migrations: { tag: string; sql: string }[] = [
   },
   {
     tag: "0006_stale_freak",
-    sql: "ALTER TABLE `catalog_entries` ADD `created` text;",
+    sql: "ALTER TABLE `catalog_entries` ADD `created` text;--> statement-breakpoint\n-- The catalog stored before has no creation dates: it is loaded again on the next check, even if unchanged\nUPDATE `catalog_meta` SET `value` = '' WHERE `key` = 'generatedAt';--> statement-breakpoint\nDELETE FROM `catalog_meta` WHERE `key` = 'checkedAt';\n",
   },
 ];
