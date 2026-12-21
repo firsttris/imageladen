@@ -35,12 +35,14 @@ function useScrollEnds(row: React.RefObject<HTMLDivElement | null>) {
  */
 export function Gallery({ images }: { images: Picture[] }) {
   const [broken, setBroken] = useState<string[]>([]);
-  const [open, setOpen] = useState<number | undefined>(undefined);
+  // The open picture by its address, so it stays open when an earlier one fails to load and drops out
+  const [open, setOpen] = useState<string | undefined>(undefined);
   const row = useRef<HTMLDivElement>(null);
   const shown = images
     .filter((image) => !broken.includes(image.src))
     .map((image, index) => ({ ...image, alt: image.alt || m.screenshot_alt({ number: index + 1 }) }));
   const { ends, measure } = useScrollEnds(row);
+  const openIndex = shown.findIndex((image) => image.src === open);
   if (shown.length === 0) return null;
   const single = shown.length === 1;
   const scroll = (direction: number) =>
@@ -63,12 +65,12 @@ export function Gallery({ images }: { images: Picture[] }) {
           onScroll={measure}
           className={`flex snap-x snap-mandatory gap-3.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${single ? "justify-center" : ""}`}
         >
-          {shown.map((image, index) => (
+          {shown.map((image) => (
             <button
               key={image.src}
               type="button"
               aria-label={m.open_picture({ name: image.alt })}
-              onClick={() => setOpen(index)}
+              onClick={() => setOpen(image.src)}
               className={`flex-none snap-start overflow-hidden rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-accent ${single ? "w-full max-w-[760px]" : "w-[min(480px,85%)]"}`}
             >
               <img
@@ -95,8 +97,13 @@ export function Gallery({ images }: { images: Picture[] }) {
         )}
       </div>
       <figcaption className="text-xs text-muted-foreground">{m.screenshots_hint()}</figcaption>
-      {open !== undefined && (
-        <Lightbox pictures={shown} index={open} onIndex={setOpen} onClose={() => setOpen(undefined)} />
+      {openIndex >= 0 && (
+        <Lightbox
+          pictures={shown}
+          index={openIndex}
+          onIndex={(index) => setOpen(shown[index]?.src)}
+          onClose={() => setOpen(undefined)}
+        />
       )}
     </figure>
   );

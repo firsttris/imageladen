@@ -55,7 +55,9 @@ test("a screenshot opens large and closes again; Back returns to where the app w
   await expect(page).toHaveURL(/\/browse\?.*category=games/);
 });
 
-test("the large view stays on its picture when an earlier one fails to load while it is open", async ({ page }) => {
+test("the large view stays on its picture when an earlier one fails to load while it is open", async ({
+  page,
+}) => {
   const shots = ["First", "Second", "Third"].map((alt) => ({ src: `https://shots.test/${alt}.png`, alt }));
   await page.route("**/api/apps/kapitaen/readme", (route) =>
     route.fulfill({ json: { html: "<p>Sea battle for two.</p>", images: shots, url: mockGithub } }),
