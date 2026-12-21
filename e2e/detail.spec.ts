@@ -109,5 +109,6 @@ test("the large view keeps its buttons clear of the window's edge and the page s
   }
   await page.keyboard.press("Escape");
   await expect(large).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  // The lock goes once the large view has unmounted, a moment after the dialog closed
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
