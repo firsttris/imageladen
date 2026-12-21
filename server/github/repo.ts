@@ -23,7 +23,7 @@ export type RepoInfo = {
 export async function fetchRepo(gh: GithubContext, repo: string): Promise<GithubResult<RepoInfo>> {
   const token = gh.token();
   const got = await cachedGet(`${gh.endpoints.api}/repos/${repo}`, {
-    db: gh.db,
+    cache: gh.cache,
     fetcher: gh.fetcher,
     headers: {
       accept: "application/vnd.github+json",

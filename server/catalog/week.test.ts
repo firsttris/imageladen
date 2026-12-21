@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Catalog, CatalogEntry } from "../../shared/catalog.ts";
+import { isoWeek, pickForWeek } from "../../shared/week.ts";
 import { openDatabase } from "../db/client.ts";
 import { syncCatalog } from "./store.ts";
 import { sampleCatalog } from "./testing.ts";
-import { appOfTheWeek, isoWeek, pickForWeek } from "./week.ts";
+import { appOfTheWeek } from "./week.ts";
 
 const day = (text: string) => new Date(`${text}T12:00:00Z`);
 

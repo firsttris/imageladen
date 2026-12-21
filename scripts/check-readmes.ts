@@ -86,7 +86,7 @@ async function check(
   const result = await fetchReadme(gh, entry);
   if (!result.ok) return { id: entry.id, repo: entry.repo, readme: result.code, checked: 0, dead: [] };
   const { html, images } = result.value;
-  const text = cachedBody(gh.db, readmeUrl(gh.endpoints, entry)) ?? "";
+  const text = cachedBody(gh.cache, readmeUrl(gh.endpoints, entry)) ?? "";
   const repoPrefix = `${web}/${entry.repo}/`;
   const urls = [
     ...new Set([

@@ -19,16 +19,16 @@ export const readmeUrl = (endpoints: Endpoints, source: ReadmeSource) =>
  * result is empty; when GitHub cannot be reached the last copy is shown.
  */
 export async function fetchReadme(gh: GithubContext, source: ReadmeSource): Promise<GithubResult<Readme>> {
-  const { endpoints, db, fetcher } = gh;
+  const { endpoints, cache, fetcher } = gh;
   const path = source.readmePath ?? "README.md";
   const branch = source.defaultBranch;
   const url = readmeUrl(endpoints, source);
   const page = `${endpoints.web}/${source.repo}${source.readmePath ? `/blob/${branch}/${encodePath(path)}` : ""}`;
   const location = { repo: source.repo, branch, path, endpoints };
-  const got = await cachedGet(url, { db, fetcher });
+  const got = await cachedGet(url, { cache, fetcher });
   if (got.ok) return { ok: true, value: { ...renderReadme(got.body, location), url: page } };
   if (got.status === 404) return { ok: true, value: { html: "", images: [], url: page } };
-  const stale = cachedBody(db, url);
+  const stale = cachedBody(cache, url);
   if (stale !== undefined) return { ok: true, value: { ...renderReadme(stale, location), url: page } };
   return { ok: false, code: "github_unavailable", reason: got.error ?? `HTTP ${got.status}` };
 }
