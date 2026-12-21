@@ -102,20 +102,22 @@ test("in a low window only the category list scrolls, the sidebar's ends stay", 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("in a narrow window the sidebar sits above the page and scrolls with it", async ({ page }) => {
+test("in a narrow window the page comes first and the bar with the menu stays at the top", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 600, height: 800 });
   await longCategory(page);
   await page.goto(`/browse?category=games&token=${token}`);
-  const nav = await sidebar(page).boundingBox();
-  const main = await page.getByRole("main").boundingBox();
-  if (!nav || !main) throw new Error("no sidebar or no main");
-  expect(nav.width).toBe(600);
-  expect(main.y).toBeGreaterThanOrEqual(nav.y + nav.height - 1);
-  await expect(page.getByRole("link", { name: /Game 0/ })).toBeVisible();
+  await expect(sidebar(page)).toBeHidden();
+  await expect(page.getByRole("link", { name: /Game 0/ })).toBeInViewport();
   await page.mouse.move(300, 400);
   await page.mouse.wheel(0, 2000);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
-  await expect(sidebar(page).getByRole("link", { name: "Discover" })).not.toBeInViewport();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeInViewport();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(sidebar(page).getByRole("link", { name: "Discover" })).toBeInViewport();
+  // The page behind the menu holds its place
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
 });
 
 test("Back from an app returns to the same apps of a long category", async ({ page }) => {

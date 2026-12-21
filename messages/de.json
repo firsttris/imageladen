@@ -238,5 +238,8 @@
   "demo_label": "Demo",
   "demo_text": "Das ist eine Demo im Browser. Installieren lädt die AppImage herunter; zum Einrichten und Aktualisieren der Apps hol dir Imageladen.",
   "demo_get": "Imageladen herunterladen",
-  "nav_docs": "Dokumentation"
+  "nav_docs": "Dokumentation",
+  "demo_short": "Demo im Browser: Installieren lädt die AppImage herunter.",
+  "menu_open": "Menü öffnen",
+  "menu_close": "Menü schließen"
 }

@@ -67,3 +67,12 @@ test("what needs the computer says so", async ({ page }) => {
     page.getByText("This needs Imageladen on your computer; the demo cannot do it."),
   ).toBeVisible();
 });
+
+test("the banner sits in the page, so the sidebar keeps the height of the window", async ({ page }) => {
+  await page.goto(demo);
+  await expect(page.getByRole("complementary", { name: "Demo" })).toBeVisible();
+  const sidebar = await nav(page).boundingBox();
+  const window = page.viewportSize();
+  expect(sidebar?.y).toBe(0);
+  expect(sidebar?.height).toBe(window?.height);
+});
