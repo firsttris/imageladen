@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Candidate, filterFeatured, toEntry } from "./entries.ts";
+import type { CatalogEntry } from "../shared/catalog.ts";
+import { type Candidate, filterFeatured, nameVariants, toEntry } from "./entries.ts";
 import type { RepoInfo } from "./github.ts";
 
 const info: RepoInfo = {
@@ -103,5 +104,49 @@ describe("filterFeatured", () => {
     expect(filterFeatured(featured, new Set(["bruno"]))).toEqual({
       collections: [{ id: "a", title: { en: "A" }, text: { en: "" }, apps: ["bruno"] }],
     });
+  });
+});
+
+describe("nameVariants", () => {
+  const entry = (id: string, name: string, repo = "neovim/neovim") =>
+    ({ id, name, repo }) as unknown as CatalogEntry;
+  const names = (entries: CatalogEntry[]) => nameVariants(entries).map((one) => one.name);
+
+  it("names the builds of one repository that share a name after their suffix", () => {
+    expect(names([entry("nvim", "Neovim"), entry("nvim-nightly", "Neovim")])).toEqual([
+      "Neovim",
+      "Neovim (Nightly)",
+    ]);
+    expect(
+      names([entry("affine", "AFFiNE"), entry("affine-beta", "AFFiNE"), entry("affine-canary", "AFFiNE")]),
+    ).toEqual(["AFFiNE", "AFFiNE (Beta)", "AFFiNE (Canary)"]);
+  });
+
+  it("leaves names alone that already differ, or apps of other repositories", () => {
+    expect(names([entry("nvim", "Neovim"), entry("nvim-nightly", "Neovim Nightly")])).toEqual([
+      "Neovim",
+      "Neovim Nightly",
+    ]);
+    expect(names([entry("nvim", "Neovim"), entry("nvim-qt", "Neovim", "equalsraf/neovim-qt")])).toEqual([
+      "Neovim",
+      "Neovim",
+    ]);
+  });
+
+  it("tells apart builds with several suffixes", () => {
+    const several = names([
+      entry("nvim", "Neovim"),
+      entry("nvim-nightly", "Neovim"),
+      entry("nvim-dev", "Neovim"),
+      entry("nvim-dev-nightly", "Neovim"),
+    ]);
+    expect(new Set(several).size).toBe(4);
+  });
+
+  it("tells apart builds whose base is not in the catalog", () => {
+    expect(names([entry("affine-beta", "AFFiNE"), entry("affine-canary", "AFFiNE")])).toEqual([
+      "AFFiNE (Beta)",
+      "AFFiNE (Canary)",
+    ]);
   });
 });

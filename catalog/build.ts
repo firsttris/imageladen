@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Catalog, catalogSchema, featuredSchema } from "../shared/catalog.ts";
 import { parseAmList, repoFromScript } from "./am.ts";
-import { type Candidate, filterFeatured, toEntry } from "./entries.ts";
+import { type Candidate, filterFeatured, nameVariants, toEntry } from "./entries.ts";
 import { type HubApp, parseHubEntry } from "./hub.ts";
 import { resizeIcons } from "./icons.ts";
 import { CATALOG_LICENSE, catalogNotice } from "./notice.ts";
@@ -90,7 +90,7 @@ const candidates: Candidate[] = limited.map((app) => ({
   hasAmIcon: iconIds.has(app.id),
 }));
 const results = candidates.map((candidate) => toEntry(candidate, overrides[candidate.id], values.offline));
-const entries = results.flatMap((result) => ("dropped" in result ? [] : [result]));
+const entries = nameVariants(results.flatMap((result) => ("dropped" in result ? [] : [result])));
 const dropped = Map.groupBy(
   results.flatMap((result) => ("dropped" in result ? [result.dropped] : [])),
   (reason) => reason,
