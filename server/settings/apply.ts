@@ -33,8 +33,9 @@ export function applySettings(
       : dailyCheck
         ? installTimer(ctx, timerCommand(ctx))
         : removeTimer(ctx);
+  // Off always runs: Imageladen can still be the default for one of the types while the setting reads off
   const handler =
-    openAppImages === undefined || openAppImages === opensAppImages(ctx)
+    openAppImages === undefined || (openAppImages && opensAppImages(ctx))
       ? undefined
       : setOpensAppImages(ctx, openAppImages);
   return { settings: settingsView(ctx), ...(timer ? { timer } : {}), ...(handler ? { handler } : {}) };

@@ -75,7 +75,8 @@ export function setOpensAppImages(ctx: Context, on: boolean): HandlerResult {
       const text = read(file);
       const general = file.endsWith("/mimeapps.list");
       const names = APPIMAGE_TYPES.some((type) => defaultsFor(text, type).length > 0);
-      if (!on && !names) continue;
+      // Off leaves a list alone that does not name Imageladen, so it is not rewritten for nothing
+      if (!on && !APPIMAGE_TYPES.some((type) => defaultsFor(text, type).includes(entry))) continue;
       if (on && !general && !names) continue;
       const change = on ? (entries: string[]) => [entry, ...without(entries)] : without;
       const changed = changeDefaults(text, APPIMAGE_TYPES, change);
