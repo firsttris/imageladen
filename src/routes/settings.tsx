@@ -210,7 +210,7 @@ function Toggle({
 }: {
   label: string;
   hint?: string;
-  name: "notifications" | "dailyCheck" | "ownWindow";
+  name: "notifications" | "dailyCheck" | "ownWindow" | "openAppImages";
   value: boolean;
 }) {
   const save = useSaveSettings();
@@ -277,6 +277,16 @@ function SettingsPage() {
               value={answer.data.ownWindow}
             />
           </Section>
+          {answer.data.openAppImages !== null && (
+            <Section title={m.settings_files()}>
+              <Toggle
+                label={m.settings_open_appimages()}
+                hint={m.settings_open_appimages_hint()}
+                name="openAppImages"
+                value={answer.data.openAppImages}
+              />
+            </Section>
+          )}
         </div>
       )}
     </>

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { appImage, binary, DOWNLOAD, fakeRunner, RELEASES, release, setup } from "./testing.ts";
@@ -19,6 +19,7 @@ const defaults = (home: string) => ({
   notifications: true,
   ownWindow: true,
   dailyCheck: false,
+  openAppImages: null,
   home,
 });
 
@@ -117,6 +118,22 @@ describe("laden settings", () => {
     expect(missing.json().error.code).toBe("timer_failed");
     expect(existsSync(join(units(missing.home), "imageladen-update.timer"))).toBe(false);
     expect(existsSync(join(units(missing.home), "imageladen-update.service"))).toBe(false);
+  });
+
+  it("makes Imageladen the default for AppImage files and gives them back, once it is set up", async () => {
+    const { run, json, err, home } = setup();
+    expect(await run("settings", "set", "open-appimages", "on")).not.toBe(0);
+    expect(err.join("\n")).toContain("no start menu entry");
+    const entries = join(home, ".local", "share", "applications");
+    mkdirSync(entries, { recursive: true });
+    writeFileSync(join(entries, "imageladen-imageladen.desktop"), "[Desktop Entry]\n");
+    expect(await run("settings", "set", "open-appimages", "on", "--json")).toBe(0);
+    expect(json().openAppImages).toBe(true);
+    const list = join(home, ".config", "mimeapps.list");
+    expect(readFileSync(list, "utf8")).toContain("application/vnd.appimage=imageladen-imageladen.desktop;");
+    expect(await run("settings", "set", "open-appimages", "off", "--json")).toBe(0);
+    expect(json().openAppImages).toBe(false);
+    expect(readFileSync(list, "utf8")).not.toContain("imageladen-imageladen.desktop");
   });
 });
 

@@ -15,6 +15,10 @@ export type Paths = {
   bin: string;
 };
 
+/** The start menu entry of an app (PLAN.md, "Layout on disk"): `imageladen-<id>` in the user's data folder */
+export const desktopFileOf = (paths: Paths, id: string) =>
+  join(paths.desktopEntries, `imageladen-${id}.desktop`);
+
 export function resolvePaths(env: Record<string, string | undefined> = process.env): Paths {
   const home = env.HOME;
   if (!home) throw new Error("HOME is not set");

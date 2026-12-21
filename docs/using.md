@@ -52,4 +52,6 @@ page. *Review and adopt* takes them under management: each moves to `~/Applicati
 entry and, when its repository is known (from the update information inside the AppImage or the catalog),
 updates. Which folders are looked at is a [setting](settings.md).
 
-You can also open any AppImage with Imageladen from your file manager: the adopt dialog opens for it.
+You can also open any AppImage with Imageladen from your file manager (*Open with*): the adopt dialog opens for
+it. To make that what a double click does, switch on [Open AppImages with Imageladen](settings.md#opening-appimage-files);
+Discover asks once.

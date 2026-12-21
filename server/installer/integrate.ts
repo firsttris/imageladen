@@ -2,14 +2,11 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
-import type { Paths } from "../paths.ts";
+import { desktopFileOf, type Paths } from "../paths.ts";
 import { desktopEntry } from "./desktop.ts";
 import { type Extracted, iconFolder } from "./extract.ts";
 
-/** The start menu entry and its icon (PLAN.md, "Layout on disk"): `imageladen-<id>` in the user's data folder */
-
-export const desktopFileOf = (paths: Paths, id: string) =>
-  join(paths.desktopEntries, `imageladen-${id}.desktop`);
+export { desktopFileOf };
 
 export type Integration = { desktopFile: string; iconFiles: string[] };
 

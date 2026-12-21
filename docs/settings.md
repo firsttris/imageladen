@@ -1,7 +1,7 @@
 ---
 description: >-
   The settings of Imageladen: a GitHub token, the update mode of new apps, the install folder, the folders to scan for AppImages,
-  notifications, the daily update check and the own window; in the interface and with laden settings.
+  notifications, the daily update check, the own window and opening AppImage files; in the interface and with laden settings.
 ---
 
 # Settings
@@ -20,6 +20,7 @@ The settings page is linked at the bottom of the navigation; `laden settings` sh
 | Notifications after the daily check | on | `laden settings set notifications on\|off` |
 | Daily update check | on after the first start | `laden settings set daily-check on\|off` |
 | Open in its own window | on | `laden settings set own-window on\|off` |
+| Open AppImages with Imageladen | off | `laden settings set open-appimages on\|off` |
 
 ## GitHub token
 
@@ -44,3 +45,12 @@ button, or type a path such as `~/Software` and add it. *Installed* says where i
 Imageladen opens in a window of its own through the app mode of Chrome, Chromium, Edge or Brave, installed or as a
 Flatpak, with a browser profile of its own. Without one of them, or with this setting off, it opens as a tab of
 your default browser. The change applies from the next start.
+
+## Opening AppImage files
+
+Imageladen is always listed under *Open with* for AppImage files. With this setting on it is also what a double
+click opens: the adopt dialog for that file. It puts Imageladen first for both AppImage types in
+`~/.config/mimeapps.list` (and in your desktop's own list, such as `kde-mimeapps.list`, when that one names them),
+and keeps the app chosen before behind it; switching off takes Imageladen out again, and that app opens AppImages
+as before. Discover asks once; the switch appears once Imageladen has been started from its AppImage.
+

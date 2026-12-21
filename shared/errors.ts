@@ -32,6 +32,8 @@ export const errorCodes = [
   "open_failed",
   "timer_failed",
   "folder_unavailable",
+  "self_not_set_up",
+  "handler_failed",
 ] as const;
 
 /** Codes the interface shows as "Something went wrong": they mean a bug or a misused API, not a user's case */

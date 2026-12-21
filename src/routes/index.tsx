@@ -6,6 +6,7 @@ import { AppCard } from "@/components/app-card";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
+import { HandlerHint } from "@/components/handler-hint";
 import { SearchBox } from "@/components/search-box";
 import { useWidth } from "@/components/use-width";
 import { catalogQuery, type Featured, featuredQuery, readmeQuery } from "@/lib/api";
@@ -252,6 +253,7 @@ function Discover() {
     <>
       <h1 className="sr-only">{m.discover_title()}</h1>
       <SearchBox />
+      <HandlerHint />
       {featured.data?.ok && (
         <div className="flex flex-wrap gap-4">
           <AppOfTheWeek featured={featured.data.data} />
