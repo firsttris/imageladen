@@ -24,4 +24,8 @@ export const migrations: { tag: string; sql: string }[] = [
     tag: "0005_updater",
     sql: "ALTER TABLE `installed_apps` ADD `latest_version` text;--> statement-breakpoint\nALTER TABLE `installed_apps` ADD `checked_at` integer;--> statement-breakpoint\nALTER TABLE `installed_versions` ADD `activated_at` integer DEFAULT 0 NOT NULL;",
   },
+  {
+    tag: "0006_stale_freak",
+    sql: "ALTER TABLE `catalog_entries` ADD `created` text;",
+  },
 ];

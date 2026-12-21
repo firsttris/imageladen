@@ -21,7 +21,9 @@ export function saveCache(path: string, cache: RepoCache): void {
 
 export const isStale = (cache: RepoCache, repo: string, now: Date, maxAgeDays = MAX_AGE_DAYS): boolean => {
   const hit = cache[repo.toLowerCase()];
-  return !hit || now.getTime() - new Date(hit.fetchedAt).getTime() > maxAgeDays * DAY;
+  // Data fetched before the creation date was asked for is fetched again, for "New" and "Trending"
+  const lacksCreated = hit?.info !== null && hit?.info !== undefined && hit.info.createdAt === undefined;
+  return !hit || lacksCreated || now.getTime() - new Date(hit.fetchedAt).getTime() > maxAgeDays * DAY;
 };
 
 export type RefreshOptions = {

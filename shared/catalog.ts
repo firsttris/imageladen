@@ -34,6 +34,8 @@ export const catalogEntrySchema = z.object({
   stars: z.number().int().nonnegative(),
   license: z.string().nullable(),
   lastRelease: z.string().nullable(),
+  /** When the repository was made (YYYY-MM-DD), for "New" and "Trending"; missing in older catalogs */
+  created: z.string().optional(),
   defaultBranch: z.string(),
   readmePath: z.string().nullable(),
   icon: z.string(),
@@ -79,7 +81,7 @@ export const featuredSchema = z.object({
 });
 export type Featured = z.infer<typeof featuredSchema>;
 
-export const sorts = ["popular", "updated", "name"] as const;
+export const sorts = ["trending", "popular", "new", "updated", "name"] as const;
 export const sortSchema = z.enum(sorts);
 export type Sort = z.infer<typeof sortSchema>;
 
