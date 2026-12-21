@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createContext } from "../context.ts";
+import { applySettings } from "../settings/apply.ts";
 import { opensAppImages, setOpensAppImages } from "./index.ts";
 
 /** A temporary HOME; `setUp` writes Imageladen's start menu entry as its first start does */
@@ -69,5 +70,15 @@ describe("AppImage files opened with Imageladen", () => {
     const { ctx } = home({ XDG_CONFIG_HOME: config });
     expect(setOpensAppImages(ctx, true)).toEqual({ ok: true });
     expect(readFileSync(join(config, "mimeapps.list"), "utf8")).toContain("imageladen-imageladen.desktop");
+  });
+
+  it("switching off takes Imageladen out even where it is the default for only one of the types", () => {
+    const { ctx, list, read } = home();
+    writeFileSync(
+      list(),
+      "[Default Applications]\napplication/vnd.appimage=it.mijorus.gearlever.desktop;\napplication/x-iso9660-appimage=imageladen-imageladen.desktop;\n",
+    );
+    expect(applySettings(ctx, { openAppImages: false }).handler).not.toMatchObject({ ok: false });
+    expect(read()).not.toContain("imageladen-imageladen.desktop");
   });
 });
