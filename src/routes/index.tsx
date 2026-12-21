@@ -141,6 +141,13 @@ function Lists() {
   // More than shown, as builds of one repository count once (onePerRepo)
   const answer = useQuery(catalogQuery({ sort: list, limit: 24 }));
   const entries = answer.data?.ok ? onePerRepo(answer.data.data.entries, 12) : [];
+  // The featured apps come from the same catalog: one notice for both, as both fail together without one
+  const featured = useQuery(featuredQuery);
+  const queries = [answer, featured];
+  const failed = queries.map((query) => query.data).find((data) => data && !data.ok);
+  const retry = () => {
+    for (const query of queries) if (query.data && !query.data.ok) query.refetch();
+  };
   return (
     <section className="flex flex-col items-center gap-4">
       <h2 className="sr-only">{LISTS[list].label()}</h2>
@@ -158,9 +165,7 @@ function Lists() {
           </button>
         ))}
       </div>
-      {answer.data && !answer.data.ok && (
-        <ErrorNotice error={answer.data.error} onRetry={() => answer.refetch()} />
-      )}
+      {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={retry} />}
       <div role="tabpanel" className="w-full">
         <CardGrid>
           {entries.map((entry, index) => (
@@ -213,9 +218,6 @@ function Discover() {
     <>
       <h1 className="sr-only">{m.discover_title()}</h1>
       <SearchBox />
-      {featured.data && !featured.data.ok && (
-        <ErrorNotice error={featured.data.error} onRetry={() => featured.refetch()} />
-      )}
       {featured.data?.ok && (
         <div className="flex flex-wrap gap-4">
           <AppOfTheWeek featured={featured.data.data} />
