@@ -1,4 +1,5 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
@@ -26,13 +27,14 @@ function ReleaseAction({ id, tag }: { id: string; tag: string }) {
   // An install looks up the release before its job reports; a switch starts its job, or is done, at once
   const waiting = start.waiting || install.isPending || switching.isPending;
   const busy = waiting || progress?.phase === "download" || progress?.phase === "setup";
-  const run = () => {
+  // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
+  const run = (asset?: string) => {
     if (app) {
-      switching.mutate({ id, version: tag });
+      switching.mutate({ id, version: tag, asset });
       return;
     }
     start.begin();
-    install.mutate({ app: id, version: tag }, { onSettled: start.settle });
+    install.mutate({ app: id, version: tag, asset }, { onSettled: start.settle });
   };
   if (app?.activeVersion === tag)
     return <span className="text-[13px] text-success">{m.release_active()}</span>;
@@ -44,7 +46,7 @@ function ReleaseAction({ id, tag }: { id: string; tag: string }) {
         disabled={busy}
         aria-busy={waiting}
         aria-label={`${app ? m.release_switch() : m.release_install()} ${tag}`}
-        onClick={run}
+        onClick={() => run()}
       >
         {waiting && <Spinner />}
         {app ? m.release_switch() : m.release_install()}
@@ -52,6 +54,7 @@ function ReleaseAction({ id, tag }: { id: string; tag: string }) {
       <span aria-live="polite" className={`text-[13px] ${refused ? "text-danger" : "text-muted-foreground"}`}>
         {refused ? errorText(refused) : waiting && !app ? m.install_looking_up() : ""}
       </span>
+      <AssetChoice error={refused} onChoose={run} />
     </div>
   );
 }

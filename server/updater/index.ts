@@ -9,7 +9,7 @@ import {
   pinnedVersion,
   type UpdateStatus,
 } from "../../shared/installed.ts";
-import { isNewer, pickRelease, sameTag } from "../assets/index.ts";
+import { isNewer, pickRelease, sameTag, variantOf } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchFeed, fetchReleases } from "../github/index.ts";
@@ -32,8 +32,6 @@ import { deleteVersion, getInstalled, listInstalled, recordCheck, setPinned } fr
  * the active and the previous version stay on disk, the pinned one always; older ones are downloaded again
  * when needed.
  */
-
-const strip = (tag: string) => tag.replace(/^v/i, "");
 
 export { isNewer, sameTag };
 
@@ -69,20 +67,20 @@ export function cleanup(ctx: Context, id: string): string[] {
 }
 
 /**
- * A file name like the one installed, as a pattern for a newer release: the version replaced by a wildcard.
- * It settles which file to take when a release offers several for this machine, the way `--asset` did.
+ * What settles a release with several files for this machine: the choice remembered for the app, else the
+ * installed file's name with its version taken out. A remembered choice that matches no file or several is not
+ * replaced by a guess; the release stays ambiguous and the user is asked.
  */
-export function assetPatternOf(asset: string, tag: string): string | undefined {
-  const version = [tag, strip(tag)].find((item) => item !== "" && asset.includes(item));
-  if (!version) return undefined;
-  const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return `^${asset.split(version).map(literal).join(".+")}$`;
+export function variantFor(app: InstalledApp): string | undefined {
+  if (app.assetChoice !== null) return app.assetChoice;
+  const active = app.versions.find((version) => version.version === app.activeVersion);
+  return active ? variantOf(active.asset, active.version) : undefined;
 }
 
 const appRefOf = (ctx: Context, app: InstalledApp) =>
   lookupApp(ctx.db, app.source === "catalog" ? app.id : app.repo);
 
-/** The plan for a version of an installed app; an ambiguous file is settled by the name of the installed one */
+/** The plan for a version of an installed app; an ambiguous file is settled by `variantFor` */
 function planVersion(
   ctx: Context,
   app: InstalledApp,
@@ -91,13 +89,7 @@ function planVersion(
 ): Plan | Failure {
   const ref = appRefOf(ctx, app);
   if (!ref) return fail("not_found", { app: app.id });
-  const first = planFrom(ctx, ref, releases, options);
-  const active = app.versions.find((version) => version.version === app.activeVersion);
-  const pattern = active ? assetPatternOf(active.asset, active.version) : undefined;
-  const plan =
-    "ok" in first && first.code === "ambiguous_asset" && pattern && !options.asset
-      ? planFrom(ctx, ref, releases, { ...options, pattern })
-      : first;
+  const plan = planFrom(ctx, ref, releases, { ...options, variant: variantFor(app) });
   if ("ok" in plan) return plan;
   // The id stays the installed one, also for a repository whose name became a catalog id since
   return {
@@ -226,7 +218,12 @@ export async function applyUpdate(
   return { app: getInstalled(ctx.db, plan.id) ?? result, from, to: plan.release.tag, removed };
 }
 
-export type SwitchOptions = InstallOptions & { version: string; pin?: boolean };
+export type SwitchOptions = InstallOptions & {
+  version: string;
+  pin?: boolean;
+  /** The download planned beforehand (`planSwitch`), so the service can answer a choice before the job */
+  plan?: Plan;
+};
 
 /** Whether a version is on disk, so switching to it needs no download */
 export const onDisk = (app: InstalledApp, version: string) =>
@@ -263,11 +260,10 @@ export async function switchVersion(
   return { app: switched, from: app.activeVersion, to: switched.activeVersion, removed };
 }
 
-async function download(
-  ctx: Context,
-  app: InstalledApp,
-  options: SwitchOptions,
-): Promise<InstalledApp | Failure> {
+/** What switching to a version no longer on disk downloads */
+export async function planSwitch(ctx: Context, id: string, options: SwitchOptions): Promise<Plan | Failure> {
+  const app = getInstalled(ctx.db, id);
+  if (!app) return fail("not_installed", { app: id });
   // An app adopted without a repository has only what is on disk
   if (app.repo === "") return fail("version_not_on_disk", { app: app.id, version: options.version });
   const result = await fetchReleases(ctx.github, app.repo);
@@ -277,6 +273,14 @@ async function download(
       result.code === "rate_limited" && result.reset ? { reset: result.reset } : undefined,
     );
   if (result.value.source === "feed") return fail("rate_limited");
-  const plan = planVersion(ctx, app, result.value.releases, options);
+  return planVersion(ctx, app, result.value.releases, options);
+}
+
+async function download(
+  ctx: Context,
+  app: InstalledApp,
+  options: SwitchOptions,
+): Promise<InstalledApp | Failure> {
+  const plan = options.plan ?? (await planSwitch(ctx, app.id, options));
   return "ok" in plan ? plan : install(ctx, plan, options);
 }

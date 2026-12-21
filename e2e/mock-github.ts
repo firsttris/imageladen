@@ -1,4 +1,6 @@
 import {
+  EGLANTINE,
+  eglantineReleases,
   kapitaenAppImage,
   kapitaenReadme,
   kapitaenReleases,
@@ -21,11 +23,13 @@ const routes: Record<string, () => Response> = {
   "/api/repos/matrose/logbuch/releases": () => Response.json(logbuchReleases),
   "/raw/matrose/logbuch/main/README.md": () => new Response("# Logbuch\n\nNotes at sea."),
   "/web/seefahrt/kapitaen/blob/main/docs/manual.md": () => new Response("manual"),
+  [`/api/repos/${EGLANTINE}/releases`]: () => Response.json(eglantineReleases),
 };
 
 /** Every release of the fixture serves the same stand-in AppImage */
 const download = (pathname: string) =>
-  /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.test(pathname)
+  /^\/download\/(kapitaen|logbuch)\/v[\d.]+\/(Kapitaen|Logbuch)-[\d.]+-x86_64\.AppImage$/.test(pathname) ||
+  /^\/download\/eglantine\/v[\d.]+\/eglantine[\w.-]*\.AppImage$/.test(pathname)
     ? new Response(kapitaenAppImage as Uint8Array<ArrayBuffer>)
     : undefined;
 

@@ -28,7 +28,7 @@ export const MESSAGES: Record<string, (params: Record<string, string | number>) 
   no_release: (p) => `${p.repo} has no release`,
   no_matching_asset: (p) => `release ${p.version} has no AppImage for ${p.arch}`,
   ambiguous_asset: (p) =>
-    `release ${p.version} has several AppImages for this machine; choose one with --asset`,
+    `release ${p.version} has several AppImages for this machine; choose one with --asset:`,
   rate_limited: (p) =>
     `GitHub rate limit reached${p.reset ? ` until ${p.reset}` : ""}; set IMAGELADEN_GITHUB_TOKEN`,
   github_unavailable: () => "GitHub cannot be reached",
@@ -50,11 +50,18 @@ export const MESSAGES: Record<string, (params: Record<string, string | number>) 
   invalid_input: (p) => `not a GitHub repository: ${p.repo ?? p.url}`,
 };
 
+const candidateLine = ({ name, size }: { name: string; size: number | null }) =>
+  `  ${name}${size === null ? "" : `  ${Math.round(size / 1024 / 1024)} MB`}`;
+
+/** The message of a failure, with the files to choose from when there are some */
+export const failureMessage = (result: Failure): string => {
+  const message = MESSAGES[result.code]?.(result.params ?? {}) ?? result.code;
+  return result.candidates ? `${message}\n${result.candidates.map(candidateLine).join("\n")}` : message;
+};
+
 export const fromFailure = (result: Failure): Outcome => {
   const params = result.params ?? {};
-  const message = MESSAGES[result.code]?.(params) ?? result.code;
-  const list = result.candidates ? `\n${result.candidates.map((name) => `  ${name}`).join("\n")}` : "";
-  return failure(result.code, EXIT_OF[result.code] ?? EXIT.error, `${message}${list}`, {
+  return failure(result.code, EXIT_OF[result.code] ?? EXIT.error, failureMessage(result), {
     ...params,
     ...(result.candidates ? { candidates: result.candidates } : {}),
   });

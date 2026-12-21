@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
 import { AppIcon } from "@/components/app-icon";
+import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
 import { modeOptions } from "@/components/mode";
@@ -137,9 +138,10 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const busy = start.waiting || update.isPending;
   const refused = update.data && !update.data.ok ? update.data.error : undefined;
   const status = rowText(app, progress, busy, refused);
-  const run = () => {
+  // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
+  const run = (asset?: string) => {
     start.begin();
-    update.mutate(app.id, { onSettled: start.settle });
+    update.mutate({ id: app.id, asset }, { onSettled: start.settle });
   };
   return (
     <li className="flex flex-wrap items-center gap-4 border-b border-border py-4">
@@ -153,7 +155,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
       <ModeSelect app={app} />
       <div className="flex flex-wrap items-center gap-2">
         {pendingUpdate(app) && (
-          <Button size="sm" disabled={running || busy} aria-busy={busy} onClick={run}>
+          <Button size="sm" disabled={running || busy} aria-busy={busy} onClick={() => run()}>
             {busy && <Spinner />}
             {m.update()}
           </Button>
@@ -164,6 +166,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
         </Button>
         <RemoveButton app={app} />
       </div>
+      <AssetChoice error={refused} onChoose={run} />
     </li>
   );
 }

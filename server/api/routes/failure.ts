@@ -20,13 +20,12 @@ export const STATUS: Record<string, 400 | 404 | 409 | 429 | 502> = {
   github_unavailable: 502,
 };
 
-export const apiError = (failure: Failure) => {
-  const params = {
-    ...failure.params,
-    ...(failure.candidates ? { candidates: failure.candidates.join("\n") } : {}),
-  };
-  return { code: failure.code, ...(Object.keys(params).length > 0 ? { params } : {}) } as ApiError;
-};
+export const apiError = (failure: Failure) =>
+  ({
+    code: failure.code,
+    ...(failure.params && Object.keys(failure.params).length > 0 ? { params: failure.params } : {}),
+    ...(failure.candidates ? { candidates: failure.candidates } : {}),
+  }) as ApiError;
 
 export const isFailure = (value: object): value is Failure => "ok" in value && value.ok === false;
 

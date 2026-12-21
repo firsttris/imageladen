@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { AssetChoice } from "@/components/asset-choice";
 import { errorText } from "@/components/error-notice";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
@@ -61,9 +62,10 @@ export function InstallControl({ id }: { id: string }) {
   const failed = progress?.phase === "error";
   // A refusal of this click outranks how an earlier job of the app ended
   const shown = refused && !running ? undefined : progress;
-  const run = () => {
+  // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
+  const run = (asset?: string) => {
     start.begin();
-    install.mutate({ app: id }, { onSettled: start.settle });
+    install.mutate({ app: id, asset }, { onSettled: start.settle });
   };
   return (
     <div className="flex flex-[1_1_260px] flex-col items-end gap-2">
@@ -76,7 +78,7 @@ export function InstallControl({ id }: { id: string }) {
       ) : (
         <Button
           variant={failed || refused ? "outline" : "primary"}
-          onClick={run}
+          onClick={() => run()}
           disabled={waiting}
           aria-busy={waiting}
         >
@@ -100,6 +102,7 @@ export function InstallControl({ id }: { id: string }) {
           </>
         )}
         {!waiting && !shown && refused && <span className="text-danger">{errorText(refused)}</span>}
+        <AssetChoice error={refused} onChoose={run} />
         {!waiting && !shown && !refused && app && (
           <span className="text-muted-foreground">{m.installed_version({ version: app.activeVersion })}</span>
         )}

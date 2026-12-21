@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
 import { token } from "../playwright.config.ts";
+import { EGLANTINE } from "./fixtures.ts";
 
 // Install, update, switch version, remove (PLAN.md, "Part 5"): against the GitHub mock with a stand-in AppImage.
 // Both tests change the same app of the one service, so they run one after the other.
@@ -103,6 +104,49 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.getByRole("button", { name: "Remove" }).click();
   await page.getByRole("button", { name: "Really remove Kapitän?" }).click();
   await expect(page.getByText("No apps installed yet.")).toBeVisible();
+});
+
+test("an update with several AppImages asks which file, in place, and remembers it", async ({
+  page,
+  request,
+}) => {
+  const headers = { authorization: `Bearer ${token}` };
+  // The older release had one file under an older name: nothing tells which build of v1.2.0 to take
+  const installing = await request.post("/api/installed", {
+    headers,
+    data: { app: EGLANTINE, version: "v1.1.0" },
+  });
+  expect(installing.status()).toBe(202);
+
+  await page.goto(`/installed?token=${token}`);
+  const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Eglantine" }) });
+  await expect(row.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible({ timeout: 15_000 });
+  await row.getByRole("button", { name: "Update", exact: true }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Which file?" });
+  await expect(dialog.getByText("Release v1.2.0 has several AppImages for this computer.")).toBeVisible();
+  await expect(dialog.getByRole("listitem")).toHaveCount(2);
+  await expect(dialog.getByText("eglantine_v1.2.0_linux-x86_64.AppImage", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("eglantine_v1.2.0_linux-aarch64.AppImage")).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
+  await dialog.getByRole("button", { name: "Choose eglantine_v1.2.0_linux-x86_64-pgo.AppImage" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row.getByText("v1.2.0 · up to date")).toBeVisible({ timeout: 15_000 });
+
+  const installed = (await (await request.get("/api/installed", { headers })).json()) as {
+    id: string;
+    assetChoice: string | null;
+    versions: { version: string; asset: string }[];
+  }[];
+  const eglantine = installed.find((app) => app.id === "eglantine");
+  expect(eglantine?.assetChoice).toBe("eglantine_{version}_linux-x86_64-pgo.appimage");
+  expect(eglantine?.versions.find((item) => item.version === "v1.2.0")?.asset).toBe(
+    "eglantine_v1.2.0_linux-x86_64-pgo.AppImage",
+  );
+
+  await row.getByRole("button", { name: "Remove" }).click();
+  await row.getByRole("button", { name: "Really remove Eglantine?" }).click();
+  await expect(page.getByRole("link", { name: "Eglantine" })).toHaveCount(0);
 });
 
 test("add a repository outside the catalog from its GitHub link", async ({ page }) => {

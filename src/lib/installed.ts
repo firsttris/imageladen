@@ -91,8 +91,11 @@ export function useCheckUpdates() {
 export function useUpdate() {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: (id: string) =>
-      answer<{ app: string; version: string | null }>(api.installed[":id"].update.$post({ param: { id } })),
+    // `asset`: the file chosen when the release has several (`ambiguous_asset`)
+    mutationFn: ({ id, asset }: { id: string; asset?: string }) =>
+      answer<{ app: string; version: string | null }>(
+        api.installed[":id"].update.$post({ param: { id }, json: asset ? { asset } : {} }),
+      ),
     onSuccess: refresh,
   });
 }

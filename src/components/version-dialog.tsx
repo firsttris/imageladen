@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { AppIcon } from "@/components/app-icon";
+import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
 import { useAppProgress } from "@/components/progress-provider";
@@ -123,6 +124,12 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
             </span>
           )}
         </div>
+        <AssetChoice
+          error={refused}
+          onChoose={(asset) =>
+            switching.mutate({ id: app.id, version: String(refused?.params?.version ?? ""), asset })
+          }
+        />
         <label className="flex min-h-11 items-center gap-2.5">
           <input
             type="checkbox"

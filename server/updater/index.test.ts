@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { InstalledApp } from "../../shared/installed.ts";
-import { assetPatternOf, isNewer, keptVersions } from "./index.ts";
+import { isNewer, keptVersions, variantFor } from "./index.ts";
 
 const version = (tag: string, activatedAt: string | null, pinned = false) => ({
   version: tag,
@@ -26,6 +26,7 @@ const app = (active: string, versions: ReturnType<typeof version>[]): InstalledA
   updatedAt: "2026-01-01T00:00:00.000Z",
   latestVersion: null,
   checkedAt: null,
+  assetChoice: null,
   versions,
 });
 
@@ -57,16 +58,18 @@ describe("keptVersions", () => {
   });
 });
 
-describe("assetPatternOf", () => {
-  it("replaces the version in the installed file name", () => {
-    const pattern = assetPatternOf("BambuStudio_ubuntu24.04-v02.09.02.65.AppImage", "v02.09.02.65");
-    expect(new RegExp(pattern ?? "").test("BambuStudio_ubuntu24.04-v02.10.00.11.AppImage")).toBe(true);
-    expect(new RegExp(pattern ?? "").test("BambuStudio_ubuntu22.04-v02.10.00.11.AppImage")).toBe(false);
-    expect(assetPatternOf("Kapitaen-1.2.0-x86_64.AppImage", "v1.2.0")).toBe(
-      "^Kapitaen-.+-x86_64\\.AppImage$",
+describe("variantFor", () => {
+  it("takes the remembered choice before the installed file's name", () => {
+    const installed = app("v1.1.0", [
+      { ...version("v1.1.0", null), asset: "eglantine_v1.1.0_linux-x86_64.AppImage" },
+    ]);
+    expect(variantFor(installed)).toBe("eglantine_{version}_linux-x86_64.appimage");
+    expect(variantFor({ ...installed, assetChoice: "eglantine_{version}_linux-x86_64-pgo.appimage" })).toBe(
+      "eglantine_{version}_linux-x86_64-pgo.appimage",
     );
   });
-  it("gives nothing when the name does not carry the version", () => {
-    expect(assetPatternOf("app-latest.AppImage", "v1.0")).toBeUndefined();
+  it("keeps the name of a file adopted without the version in it", () => {
+    const adopted = app("v1.1.0", [{ ...version("v1.1.0", null), asset: "eglantine.appimage" }]);
+    expect(variantFor(adopted)).toBe("eglantine.appimage");
   });
 });

@@ -31,6 +31,8 @@ export const installedAppSchema = z.object({
   /** The newest version the last update check found; null before the first check */
   latestVersion: z.string().nullable(),
   checkedAt: z.string().nullable(),
+  /** The file chosen among several, with the version taken out (`{version}`); later updates take the same */
+  assetChoice: z.string().nullable(),
   versions: z.array(installedVersionSchema),
 });
 export type InstalledApp = z.infer<typeof installedAppSchema>;
@@ -51,6 +53,9 @@ export const versionRequestSchema = z.object({
   asset: z.string().optional(),
 });
 export type VersionRequest = z.infer<typeof versionRequestSchema>;
+
+/** Updating an app; `asset` names the file when the release has several for this machine */
+export const updateRequestSchema = z.object({ asset: z.string().min(1).optional() });
 
 /** Opening an app; `extractAndRun` starts it unpacked, for a system without libfuse2 */
 export const openRequestSchema = z.object({ extractAndRun: z.boolean().optional() });

@@ -97,6 +97,42 @@ export const logbuchReleases = [
   },
 ];
 
+/**
+ * A repository outside the catalog whose newest release has two AppImages for x86_64, named as
+ * Eglantine-Community/Eglantine names them; the older release had one file under an older name, so nothing
+ * tells which build the user wants
+ */
+export const EGLANTINE = "Eglantine-Community/Eglantine";
+
+const eglantineAsset = (tag: string, name: string) => ({
+  name,
+  size: kapitaenAppImage.length,
+  browser_download_url: `${mockGithub}/download/eglantine/${tag}/${name}`,
+  digest: sha256Of(kapitaenAppImage),
+});
+
+const eglantineRelease = (tag: string, names: string[]) => ({
+  tag_name: tag,
+  name: `Eglantine ${tag}`,
+  published_at: "2026-12-20T10:00:00Z",
+  prerelease: false,
+  draft: false,
+  body: "",
+  html_url: `https://github.com/${EGLANTINE}/releases/tag/${tag}`,
+  assets: names.map((name) => eglantineAsset(tag, name)),
+});
+
+export const eglantineReleases = [
+  eglantineRelease(
+    "v1.2.0",
+    ["linux-aarch64", "linux-x86_64-pgo", "linux-x86_64"].flatMap((build) => [
+      `eglantine_v1.2.0_${build}.AppImage`,
+      `eglantine_v1.2.0_${build}.AppImage.zsync`,
+    ]),
+  ),
+  eglantineRelease("v1.1.0", ["eglantine-x86_64.AppImage"]),
+];
+
 /** An AppImage already in ~/Downloads when the e2e service starts, without a repository */
 export const werkzeugAppImage = fakeAppImage({
   files: {

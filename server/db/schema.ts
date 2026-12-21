@@ -55,6 +55,11 @@ export const installedApps = sqliteTable("installed_apps", {
   /** The newest version the last update check found, and when it ran (step 4) */
   latestVersion: text("latest_version"),
   checkedAt: integer("checked_at"),
+  /**
+   * The file chosen when a release had several for this machine, with the version taken out
+   * (`variantOf` in `server/assets`); it settles the same choice in later releases
+   */
+  assetChoice: text("asset_choice"),
 });
 
 /** The versions of an app on disk; the active one and the previous stay, pinned ones always */

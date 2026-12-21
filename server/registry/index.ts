@@ -35,6 +35,7 @@ const toApp = (row: AppRow, versions: VersionRow[]): InstalledApp => ({
   updatedAt: iso(row.updatedAt),
   latestVersion: row.latestVersion,
   checkedAt: isoOrNull(row.checkedAt),
+  assetChoice: row.assetChoice,
   versions: versions.sort((a, b) => b.installedAt - a.installedAt).map(toVersion),
 });
 
@@ -149,6 +150,12 @@ export function setPinned(db: Db, id: string, version: string | null): Installed
     if (version !== null)
       tx.update(installedVersions).set({ pinned: true }).where(versionOf(id, version)).run();
   });
+  return mustGet(db, id);
+}
+
+/** Remembers the file chosen among several, as its variant, for the app's later updates */
+export function setAssetChoice(db: Db, id: string, variant: string): InstalledApp {
+  db.update(installedApps).set({ assetChoice: variant }).where(eq(installedApps.id, id)).run();
   return mustGet(db, id);
 }
 

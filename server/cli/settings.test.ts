@@ -146,7 +146,12 @@ describe("laden update --scheduled", () => {
 
     expect(await run("mode", "kapitaen", "notify")).toBe(0);
     expect(await run("update", "--scheduled", "--json")).toBe(0);
-    expect(json()).toEqual({ updated: [], available: [{ app: "kapitaen", latest: "v1.3.0" }], failed: [] });
+    expect(json()).toEqual({
+      updated: [],
+      available: [{ app: "kapitaen", latest: "v1.3.0" }],
+      failed: [],
+      choose: [],
+    });
     expect(commands.at(-1)).toEqual([
       "notify-send",
       "--app-name=Imageladen",
@@ -157,7 +162,7 @@ describe("laden update --scheduled", () => {
     expect(await run("mode", "kapitaen", "manual")).toBe(0);
     const before = commands.length;
     expect(await run("update", "--scheduled", "--json")).toBe(0);
-    expect(json()).toEqual({ updated: [], available: [], failed: [] });
+    expect(json()).toEqual({ updated: [], available: [], failed: [], choose: [] });
     expect(commands.length).toBe(before);
 
     expect(await run("mode", "kapitaen", "auto")).toBe(0);

@@ -43,9 +43,28 @@ export type PickOptions = {
   pattern?: string;
   /** `--asset`: the exact file name */
   name?: string;
+  /** The remembered choice among several files, as `variantOf` writes it; it settles only an exact match */
+  variant?: string;
 };
 
-export function pickAsset(release: Release, { arch = hostArch(), pattern, name }: PickOptions = {}): Pick {
+/**
+ * A file name with the release's version taken out, so the same build of a later release has the same variant:
+ * `eglantine_v1.1.0_linux-x86_64-pgo.AppImage` of `v1.1.0` is `eglantine_{version}_linux-x86_64-pgo.appimage`.
+ * Only the tag is replaced, not every number: `ubuntu22.04` and `ubuntu24.04` are different builds. A name
+ * without the version stays as it is (lower case), which matches the same name in a later release.
+ */
+export function variantOf(name: string, tag: string): string {
+  const lower = name.toLowerCase();
+  const version = [tag, stripV(tag)]
+    .map((item) => item.toLowerCase())
+    .find((item) => item.length > 1 && lower.includes(item));
+  return version ? lower.split(version).join("{version}") : lower;
+}
+
+export function pickAsset(
+  release: Release,
+  { arch = hostArch(), pattern, name, variant }: PickOptions = {},
+): Pick {
   const appImages = release.assets.filter((asset) => isAppImage(asset.name));
   if (name !== undefined) {
     const named = appImages.find((asset) => asset.name === name);
@@ -61,6 +80,9 @@ export function pickAsset(release: Release, { arch = hostArch(), pattern, name }
   const [only] = candidates;
   if (candidates.length === 1 && only) return { ok: true, asset: only };
   if (candidates.length === 0) return { ok: false, code: "no_matching_asset", arch };
+  const same = candidates.filter((asset) => variantOf(asset.name, release.tag) === variant);
+  const [chosen] = same;
+  if (variant !== undefined && same.length === 1 && chosen) return { ok: true, asset: chosen };
   return { ok: false, code: "ambiguous_asset", candidates };
 }
 
