@@ -33,7 +33,7 @@ test("search over all apps, sorted by name", async ({ page }) => {
 
 test("Retry on Discover loads the top charts again after they failed", async ({ page }) => {
   let failures = 1;
-  await page.route(/\/api\/catalog\?.*sort=popular/, async (route) => {
+  await page.route(/\/api\/catalog\?.*sort=trending/, async (route) => {
     if (failures-- > 0)
       return route.fulfill({
         status: 503,
@@ -59,15 +59,21 @@ test("Discover shows one notice when the catalog cannot be loaded", async ({ pag
 test("Discover shows the lists as tabs, each app with what it is and its stars", async ({ page }) => {
   await page.goto(`/?token=${token}`);
   const panel = page.getByRole("tabpanel");
-  await expect(page.getByRole("tab", { name: "Top charts" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Trending" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Popular" }).click();
   await expect(
     panel.getByRole("link", { name: /Pinselstrich.*Painting program.*2,200 stars/ }),
   ).toBeVisible();
-  await page.getByRole("tab", { name: "Recently updated" }).click();
-  await expect(page.getByRole("tab", { name: "Recently updated" })).toHaveAttribute("aria-selected", "true");
+  // New: the most recently made repository first (Kapitän, then Postbote in the sample catalog)
+  await page.getByRole("tab", { name: "New" }).click();
+  await expect(panel.getByRole("listitem").first()).toContainText("Kapitän");
+  await expect(panel.getByRole("listitem").nth(1)).toContainText("Postbote");
+  await page.getByRole("tab", { name: "Updated" }).click();
+  await expect(page.getByRole("tab", { name: "Updated" })).toHaveAttribute("aria-selected", "true");
   await expect(panel.getByRole("listitem").first()).toContainText("Kapitän");
   await page.getByRole("link", { name: "Show all" }).click();
   await expect(page).toHaveURL(/\/browse\?.*sort=updated/);
+  await expect(page.getByRole("link", { name: "Trending" })).toBeVisible();
 });
 
 test("search and categories show apps as a grid or a list, and keep the choice", async ({ page }) => {

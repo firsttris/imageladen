@@ -10,8 +10,6 @@
   "search_placeholder": "Search apps …",
   "app_of_the_week": "App of the week",
   "collection": "Collection",
-  "top_charts": "Top charts",
-  "recently_updated": "Recently updated",
   "show_all": "Show all",
   "search_title": "Search",
   "all_apps": "All apps",
@@ -20,7 +18,7 @@
   "no_results": "No apps found.",
   "sort_label": "Sort",
   "sort_popular": "Popular",
-  "sort_updated": "Recently updated",
+  "sort_updated": "Updated",
   "sort_name": "Name",
   "stars_count": "{count} stars",
   "released_ago": "Release {when}",
@@ -209,5 +207,7 @@
   "settings_scan_placeholder": "~/Software",
   "view_label": "View",
   "view_grid": "Grid",
-  "view_list": "List"
+  "view_list": "List",
+  "sort_trending": "Trending",
+  "sort_new": "New"
 }

@@ -17,6 +17,7 @@ export const catalogEntries = sqliteTable(
     category: text("category").notNull(),
     stars: integer("stars").notNull(),
     lastRelease: text("last_release"),
+    created: text("created"),
     data: text("data").notNull(),
   },
   (table) => [index("catalog_category").on(table.category), index("catalog_repo").on(table.repo)],

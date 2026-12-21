@@ -59,6 +59,7 @@ export function toEntry(
     ...(screenshot ? { screenshot } : {}),
     ...(info?.topics.length ? { topics: info.topics } : {}),
     ...(info?.archived ? { archived: true } : {}),
+    ...(info?.createdAt ? { created: info.createdAt } : {}),
     ...(override.assetPattern ? { assetPattern: override.assetPattern } : {}),
   };
 }

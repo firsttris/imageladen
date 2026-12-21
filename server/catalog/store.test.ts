@@ -54,6 +54,33 @@ describe("catalog store", () => {
     expect(ids(searchCatalog(db, { sort: "updated" })).at(-1)).toBe("apfelmus");
   });
 
+  it("sorts new repositories first, and trending by stars per day among recent releases", () => {
+    const db = loaded();
+    expect(ids(searchCatalog(db, { sort: "new" }))).toEqual([
+      "kapitaen",
+      "postbote",
+      "notizkiste",
+      "rohrpost",
+      "pinselstrich",
+      "apfelmus",
+    ]);
+    // On 2026-12-21: Kapitän 400 stars in 31 days beats Postbote 900 in 111; Pinselstrich, last released in
+    // October, and Apfelmus, never released, follow by stars
+    expect(ids(searchCatalog(db, { sort: "trending" }, "2026-12-21"))).toEqual([
+      "kapitaen",
+      "postbote",
+      "notizkiste",
+      "rohrpost",
+      "pinselstrich",
+      "apfelmus",
+    ]);
+    // A year later nothing is recent: the order falls back to stars per day
+    expect(ids(searchCatalog(db, { sort: "trending" }, "2027-12-21")).slice(0, 2)).toEqual([
+      "postbote",
+      "kapitaen",
+    ]);
+  });
+
   it("pages", () => {
     const result = searchCatalog(loaded(), { sort: "popular", limit: 2, offset: 2 });
     expect(result.total).toBe(6);

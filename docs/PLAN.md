@@ -147,13 +147,14 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
   "stars": 0,
   "license": "MIT",
   "lastRelease": "2026-12-16",
+  "created": "2019-08-03",
   "defaultBranch": "main",
   "readmePath": "readme.md",
   "icon": "https://…"
 }
 ```
 
-**Editorial content:** `featured.json` next to the build holds the "app of the week" and the collections, maintained by pull request. The top charts sort by stars.
+**Editorial content:** `featured.json` next to the build holds the "app of the week" and the collections, maintained by pull request. The top charts sort by stars. `created` (when the repository was made, from GraphQL `createdAt`, since 2026-12-21) feeds two more sorts: "New" (newest repositories first) and "Trending" (stars per day of age plus 30, among apps released in the last 60 days, then the rest by the same measure). Cached repository data without `createdAt` counts as stale, so the next nightly builds fetch it.
 
 **Paths in the catalog:** `icon` and `screenshot` are either absolute URLs or relative to `catalog.json` (`icons/bruno.webp`), so the hosting can be decided later. The service resolves them: against a remote catalog to absolute URLs, against a local file through its route `/catalog-files/`.
 
@@ -358,7 +359,7 @@ laden serve           (the service only)
 ## Part 4: Interface
 
 Screens as in the mockup:
-1. Discover (featured app, collections, top charts, recently updated)
+1. Discover (featured app, collections, the lists Trending, Popular, New and Updated)
 2. Category and search
 3. Detail page (header, screenshot gallery, README, releases, trust facts)
 4. Installed and updates
@@ -373,7 +374,7 @@ Dropdowns are one component, `src/components/ui/select.tsx` (shadcn's Select on 
 
 Search and categories show the apps as a grid of the cards from Discover (as many columns as fit, at least 280 px each) or as a list, one app per row with its category; a toggle beside the sort switches, grid by default, and the browser keeps the choice (`localStorage`, 2026-12-21, at the user's request). Both are virtual lists of rows.
 
-Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (top charts, recently updated) with twelve apps as cards: icon, name, the one sentence from the catalog, a category chip, the stars and the rank or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them. Tabs for trending and new apps follow, once the catalog carries when a repository was created.
+Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (Trending, Popular, New, Updated, as in Bazaar; Trending first) with twelve apps as cards: icon, name, the one sentence from the catalog, a category chip, the stars and the rank, the age of the repository or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them.
 
 "Back" at the top of the detail and collection pages returns to the page the user came from (a category, a search, Discover), or to Discover when the page was opened directly.
 

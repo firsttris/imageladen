@@ -125,19 +125,20 @@ const CardGrid = ({ children }: { children: React.ReactNode }) => (
   <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3 p-0">{children}</ol>
 );
 
-/** The lists of Discover, as tabs: each a sort of the catalog */
+const since = (date: string | null | undefined) => (date ? formatRelative(date) : undefined);
+
+/** The lists of Discover, as tabs: each a sort of the catalog, with what the card shows beside the name */
 const LISTS = {
-  popular: { label: () => m.top_charts(), meta: (_: CatalogEntry, index: number) => `#${index + 1}` },
-  updated: {
-    label: () => m.recently_updated(),
-    meta: (entry: CatalogEntry) => (entry.lastRelease ? formatRelative(entry.lastRelease) : undefined),
-  },
+  trending: { label: m.sort_trending, meta: () => undefined },
+  popular: { label: m.sort_popular, meta: (_: CatalogEntry, index: number) => `#${index + 1}` },
+  new: { label: m.sort_new, meta: (entry: CatalogEntry) => since(entry.created) },
+  updated: { label: m.sort_updated, meta: (entry: CatalogEntry) => since(entry.lastRelease) },
 } as const;
 type List = keyof typeof LISTS;
 const LIST_KEYS = Object.keys(LISTS) as List[];
 
 function Lists() {
-  const [list, setList] = useState<List>("popular");
+  const [list, setList] = useState<List>("trending");
   // More than shown, as builds of one repository count once (onePerRepo)
   const answer = useQuery(catalogQuery({ sort: list, limit: 24 }));
   const entries = answer.data?.ok ? onePerRepo(answer.data.data.entries, 12) : [];

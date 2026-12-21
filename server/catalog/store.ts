@@ -50,6 +50,7 @@ export function syncCatalog(db: Db, catalog: Catalog, source: string): boolean {
           category: entry.category,
           stars: entry.stars,
           lastRelease: entry.lastRelease,
+          created: entry.created ?? null,
           data: JSON.stringify(entry),
         })
         .run();
@@ -84,14 +85,35 @@ function matchingIds(db: Db, text: string): string[] {
     .map((row) => row.id);
 }
 
-const ORDER: Record<NonNullable<SearchQuery["sort"]>, SQL[]> = {
-  popular: [desc(catalogEntries.stars), asc(catalogEntries.name)],
-  updated: [
-    sql`${catalogEntries.lastRelease} IS NULL`,
-    desc(catalogEntries.lastRelease),
-    desc(catalogEntries.stars),
-  ],
-  name: [sql`${catalogEntries.name} COLLATE NOCASE`],
+/** The orders of the sorts; `today` (YYYY-MM-DD) is passed in so "Trending" can be tested on fixed dates */
+const order = (sort: NonNullable<SearchQuery["sort"]>, today: string): SQL[] => {
+  switch (sort) {
+    case "popular":
+      return [desc(catalogEntries.stars), asc(catalogEntries.name)];
+    case "updated":
+      return [
+        sql`${catalogEntries.lastRelease} IS NULL`,
+        desc(catalogEntries.lastRelease),
+        desc(catalogEntries.stars),
+      ];
+    case "name":
+      return [sql`${catalogEntries.name} COLLATE NOCASE`];
+    // Newly made repositories first; those the catalog has no date for come last
+    case "new":
+      return [
+        sql`${catalogEntries.created} IS NULL`,
+        desc(catalogEntries.created),
+        desc(catalogEntries.stars),
+      ];
+    // Stars per day of age among apps released in the last 60 days: a young project many people starred rises
+    // over an old one with more stars; the 30 days keep last week's repository from leading on a few stars
+    case "trending":
+      return [
+        sql`${catalogEntries.lastRelease} IS NULL OR ${catalogEntries.lastRelease} < date(${today}, '-60 days')`,
+        sql`${catalogEntries.stars} * 1.0 / (julianday(${today}) - julianday(coalesce(${catalogEntries.created}, '2008-01-01')) + 30) DESC`,
+        desc(catalogEntries.stars),
+      ];
+  }
 };
 
 /**
@@ -100,6 +122,7 @@ const ORDER: Record<NonNullable<SearchQuery["sort"]>, SQL[]> = {
 export function searchCatalog(
   db: Db,
   { q, category, sort, limit = 50, offset = 0 }: SearchQuery,
+  today = new Date().toISOString().slice(0, 10),
 ): SearchResult {
   const ids = q?.trim() ? matchingIds(db, q) : undefined;
   if (ids?.length === 0) return { total: 0, entries: [] };
@@ -111,7 +134,7 @@ export function searchCatalog(
     .select({ id: catalogEntries.id, data: catalogEntries.data })
     .from(catalogEntries)
     .where(where)
-    .orderBy(...ORDER[sort ?? "popular"])
+    .orderBy(...order(sort ?? "popular", today))
     .all();
   const rank = new Map(ids?.map((id, i) => [id, i]));
   const ordered =

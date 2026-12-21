@@ -18,6 +18,8 @@ export type RepoInfo = {
   topics: string[];
   avatar: string;
   lastRelease: string | null;
+  /** When the repository was made (YYYY-MM-DD); missing in cache entries from before it was asked for */
+  createdAt?: string;
   hasAppImage: boolean;
   fetchedAt: string;
 };
@@ -33,6 +35,7 @@ const repositorySchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   stargazerCount: z.number(),
+  createdAt: z.string(),
   isArchived: z.boolean(),
   licenseInfo: z.object({ spdxId: z.string().nullable() }).nullable(),
   defaultBranchRef: z.object({ name: z.string() }).nullable(),
@@ -59,7 +62,7 @@ const responseSchema = z.object({
 });
 
 const REPO_FIELDS = `
-  nameWithOwner name description stargazerCount isArchived
+  nameWithOwner name description stargazerCount createdAt isArchived
   licenseInfo { spdxId }
   defaultBranchRef { name }
   owner { avatarUrl(size: 128) }
@@ -105,6 +108,7 @@ export function toRepoInfo(raw: unknown, fetchedAt: string): RepoInfo | undefine
     topics: r.repositoryTopics.nodes.map((node) => node.topic.name),
     avatar: r.owner.avatarUrl,
     lastRelease: releases[0]?.publishedAt?.slice(0, 10) ?? null,
+    createdAt: r.createdAt.slice(0, 10),
     hasAppImage: releases.some((release) =>
       release.releaseAssets.nodes.some((asset) => APPIMAGE.test(asset.name)),
     ),

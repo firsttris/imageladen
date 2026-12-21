@@ -7,6 +7,7 @@ const repository = (overrides: Record<string, unknown> = {}) => ({
   name: "bruno",
   description: "API client",
   stargazerCount: 40000,
+  createdAt: "2019-08-03T12:00:00Z",
   isArchived: false,
   licenseInfo: { spdxId: "MIT" },
   defaultBranchRef: { name: "main" },
@@ -55,6 +56,7 @@ describe("toRepoInfo", () => {
       topics: ["api-client"],
       avatar: "https://avatars.githubusercontent.com/u/1?s=128",
       lastRelease: "2026-12-16",
+      createdAt: "2019-08-03",
       hasAppImage: true,
       fetchedAt: "2026-12-20T00:00:00Z",
     });
@@ -145,6 +147,15 @@ describe("refreshCache", () => {
     expect(next["a/b"]?.info?.repo).toBe("a/b");
     expect(isStale(next, "e/f", now())).toBe(true);
     expect(isStale(next, "fresh/one", now())).toBe(false);
+  });
+
+  it("fetches again a fresh repository whose data lacks the creation date", () => {
+    const info = toRepoInfo(repository(), "2026-12-19T00:00:00Z");
+    const { createdAt: _, ...older } = info ?? ({} as never);
+    expect(isStale({ "a/b": { info: older, fetchedAt: "2026-12-19T00:00:00Z" } }, "a/b", now())).toBe(true);
+    expect(isStale({ "a/b": { info: info ?? null, fetchedAt: "2026-12-19T00:00:00Z" } }, "a/b", now())).toBe(
+      false,
+    );
   });
 });
 
