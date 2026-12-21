@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { errorText } from "@/components/error-notice";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
-import { tildePath } from "@/lib/paths";
+import { applicationsFolder, tildePath } from "@/lib/paths";
 import { settingsQuery } from "@/lib/settings";
 import { scanQuery, useAdopt } from "@/lib/sources";
 import { m } from "@/paraglide/messages.js";
@@ -87,7 +87,7 @@ function ScanFolders() {
   const settings = useQuery(settingsQuery).data;
   if (!settings?.ok) return null;
   const { home, scanFolders } = settings.data;
-  const folders = [`${home}/Applications`, ...scanFolders]
+  const folders = [applicationsFolder(home), ...scanFolders]
     .map((folder) => tildePath(folder, home))
     .join(", ");
   return (

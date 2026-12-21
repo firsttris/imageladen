@@ -5,7 +5,7 @@ import { type ReactNode, useId, useState } from "react";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { modeName } from "@/components/mode";
 import { Button } from "@/components/ui/button";
-import { folderToAdd, tildePath } from "@/lib/paths";
+import { applicationsFolder, folderToAdd, tildePath } from "@/lib/paths";
 import { type SavedSettings, settingsQuery, useSaveSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import { updateModeSchema, updateModes } from "../../shared/installed.ts";
@@ -133,7 +133,7 @@ function FoldersSection({ folders, home }: { folders: string[]; home: string }) 
       <ul className="m-0 flex max-w-[640px] list-none flex-col gap-2 p-0">
         <li className="flex h-11 items-center gap-3 rounded-lg border border-border bg-card px-3 text-sm">
           <Folder aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
-          <span className="flex-auto truncate font-mono">{tildePath(`${home}/Applications`, home)}</span>
+          <span className="flex-auto truncate font-mono">{tildePath(applicationsFolder(home), home)}</span>
           <span className="text-xs text-muted-foreground">{m.settings_scan_always()}</span>
         </li>
         {shown.map((folder) => (
