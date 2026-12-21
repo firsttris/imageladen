@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { join } from "node:path";
 
 /** Where Imageladen keeps its files (PLAN.md, "Layout on disk"); everything derives from HOME and XDG_DATA_HOME */
@@ -35,4 +36,17 @@ export function resolvePaths(env: Record<string, string | undefined> = process.e
     userUnits: join(env.XDG_CONFIG_HOME || join(home, ".config"), "systemd", "user"),
     bin: join(home, ".local", "bin"),
   };
+}
+
+/**
+ * A file's path with its links resolved, so one file is one file under every name it has: on Fedora Atomic and
+ * other image-based systems /home is a link to /var/home, and HOME may be either. The path as given when it
+ * cannot be resolved.
+ */
+export function canonical(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
 }

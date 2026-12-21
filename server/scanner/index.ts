@@ -1,10 +1,11 @@
-import { readdirSync, realpathSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 import type { ScanItem } from "../../shared/scan.ts";
 import { isAppImage } from "../assets/index.ts";
 import { findByRepo, getEntry } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
+import { canonical } from "../paths.ts";
 import { listInstalled } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
 import { parseUpdateInfo, readUpdateInfo } from "./update-info.ts";
@@ -86,19 +87,6 @@ export function describeFile(ctx: Context, path: string): ScanItem {
     version: versionOf(name) ?? null,
     duplicate: null,
   };
-}
-
-/**
- * A file's path with its links resolved, so one file is one file under every name it has: on Fedora Atomic and
- * other image-based systems /home is a link to /var/home, and HOME may be either. The path as given when it
- * cannot be resolved.
- */
-export function canonical(path: string): string {
-  try {
-    return realpathSync(path);
-  } catch {
-    return path;
-  }
 }
 
 /** The files the installed apps hold, by their resolved paths */

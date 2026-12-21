@@ -6,9 +6,10 @@ import { adoptRequestSchema, type ScanItem } from "../../../shared/scan.ts";
 import { githubPreviewRequestSchema } from "../../../shared/sources.ts";
 import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
+import { canonical } from "../../paths.ts";
 import { adopt, planAdopt } from "../../scanner/adopt.ts";
 import { markDuplicates } from "../../scanner/duplicates.ts";
-import { canonical, describeFile, heldFiles, scan } from "../../scanner/index.ts";
+import { describeFile, heldFiles, scan } from "../../scanner/index.ts";
 import { previewGithub } from "../../sources/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
 

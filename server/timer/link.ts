@@ -8,10 +8,11 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import type { InstalledApp } from "../../shared/installed.ts";
 import { SELF } from "../../shared/self.ts";
 import type { Context } from "../context.ts";
+import { canonical } from "../paths.ts";
 import { windowClass, withWindowClass } from "../window.ts";
 import { installTimer, selfCommand, timerInstalled } from "./index.ts";
 
@@ -30,7 +31,10 @@ function ownTarget(ctx: Context): string | undefined | null {
   try {
     if (!lstatSync(linkPath(ctx)).isSymbolicLink()) return null;
     const target = resolve(ctx.paths.bin, readlinkSync(linkPath(ctx)));
-    return target.startsWith(`${selfFolder(ctx)}/`) ? target : null;
+    // Compared with links resolved: the link may name /home/… where HOME is /var/home/… (Fedora Atomic)
+    const folder = canonical(selfFolder(ctx));
+    const parent = canonical(dirname(target));
+    return parent === folder || parent.startsWith(`${folder}/`) ? target : null;
   } catch {
     return undefined;
   }
