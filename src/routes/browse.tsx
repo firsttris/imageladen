@@ -8,6 +8,7 @@ import { AppRow } from "@/components/app-row";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
 import { SearchBox } from "@/components/search-box";
+import { useWidth } from "@/components/use-width";
 import { useView, ViewToggle } from "@/components/view-toggle";
 import { catalogPagesQuery } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
@@ -51,21 +52,6 @@ function SortButtons({ current }: { current: Sort }) {
       ))}
     </nav>
   );
-}
-
-/**
- * The width of an element, kept up to date as it resizes. The element is state, not a ref, so the observer
- * follows it when it is mounted later, after an error or an empty result
- */
-function useWidth(element: HTMLElement | null): number {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-  return width;
 }
 
 /**

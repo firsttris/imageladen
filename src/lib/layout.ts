@@ -15,3 +15,21 @@ export type View = (typeof views)[number];
 
 /** The view stored in the browser, grid when none or an unknown one is stored */
 export const storedView = (value: string | null): View => (value === "list" ? "list" : "grid");
+
+/** The height of a card on Discover, its rows' fixed height: room for a two-line summary */
+export const CARD_HEIGHT = 128;
+
+/** The height of a card row on Discover with the gap below it, in pixels */
+export const CARD_ROW = CARD_HEIGHT + 12;
+
+/**
+ * How many cards fill full rows down to the bottom of the window: the columns that fit the width, times the rows
+ * that fit the height left below the grid's top, at least `minRows` and at most `maxRows`
+ */
+export function cardsToFill(
+  { width, height }: { width: number; height: number },
+  { minRows = 2, maxRows = 6 } = {},
+): number {
+  const rows = Math.min(maxRows, Math.max(minRows, Math.ceil(height / CARD_ROW)));
+  return columnsFor(width) * rows;
+}
