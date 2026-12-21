@@ -148,9 +148,11 @@ test("README pictures take the size GitHub gives them for their height attribute
   expect(await size("Width")).toEqual([50, 15]);
 });
 
-test("README pictures sized in percent are as large as on GitHub in a wide window", async ({ page }) => {
-  // storytold/photocraft sets its screenshots to width="100%", alone and in table cells of width="50%"; on GitHub
-  // the README's text is about 830 px wide, so they grow no further than that however wide the window
+test("the README fills a wide window while its pictures keep the size they have on GitHub", async ({
+  page,
+}) => {
+  // storytold/photocraft sets its screenshots to width="100%", alone and in table cells of width="50%"; the service
+  // limits them to the space they have on github.com (server/github/picture-width.ts)
   const shot =
     '<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1500"><rect width="3000" height="1500"/></svg>';
   await page.setViewportSize({ width: 2400, height: 1000 });
@@ -161,9 +163,9 @@ test("README pictures sized in percent are as large as on GitHub in a wide windo
     route.fulfill({
       json: {
         html: [
-          '<p align="center"><img alt="Full" width="100%" src="https://shots.test/a.svg"></p>',
-          '<table><tr><td width="50%"><img alt="Left" width="100%" src="https://shots.test/b.svg"></td>',
-          '<td width="50%"><img alt="Right" width="100%" src="https://shots.test/c.svg"></td></tr></table>',
+          '<p align="center"><img alt="Full" width="100%" style="max-width:min(100%,830px)" src="https://shots.test/a.svg"></p>',
+          '<table><tr><td width="50%"><img alt="Left" width="100%" style="max-width:min(100%,415px)" src="https://shots.test/b.svg"></td>',
+          '<td width="50%"><img alt="Right" width="100%" style="max-width:min(100%,415px)" src="https://shots.test/c.svg"></td></tr></table>',
         ].join(""),
         images: [],
         url: mockGithub,
@@ -176,6 +178,7 @@ test("README pictures sized in percent are as large as on GitHub in a wide windo
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeTruthy();
     return Math.round((await img.boundingBox())?.width ?? 0);
   };
+  expect((await page.getByRole("article").boundingBox())?.width).toBeGreaterThan(1500);
   expect(await width("Full")).toBe(830);
-  expect(await width("Left")).toBeLessThan(415);
+  expect(await width("Left")).toBe(415);
 });
