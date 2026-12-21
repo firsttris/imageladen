@@ -117,3 +117,27 @@ test("in a narrow window the sidebar sits above the page and scrolls with it", a
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
   await expect(sidebar(page).getByRole("link", { name: "Discover" })).not.toBeInViewport();
 });
+
+test("Back from an app returns to the same apps of a long category", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await longCategory(page);
+  await page.goto(`/browse?category=games&token=${token}`);
+  await scrollToEnd(page);
+  /** The name of the first app link whose top is in the window */
+  const firstInView = () =>
+    page.evaluate(() => {
+      const links = [...document.querySelectorAll("main a[href^='/apps/']")] as HTMLElement[];
+      return links.find((link) => link.getBoundingClientRect().top >= 0)?.textContent?.match(/Game \d+/)?.[0];
+    });
+  const before = await firstInView();
+  expect(before).toBeDefined();
+  // The list may still be loading pages below: click the link where it is now
+  await page.evaluate((name) => {
+    const links = [...document.querySelectorAll("main a[href^='/apps/']")] as HTMLElement[];
+    links.find((link) => link.textContent?.match(/Game \d+/)?.[0] === name)?.click();
+  }, before);
+  await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
+  await expect.poll(firstInView).toBe(before);
+});
