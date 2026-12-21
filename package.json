@@ -20,10 +20,11 @@
     "lint": "biome check --error-on-warnings . && bun run checks",
     "checks": "bun scripts/checks.ts",
     "test": "bun --bun vitest run",
-    "e2e": "bun run build && bun --bun playwright test",
+    "e2e": "bun run build && bun run build:demo && bun --bun playwright test",
     "docs:screenshots": "bun run build && DOCS_SCREENSHOTS=1 bun --bun playwright test e2e/zz-docs-screenshots.spec.ts --workers 1",
     "db:generate": "drizzle-kit generate && bun scripts/migrations.ts",
-    "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide"
+    "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",
+    "build:demo": "vite build --mode demo"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",

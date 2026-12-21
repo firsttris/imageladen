@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { DEMO_PORT } from "./e2e/demo-server.ts";
 import { MOCK_GITHUB_PORT } from "./e2e/fixtures.ts";
 
 // The service with the built interface and a fixed token, on a port no running instance uses
@@ -33,6 +34,12 @@ export default defineConfig({
       url: `http://127.0.0.1:${port}/healthz`,
       reuseExistingServer: false,
       env: { HOME: `${import.meta.dirname}/test-results/e2e-home` },
+    },
+    {
+      // The demo for GitHub Pages, built by `bun run build:demo`
+      command: "bun e2e/demo-server.ts",
+      url: `http://127.0.0.1:${DEMO_PORT}/healthz`,
+      reuseExistingServer: false,
     },
   ],
 });

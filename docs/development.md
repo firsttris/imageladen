@@ -28,11 +28,20 @@ Then open <http://localhost:5173/?token=dev>. The catalog comes from `IMAGELADEN
 bun run typecheck   # Paraglide compile, route tree, tsc --noEmit
 bun run lint        # Biome and the shared checks
 bun run test        # Vitest on Bun
-bun run e2e         # build and Playwright
+bun run e2e         # build (with the demo) and Playwright
 bun run build:binary
 ```
 
 Tests never touch your `HOME`: they run against a temporary one, with GitHub replaced by a stand-in.
+
+## The demo
+
+```bash
+bun run build:demo   # dist-demo/: the interface with its API in the page, for GitHub Pages
+```
+
+The demo reads the catalog from `catalog/` next to its `index.html` (or `VITE_DEMO_CATALOG`) and GitHub straight
+from the browser. `bun e2e/demo-server.ts` serves the build with the test catalog on port 47897.
 
 ## The AppImage
 

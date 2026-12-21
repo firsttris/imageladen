@@ -1,7 +1,9 @@
-# Publishes GitHub Pages: the docs (docs/, built with Zensical) at https://firsttris.github.io/imageladen/ and the
-# catalog under catalog/ (catalog.json, featured.json, icons/, LICENSE, NOTICE), which Imageladen loads by default
-# (server/catalog/source.ts). A repository has one Pages site, so both are deployed together: after a change to
-# the docs or the catalog build, and every night with a fresh catalog. Pull requests only build the docs (strict,
+# Publishes GitHub Pages: the demo (the interface on its API in the page, `bun run build:demo`) at
+# https://firsttris.github.io/imageladen/, the docs (docs/, built with Zensical) under docs/, and the catalog under
+# catalog/ (catalog.json, featured.json, icons/, LICENSE, NOTICE), which Imageladen and the demo load
+# (server/catalog/source.ts). A repository has one Pages site, so all three are deployed together: after a change
+# to the docs, the interface or the catalog build, and every night with a fresh catalog. The docs' old addresses
+# (/install.html and the like) forward to docs/. Pull requests only build the docs (strict,
 # so a broken link or a page missing from the navigation fails before the merge); catalog.yml rehearses the
 # catalog on its own. Layout after Speicherstadt/haben (.github/workflows/docs.yml).
 # Once: Settings → Pages → Source "GitHub Actions".
@@ -15,7 +17,14 @@ on:
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - "catalog/**"
-      - "shared/catalog.ts"
+      - "shared/**"
+      - "src/**"
+      - "messages/**"
+      - "server/github/**"
+      - "server/assets/**"
+      - "index.html"
+      - "vite.config.ts"
+      - "package.json"
       - ".github/workflows/pages.yml"
       - ".github/workflows/catalog.yml"
   pull_request:
@@ -59,13 +68,29 @@ jobs:
           path: site/
           retention-days: 1
 
+  demo:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build:demo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: demo
+          path: dist-demo/
+          retention-days: 1
+
   catalog:
     if: github.event_name != 'pull_request'
     uses: ./.github/workflows/catalog.yml
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [docs, catalog]
+    needs: [docs, demo, catalog]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -76,14 +101,29 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: docs
+          name: demo
           path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: site/docs
       - uses: actions/download-artifact@v8
         with:
           name: catalog
           path: site/catalog
       # Only what Imageladen and the licenses need; stats.json is the build's own report
       - run: rm -f site/catalog/stats.json && test -s site/catalog/catalog.json && test -s site/catalog/NOTICE
+      # The docs lived at the root before the demo; their old addresses forward, keeping the #section
+      - name: Forward the docs' old addresses
+        run: |
+          for page in site/docs/*.html; do
+            name=$(basename "$page")
+            case "$name" in index.html | 404.html) continue ;; esac
+            printf '<!doctype html><meta charset="utf-8"><title>Imageladen</title><link rel="canonical" href="docs/%s"><meta http-equiv="refresh" content="0; url=docs/%s"><script>location.replace("docs/%s" + location.hash)</script>\n' "$name" "$name" "$name" > "site/$name"
+          done
+      # GitHub Pages answers a missing address with the 404.html at the root
+      - run: cp site/docs/404.html site/404.html
+      - run: test -s site/index.html && test -s site/docs/index.html
       - uses: actions/configure-pages@v6
         with:
           enablement: true

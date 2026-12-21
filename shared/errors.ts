@@ -35,6 +35,8 @@ export const errorCodes = [
   "folder_unavailable",
   "self_not_set_up",
   "handler_failed",
+  /** The demo on GitHub Pages: what needs the computer (scan, start, system settings) */
+  "not_in_demo",
 ] as const;
 
 /** Codes the interface shows as "Something went wrong": they mean a bug or a misused API, not a user's case */
