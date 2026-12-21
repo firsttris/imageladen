@@ -207,3 +207,29 @@ describe("variants (Eglantine)", () => {
     });
   });
 });
+
+describe("variants inside longer numbers", () => {
+  const build = (tag: string, ubuntu: string) => ({
+    name: `App-${tag.replace(/^v/, "")}-ubuntu${ubuntu}-x86_64.AppImage`,
+    size: 1,
+    url: `https://example.invalid/${tag}/${ubuntu}`,
+    digest: null,
+  });
+  const release = (tag: string): Release => ({
+    tag,
+    name: tag,
+    publishedAt: null,
+    prerelease: false,
+    notes: "",
+    notesHtml: "",
+    url: `https://example.invalid/${tag}`,
+    assets: [build(tag, "22.04"), build(tag, "24.04")],
+  });
+
+  it("does not take a later release's other build for the one chosen when the version is part of another number", () => {
+    // The user chose the Ubuntu 22.04 build of v22.0; `22.0` is also the start of `22.04`
+    const variant = variantOf("App-22.0-ubuntu22.04-x86_64.AppImage", "v22.0");
+    const pick = pickAsset(release("v24.0"), { arch: "x86_64", variant });
+    expect(pick.ok ? pick.asset.name : pick.code).toBe("App-24.0-ubuntu22.04-x86_64.AppImage");
+  });
+});
