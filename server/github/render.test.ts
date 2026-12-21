@@ -102,6 +102,20 @@ describe("renderReadme", () => {
     expect(html).not.toContain("srcset");
   });
 
+  it("turns an image's height into a limit, as GitHub does, and drops the README's own style", () => {
+    const { html } = renderReadme(
+      '<img height="40" src="a.svg"> <img height="50px" style="margin:0" src="b.png"> <img height="50%" src="c.png">',
+      at(),
+    );
+    const styles = [...html.matchAll(/<img height="([^"]+)"[^>]*?(?: style="([^"]*)")? loading/g)];
+    expect(styles.map(([, height, style]) => [height, style])).toEqual([
+      ["40", "max-height:40px"],
+      ["50px", "max-height:50px"],
+      ["50%", undefined],
+    ]);
+    expect(html).not.toContain("margin");
+  });
+
   it("removes scripts, event handlers, styles, iframes and javascript links", () => {
     const { html } = renderReadme(
       '<script>alert(1)</script><img src="a.png" onerror="alert(1)"><style>body{}</style><iframe src="https://x"></iframe><a href="javascript:alert(1)">x</a><form><input type="text"></form>',

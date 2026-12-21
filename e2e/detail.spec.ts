@@ -112,3 +112,38 @@ test("the large view keeps its buttons clear of the window's edge and the page s
   // The lock goes once the large view has unmounted, a moment after the dialog closed
   await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
+
+test("README pictures take the size GitHub gives them for their height attribute", async ({ page }) => {
+  // A 100×30 badge. Outside a <picture> GitHub takes the height as a limit (ente/ente: height="40", upscayl/upscayl:
+  // height="50px"), inside one as the height (helix-editor/helix: height="128")
+  const badge =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="30"><rect width="100" height="30"/></svg>';
+  await page.route("https://shots.test/**", (route) =>
+    route.fulfill({ body: badge, contentType: "image/svg+xml" }),
+  );
+  await page.route("**/api/apps/kapitaen/readme", (route) =>
+    route.fulfill({
+      json: {
+        html: [
+          '<img alt="Limited" height="15" style="max-height:15px" src="https://shots.test/a.svg">',
+          '<img alt="Below the limit" height="60" style="max-height:60px" src="https://shots.test/b.svg">',
+          '<picture><img alt="In a picture" height="60" style="max-height:60px" src="https://shots.test/c.svg"></picture>',
+          '<img alt="Width" width="50" src="https://shots.test/d.svg">',
+        ].join(" "),
+        images: [],
+        url: mockGithub,
+      },
+    }),
+  );
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  const size = async (name: string) => {
+    const img = page.getByRole("article").getByRole("img", { name });
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeTruthy();
+    const box = await img.boundingBox();
+    return [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)];
+  };
+  expect(await size("Limited")).toEqual([50, 15]);
+  expect(await size("Below the limit")).toEqual([100, 30]);
+  expect(await size("In a picture")).toEqual([200, 60]);
+  expect(await size("Width")).toEqual([50, 15]);
+});
