@@ -27,6 +27,7 @@ export const errorCodes = [
   "version_not_on_disk",
   "not_appimage",
   "already_installed",
+  "duplicate",
   "not_scanned",
   "fuse_missing",
   "open_failed",

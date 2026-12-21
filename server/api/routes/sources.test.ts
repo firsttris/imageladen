@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sampleCatalog } from "../../catalog/testing.ts";
-import { appImage, RELEASES, release } from "../../cli/testing.ts";
+import { appImage, ownBuild, RELEASES, release } from "../../cli/testing.ts";
 import { createContext } from "../../context.ts";
 import { apiRelease, fakeFetcher } from "../../github/testing.ts";
 import { createApp } from "../app.ts";
@@ -90,7 +90,7 @@ describe("sources API", () => {
     const { post, get, home } = setup();
     mkdirSync(join(home, "Downloads"));
     const file = join(home, "Downloads", "Kapitaen-1.1.0-x86_64.AppImage");
-    writeFileSync(file, appImage, { mode: 0o755 });
+    writeFileSync(file, ownBuild, { mode: 0o755 });
     expect(await (await get("/api/scan")).json()).toMatchObject([{ path: file, app: { id: "kapitaen" } }]);
     const outside = await post("/api/scan/adopt", { path: join(home, "elsewhere.AppImage") });
     expect(outside.status).toBe(404);

@@ -39,6 +39,11 @@ Not every AppImage is in the catalog. *+ Add from GitHub* (or pasting a GitHub l
 repository's newest release for an AppImage and shows what it found: the files for your machine, the stars and
 whether the project has a README. An app added this way updates like a catalog app.
 
+When you adopted one of the repository's releases before, without a repository, Imageladen recognises the file
+by its SHA-256, which GitHub publishes for every release file (also when the file has been renamed since). It
+then installs no second app: the adopted one gets the repository, its file is named after its release, and the
+newest release comes as an update, with the old version kept on disk to switch back to. The dialog says so.
+
 ![Add from GitHub](screenshot-add-github.png#only-light){ width="1440" height="900" loading="lazy" }
 ![Add from GitHub](screenshot-add-github-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 
@@ -50,7 +55,13 @@ whether the project has a README. An app added this way updates like a catalog a
 AppImages in `~/Applications`, `~/AppImages`, `~/Downloads` and the folders you add in the settings that Imageladen does not manage yet show up on the *Installed*
 page. *Review and adopt* takes them under management: each moves to `~/Applications/<app>/`, gets a start menu
 entry and, when its repository is known (from the update information inside the AppImage or the catalog),
-updates. Which folders are looked at is a [setting](settings.md).
+updates. With a known repository the version is the release whose file has the same SHA-256, where GitHub
+lists one, else the version in the file name or inside the AppImage. Which folders are looked at is a
+[setting](settings.md).
+
+A file that is the same as an installed app (same SHA-256, for example a second copy under another name in
+Gear Lever's folder) is not adopted a second time: the dialog marks it, and it stays where it is for you to
+delete.
 
 You can also open any AppImage with Imageladen from your file manager (*Open with*): the adopt dialog opens for
 it. To make that what a double click does, switch on [Open AppImages with Imageladen](settings.md#opening-appimage-files);

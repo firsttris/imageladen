@@ -53,6 +53,7 @@ export function InstallControl({ id }: { id: string }) {
   const install = useInstall();
   const cancel = useCancel();
   const refused = install.data && !install.data.ok ? install.data.error : undefined;
+  const recognised = install.data?.ok ? install.data.data.recognised : undefined;
   const start = useJobStart(progress);
   // From the click on: the service looks up the release before the download's first event
   const waiting = start.waiting || install.isPending;
@@ -85,6 +86,7 @@ export function InstallControl({ id }: { id: string }) {
       )}
       <div aria-live="polite" className="flex w-full flex-col items-end gap-1.5 text-right text-[13px]">
         {waiting && <span className="text-muted-foreground">{m.install_looking_up()}</span>}
+        {recognised && <span className="text-muted-foreground">{m.install_recognised(recognised)}</span>}
         {!waiting && shown && (
           <>
             <span

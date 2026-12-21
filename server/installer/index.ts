@@ -8,7 +8,14 @@ import { type Arch, latestFor, pickRelease } from "../assets/index.ts";
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { fetchReleases } from "../github/index.ts";
-import { getInstalled, recordActivation, recordInstall, removeRecord, setPinned } from "../registry/index.ts";
+import {
+  attachRepo,
+  getInstalled,
+  recordActivation,
+  recordInstall,
+  removeRecord,
+  setPinned,
+} from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
 import { followSelf, unlinkSelf } from "../timer/link.ts";
 import { download } from "./download.ts";
@@ -16,6 +23,7 @@ import { extract } from "./extract.ts";
 import { appFolder, makeFolder } from "./folder.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
+import { type Recognised, recogniseLocal } from "./recognise.ts";
 
 /**
  * Installing and removing apps (PLAN.md, module `installer`), shared by the service and the command line.
@@ -40,6 +48,8 @@ export type Plan = {
   file: string;
   /** What an update check of the same releases stores once this release is active (`latestFor`) */
   latest: string;
+  /** An app adopted without a repository whose file is a release of this one: it is updated instead */
+  recognised?: Recognised;
 };
 
 export type InstallOptions = {
@@ -99,7 +109,14 @@ export async function planInstall(
     );
   // The feed lists no files; installing needs the API
   if (releases.value.source === "feed") return fail("rate_limited");
-  return planFrom(ctx, app, releases.value.releases, options);
+  const plan = planFrom(ctx, app, releases.value.releases, options);
+  if ("ok" in plan) return plan;
+  const recognised = await recogniseLocal(ctx, app, releases.value.releases);
+  if (!recognised) return plan;
+  // The app's files stay in the folder the local app has
+  const file = join(appFolder(ctx, recognised.app), versionFile(plan.release.tag));
+  const { id, name, source } = recognised;
+  return { ...plan, id, name, source, file, recognised };
 }
 
 /** The plan for releases already fetched: the release, the file for this machine and where it goes */
@@ -191,10 +208,49 @@ export async function install(
   plan: Plan,
   options: InstallOptions = {},
 ): Promise<InstalledApp | Failure> {
+  if (plan.recognised) {
+    const attached = await attach(ctx, plan.recognised, options.onProgress);
+    if ("ok" in attached) return attached;
+  }
   const before = getInstalled(ctx.db, plan.id);
   const result = await installPlan(ctx, plan, options);
   if ("ok" in result || !before || pinnedVersion(before) === undefined) return result;
   return pinnedVersion(result) === plan.release.tag ? result : setPinned(ctx.db, plan.id, plan.release.tag);
+}
+
+/**
+ * Takes a local app under the repository its file was recognised in (PLAN.md, "Recognising an AppImage by its
+ * digest"). When it becomes a catalog app its id changes, so its entry and icon are written again under the new
+ * one; the install that follows then updates it like any app.
+ */
+async function attach(
+  ctx: Context,
+  recognised: Recognised,
+  onProgress: (progress: Progress) => void = () => {},
+): Promise<InstalledApp | Failure> {
+  const ids = [...new Set([recognised.app, recognised.id])];
+  const locks = ids.map((id) => acquireLock(join(ctx.paths.data, "locks"), id));
+  try {
+    const busy = ids.find((_, index) => !locks[index]);
+    if (busy) return fail("busy", { app: busy });
+    const app = getInstalled(ctx.db, recognised.app);
+    if (app?.repo !== "" || !app.versions.some((item) => item.version === recognised.version))
+      return fail("not_installed", { app: recognised.app });
+    const attached = attachRepo(ctx.db, { ...recognised, from: recognised.app });
+    const active = attached.versions.find((item) => item.version === attached.activeVersion);
+    if (recognised.app === recognised.id || !active) return attached;
+    for (const file of [app.desktopFile, ...app.iconFiles]) rmSync(file, { force: true });
+    const category = getEntry(ctx.db, attached.id)?.category ?? "other";
+    const target = { id: attached.id, name: attached.name, category };
+    const integration = await setUp(
+      ctx,
+      { ...target, version: active.version, file: active.file },
+      onProgress,
+    );
+    return recordActivation(ctx.db, attached.id, active.version, integration);
+  } finally {
+    for (const lock of locks) lock?.release();
+  }
 }
 
 async function installPlan(

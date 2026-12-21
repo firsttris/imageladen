@@ -3,6 +3,7 @@ import type { ScanItem } from "../../shared/scan.ts";
 import { ensureCatalog } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { adopt, planAdopt } from "../scanner/adopt.ts";
+import { markDuplicates } from "../scanner/duplicates.ts";
 import { scan } from "../scanner/index.ts";
 import { fromFailure, isFailure, progressPrinter } from "./failure.ts";
 import { type Io, type Outcome, success, usage } from "./output.ts";
@@ -19,19 +20,20 @@ examples:
 export const adoptHelp = `usage: laden adopt <path> [--repo owner/repo] [--id id] [--version v] [--dry-run] [--json]
 
 Takes an AppImage that is already on disk under management: it moves to ~/Applications/<id>/ and gets a start
-menu entry. With a known repository (from its update information, the catalog or --repo) it gets updates;
-without one it stays as it is.
+menu entry. With a known repository (from its update information, the catalog or --repo) it gets updates,
+and the release whose file has the same SHA-256 names its version; without one it stays as it is. A file that
+is the same as an installed version (same SHA-256) is not adopted a second time and stays where it is.
 
 examples:
   laden adopt ~/Downloads/Bruno_2.3.0_x86_64.AppImage
   laden adopt ~/Downloads/tool.AppImage --repo owner/tool --version v1.0.0`;
 
 const line = (item: ScanItem) =>
-  `${item.path}\n  ${[item.app ? `catalog: ${item.app.id}` : "", item.repo ? `repo: ${item.repo}` : "no repository", item.version ? `version: ${item.version}` : ""].filter(Boolean).join(", ")}`;
+  `${item.path}\n  ${[item.app ? `catalog: ${item.app.id}` : "", item.repo ? `repo: ${item.repo}` : "no repository", item.version ? `version: ${item.version}` : "", item.duplicate ? `same file as the installed ${item.duplicate.app} ${item.duplicate.version}` : ""].filter(Boolean).join(", ")}`;
 
 export async function scanCommand(ctx: Context): Promise<Outcome> {
   await ensureCatalog(ctx.catalog).catch(() => undefined);
-  const items = scan(ctx);
+  const items = await markDuplicates(ctx, scan(ctx));
   return success(items, items.length > 0 ? items.map(line).join("\n") : "no AppImages to adopt");
 }
 

@@ -13,6 +13,8 @@ export const scanItemSchema = z.object({
   app: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** The version as the file name gives it */
   version: z.string().nullable(),
+  /** The installed app whose version is the same file (same SHA-256): adopting it would make a second app */
+  duplicate: z.object({ app: z.string(), name: z.string(), version: z.string() }).nullable(),
 });
 export type ScanItem = z.infer<typeof scanItemSchema>;
 

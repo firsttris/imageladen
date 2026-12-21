@@ -26,6 +26,9 @@ export const appImage = fakeAppImage({
   links: { ".DirIcon": "kapitaen.png" },
 });
 
+/** The same app with other bytes, so no release's digest names it (a build of its own, or one GitHub lists no more) */
+export const ownBuild = new Uint8Array([...appImage, ...new TextEncoder().encode("# a build of its own\n")]);
+
 export const release = (tag: string, overrides: Record<string, unknown> = {}) =>
   apiRelease(tag, {
     assets: [

@@ -6,7 +6,7 @@ import {
 } from "../../shared/installed.ts";
 import { ensureCatalog } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
-import { filesOf, install, planInstall, remove } from "../installer/index.ts";
+import { filesOf, install, type Plan, planInstall, remove } from "../installer/index.ts";
 import { listInstalled } from "../registry/index.ts";
 import { fromFailure, isFailure, progressPrinter } from "./failure.ts";
 import { type Io, type Outcome, success, usage } from "./output.ts";
@@ -15,7 +15,8 @@ export const installHelp = `usage: laden install <id|owner/repo|github-url> [--v
 
 Installs the newest release with an AppImage for this machine into ~/Applications/<id>/ and adds it to the
 start menu. Progress goes to stderr. When a release has several matching files, the command ends with exit
-code 4 and lists them; pick one with --asset.
+code 4 and lists them; pick one with --asset. An app adopted without a repository whose file is one of the
+repository's releases (same SHA-256) is updated instead of installed a second time.
 
 examples:
   laden install bruno
@@ -55,19 +56,26 @@ export async function installCommand(ctx: Context, io: Io, args: InstallArgs): P
       asset: plan.asset.name,
       size: plan.asset.size,
       file: plan.file,
+      ...(plan.recognised ? { recognised: plan.recognised } : {}),
     };
     return success(
       json,
-      `would install ${plan.name} ${plan.release.tag} (${plan.asset.name}) to ${plan.file}`,
+      `${recognisedLine(plan)}would install ${plan.name} ${plan.release.tag} (${plan.asset.name}) to ${plan.file}`,
     );
   }
   const result = await install(ctx, plan, { ...args, onProgress: progressPrinter(io) });
   if (isFailure(result)) return fromFailure(result);
   return success(
-    installedAppSchema.parse(result),
-    `${result.name} ${result.activeVersion} installed: ${result.desktopFile}`,
+    { ...installedAppSchema.parse(result), ...(plan.recognised ? { recognised: plan.recognised } : {}) },
+    `${recognisedLine(plan)}${result.name} ${result.activeVersion} installed: ${result.desktopFile}`,
   );
 }
+
+/** What a recognised local app means for this install (PLAN.md, "Recognising an AppImage by its digest") */
+const recognisedLine = ({ recognised: r, repo }: Plan) =>
+  r
+    ? `the installed ${r.app} ${r.version} is ${repo} ${r.tag} (${r.asset}, same SHA-256): updating it${r.id !== r.app ? ` as ${r.id}` : ""} instead of installing it twice\n`
+    : "";
 
 const line = (app: InstalledApp) => {
   const newer = newerVersion(app);

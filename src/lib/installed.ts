@@ -45,10 +45,13 @@ export function useProgress(): Record<string, Progress> {
   return progress;
 }
 
+/** An install job that started; `recognised` when an adopted app turned out to be this repository's release */
+export type InstallStarted = { app: string; version: string; recognised?: { name: string; version: string } };
+
 export function useInstall() {
   return useMutation({
     mutationFn: (request: { app: string; version?: string; asset?: string }) =>
-      answer<{ app: string; version: string }>(api.installed.$post({ json: request })),
+      answer<InstallStarted>(api.installed.$post({ json: request })),
   });
 }
 

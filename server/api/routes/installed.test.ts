@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -99,5 +99,38 @@ describe("installed API", () => {
     const open = (body: string) => request("/api/installed/kapitaen/open", { method: "POST", body });
     expect((await open("{}")).status).toBe(404);
     expect(await (await open("")).json()).toEqual({ code: "invalid_input" });
+  });
+});
+
+describe("installed API with an adopted copy of a release", () => {
+  it("says the adopted app is updated, and the scan marks a second copy", async () => {
+    const { request, home } = setup();
+    const downloads = join(home, "Downloads");
+    mkdirSync(downloads, { recursive: true });
+    writeFileSync(join(downloads, "captain.AppImage"), appImage, { mode: 0o755 });
+    writeFileSync(join(downloads, "captain-copy.AppImage"), appImage, { mode: 0o755 });
+    const adopt = (path: string) =>
+      request("/api/scan/adopt", { method: "POST", body: JSON.stringify({ path: join(downloads, path) }) });
+    expect((await adopt("captain.AppImage")).status).toBe(200);
+
+    const scan = (await (await request("/api/scan")).json()) as { name: string; duplicate: unknown }[];
+    expect(scan).toMatchObject([
+      { name: "captain-copy.AppImage", duplicate: { app: "captain", name: "Captain", version: "unknown" } },
+    ]);
+    const twice = await adopt("captain-copy.AppImage");
+    expect([twice.status, await twice.json()]).toMatchObject([409, { code: "duplicate" }]);
+
+    const started = await request("/api/installed", {
+      method: "POST",
+      body: JSON.stringify({ app: "kapitaen" }),
+    });
+    expect(await started.json()).toMatchObject({
+      app: "kapitaen",
+      version: "v1.2.0",
+      recognised: { name: "Captain", version: "v1.2.0" },
+    });
+    await until(request, "done");
+    const installed = (await (await request("/api/installed")).json()) as { id: string }[];
+    expect(installed.map((app) => app.id)).toEqual(["kapitaen"]);
   });
 });

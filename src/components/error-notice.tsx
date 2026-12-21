@@ -38,6 +38,11 @@ const TEXT: Record<ErrorCode, (params: Params) => string> = {
   version_not_on_disk: m.error_version_not_on_disk,
   not_appimage: m.error_not_appimage,
   already_installed: m.error_already_installed,
+  duplicate: (params) =>
+    m.error_duplicate({
+      name: String(params?.name ?? params?.app ?? ""),
+      version: String(params?.version ?? ""),
+    }),
   not_scanned: m.error_not_scanned,
   fuse_missing: m.error_fuse_missing,
   open_failed: m.error_open_failed,

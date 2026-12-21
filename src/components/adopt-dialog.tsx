@@ -30,17 +30,24 @@ function Item({ item }: { item: ScanItem }) {
           {item.version && ` · ${item.version}`} ·{" "}
           {m.size_mb({ size: formatNumber(Math.round(item.size / 1024 / 1024)) })}
         </div>
+        {item.duplicate && (
+          <div className="text-[13px] text-muted-foreground">
+            {m.adopt_duplicate({ name: item.duplicate.name, version: item.duplicate.version })}
+          </div>
+        )}
         {refused && <div className="text-[13px] text-danger">{errorText(refused)}</div>}
       </div>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={adopt.isPending}
-        aria-label={`${m.adopt()} ${item.name}`}
-        onClick={() => adopt.mutate(item.path)}
-      >
-        {m.adopt()}
-      </Button>
+      {!item.duplicate && (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={adopt.isPending}
+          aria-label={`${m.adopt()} ${item.name}`}
+          onClick={() => adopt.mutate(item.path)}
+        >
+          {m.adopt()}
+        </Button>
+      )}
     </li>
   );
 }
@@ -106,7 +113,8 @@ function ScanFolders() {
  */
 export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
   const scan = useQuery(scanQuery).data;
-  const count = scan?.ok ? scan.data.length : 0;
+  // A copy of an installed app is listed in the dialog, but is nothing left to adopt
+  const count = scan?.ok ? scan.data.filter((item) => !item.duplicate).length : 0;
   const [open, setOpen] = useState(startOpen);
   return (
     <>
