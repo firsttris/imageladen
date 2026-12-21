@@ -11,6 +11,8 @@ import { join } from "node:path";
  * show the browser's icon.
  */
 
+const SNAP_CHROMIUM = "/snap/bin/chromium";
+
 /** Chromium browsers installed from packages, the usual places on Linux */
 export const BROWSERS = [
   "/usr/bin/google-chrome-stable",
@@ -19,8 +21,9 @@ export const BROWSERS = [
   "/usr/bin/microsoft-edge",
   "/usr/bin/brave-browser",
   "/usr/bin/chromium",
+  // Before chromium-browser, which on Ubuntu is only a wrapper that starts the snap
+  SNAP_CHROMIUM,
   "/usr/bin/chromium-browser",
-  "/snap/bin/chromium",
 ];
 
 /** The same as Flatpaks; only for the window, which needs no remote control */
@@ -72,6 +75,15 @@ export type WindowDeps = {
   flatpaks?: () => string[];
 };
 
+/**
+ * Where an installed browser keeps the window's profile: the data folder, but for the snap its own folder, as
+ * the snap's home interface leaves out hidden folders such as ~/.local (snapcraft.io, "The home interface")
+ */
+const installedProfile = (browser: string, dirs: { data: string; home: string }) =>
+  browser === SNAP_CHROMIUM
+    ? join(dirs.home, "snap", "chromium", "common", "imageladen-window")
+    : join(dirs.data, "window");
+
 /** The command for the window, or undefined when there is no Chromium browser */
 export function windowCommand(
   url: string,
@@ -80,7 +92,7 @@ export function windowCommand(
 ): [string, string[]] | undefined {
   const { exists = existsSync, flatpaks = installedFlatpaks } = deps;
   const installed = BROWSERS.find(exists);
-  if (installed) return [installed, appArgs(url, join(dirs.data, "window"))];
+  if (installed) return [installed, appArgs(url, installedProfile(installed, dirs))];
   const flatpak = FLATPAKS.find((id) => flatpaks().includes(id));
   if (!flatpak) return undefined;
   // In a Flatpak only its own data folder is writable: the profile goes there
