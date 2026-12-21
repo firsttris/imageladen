@@ -73,10 +73,22 @@ export function filterFeatured(featured: Featured, ids: Set<string>): Featured {
   return { ...(appOfTheWeek ? { appOfTheWeek } : {}), collections };
 }
 
-/** "nvim-nightly" next to "nvim" → "Nightly"; undefined when the id is not another id with a suffix */
+/** The hyphen-separated start all ids share: "affine" for "affine-beta" and "affine-canary" */
+const sharedStart = (ids: string[]): string => {
+  const [first = [], ...rest] = ids.map((id) => id.split("-"));
+  const length = first.findIndex((part, index) => rest.some((parts) => parts[index] !== part));
+  return first.slice(0, length === -1 ? first.length : length).join("-");
+};
+
+/**
+ * "nvim-nightly" next to "nvim" → "Nightly". The base is the shortest sibling the id starts with, so "nvim-dev-nightly"
+ * is "Dev-nightly" and not "Nightly" again; without one it is the start all siblings share ("affine-beta" next to
+ * "affine-canary"). Undefined when the id is that base.
+ */
 const variantOf = (id: string, ids: string[]): string | undefined => {
-  const base = ids.filter((other) => id.startsWith(`${other}-`)).sort((a, b) => b.length - a.length)[0];
-  const suffix = base && id.slice(base.length + 1);
+  const base = ids.filter((other) => id.startsWith(`${other}-`)).sort((a, b) => a.length - b.length)[0];
+  const start = base ?? sharedStart(ids);
+  const suffix = start && id.startsWith(`${start}-`) ? id.slice(start.length + 1) : undefined;
   return suffix ? suffix.charAt(0).toUpperCase() + suffix.slice(1) : undefined;
 };
 
