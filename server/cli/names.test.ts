@@ -117,6 +117,21 @@ describe("a tag with a prefix", () => {
     expect(existsSync(join(folder, "linux-v3.3.0.AppImage"))).toBe(true);
   });
 
+  it("gives a tag without a prefix its own file when a prefixed tag of the same version holds that name", async () => {
+    const { run, json, home, routes } = spartanPort(["linux-v3.3.0"]);
+    expect(await run("install", REPO, "--json")).toBe(0);
+    routes[RELEASES] = {
+      body: JSON.stringify([release("v3.3.0", withEntry), release("linux-v3.3.0", withoutEntry)]),
+    };
+    routes[url("v3.3.0", "spartanport-x86_64.AppImage")] = binary(withEntry);
+    expect(await run("install", REPO, "--version", "v3.3.0", "--json")).toBe(0);
+    const files: string[] = json().versions.map((item: { file: string }) => item.file);
+    expect(new Set(files).size).toBe(2);
+    const folder = join(home, "Applications", "spartanport");
+    expect(existsSync(join(folder, "v3.3.0.AppImage"))).toBe(true);
+    expect(files.every((file) => existsSync(file))).toBe(true);
+  });
+
   it("without a recognisable version keeps the whole tag as file name", async () => {
     const { run, json, home } = spartanPort(["build-731-0d1788a"]);
     expect(await run("install", REPO, "--json")).toBe(0);
