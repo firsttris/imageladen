@@ -6,10 +6,11 @@ import { ScanBanner } from "@/components/adopt-dialog";
 import { AppIcon } from "@/components/app-icon";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
-import { modeName } from "@/components/mode";
+import { modeOptions } from "@/components/mode";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { VersionDialog } from "@/components/version-dialog";
 import { formatRelative } from "@/lib/format";
 import {
@@ -21,14 +22,7 @@ import {
   useUpdateAll,
 } from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
-import {
-  type InstalledApp,
-  newerVersion,
-  pendingUpdate,
-  pinnedVersion,
-  updateModeSchema,
-  updateModes,
-} from "../../shared/installed.ts";
+import { type InstalledApp, newerVersion, pendingUpdate, pinnedVersion } from "../../shared/installed.ts";
 
 /** Removing asks once more in place: the first click arms the button, the second removes */
 function RemoveButton({ app }: { app: InstalledApp }) {
@@ -81,22 +75,13 @@ function ModeSelect({ app }: { app: InstalledApp }) {
       </span>
     );
   return (
-    <select
-      aria-label={m.mode_label({ name: app.name })}
+    <Select
+      label={m.mode_label({ name: app.name })}
       value={app.mode}
+      options={modeOptions()}
       disabled={setMode.isPending}
-      onChange={(event) => {
-        const mode = updateModeSchema.safeParse(event.target.value);
-        if (mode.success) setMode.mutate({ id: app.id, mode: mode.data });
-      }}
-      className="h-10 rounded-full border border-border bg-card px-3 text-xs text-muted-foreground"
-    >
-      {updateModes.map((mode) => (
-        <option key={mode} value={mode}>
-          {modeName[mode]()}
-        </option>
-      ))}
-    </select>
+      onChange={(mode) => setMode.mutate({ id: app.id, mode })}
+    />
   );
 }
 

@@ -191,5 +191,8 @@
   "catalog_credit_owners": "App names, descriptions and logos belong to their projects.",
   "settings_window": "Window",
   "settings_own_window": "Open Imageladen in its own window",
-  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start."
+  "settings_own_window_hint": "Needs Chrome, Chromium, Edge or Brave; otherwise Imageladen opens as a tab of your browser. Applies from the next start.",
+  "mode_auto_hint": "Installs updates by itself",
+  "mode_notify_hint": "Tells you, installs when you say so",
+  "mode_manual_hint": "Only when you check yourself"
 }
