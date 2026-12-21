@@ -19,6 +19,7 @@ keys:
   notifications   on or off: a desktop notification after the daily check
   daily-check     on or off: the systemd user timer that runs "laden update --scheduled" once a day
   own-window      on or off: the interface in its own window (needs a Chromium browser) or a browser tab
+  open-appimages  on or off: Imageladen as the default app for AppImage files (in ~/.config/mimeapps.list)
 
 examples:
   laden settings --json
@@ -51,6 +52,7 @@ const PARSE: Record<string, (value: string, home: string) => SettingsUpdate | un
   notifications: (value) => (onOff(value) === undefined ? undefined : { notifications: onOff(value) }),
   "daily-check": (value) => (onOff(value) === undefined ? undefined : { dailyCheck: onOff(value) }),
   "own-window": (value) => (onOff(value) === undefined ? undefined : { ownWindow: onOff(value) }),
+  "open-appimages": (value) => (onOff(value) === undefined ? undefined : { openAppImages: onOff(value) }),
 };
 
 const settingsText = (settings: Settings) =>
@@ -62,10 +64,12 @@ const settingsText = (settings: Settings) =>
     `notifications   ${settings.notifications ? "on" : "off"}`,
     `daily-check     ${settings.dailyCheck ? "on" : "off"}`,
     `own-window      ${settings.ownWindow ? "on" : "off"}`,
+    `open-appimages  ${settings.openAppImages === null ? "off (Imageladen is not set up yet)" : settings.openAppImages ? "on" : "off"}`,
   ].join("\n");
 
 function change(ctx: Context, update: SettingsUpdate): Outcome {
-  const { settings, timer } = applySettings(ctx, update);
+  const { settings, timer, handler } = applySettings(ctx, update);
+  if (handler && !handler.ok) return failure(handler.code, EXIT.error, handler.output);
   if (timer && !timer.ok)
     return failure("timer_failed", EXIT.error, `the timer could not be set up: ${timer.output.trim()}`);
   const note =

@@ -212,5 +212,13 @@
   "sort_new": "Neu",
   "error_folder_unavailable": "Der Ordner {folder} lässt sich nicht anlegen. Wähle in den Einstellungen einen anderen Installationsordner.",
   "settings_install_folder": "Installationsordner",
-  "settings_install_folder_hint": "Neue Apps landen hier, jede in einem eigenen Ordner. Bereits installierte Apps bleiben, wo sie sind; Imageladen selbst bleibt in ~/Applications."
+  "settings_install_folder_hint": "Neue Apps landen hier, jede in einem eigenen Ordner. Bereits installierte Apps bleiben, wo sie sind; Imageladen selbst bleibt in ~/Applications.",
+  "error_self_not_set_up": "Imageladen hat noch keinen Startmenü-Eintrag. Starte es einmal aus seinem AppImage und versuche es dann erneut.",
+  "error_handler_failed": "Die Dateizuordnung ließ sich nicht ändern: {output}",
+  "settings_files": "Dateien",
+  "settings_open_appimages": "AppImages mit Imageladen öffnen",
+  "settings_open_appimages_hint": "Ein Doppelklick auf eine AppImage-Datei bietet an, sie zu übernehmen. Aus gibt AppImages an die App zurück, die sie vorher geöffnet hat.",
+  "handler_hint": "AppImage-Dateien mit Imageladen öffnen? Ein Doppelklick auf ein heruntergeladenes AppImage bietet dann an, es zu übernehmen.",
+  "handler_hint_on": "Einschalten",
+  "handler_hint_later": "Später"
 }

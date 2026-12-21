@@ -212,5 +212,13 @@
   "sort_new": "New",
   "error_folder_unavailable": "The folder {folder} cannot be created. Choose another install folder in the settings.",
   "settings_install_folder": "Install folder",
-  "settings_install_folder_hint": "New apps go here, each into a folder of its own. Apps already installed stay where they are; Imageladen itself stays in ~/Applications."
+  "settings_install_folder_hint": "New apps go here, each into a folder of its own. Apps already installed stay where they are; Imageladen itself stays in ~/Applications.",
+  "error_self_not_set_up": "Imageladen has no start menu entry yet. Start it once from its AppImage, then try again.",
+  "error_handler_failed": "The file association could not be changed: {output}",
+  "settings_files": "Files",
+  "settings_open_appimages": "Open AppImages with Imageladen",
+  "settings_open_appimages_hint": "A double click on an AppImage file offers to adopt it. Off gives AppImages back to the app that opened them before.",
+  "handler_hint": "Open AppImage files with Imageladen? A double click on a downloaded AppImage then offers to adopt it.",
+  "handler_hint_on": "Turn on",
+  "handler_hint_later": "Not now"
 }

@@ -1,5 +1,6 @@
 import type { Settings, SettingsUpdate } from "../../shared/settings.ts";
 import type { Context } from "../context.ts";
+import { type HandlerResult, opensAppImages, setOpensAppImages } from "../handler/index.ts";
 import { installTimer, removeTimer, type TimerResult, timerInstalled } from "../timer/index.ts";
 import { timerCommand } from "../timer/link.ts";
 import { readSettings, writeSettings } from "./index.ts";
@@ -11,16 +12,20 @@ export function settingsView(ctx: Context): Settings {
     ...rest,
     githubToken: { set: githubToken !== null, fromEnvironment: Boolean(ctx.env.IMAGELADEN_GITHUB_TOKEN) },
     dailyCheck: timerInstalled(ctx),
+    openAppImages: opensAppImages(ctx),
     home: ctx.paths.home,
   };
 }
 
-/** Stores a change; `dailyCheck` sets the timer up or takes it away */
+/**
+ * Stores a change; `dailyCheck` sets the timer up or takes it away, `openAppImages` makes Imageladen the default
+ * for AppImage files or gives them back to the app before
+ */
 export function applySettings(
   ctx: Context,
   update: SettingsUpdate,
-): { settings: Settings; timer?: TimerResult } {
-  const { dailyCheck, ...stored } = update;
+): { settings: Settings; timer?: TimerResult; handler?: HandlerResult } {
+  const { dailyCheck, openAppImages, ...stored } = update;
   writeSettings(ctx.db, stored);
   const timer =
     dailyCheck === undefined || dailyCheck === timerInstalled(ctx)
@@ -28,5 +33,10 @@ export function applySettings(
       : dailyCheck
         ? installTimer(ctx, timerCommand(ctx))
         : removeTimer(ctx);
-  return { settings: settingsView(ctx), ...(timer ? { timer } : {}) };
+  // Off always runs: Imageladen can still be the default for one of the types while the setting reads off
+  const handler =
+    openAppImages === undefined || (openAppImages && opensAppImages(ctx))
+      ? undefined
+      : setOpensAppImages(ctx, openAppImages);
+  return { settings: settingsView(ctx), ...(timer ? { timer } : {}), ...(handler ? { handler } : {}) };
 }

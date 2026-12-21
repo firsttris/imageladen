@@ -21,6 +21,11 @@ export type StoredSettings = z.infer<typeof storedSettingsSchema>;
 export const settingsSchema = storedSettingsSchema.omit({ githubToken: true }).extend({
   githubToken: z.object({ set: z.boolean(), fromEnvironment: z.boolean() }),
   dailyCheck: z.boolean(),
+  /**
+   * Whether a double click on an AppImage opens Imageladen: read from the user's mimeapps.list, not stored. Null
+   * while Imageladen has no start menu entry (not started from its AppImage yet), as nothing could open it then
+   */
+  openAppImages: z.boolean().nullable(),
   /** The home folder, so the interface can show and take paths as ~/… */
   home: z.string(),
 });
@@ -28,5 +33,5 @@ export type Settings = z.infer<typeof settingsSchema>;
 
 export const settingsUpdateSchema = storedSettingsSchema
   .partial()
-  .extend({ dailyCheck: z.boolean().optional() });
+  .extend({ dailyCheck: z.boolean().optional(), openAppImages: z.boolean().optional() });
 export type SettingsUpdate = z.infer<typeof settingsUpdateSchema>;

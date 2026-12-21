@@ -11,7 +11,9 @@ export const settingsRoutes = (ctx: Context) =>
   new Hono()
     .get("/settings", (c) => c.json(settingsView(ctx), 200))
     .put("/settings", zValidator("json", settingsUpdateSchema, invalidBody), (c) => {
-      const { settings, timer } = applySettings(ctx, c.req.valid("json"));
+      const { settings, timer, handler } = applySettings(ctx, c.req.valid("json"));
+      if (handler && !handler.ok)
+        return c.json({ code: handler.code, params: { output: handler.output } } satisfies ApiError, 409);
       // The other settings are stored even when systemctl refuses the timer
       if (timer && !timer.ok)
         return c.json({ code: "timer_failed", params: { output: timer.output } } satisfies ApiError, 409);
