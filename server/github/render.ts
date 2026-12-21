@@ -41,6 +41,19 @@ function headingShift(raw: string, top: number): (tag: string) => string {
   };
 }
 
+const PIXELS = /^\d+(\.\d+)?px$/;
+
+/**
+ * GitHub shows an image's height attribute as a limit: its renderer adds `height: auto; max-height: <height>px`,
+ * so a badge set to height="40" shrinks to 40 px with its width in proportion and a smaller one keeps its own size
+ * (seen on github.com for ente/ente and upscayl/upscayl, 2026-12-21). Inside a <picture> it adds nothing and the
+ * attribute sets the height; the detail page's stylesheet does that part (src/styles.css).
+ */
+function heightLimit(height: string | undefined): string | undefined {
+  const pixels = /^\s*(\d+(?:\.\d+)?)(?:px)?\s*$/i.exec(height ?? "")?.[1];
+  return pixels ? `${pixels}px` : undefined;
+}
+
 const markdown = (text: string) => marked.parse(text, { gfm: true, async: false }) as string;
 
 function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered {
@@ -71,7 +84,7 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
     ],
     allowedAttributes: {
       a: ["href", "title", "target", "rel"],
-      img: ["src", "alt", "title", "width", "height", "align", "loading"],
+      img: ["src", "alt", "title", "width", "height", "align", "loading", "style"],
       source: ["srcset", "media", "type"],
       input: ["type", "checked", "disabled"],
       td: ["align"],
@@ -83,6 +96,7 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
       h3: ["align"],
       details: ["open"],
     },
+    allowedStyles: { img: { "max-height": [PIXELS] } },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: {},
     allowProtocolRelative: false,
@@ -110,9 +124,19 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
         ) {
           images.push({ src, alt });
         }
-        const { srcset: _srcset, ...rest } = attribs;
+        const { srcset: _srcset, style: _style, ...rest } = attribs;
+        const maxHeight = heightLimit(attribs.height);
         // A picture without a text says nothing to a screen reader either way; marked as decorative it is skipped
-        return { tagName, attribs: { ...rest, alt, ...(src ? { src } : {}), loading: "lazy" } };
+        return {
+          tagName,
+          attribs: {
+            ...rest,
+            alt,
+            ...(src ? { src } : {}),
+            ...(maxHeight ? { style: `max-height:${maxHeight}` } : {}),
+            loading: "lazy",
+          },
+        };
       },
       source: (tagName, attribs) => {
         const first = attribs.srcset?.split(",")[0]?.trim().split(/\s+/)[0];

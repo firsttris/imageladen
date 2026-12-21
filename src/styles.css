@@ -60,3 +60,16 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
 }
+
+/*
+ * Images in a README take the size their height attribute sets inside a <picture>, as on github.com: Tailwind's
+ * preflight gives every img `height: auto` in the base layer, which beats the attribute, so a logo set to
+ * height="128" showed at its natural size (helix-editor/helix, WerWolv/ImHex). revert-layer rolls the base layer back
+ * to the attribute. Outside a <picture> GitHub uses the attribute as a maximum, which the service writes as a style
+ * (server/github/render.ts).
+ */
+@layer base {
+  .readme picture img[height] {
+    height: revert-layer;
+  }
+}
