@@ -95,7 +95,6 @@ describe("toEntry", () => {
 describe("filterFeatured", () => {
   it("keeps only apps in the catalog", () => {
     const featured = {
-      appOfTheWeek: { id: "gone", text: { en: "x" } },
       collections: [
         { id: "a", title: { en: "A" }, text: { en: "" }, apps: ["bruno", "gone"] },
         { id: "b", title: { en: "B" }, text: { en: "" }, apps: ["gone"] },

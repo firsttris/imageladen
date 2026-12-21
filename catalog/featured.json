@@ -1,15 +1,11 @@
 {
-  "appOfTheWeek": {
-    "id": "bruno",
-    "text": {
-      "en": "The API client that keeps your collections as files in your repository. No account, no cloud.",
-      "de": "Der API-Client, der deine Collections als Dateien im Repo speichert. Ohne Konto, ohne Cloud."
-    }
-  },
   "collections": [
     {
       "id": "local-ai",
-      "title": { "en": "Local AI", "de": "KI lokal nutzen" },
+      "title": {
+        "en": "Local AI",
+        "de": "KI lokal nutzen"
+      },
       "text": {
         "en": "Apps for models on your own computer",
         "de": "Apps für Modelle auf dem eigenen Rechner"
@@ -18,8 +14,14 @@
     },
     {
       "id": "workshop",
-      "title": { "en": "Workshop and 3D printing", "de": "Werkstatt und 3D-Druck" },
-      "text": { "en": "CAD, slicers and tools", "de": "CAD, Slicer und Werkzeuge" },
+      "title": {
+        "en": "Workshop and 3D printing",
+        "de": "Werkstatt und 3D-Druck"
+      },
+      "text": {
+        "en": "CAD, slicers and tools",
+        "de": "CAD, Slicer und Werkzeuge"
+      },
       "apps": [
         "freecad",
         "orcaslicer",

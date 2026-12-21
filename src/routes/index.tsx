@@ -41,10 +41,8 @@ function useHeroPicture(entry: CatalogEntry) {
 }
 
 function AppOfTheWeek({ featured }: { featured: Featured }) {
-  const pick = featured.appOfTheWeek;
-  const entry = featured.apps.find((app) => app.id === pick?.id);
-  if (!pick || !entry) return null;
-  return <Hero entry={entry} text={localized(pick.text) || entry.summary} />;
+  const entry = featured.apps.find((app) => app.id === featured.appOfTheWeek?.id);
+  return entry ? <Hero entry={entry} text={entry.summary} /> : null;
 }
 
 /** With a picture the icon sits above the name and the picture fills the right; without one a large icon does */
