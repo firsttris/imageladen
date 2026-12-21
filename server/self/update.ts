@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { accessSync, constants } from "node:fs";
 import { pendingUpdate } from "../../shared/installed.ts";
 import { SELF, type SelfStatus, selfTag } from "../../shared/self.ts";
 import type { Context } from "../context.ts";
@@ -29,17 +30,37 @@ export async function selfStatus(ctx: Context, running: string): Promise<SelfSta
 }
 
 /** Starts a program apart from this one, so it keeps running when this process ends; false when it cannot */
-export type Launch = (file: string, args: string[], env: Record<string, string | undefined>) => boolean;
+export type Launch = (
+  file: string,
+  args: string[],
+  env: Record<string, string | undefined>,
+) => Promise<boolean>;
 
-export const launchDetached: Launch = (file, args, env) => {
+const executable = (file: string) => {
   try {
-    const child = spawn(file, args, { detached: true, stdio: "ignore", env });
-    child.on("error", () => {});
-    child.unref();
+    accessSync(file, constants.X_OK);
     return true;
   } catch {
     return false;
   }
+};
+
+/**
+ * A missing or not executable file fails only after `spawn` has returned (its `error` event), so the answer waits
+ * for `spawn` or `error`: a restart into a file that cannot start keeps this service running.
+ */
+export const launchDetached: Launch = (file, args, env) => {
+  if (!executable(file)) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    try {
+      const child = spawn(file, args, { detached: true, stdio: "ignore", env });
+      child.once("spawn", () => resolve(true));
+      child.once("error", () => resolve(false));
+      child.unref();
+    } catch {
+      resolve(false);
+    }
+  });
 };
 
 /** Variables the AppImage runtime sets for this process; the started AppImage sets its own */
@@ -49,14 +70,21 @@ const RUNTIME_VARIABLES = ["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
  * Starts the installed version's interface (`open`) and ends this process shortly after, so the answer still
  * reaches the page. The new process takes the usual port once this one has let it go, else another one.
  */
-export function restartSelf(ctx: Context, launch: Launch, exit: () => void): { ok: true } | Failure {
+export async function restartSelf(
+  ctx: Context,
+  launch: Launch,
+  exit: () => void,
+  busy = false,
+): Promise<{ ok: true } | Failure> {
+  // The end of this process would break off a running install or update
+  if (busy) return fail("busy", { app: SELF.id });
   const app = getInstalled(ctx.db, SELF.id);
   const file = app?.versions.find((version) => version.version === app.activeVersion)?.file;
   if (!file) return fail("not_installed", { app: SELF.id });
   const env = Object.fromEntries(
     Object.entries(ctx.env).filter(([name]) => !RUNTIME_VARIABLES.includes(name)),
   );
-  if (!launch(file, ["open"], env)) return fail("open_failed", { app: SELF.id });
+  if (!(await launch(file, ["open"], env))) return fail("open_failed", { app: SELF.id });
   exit();
   return { ok: true };
 }

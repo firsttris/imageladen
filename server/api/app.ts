@@ -55,7 +55,7 @@ const api = (
     .route("/", updatesRoutes(ctx, jobs))
     .route("/", sourcesRoutes(ctx, offered))
     .route("/", settingsRoutes(ctx))
-    .route("/", selfRoutes(ctx, restart));
+    .route("/", selfRoutes(ctx, restart, jobs));
 
 export type ApiType = ReturnType<typeof api>;
 

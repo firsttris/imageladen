@@ -39,3 +39,21 @@ test("shows only the version when the running one is the newest", async ({ page 
   await expect(nav(page).getByText(/^Version \d+\.\d+\.\d+/)).toBeVisible();
   await expect(nav(page).getByRole("button", { name: /^(Update to|Restart to use)/ })).toHaveCount(0);
 });
+
+test("says so when the update of Imageladen fails in the background", async ({ page }) => {
+  await selfAnswers(page, { running: "v1.0.0", installed: "v1.0.0", update: "v1.1.0" });
+  let requested = false;
+  await page.route(/\/api\/installed\/imageladen\/update$/, (route) => {
+    requested = true;
+    return route.fulfill({ status: 202, json: { app: "imageladen", version: "v1.1.0" } });
+  });
+  // The events stream ends after each answer and the page reconnects; once the update is asked for, it fails
+  await page.route(/\/api\/events\?/, (route) => {
+    const failed = { phase: "error", app: "imageladen", code: "download_interrupted" };
+    const event = requested ? `event: progress\ndata: ${JSON.stringify(failed)}\n\n` : "";
+    return route.fulfill({ contentType: "text/event-stream", body: `retry: 100\n\n${event}` });
+  });
+  await page.goto(`/?token=${token}`);
+  await nav(page).getByRole("button", { name: "Update to v1.1.0" }).click();
+  await expect(nav(page).getByRole("alert")).toHaveText(/The download was interrupted/);
+});

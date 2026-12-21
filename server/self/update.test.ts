@@ -9,7 +9,7 @@ import { createContext } from "../context.ts";
 import { apiRelease, fakeFetcher, type Route } from "../github/testing.ts";
 import { fakeAppImage, pngHeader } from "../installer/testing.ts";
 import { setUpSelf } from "./index.ts";
-import { type Launch, restartSelf, selfStatus } from "./update.ts";
+import { type Launch, launchDetached, restartSelf, selfStatus } from "./update.ts";
 
 const desktop = readFileSync(new URL("../../packaging/imageladen.desktop", import.meta.url), "utf8");
 const image = fakeAppImage({
@@ -36,7 +36,7 @@ function fresh(routes: Record<string, Route> = {}) {
 /** A launch that records what it was asked to start */
 function recordLaunch(succeeds = true) {
   const started: Parameters<Launch>[] = [];
-  const launch: Launch = (...args) => {
+  const launch: Launch = async (...args) => {
     started.push(args);
     return succeeds;
   };
@@ -81,7 +81,7 @@ describe("restartSelf", () => {
     await setUpSelf(ctx, download, versionInfo.version);
     const { launch, started } = recordLaunch();
     const exits: true[] = [];
-    expect(restartSelf(ctx, launch, () => exits.push(true))).toEqual({ ok: true });
+    expect(await restartSelf(ctx, launch, () => exits.push(true))).toEqual({ ok: true });
     expect(started).toHaveLength(1);
     const [file, args, env] = started[0] ?? [];
     expect(file).toBe(join(home, "Applications", SELF.id, `${tag}.AppImage`));
@@ -92,10 +92,10 @@ describe("restartSelf", () => {
     expect(exits).toHaveLength(1);
   });
 
-  it("starts nothing while Imageladen is not set up", () => {
+  it("starts nothing while Imageladen is not set up", async () => {
     const { ctx } = fresh();
     const { launch, started } = recordLaunch();
-    expect(restartSelf(ctx, launch, () => {})).toMatchObject({ ok: false, code: "not_installed" });
+    expect(await restartSelf(ctx, launch, () => {})).toMatchObject({ ok: false, code: "not_installed" });
     expect(started).toHaveLength(0);
   });
 
@@ -103,8 +103,22 @@ describe("restartSelf", () => {
     const { ctx, download } = fresh();
     await setUpSelf(ctx, download, versionInfo.version);
     const exits: true[] = [];
-    const result = restartSelf(ctx, recordLaunch(false).launch, () => exits.push(true));
+    const result = await restartSelf(ctx, recordLaunch(false).launch, () => exits.push(true));
     expect(result).toMatchObject({ ok: false, code: "open_failed" });
     expect(exits).toHaveLength(0);
+  });
+});
+
+describe("launchDetached", () => {
+  it("reports a file that cannot start, so the service keeps running", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "imageladen-launch-"));
+    const plain = join(dir, "plain.AppImage");
+    writeFileSync(plain, "not a program", { mode: 0o644 });
+    expect(await launchDetached(join(dir, "missing.AppImage"), ["open"], {})).toBe(false);
+    expect(await launchDetached(plain, ["open"], {})).toBe(false);
+  });
+
+  it("starts a program", async () => {
+    expect(await launchDetached("/bin/true", [], {})).toBe(true);
   });
 });
