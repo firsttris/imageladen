@@ -1,6 +1,6 @@
 {
   "name": "imageladen",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "App store for AppImages: browse a catalog, install with one click, keep apps up to date",
   "private": true,
   "type": "module",
