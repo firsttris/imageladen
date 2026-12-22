@@ -3,10 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
-import { AppIcon } from "@/components/app-icon";
 import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
+import { InstalledIcon } from "@/components/installed-icon";
 import { modeOptions } from "@/components/mode";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
@@ -147,7 +147,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   };
   return (
     <li className="flex flex-wrap items-center gap-4 border-b border-border py-4">
-      <AppIcon id={app.id} name={app.name} icon="" />
+      <InstalledIcon app={app} />
       <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
         <AppName app={app} />
         <div aria-live="polite" className={`text-[13px] ${status.tone}`}>

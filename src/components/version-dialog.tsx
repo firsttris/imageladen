@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
-import { AppIcon } from "@/components/app-icon";
 import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
+import { InstalledIcon } from "@/components/installed-icon";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
 import { releasesQuery } from "@/lib/api";
@@ -74,7 +74,7 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
     >
       <div className="flex flex-col gap-[18px]">
         <div className="flex items-center gap-3.5">
-          <AppIcon id={app.id} name={app.name} icon="" />
+          <InstalledIcon app={app} />
           <div>
             <h2 id={titleId} className="m-0 text-xl font-semibold">
               {m.switch_version()}
