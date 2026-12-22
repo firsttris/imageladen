@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
 import { token } from "../playwright.config.ts";
-import { EGLANTINE } from "./fixtures.ts";
+import { EGLANTINE, PNG } from "./fixtures.ts";
 
 // Install, update, switch version, remove (PLAN.md, "Part 5"): against the GitHub mock with a stand-in AppImage.
 // Both tests change the same app of the one service, so they run one after the other.
@@ -54,7 +54,13 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.getByRole("button", { name: "Install this version v1.1.0" }).click();
   await expect(page.getByText("Active version")).toBeVisible({ timeout: 15_000 });
 
+  // The catalog's icon shows in the list and in "Switch version" (the fixture catalog has no icon files)
+  await page.route("**/catalog-files/icons/kapitaen.webp", (route) =>
+    route.fulfill({ contentType: "image/png", body: Buffer.from(PNG) }),
+  );
+  const icon = 'img[src="/catalog-files/icons/kapitaen.webp"]';
   await page.goto(`/installed?token=${token}`);
+  await expect(page.getByRole("listitem").locator(icon)).toBeVisible();
   await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
   await expect(page.getByRole("link", { name: /1 updates/ })).toBeVisible();
   const update = page.getByRole("button", { name: "Update", exact: true });
@@ -92,6 +98,7 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.getByRole("button", { name: "Switch version" }).click();
   const dialog = page.getByRole("dialog", { name: "Switch version" });
   await expect(dialog.getByText("Still on disk, available at once")).toBeVisible();
+  await expect(dialog.locator(icon)).toBeVisible();
   expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
   await dialog.getByRole("button", { name: "Switch back v1.1.0" }).click();
   await expect(dialog.getByText("Kapitän · current v1.1.0")).toBeVisible();
@@ -121,6 +128,8 @@ test("an update with several AppImages asks which file, in place, and remembers 
   await page.goto(`/installed?token=${token}`);
   const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Eglantine" }) });
   await expect(row.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible({ timeout: 15_000 });
+  // Not from the catalog: the tile with its letter
+  await expect(row.getByText("E", { exact: true })).toBeVisible();
   await row.getByRole("button", { name: "Update", exact: true }).click();
 
   const dialog = page.getByRole("dialog", { name: "Which file?" });

@@ -47,6 +47,8 @@ test("installed apps with an update", async ({ page }) => {
   await expect(page.getByText("Active version")).toBeVisible({ timeout: 15_000 });
   await page.goto(`/installed?token=${token}`);
   await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
+  const icon = page.locator('img[src$="/icons/kapitaen.svg"]');
+  await expect(icon).toHaveJSProperty("complete", true);
   await shoot(page, "installed");
   await page.getByRole("button", { name: "Switch version" }).click();
   const dialog = page.getByRole("dialog", { name: "Switch version" });
