@@ -49,7 +49,9 @@ test("installed apps with an update", async ({ page }) => {
   await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
   await shoot(page, "installed");
   await page.getByRole("button", { name: "Switch version" }).click();
-  await expect(page.getByRole("dialog", { name: "Switch version" })).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "Switch version" });
+  // The dialog opens with the versions on disk; the newer one comes with the releases from GitHub
+  await expect(dialog.getByText("Latest version")).toBeVisible();
   await shoot(page, "versions");
 });
 
