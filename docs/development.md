@@ -57,7 +57,7 @@ up, then updates itself to a newer build.
 ## Screenshots and docs
 
 The pictures in the README and on this site come from `bun run docs:screenshots`, taken against the test
-service with its made-up catalog. After a change to the look, run **Actions → Update screenshots**. This site is
+service with made-up apps, whose icons and pictures are drawn as SVG in `e2e/showcase/`. After a change to the look, run **Actions → Update screenshots**. This site is
 built with [Zensical](https://zensical.org):
 
 ```bash

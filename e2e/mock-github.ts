@@ -11,12 +11,13 @@ import {
   MOCK_GITHUB_PORT,
   PNG,
 } from "./fixtures.ts";
+import { showcaseRoutes } from "./showcase/files.ts";
 
 /*
  * A fake GitHub for the e2e run (PLAN.md, "Part 5: Tests and CI"): raw files, the REST API and the web pages on
  * one port, pointed to by IMAGELADEN_GITHUB_RAW, _API and _WEB. Anything not listed is a 404, as on GitHub.
  */
-const routes: Record<string, () => Response> = {
+const routes: Record<string, () => Response | Promise<Response>> = {
   "/raw/seefahrt/kapitaen/main/README.md": () => new Response(kapitaenReadme),
   "/raw/seefahrt/kapitaen/main/docs/screenshot.png": () =>
     new Response(PNG, { headers: { "content-type": "image/png" } }),
@@ -26,6 +27,7 @@ const routes: Record<string, () => Response> = {
   "/raw/matrose/logbuch/main/README.md": () => new Response("# Logbuch\n\nNotes at sea."),
   "/web/seefahrt/kapitaen/blob/main/docs/manual.md": () => new Response("manual"),
   [`/api/repos/${EGLANTINE}/releases`]: () => Response.json(eglantineReleases),
+  ...(process.env.DOCS_SCREENSHOTS ? showcaseRoutes : {}),
 };
 
 /** Every release of an app serves the same stand-in AppImage */
