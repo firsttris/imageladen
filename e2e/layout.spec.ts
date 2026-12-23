@@ -54,6 +54,19 @@ const scrollToEnd = async (page: Page) => {
     .toBeGreaterThan(6000);
 };
 
+/** Waits until the page holds still: a turn of the wheel can still arrive after scrollToEnd saw its position */
+const scrollSettled = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const check = (y: number, still: number) => {
+          if (still === 20) return resolve();
+          requestAnimationFrame(() => check(window.scrollY, window.scrollY === y ? still + 1 : 0));
+        };
+        check(window.scrollY, 0);
+      }),
+  );
+
 test("the sidebar stays in the window while a long category scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await longCategory(page);
@@ -131,13 +144,17 @@ test("Back from an app returns to the same apps of a long category", async ({ pa
       const links = [...document.querySelectorAll("main a[href^='/apps/']")] as HTMLElement[];
       return links.find((link) => link.getBoundingClientRect().top >= 0)?.textContent?.match(/Game \d+/)?.[0];
     });
+  await scrollSettled(page);
   const before = await firstInView();
   expect(before).toBeDefined();
   // The list may still be loading pages below: click the link where it is now
-  await page.evaluate((name) => {
+  const clicked = await page.evaluate((name) => {
     const links = [...document.querySelectorAll("main a[href^='/apps/']")] as HTMLElement[];
-    links.find((link) => link.textContent?.match(/Game \d+/)?.[0] === name)?.click();
+    const link = links.find((one) => one.textContent?.match(/Game \d+/)?.[0] === name);
+    link?.click();
+    return link !== undefined;
   }, before);
+  expect(clicked).toBe(true);
   await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
