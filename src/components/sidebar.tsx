@@ -109,7 +109,7 @@ export function Sidebar({ open, onFollowLink }: { open: boolean; onFollowLink: (
         {m.nav_discover()}
       </Link>
       <InstalledLink />
-      <div className="-mx-3 flex min-h-0 flex-auto flex-col gap-0.5 px-3 py-0.5 [scrollbar-width:thin] min-[780px]:overflow-y-auto">
+      <div className="-mx-3 flex min-h-0 flex-auto flex-col gap-0.5 px-3 py-0.5 min-[780px]:overflow-y-auto">
         <CategoryLinks />
       </div>
       <AddButton />
