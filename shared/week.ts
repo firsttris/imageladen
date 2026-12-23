@@ -62,3 +62,13 @@ export const chooseWeekApp = (
   week: string,
 ): CatalogEntry | undefined =>
   pickForWeek(candidates.length > 0 ? candidates : mostStarred().filter((entry) => !entry.archived), week);
+
+/**
+ * The week's `count` items of a list, in turn: each comes up once before the first comes again, and the next week
+ * shows others (a hash, as for the app of the week, could repeat one while another waits for months)
+ */
+export function rotateForWeek<T>(items: readonly T[], monday: Date, count: number): T[] {
+  if (items.length <= count) return [...items];
+  const start = Math.floor(monday.getTime() / (7 * 86_400_000)) * count;
+  return Array.from({ length: count }, (_, index) => items[(start + index) % items.length] as T);
+}

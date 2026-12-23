@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogEntry } from "../shared/catalog.ts";
-import { type Candidate, filterFeatured, nameVariants, toEntry } from "./entries.ts";
+import { type CatalogEntry, featuredSchema } from "../shared/catalog.ts";
+import { type Candidate, featuredOfWeek, filterFeatured, nameVariants, toEntry } from "./entries.ts";
+import featuredJson from "./featured.json" with { type: "json" };
 import type { RepoInfo } from "./github.ts";
+
+const all = featuredSchema.parse(featuredJson);
 
 const info: RepoInfo = {
   repo: "usebruno/bruno",
@@ -103,6 +106,39 @@ describe("filterFeatured", () => {
     expect(filterFeatured(featured, new Set(["bruno"]))).toEqual({
       collections: [{ id: "a", title: { en: "A" }, text: { en: "" }, apps: ["bruno"] }],
     });
+  });
+});
+
+describe("featuredOfWeek", () => {
+  const day = (offset: number) => new Date(Date.UTC(2026, 11, 21 + offset, 12));
+  const idsOn = (offset: number, of = all) => featuredOfWeek(of, day(offset)).collections.map(({ id }) => id);
+
+  it("shows two collections, the same from Monday to Sunday and others the week after", () => {
+    expect(idsOn(0)).toHaveLength(2);
+    expect(idsOn(6)).toEqual(idsOn(0));
+    expect(idsOn(7).filter((id) => idsOn(0).includes(id))).toEqual([]);
+  });
+
+  it("shows every collection once before one comes again, also over the turn of the year", () => {
+    const weeks = Array.from({ length: all.collections.length / 2 }, (_, week) => idsOn(week * 7)).flat();
+    expect(weeks.toSorted()).toEqual(all.collections.map(({ id }) => id).toSorted());
+  });
+
+  it("shows what there is when there are no more than two", () => {
+    expect(idsOn(0, { collections: all.collections.slice(0, 1) })).toEqual(["local-ai"]);
+    expect(idsOn(0, { collections: [] })).toEqual([]);
+  });
+});
+
+describe("featured.json", () => {
+  it("has collections with unique ids, both languages and no app twice", () => {
+    const ids = all.collections.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const { title, text, apps } of all.collections) {
+      expect(title.en && title.de && text.en && text.de).toBeTruthy();
+      expect(new Set(apps).size).toBe(apps.length);
+      expect(apps.length).toBeGreaterThanOrEqual(4);
+    }
   });
 });
 

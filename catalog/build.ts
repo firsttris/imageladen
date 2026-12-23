@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Catalog, catalogSchema, featuredSchema } from "../shared/catalog.ts";
 import { parseAmList, repoFromScript } from "./am.ts";
-import { type Candidate, filterFeatured, nameVariants, toEntry } from "./entries.ts";
+import { type Candidate, featuredOfWeek, filterFeatured, nameVariants, toEntry } from "./entries.ts";
 import { type HubApp, parseHubEntry } from "./hub.ts";
 import { resizeIcons } from "./icons.ts";
 import { CATALOG_LICENSE, catalogNotice } from "./notice.ts";
@@ -139,10 +139,9 @@ writeFileSync(
     ),
   ),
 );
-const featured = filterFeatured(
-  featuredSchema.parse(JSON.parse(readFileSync(join(here, "featured.json"), "utf8"))),
-  new Set(final.map((entry) => entry.id)),
-);
+const collections = featuredSchema.parse(JSON.parse(readFileSync(join(here, "featured.json"), "utf8")));
+const ids = new Set(final.map((entry) => entry.id));
+const featured = featuredOfWeek(filterFeatured(collections, ids), new Date());
 writeFileSync(join(values.out, "featured.json"), JSON.stringify(featured, null, 2));
 
 const stats = {
@@ -155,6 +154,8 @@ const stats = {
   byCategory: Object.fromEntries(
     [...Map.groupBy(final, (entry) => entry.category)].map(([category, list]) => [category, list.length]),
   ),
+  // Apps of the collections that are not in the catalog (any more): replace them in featured.json
+  missingInCollections: collections.collections.flatMap((one) => one.apps).filter((id) => !ids.has(id)),
   iconsResized: written?.size ?? 0,
   withScreenshot: final.filter((entry) => entry.screenshot).length,
   archived: final.filter((entry) => entry.archived).length,

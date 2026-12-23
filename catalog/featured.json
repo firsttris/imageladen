@@ -7,10 +7,10 @@
         "de": "KI lokal nutzen"
       },
       "text": {
-        "en": "Apps for models on your own computer",
-        "de": "Apps für Modelle auf dem eigenen Rechner"
+        "en": "Chat with models and dictate on your own computer",
+        "de": "Mit Modellen chatten und diktieren, auf dem eigenen Rechner"
       },
-      "apps": ["jan", "lmstudio", "cherry-studio"]
+      "apps": ["jan", "anything-llm", "cherry-studio", "handy"]
     },
     {
       "id": "workshop",
@@ -22,16 +22,135 @@
         "en": "CAD, slicers and tools",
         "de": "CAD, Slicer und Werkzeuge"
       },
+      "apps": ["freecad", "orcaslicer", "prusa-slicer", "cura", "bambustudio", "openscad", "librecad"]
+    },
+    {
+      "id": "games",
+      "title": {
+        "en": "Free games",
+        "de": "Freie Spiele"
+      },
+      "text": {
+        "en": "Strategy, jump and run, and classics made new",
+        "de": "Strategie, Jump ’n’ Run und neu aufgelegte Klassiker"
+      },
+      "apps": ["openra-red-alert", "openrct2", "supertux", "widelands", "osu", "corsixth", "pioneer"]
+    },
+    {
+      "id": "notes",
+      "title": {
+        "en": "Notes and knowledge",
+        "de": "Notizen und Wissen"
+      },
+      "text": {
+        "en": "Write it down and find it again",
+        "de": "Aufschreiben und wiederfinden"
+      },
+      "apps": ["joplin", "obsidian", "logseq", "trilium", "siyuan", "zettlr", "appflowy"]
+    },
+    {
+      "id": "music",
+      "title": {
+        "en": "Making music",
+        "de": "Musik machen"
+      },
+      "text": {
+        "en": "Record, compose and write scores",
+        "de": "Aufnehmen, komponieren und Noten schreiben"
+      },
+      "apps": ["audacity", "musescore", "lmms", "zrythm", "furnace"]
+    },
+    {
+      "id": "privacy",
+      "title": {
+        "en": "Privacy",
+        "de": "Privatsphäre"
+      },
+      "text": {
+        "en": "Passwords, encryption and private chats",
+        "de": "Passwörter, Verschlüsselung und private Chats"
+      },
       "apps": [
-        "freecad",
-        "orcaslicer",
-        "prusa-slicer",
-        "cura",
-        "bambustudio",
-        "openscad",
-        "kicad",
-        "librecad"
+        "keepassxc",
+        "cryptomator",
+        "bitwarden",
+        "simplex-chat",
+        "notesnook",
+        "standard-notes",
+        "freetube"
       ]
+    },
+    {
+      "id": "video",
+      "title": {
+        "en": "Video editing",
+        "de": "Videoschnitt"
+      },
+      "text": {
+        "en": "Cut, stabilize and record the screen",
+        "de": "Schneiden, stabilisieren und Bildschirm aufnehmen"
+      },
+      "apps": ["shotcut", "openshot", "lossless-cut", "gyroflow", "openscreen"]
+    },
+    {
+      "id": "development",
+      "title": {
+        "en": "For developers",
+        "de": "Für Entwickler"
+      },
+      "text": {
+        "en": "APIs, databases and Git",
+        "de": "APIs, Datenbanken und Git"
+      },
+      "apps": ["bruno", "beekeeper-studio", "sourcegit", "dbgate", "sqlitebrowser", "imhex", "heynote"]
+    },
+    {
+      "id": "reading",
+      "title": {
+        "en": "Reading",
+        "de": "Lesen"
+      },
+      "text": {
+        "en": "E-books: read, collect and edit",
+        "de": "E-Books lesen, sammeln und bearbeiten"
+      },
+      "apps": ["readest", "koodo-reader", "thorium-reader", "sigil"]
+    },
+    {
+      "id": "computer-care",
+      "title": {
+        "en": "Look after your computer",
+        "de": "Rechner pflegen"
+      },
+      "text": {
+        "en": "Backups, disk space and cleaning up",
+        "de": "Backups, Speicherplatz und Aufräumen"
+      },
+      "apps": ["kopia-ui", "duplicati", "bleachbit", "squirrel-disk", "kdiskmark", "nvtop"]
+    },
+    {
+      "id": "pictures",
+      "title": {
+        "en": "Photos and drawing",
+        "de": "Fotos und Zeichnen"
+      },
+      "text": {
+        "en": "Develop photos, draw pixels, vectors and diagrams",
+        "de": "Fotos entwickeln, Pixel, Vektoren und Diagramme zeichnen"
+      },
+      "apps": ["darktable", "rapidraw", "draw.io", "libresprite", "godsvg"]
+    },
+    {
+      "id": "focus",
+      "title": {
+        "en": "Focus and breaks",
+        "de": "Fokus und Pausen"
+      },
+      "text": {
+        "en": "Plan the day, track time and take a break",
+        "de": "Den Tag planen, Zeit erfassen und Pause machen"
+      },
+      "apps": ["super-productivity", "activitywatch", "stretchly", "pomotroid", "workrave", "ganttproject"]
     }
   ]
 }

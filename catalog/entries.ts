@@ -1,4 +1,5 @@
 import type { CatalogEntry, Featured } from "../shared/catalog.ts";
+import { isoWeek, rotateForWeek } from "../shared/week.ts";
 import type { AmApp } from "./am.ts";
 import { categorize } from "./categories.ts";
 import type { RepoInfo } from "./github.ts";
@@ -71,6 +72,17 @@ export function filterFeatured(featured: Featured, ids: Set<string>): Featured {
     .filter((collection) => collection.apps.length > 0);
   return { collections };
 }
+
+/** Discover has room for this many collection cards beside the app of the week */
+const COLLECTIONS_PER_WEEK = 2;
+
+/**
+ * The collections of a day's week, by turns. The build chooses, not the app: every installed version shows all
+ * the collections that are published
+ */
+export const featuredOfWeek = (featured: Featured, day: Date): Featured => ({
+  collections: rotateForWeek(featured.collections, isoWeek(day).monday, COLLECTIONS_PER_WEEK),
+});
 
 /** The hyphen-separated start all ids share: "affine" for "affine-beta" and "affine-canary" */
 const sharedStart = (ids: string[]): string => {
