@@ -1,6 +1,6 @@
 /**
  * Builds Imageladen as an AppImage (PLAN.md, "Repository and delivery"): the compiled binary in an AppDir with
- * its desktop entry and icon, packed by appimagetool with the update information that names this
+ * its desktop entry, AppStream metadata and icon, packed by appimagetool with the update information that names this
  * repository's releases (AppImageSpec, draft.md, "Update information": gh-releases-zsync), and the .zsync file
  * next to it. Expects `bun run build` and scripts/binary-entry.ts to have run.
  *
@@ -22,6 +22,12 @@ import { catalogSchema } from "../shared/catalog.ts";
 
 const TARGET = { x86_64: "bun-linux-x64", aarch64: "bun-linux-arm64" } as const;
 type Arch = keyof typeof TARGET;
+
+/**
+ * The AppStream metadata, for the AppImage catalog's entry and software centers. Not *.metainfo.xml: the catalog
+ * reads summary and description only from *appdata.xml (AppImage/appimage.github.io, code/worker.sh)
+ */
+const APPDATA = "io.github.firsttris.imageladen.appdata.xml";
 
 const { values } = parseArgs({
   options: { arch: { type: "string", default: "x86_64" }, out: { type: "string", default: "dist-appimage" } },
@@ -55,7 +61,17 @@ run("bun", ["build", "--compile", "--minify", `--target=${TARGET[arch]}`, entry,
 chmodSync(bin, 0o755);
 symlinkSync("usr/bin/imageladen", join(appDir, "AppRun"));
 copyFileSync("packaging/imageladen.desktop", join(appDir, "imageladen.desktop"));
+// Also where a system has it: appstreamcli validate-tree, part of the catalog's test, looks for it there
+const applications = join(appDir, "usr", "share", "applications");
+mkdirSync(applications, { recursive: true });
+copyFileSync("packaging/imageladen.desktop", join(applications, "imageladen.desktop"));
+const metainfo = join(appDir, "usr", "share", "metainfo");
+mkdirSync(metainfo, { recursive: true });
+copyFileSync(`packaging/${APPDATA}`, join(metainfo, APPDATA));
 
+const scalable = join(appDir, "usr", "share", "icons", "hicolor", "scalable", "apps");
+mkdirSync(scalable, { recursive: true });
+copyFileSync("packaging/imageladen.svg", join(scalable, "imageladen.svg"));
 const icon = await sharp("packaging/imageladen.svg").resize(256, 256).png().toBuffer();
 const themed = join(appDir, "usr", "share", "icons", "hicolor", "256x256", "apps");
 mkdirSync(themed, { recursive: true });

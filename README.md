@@ -15,7 +15,7 @@ An app store for AppImages: find an app, read the project's own README, install 
 it in your start menu, keeps it up to date and takes you back to an older version in a second. Straight from the
 projects' GitHub releases, for your user only, no root needed.
 
-![Status: in development](https://img.shields.io/badge/Status-in%20development-orange)
+![Status: beta](https://img.shields.io/badge/Status-beta-orange)
 [![CI](https://github.com/firsttris/imageladen/actions/workflows/ci.yml/badge.svg)](https://github.com/firsttris/imageladen/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/firsttris/imageladen?logo=github&label=release)](https://github.com/firsttris/imageladen/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
@@ -34,8 +34,8 @@ projects' GitHub releases, for your user only, no root needed.
 </div>
 
 > [!NOTE]
-> **In development, no release yet.** The catalog of more than 10,000 apps is rebuilt every night and published
-> with the docs; the first release is close.
+> **Beta.** Imageladen is ready to try, and updates itself to every new release. Until 1.0, features and settings can
+> still change. Something does not work? Please [open an issue](https://github.com/firsttris/imageladen/issues/new).
 
 ## Why Imageladen?
 
@@ -211,7 +211,7 @@ Then open <http://localhost:5173/?token=dev>. Checks, the AppImage build and rel
 | `server` | Service and command line in one binary (`laden`): the Hono API, SQLite with Drizzle, one folder per core module (catalog, github, assets, installer, updater, scanner, timer) |
 | `shared` | The Zod schemas both sides use |
 | `catalog` | The catalog build from AM and AppImageHub, checked against GitHub |
-| `packaging` | Desktop entry and icon of the AppImage; `scripts/appimage.ts` builds it |
+| `packaging` | Desktop entry, AppStream metadata and icon of the AppImage; `scripts/appimage.ts` builds it |
 | `e2e` | Playwright against a fixture catalog and a mock of GitHub; also takes the screenshots |
 
 ## Contributing

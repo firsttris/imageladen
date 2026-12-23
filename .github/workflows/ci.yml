@@ -36,10 +36,11 @@ jobs:
       - run: bun run lint
       - if: github.event_name == 'pull_request'
         run: bun run checks pr --base origin/${{ github.base_ref }}
-      # desktop-file-validate checks the start menu entries in the installer tests (PLAN.md, step 3)
+      # desktop-file-validate checks the start menu entries in the installer tests (PLAN.md, step 3), appstreamcli
+      # the AppStream metadata of the AppImage (server/self/metadata.test.ts)
       - uses: firsttris/workflows/actions/apt-install@v1
         with:
-          packages: desktop-file-utils
+          packages: desktop-file-utils appstream
           recommends: "false"
       - run: bun run test
       - run: bun run build:binary

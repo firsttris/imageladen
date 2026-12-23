@@ -54,6 +54,10 @@ runtimes in `APPIMAGE_RUNTIME_DIR`, and `zsyncmake` for the `.zsync` files; CI f
 (`.github/actions/appimage-tools`). `scripts/appimage-smoke.ts` checks a build on a fresh `HOME`: it sets itself
 up, then updates itself to a newer build.
 
+`packaging/io.github.firsttris.imageladen.appdata.xml` is the AppStream metadata: the description, links and
+screenshots that the [AppImage catalog](https://appimage.github.io) and software centers show. After a change, check
+it with `appstreamcli validate --no-net` (`bun run test` does so where `appstreamcli` is installed).
+
 ## Screenshots and docs
 
 The pictures in the README and on this site come from `bun run docs:screenshots`, taken against the test

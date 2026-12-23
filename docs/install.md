@@ -6,7 +6,8 @@ description: >-
 
 # Install
 
-Imageladen is an AppImage itself and runs on any recent Linux desktop, x86_64 or aarch64 (ARM).
+Imageladen is an AppImage itself and runs on any recent Linux desktop, x86_64 or aarch64 (ARM). It is
+in beta: ready to try, but until 1.0 features and settings can still change.
 
 1. Download `Imageladen-<version>-x86_64.AppImage` (or `-aarch64` on ARM) from the
    [newest release](https://github.com/firsttris/imageladen/releases/latest).
