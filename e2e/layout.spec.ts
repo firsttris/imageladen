@@ -115,6 +115,19 @@ test("in a low window only the category list scrolls, the sidebar's ends stay", 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("scroll bars are the slim ones, not the browser's with arrow buttons", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(`/browse?category=games&token=${token}`);
+  const list = sidebar(page).getByRole("link", { name: "Games" }).locator("xpath=ancestor::div[1]");
+  const styles = await list.evaluate((element) => ({
+    // A standard property set here would switch the pseudo-elements off (src/styles.css)
+    standard: getComputedStyle(element).scrollbarWidth,
+    width: getComputedStyle(element, "::-webkit-scrollbar").width,
+    scheme: getComputedStyle(document.documentElement).colorScheme,
+  }));
+  expect(styles).toEqual({ standard: "auto", width: "12px", scheme: "light dark" });
+});
+
 test("in a narrow window the page comes first and the bar with the menu stays at the top", async ({
   page,
 }) => {

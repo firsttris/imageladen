@@ -3,6 +3,8 @@
 
 /* Design tokens as CSS variables, light and dark (shadcn/zinc, as in docs/mockup) */
 :root {
+  /* The browser's own parts (scroll bars, form controls) follow light and dark too */
+  color-scheme: light dark;
   --background: #ffffff;
   --foreground: #09090b;
   --sidebar: #f4f4f5;
@@ -16,6 +18,7 @@
   --success: #15803d;
   --warning: #a16207;
   --danger: #b91c1c;
+  --scrollbar: #8b8b94;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,6 +36,7 @@
     --success: #86efac;
     --warning: #fcd34d;
     --danger: #fca5a5;
+    --scrollbar: #62626b;
   }
 }
 
@@ -59,6 +63,35 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-size: 14px;
+}
+
+/*
+ * Scroll bars: a slim rounded thumb without a track or arrow buttons, everywhere. Chromium draws the arrow buttons
+ * as soon as one of the standard properties (scrollbar-width, scrollbar-color) is set and then ignores the
+ * pseudo-elements, so only browsers without those get the standard ones.
+ */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: var(--scrollbar) content-box;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--muted-foreground);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
+  }
 }
 
 /*
