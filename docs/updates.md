@@ -9,6 +9,9 @@ description: >-
 ![Installed apps with an update](screenshot-installed.png#only-light){ width="1440" height="900" loading="lazy" }
 ![Installed apps with an update](screenshot-installed-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 
+*What's new* beside a waiting update shows the notes of every release between your version and the newest. While
+an update runs, *Cancel* stops it; what arrived is kept for the next try.
+
 ## Update modes
 
 Each app has a mode, set next to it on the *Installed* page or with `laden mode <app> <mode>`:

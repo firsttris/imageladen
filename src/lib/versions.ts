@@ -47,3 +47,17 @@ export function versionRows(app: InstalledApp, releases: Release[] = []): Versio
     .map((item) => row(item.version, item.installedAt, item.size, -1));
   return [...listed, ...local];
 }
+
+/**
+ * What an update brings: the releases, newest first, after the installed one up to the newest. Previews on the way
+ * are left out, as nobody is updated to them; the installed one missing (deleted, or further back than the list
+ * goes) leaves only the newest, as nothing tells how many lie between.
+ */
+export function releasesSince(releases: Release[], installed: string, latest: string): Release[] {
+  const from = releases.findIndex((release) => same(release.tag, latest));
+  const to = releases.findIndex((release) => same(release.tag, installed));
+  if (from === -1) return [];
+  return releases
+    .slice(from, to > from ? to : from + 1)
+    .filter((release, index) => index === 0 || !release.prerelease);
+}

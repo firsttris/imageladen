@@ -145,6 +145,9 @@
   "error_version_not_on_disk": "This version is no longer on disk.",
   "update": "Update",
   "update_all": "Update all ({count})",
+  "whats_new": "What's new",
+  "whats_new_in": "What's new in {name}",
+  "notes_empty": "This release came without notes.",
   "updates_check": "Check for updates",
   "installed_checked": [
     {

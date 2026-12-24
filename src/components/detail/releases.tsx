@@ -2,6 +2,7 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { useAppProgress } from "@/components/progress-provider";
+import { ReleaseNotes } from "@/components/release-notes";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { Answer } from "@/lib/api";
@@ -94,13 +95,7 @@ export function ReleasesView({ id, query }: { id: string; query: UseQueryResult<
             )}
           </h2>
           {source === "api" && <ReleaseAction id={id} tag={release.tag} />}
-          {release.notesHtml !== "" && (
-            <div
-              className="prose prose-sm prose-zinc max-w-none dark:prose-invert"
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by the service (server/github/render.ts)
-              dangerouslySetInnerHTML={{ __html: release.notesHtml }}
-            />
-          )}
+          {release.notesHtml !== "" && <ReleaseNotes release={release} />}
         </section>
       ))}
     </div>

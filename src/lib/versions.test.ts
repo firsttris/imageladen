@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Release } from "../../shared/github.ts";
 import type { InstalledApp } from "../../shared/installed.ts";
-import { versionRows } from "./versions.ts";
+import { releasesSince, versionRows } from "./versions.ts";
 
 const release = (tag: string, prerelease = false): Release => ({
   tag,
@@ -70,5 +70,21 @@ describe("versionRows", () => {
 
   it("lists only the versions on disk without releases", () => {
     expect(versionRows(app("v1", ["v1"])).map((row) => row.note)).toEqual(["active"]);
+  });
+});
+
+describe("releasesSince", () => {
+  const all = [release("v4-beta", true), release("v3"), release("v3-rc", true), release("v2"), release("v1")];
+  const tags = (installed: string, latest: string) =>
+    releasesSince(all, installed, latest).map((item) => item.tag);
+
+  it("gives what lies between the installed version and the newest, without previews", () => {
+    expect(tags("v1", "v3")).toEqual(["v3", "v2"]);
+    expect(tags("2", "v3")).toEqual(["v3"]);
+  });
+
+  it("gives only the newest when the installed one is not in the list, and nothing without it", () => {
+    expect(tags("v0.1", "v3")).toEqual(["v3"]);
+    expect(tags("v1", "v9")).toEqual([]);
   });
 });
