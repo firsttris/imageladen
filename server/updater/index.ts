@@ -9,6 +9,7 @@ import {
   pinnedVersion,
   type UpdateStatus,
 } from "../../shared/installed.ts";
+import { inPool } from "../../shared/pool.ts";
 import { isNewer, pickRelease, sameTag, variantFor } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
@@ -129,31 +130,30 @@ const statusOf = (app: InstalledApp, error?: string): UpdateStatus => ({
 
 export type CheckOptions = { ids?: string[]; maxAgeMs?: number; now?: number };
 
+/** Enough to be done with a full shelf in a moment, few enough to stay polite to GitHub */
+const CHECKS_AT_ONCE = 6;
+
 /**
  * Checks the installed apps (or the ones named) for newer versions and stores what it finds. An app checked
  * within `maxAgeMs` keeps its stored answer, so opening the interface does not cost requests.
  */
 export async function checkUpdates(ctx: Context, options: CheckOptions = {}): Promise<UpdateStatus[]> {
   const { ids, maxAgeMs, now = Date.now() } = options;
-  const apps = listInstalled(ctx.db).filter((app) => !ids || ids.includes(app.id));
-  const statuses: UpdateStatus[] = [];
-  for (const app of apps) {
+  const check = async (app: InstalledApp): Promise<UpdateStatus | undefined> => {
     const fresh =
       maxAgeMs !== undefined && app.checkedAt !== null && now - Date.parse(app.checkedAt) < maxAgeMs;
-    if (fresh) {
-      statuses.push(statusOf(app));
-      continue;
-    }
+    if (fresh) return statusOf(app);
     const found = await newest(ctx, app);
-    if ("ok" in found) {
-      statuses.push(statusOf(app, found.code));
-      continue;
-    }
+    if ("ok" in found) return statusOf(app, found.code);
+    // An update that ran meanwhile has changed what is installed: its own check stands
+    const current = getInstalled(ctx.db, app.id);
+    if (current && current.activeVersion !== app.activeVersion) return statusOf(current);
     recordCheck(ctx.db, app.id, found.newer ? found.latest : app.activeVersion, now);
     const checked = getInstalled(ctx.db, app.id);
-    if (checked) statuses.push(statusOf(checked));
-  }
-  return statuses;
+    return checked && statusOf(checked);
+  };
+  const apps = listInstalled(ctx.db).filter((app) => !ids || ids.includes(app.id));
+  return (await inPool(CHECKS_AT_ONCE, apps, check)).filter((status) => status !== undefined);
 }
 
 export type Updated = { app: InstalledApp; from: string; to: string | null; removed: string[] };
