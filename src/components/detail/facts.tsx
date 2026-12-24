@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { DownloadFacts } from "@/components/detail/download-facts";
+import { Fact } from "@/components/detail/fact";
 import { formatNumber, formatRelative } from "@/lib/format";
 import { tildePath } from "@/lib/paths";
 import { settingsQuery } from "@/lib/settings";
@@ -36,11 +38,11 @@ export function Facts({ entry }: { entry: CatalogEntry }) {
         <h2 className="m-0 text-sm font-semibold">{m.trust()}</h2>
         <dl className="m-0 flex flex-col gap-3">
           {facts.map((fact) => (
-            <div key={fact.key} className="flex justify-between gap-3 text-[13px]">
-              <dt className="text-muted-foreground">{fact.key}</dt>
-              <dd className="m-0 text-right">{fact.value}</dd>
-            </div>
+            <Fact key={fact.key} name={fact.key}>
+              {fact.value}
+            </Fact>
           ))}
+          <DownloadFacts id={entry.id} />
         </dl>
       </section>
       <section className="flex flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-[18px] text-[13px] leading-normal">

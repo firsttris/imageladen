@@ -324,6 +324,7 @@ GET    /api/featured
 GET    /api/apps/:id
 GET    /api/apps/:id/readme
 GET    /api/apps/:id/releases
+GET    /api/apps/:id/download              size and checksum of what an install would download
 GET    /api/installed
 POST   /api/installed                {id | repo, version?, asset?}
 DELETE /api/installed/:id
@@ -405,6 +406,8 @@ Search and categories show the apps as a grid of the cards from Discover (as man
 Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (Trending, Popular, New, Updated, as in Bazaar; Trending first) with apps as cards in the full rows that fit on one screen with "Show all" below them (the columns that fit times the rows below the tabs, one to six rows of a fixed height that holds a two-line sentence, `cardsThatFit`; 2026-12-21, at the user's request, instead of a fixed twelve; no row is cut off at the window's bottom): icon, name, the one sentence from the catalog, a category chip, the stars and the rank, the age of the repository or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them.
 
 **Language and colours** can be chosen in the settings (`language`: system, en, de; `theme`: system, light, dark; 2026-12-24). The service stores them, as the own window and a browser tab are two browsers to the interface and the notifications speak the language too; the browser keeps a copy (`imageladen.appearance`), so a start does not change colours halfway. Both take effect without a reload (`src/lib/appearance.ts`). The tokens in `src/styles.css` are written with `light-dark()`.
+
+**Size and checksum** stand among the trust facts (2026-12-24). They cost the one API request of the detail page, so without a token they are asked for on a click ("Look up the size"); with one they come by themselves. An app whose description begins with "Unofficial", as the sources mark clients not made by the service they are for, carries that as a tag.
 
 **What's new** beside a waiting update, in the list and on the detail page, opens the notes of the releases between the installed version and the newest, without previews, and updates from there (2026-12-24). They come from `/api/apps/:id/releases`, whose answer the update check has cached.
 

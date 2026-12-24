@@ -17,7 +17,9 @@ your computer, so it is instant.
 An app's page shows its project's README straight from GitHub, with the README's pictures as screenshots;
 click one to see it large, and use the arrows or the arrow keys to go through them. The
 facts on the right help you judge an app: where it comes from, its stars on GitHub, its last release and its
-license. The tab *Releases* lists every release with its notes and files.
+license, and, on *Look up the size*, how large the download is and whether GitHub publishes a checksum for it.
+With a GitHub token in the settings the size shows by itself. *Unofficial* marks apps not made by those whose service or
+app they are for. The tab *Releases* lists every release with its notes and files.
 
 ![The detail page of an app](screenshot-detail.png#only-light){ width="1440" height="900" loading="lazy" }
 ![The detail page of an app](screenshot-detail-dark.png#only-dark){ width="1440" height="900" loading="lazy" }

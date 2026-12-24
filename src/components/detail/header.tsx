@@ -2,7 +2,7 @@ import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { InstallControl } from "@/components/install-control";
 import { m } from "@/paraglide/messages.js";
-import type { CatalogEntry } from "../../../shared/catalog.ts";
+import { type CatalogEntry, isUnofficial } from "../../../shared/catalog.ts";
 
 const tag = "rounded-full border px-2.5 py-[3px]";
 
@@ -25,6 +25,11 @@ export function DetailHeader({ entry }: { entry: CatalogEntry }) {
             <span className="sr-only"> {m.opens_in_browser()}</span>
           </a>
           <span className={`${tag} border-border text-foreground/85`}>{categoryName[entry.category]()}</span>
+          {isUnofficial(entry) && (
+            <span title={m.unofficial_hint()} className={`${tag} border-warning/50 text-warning`}>
+              {m.unofficial()}
+            </span>
+          )}
           {entry.archived && <span className={`${tag} border-warning/50 text-warning`}>{m.archived()}</span>}
         </div>
       </div>

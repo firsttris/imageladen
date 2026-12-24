@@ -32,6 +32,13 @@ export const releasesResultSchema = z.object({
 });
 export type ReleasesResult = z.infer<typeof releasesResultSchema>;
 
+/** What installing the newest release would download: the file for this machine, or those to choose from */
+export const downloadInfoSchema = z.object({
+  version: z.string(),
+  files: z.array(z.object({ name: z.string(), size: z.number().nullable(), checksum: z.boolean() })),
+});
+export type DownloadInfo = z.infer<typeof downloadInfoSchema>;
+
 export const readmeSchema = z.object({
   /** Sanitized HTML with links and images pointing to GitHub */
   html: z.string(),

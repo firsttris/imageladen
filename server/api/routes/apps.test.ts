@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { downloadInfoSchema } from "../../../shared/github.ts";
 import { sampleCatalog } from "../../catalog/testing.ts";
 import { createContext } from "../../context.ts";
 import { apiRelease, fakeFetcher, type Route } from "../../github/testing.ts";
@@ -60,5 +61,26 @@ describe("GET /api/apps/:id/releases", () => {
       code: "rate_limited",
       params: { reset: new Date(1798000000 * 1000).toISOString() },
     });
+  });
+});
+
+describe("GET /api/apps/:id/download", () => {
+  it("tells the size of the newest release's file and whether it has a checksum", async () => {
+    const release = apiRelease("v1.0.0");
+    const res = await appWith({ [API]: { body: JSON.stringify([release]) } })("/api/apps/kapitaen/download");
+    expect(res.status).toBe(200);
+    const info = downloadInfoSchema.parse(await res.json());
+    expect(info.version).toBe("v1.0.0");
+    expect(info.files).toHaveLength(1);
+  });
+
+  it("is 404 without an AppImage, and 429 when only the feed answers, which lists no files", async () => {
+    const none = await appWith({ [API]: { body: "[]" } })("/api/apps/kapitaen/download");
+    expect([none.status, await none.json()]).toEqual([404, { code: "no_release" }]);
+    const limited = await appWith({
+      [API]: { status: 403, headers: { "x-ratelimit-remaining": "0" } },
+      "https://github.com/seefahrt/kapitaen/releases.atom": { body: "<feed></feed>" },
+    })("/api/apps/kapitaen/download");
+    expect(limited.status).toBe(429);
   });
 });
