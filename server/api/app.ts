@@ -6,7 +6,7 @@ import type { ApiError } from "../../shared/errors.ts";
 import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
-import { createJobs, type Jobs } from "../jobs.ts";
+import { createJobs, type Hold } from "../jobs.ts";
 import { launchDetached } from "../self/update.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
@@ -24,6 +24,8 @@ export type AppOptions = {
   ctx: Context;
   files?: StaticFiles;
   onActivity?: () => void;
+  /** Keeps the service from ending while a job runs or an event stream is open */
+  hold?: Hold;
   /** AppImages the user opened with Imageladen (`laden open <file>`): adoptable like the scan's finds */
   offered?: string[];
   restart?: Restart;
@@ -41,9 +43,10 @@ const api = (
   onActivity: () => void,
   offered: string[] = [],
   restart: Restart = realRestart,
-  jobs: Jobs = createJobs(),
-) =>
-  new Hono()
+  hold: Hold = () => () => {},
+) => {
+  const jobs = createJobs(hold);
+  return new Hono()
     .use(async (_c, next) => {
       onActivity();
       await next();
@@ -51,11 +54,12 @@ const api = (
     .get("/version", (c) => c.json(versionInfo))
     .route("/", catalogRoutes(ctx))
     .route("/", appRoutes(ctx))
-    .route("/", installedRoutes(ctx, jobs))
+    .route("/", installedRoutes(ctx, jobs, hold))
     .route("/", updatesRoutes(ctx, jobs))
     .route("/", sourcesRoutes(ctx, offered))
     .route("/", settingsRoutes(ctx))
     .route("/", selfRoutes(ctx, restart, jobs));
+};
 
 export type ApiType = ReturnType<typeof api>;
 
@@ -112,12 +116,13 @@ const withPolicy = (res: Response, policy: string) => {
   return res;
 };
 
-export function createApp({ token, port, ctx, files, onActivity = () => {}, offered, restart }: AppOptions) {
+export function createApp(options: AppOptions) {
+  const { token, port, ctx, files, onActivity = () => {}, hold, offered, restart } = options;
   const policy = contentSecurityPolicy(githubOrigins(ctx));
   return new Hono()
     .get("/healthz", (c) => c.text("ok"))
     .use("/api/*", guard(token, port))
-    .route("/api", api(ctx, onActivity, offered, restart))
+    .route("/api", api(ctx, onActivity, offered, restart, hold))
     .all("/api/*", (c) => c.json({ code: "not_found" } satisfies ApiError, 404))
     .use(`${CATALOG_FILES}*`, hostGuard(port))
     .get(

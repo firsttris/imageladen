@@ -16,6 +16,8 @@ export type ServeOptions = {
   anyPortIfTaken?: boolean;
   /** AppImages opened with Imageladen, offered for adopting (`laden open <file>`) */
   offered?: string[];
+  /** How long without activity until the service ends, and how it does; tests shorten and watch it */
+  idle?: { timeoutMs: number; exit: () => void };
 };
 
 export const DEFAULT_PORT = 47800;
@@ -36,10 +38,11 @@ function bind(
 /** Starts the service on 127.0.0.1; returns the start URL that carries the token */
 export function serve(options: ServeOptions): URL {
   const { port, token = randomToken(), exitWhenIdle, files, ctx, offered } = options;
+  const { timeoutMs, exit } = options.idle ?? { timeoutMs: IDLE_TIMEOUT_MS, exit: () => process.exit(0) };
   // Bound before the idle timer starts, so a refused port leaves no timer behind that would end the process
   const server = bind(port, options.anyPortIfTaken === true, (request) => app.fetch(request));
-  const idle = createIdleTimer(IDLE_TIMEOUT_MS, () => {
-    if (exitWhenIdle) process.exit(0);
+  const idle = createIdleTimer(timeoutMs, () => {
+    if (exitWhenIdle) exit();
   });
   // The Host check needs the port actually bound, which differs from the requested one for port 0
   const app = createApp({
@@ -48,6 +51,7 @@ export function serve(options: ServeOptions): URL {
     ctx,
     files: files ?? diskFiles(join(import.meta.dir, "..", "dist")),
     onActivity: idle.touch,
+    hold: idle.hold,
     offered,
   });
   // The first start loads the catalog in the background, so the interface shows something right away
