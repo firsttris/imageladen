@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
+import { InstalledBadge } from "@/components/installed-badge";
 import { formatNumber, formatRelative } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
@@ -24,6 +25,7 @@ export function AppRow({ entry }: { entry: CatalogEntry }) {
           <span className="flex-none rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             {categoryName[entry.category]()}
           </span>
+          <InstalledBadge id={entry.id} />
         </div>
         <div className="truncate text-muted-foreground">{entry.summary}</div>
         <div className="text-xs text-muted-foreground">{meta}</div>
