@@ -23,6 +23,8 @@ laden mode <id> <auto|notify|manual> # what the daily check does with an app
 laden remove <id> [--dry-run]        # removes the files, the start menu entry and the icon
 laden scan                           # AppImages on disk that are not managed yet
 laden adopt <path> [--repo owner/repo] [--id id] [--version v] [--dry-run]
+laden export [<file>]                # the installed apps as a list, for another computer
+laden import <file> [--dry-run]      # install the apps of such a list
 laden settings [set <key> <value> | unset github-token]
 laden setup                          # set Imageladen up from its AppImage, without the browser
 laden open [<file>] [--installed | --updates]   # start the service and open the interface

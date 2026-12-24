@@ -92,6 +92,17 @@ same as an installed version ends with `duplicate` (exit code 1) and stays where
 files with `duplicate`. Installing a repository whose release was adopted without one updates that app instead
 of adding a second (`recognised` in the JSON).
 
+## The same apps on another computer
+
+```bash
+laden export my-apps.json
+laden import my-apps.json --dry-run --json
+laden import my-apps.json --json
+```
+
+One app that fails does not stop the others: the answer has a `status` for each, the exit code is that of the first
+failure, and running it again continues.
+
 ## Remove
 
 ```bash

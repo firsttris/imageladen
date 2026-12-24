@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inPool } from "./pool.ts";
+import { createGate, inPool } from "./pool.ts";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -16,6 +16,16 @@ describe("inPool", () => {
     });
     expect(results).toEqual([60, 10, 40, 2, 20, 4]);
     expect(Math.max(...seen)).toBe(3);
+  });
+
+  it("lets the others go on after one fails", async () => {
+    const gate = createGate(1);
+    const failing = gate(async () => {
+      throw new Error("no");
+    });
+    const next = gate(async () => "yes");
+    await expect(failing).rejects.toThrow("no");
+    expect(await next).toBe("yes");
   });
 
   it("does nothing without items", async () => {

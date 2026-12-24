@@ -306,6 +306,36 @@
   "settings_appearance": "Language and colours",
   "settings_language": "Language",
   "settings_language_system": "System language",
+  "apps_list": "Your apps on another computer",
+  "apps_list_hint": "Save the list of your apps as a file and load it on another computer: it installs the same apps, each with its update mode and pin. Their data is not part of it.",
+  "apps_export": "Save list",
+  "apps_import": "Load list",
+  "apps_export_left": "Not in the list, as no repository is known: {names}",
+  "apps_import_no_list": "This file is not a list saved by Imageladen.",
+  "apps_import_result": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} app is being installed.",
+        "countPlural=other": "{count} apps are being installed."
+      }
+    }
+  ],
+  "apps_import_present": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} was already there.",
+        "countPlural=other": "{count} were already there."
+      }
+    }
+  ],
+  "apps_import_done": "Installed",
+  "apps_import_setup": "Setting up …",
+  "apps_import_waiting": "Waiting …",
+  "apps_import_percent": "{percent} %",
   "settings_language_en": "English",
   "settings_language_de": "Deutsch",
   "settings_theme": "Colours",

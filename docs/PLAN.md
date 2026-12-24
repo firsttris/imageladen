@@ -303,6 +303,8 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - The interface opens in its **own window**, as in `Speicherstadt/abgeholt` (`src/server/window.ts`): `server/window.ts` starts the first browser found from Chrome, Edge, Brave and Chromium (installed, then Flatpak) with `--app=<address>`, a profile of its own (`~/.local/share/imageladen/window`, for a Flatpak `~/.var/app/<id>/data/imageladen-window`, for the Chromium snap, which may not write hidden folders and comes before Ubuntu's `chromium-browser` wrapper, `~/snap/chromium/common/imageladen-window`), `--class=Imageladen` and a window of 1280×860; without one it opens a tab with `xdg-open`. Chosen over Tauri (WebKitGTK, see "No Tauri") and Electron (a second runtime of 100 MB). The setting `ownWindow` (`laden settings set own-window on|off`, default on) switches it off; it applies from the next start.
 - So that the taskbar shows the window under the entry's icon, the desktop entry carries `StartupWMClass`: `Imageladen` under X11, and under Wayland the app id Chrome gives an app window, `chrome-127.0.0.1__-Default`, which depends on host and path only. The window therefore always opens at `/` and the start page forwards `?open=installed|updates|adopt` to "Installed" with `check=1` or `adopt=1`. The class is written at every start from a graphical session (`followSelf`), so it follows a change between X11 and Wayland; the daily timer, which runs without one, leaves it as it is. The Wayland app id is the one of Chrome and Chromium; whether Edge and Brave use another prefix is not checked yet.
 
+**Taking the apps along** (2026-12-24): `laden export`, or "Save list" in the settings, writes the installed apps as JSON (`shared/app-list.ts`: id, name, repository, update mode, pin, and which of several files); `laden import` or "Load list" installs those that are missing on another computer. An app there is left as it is. An app goes by its catalog id while that still names the same repository, else by the repository; a pinned one gets its pinned version, the others the newest. Apps without a known repository and Imageladen itself are not listed. In the service three download at a time, and one failure does not stop the others.
+
 **Choosing among several files** (2026-12-21, at the user's request after Eglantine-Community/Eglantine v1.1.0, which offers `eglantine_v1.1.0_linux-x86_64.AppImage` and `…-x86_64-pgo.AppImage`, installed from a file Gear Lever had renamed to `eglantine.appimage`)
 - The choice is asked where the action starts, not in the *Releases* tab: *Update* in the list of installed apps, *Install* on the detail page, *Install this version* and *Switch* in the *Releases* tab and in "Switch version". The API answers `ambiguous_asset` (409) with `candidates` (name and size of each file for this machine) before any job starts; a small dialog lists them, and the choice repeats the request with `asset`. `POST /api/installed/:id/update` takes an optional body `{ asset }`; `POST /api/installed/:id/version` plans a download before its job for the same reason.
 - A file chosen among several is remembered per app as its **variant**: the file name in lower case with the release's tag (or the tag without `v`) replaced by `{version}`, e.g. `eglantine_{version}_linux-x86_64-pgo.appimage` (`installed_apps.asset_choice`, `variantOf` in `server/assets`). Only the tag is replaced, not every number, because `ubuntu22.04` and `ubuntu24.04` are different builds. A name the release would have picked anyway is no choice and is not stored.
@@ -338,6 +340,8 @@ POST   /api/sources/github/preview   {url}
 GET    /api/scan
 POST   /api/scan/adopt               {path}
 POST   /api/installed/:id/open
+GET    /api/app-list                       the installed apps as a list for another computer
+POST   /api/app-list                       installs those of a list that are missing
 GET    /api/jobs, DELETE /api/jobs/:app   (running installs, cancel)
 GET    /api/events                   (Server-Sent Events: progress)
 GET    /api/settings, PUT /api/settings
@@ -363,6 +367,8 @@ laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden mode <id> <auto|notify|manual>
 laden update --scheduled   (what the daily timer runs)
+laden export [<file>]
+laden import <file> [--dry-run]
 laden settings [set <key> <value> | unset <key>]
 laden scan
 laden adopt <path> [--repo owner/repo] [--id id] [--version v]

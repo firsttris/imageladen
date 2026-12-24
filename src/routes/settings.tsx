@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Folder, X } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { useId, useState } from "react";
+import { AppListSection } from "@/components/app-list-section";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { modeOptions } from "@/components/mode";
+import { Section } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { applicationsFolder, folderToAdd, tildePath, typedFolder } from "@/lib/paths";
@@ -22,26 +24,6 @@ function Outcome({ save, saved }: { save: Save; saved?: (data: SavedSettings) =>
     <span role="status" className={`text-[13px] ${result.ok ? "text-success" : "text-danger"}`}>
       {result.ok ? (saved?.(result.data) ?? m.settings_saved()) : errorText(result.error)}
     </span>
-  );
-}
-
-function Section({
-  title,
-  hint,
-  id,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  id?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="flex scroll-mt-6 flex-col gap-2.5 border-b border-border pb-6">
-      <h2 className="m-0 text-lg font-semibold">{title}</h2>
-      {hint && <p className="m-0 max-w-[640px] text-sm text-muted-foreground">{hint}</p>}
-      {children}
-    </section>
   );
 }
 
@@ -303,6 +285,7 @@ function SettingsPage() {
               value={answer.data.notifications}
             />
           </Section>
+          <AppListSection />
           <AppearanceSection language={answer.data.language} theme={answer.data.theme} />
           <Section title={m.settings_window()}>
             <Toggle

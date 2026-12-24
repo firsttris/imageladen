@@ -10,6 +10,7 @@ import { catalogSource } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { createJobs, type Hold } from "../jobs.ts";
 import { launchDetached } from "../self/update.ts";
+import { appListRoutes } from "./routes/app-list.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
 import { invalidBody } from "./routes/failure.ts";
@@ -61,6 +62,7 @@ const api = (
     .route("/", appRoutes(ctx))
     .route("/", installedRoutes(ctx, jobs, hold))
     .route("/", updatesRoutes(ctx, jobs))
+    .route("/", appListRoutes(ctx, jobs))
     .route("/", sourcesRoutes(ctx, offered))
     .route("/", settingsRoutes(ctx))
     .route("/", selfRoutes(ctx, restart, jobs));

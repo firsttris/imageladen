@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { EXIT, type ExitCode } from "../../shared/exit-codes.ts";
 import { versionInfo } from "../../shared/version.ts";
 import type { Context } from "../context.ts";
+import { exportCommand, exportHelp, importCommand, importHelp } from "./app-list.ts";
 import { info, infoHelp, readme, readmeHelp, releases, releasesHelp } from "./apps.ts";
 import { installCommand, installHelp, listCommand, listHelp, removeCommand, removeHelp } from "./install.ts";
 import { type Io, type Outcome, print, usage } from "./output.ts";
@@ -39,6 +40,8 @@ commands:
   remove <id>     remove an app with its start menu entry
   scan            AppImages on disk that are not managed yet
   adopt <path>    take an AppImage on disk under management
+  export [<file>] the installed apps as a list for another computer
+  import <file>   install the apps of such a list
   settings        show or change the settings (set <key> <value>, unset <key>)
   setup           set Imageladen up from its AppImage, without opening the interface
   open [<file>]   start the service and open the interface (a file: offer to adopt it)
@@ -76,6 +79,8 @@ const HELP: Record<string, string> = {
   mode: modeHelp,
   scan: scanHelp,
   adopt: adoptHelp,
+  export: exportHelp,
+  import: importHelp,
   settings: settingsHelp,
   setup: setupHelp,
   open: openHelp,
@@ -146,6 +151,8 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
       version: values.version,
       dryRun: values["dry-run"],
     }),
+  export: ({ ctx, io, rest }) => exportCommand(ctx(), io, { ref: rest }),
+  import: ({ ctx, io, rest, values }) => importCommand(ctx(), io, { ref: rest, dryRun: values["dry-run"] }),
   settings: ({ ctx, rest }) => settingsCommand(ctx(), { ref: rest }),
   setup: ({ ctx }) => setupCommand(ctx()),
   remove: ({ ctx, rest, values }) => removeCommand(ctx(), { ref: rest, dryRun: values["dry-run"] }),

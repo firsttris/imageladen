@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { token } from "../playwright.config.ts";
 
@@ -94,4 +95,37 @@ test("language and colours change at once and stay after a reload", async ({ pag
   await page.getByRole("combobox", { name: "Sprache" }).click();
   await page.getByRole("option", { name: "Systemsprache" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+});
+
+test("save the list of apps and load one, with what became of each app", async ({ page }, info) => {
+  await page.goto(`/settings?token=${token}`);
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save list" }).click();
+  const download = await saving;
+  expect(download.suggestedFilename()).toBe("imageladen-apps.json");
+  expect(JSON.parse(readFileSync(await download.path(), "utf8"))).toMatchObject({ imageladen: 1 });
+
+  const load = async (content: string) => {
+    const file = info.outputPath("apps.json");
+    writeFileSync(file, content);
+    await page.locator('input[type="file"]').setInputFiles(file);
+  };
+  await load("[]");
+  await expect(page.getByRole("alert")).toHaveText("This file is not a list saved by Imageladen.");
+
+  // The service of this run is shared: the answer comes from here, for an app no other spec knows
+  await page.route("**/api/app-list", (route) =>
+    route.fulfill({
+      status: 202,
+      json: {
+        started: [{ id: "dampfer", name: "Dampfer" }],
+        present: ["Kapitän", "Logbuch"],
+        failed: [{ name: "Gone", error: { code: "no_release" } }],
+      },
+    }),
+  );
+  await load(JSON.stringify({ imageladen: 1, apps: [] }));
+  await expect(page.getByText("1 app is being installed. 2 were already there.")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Dampfer" })).toContainText("Waiting");
+  await expect(page.getByRole("listitem").filter({ hasText: "Gone" })).toContainText("no release yet");
 });
