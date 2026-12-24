@@ -105,3 +105,17 @@ test("the grid has columns after a search without results is cleared", async ({ 
   await expect(first).toBeVisible();
   await expect.poll(async () => (await second.boundingBox())?.y).toBe((await first.boundingBox())?.y);
 });
+
+test("a search is ordered by relevance until another sort is chosen", async ({ page }) => {
+  await page.goto(`/browse?q=api&token=${token}`);
+  const sorts = page.getByRole("navigation", { name: "Sort" });
+  const chosen = sorts.locator("[aria-current]");
+  await expect(chosen).toHaveText(["Relevance"]);
+  await sorts.getByRole("link", { name: "Popular" }).click();
+  await expect(chosen).toHaveText(["Popular"]);
+  await sorts.getByRole("link", { name: "Relevance" }).click();
+  await expect(chosen).toHaveText(["Relevance"]);
+  await page.goto(`/browse?token=${token}`);
+  await expect(chosen).toHaveText(["Popular"]);
+  await expect(sorts.getByRole("link", { name: "Relevance" })).toHaveCount(0);
+});
