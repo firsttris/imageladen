@@ -246,6 +246,8 @@ All testable without the interface.
 
 The start menu entry points to the active version. Switching version means changing `Exec` in the entry.
 
+The database is readable for the user only (mode 600, 2026-12-24), as it holds the GitHub token. A write waits up to five seconds for another process, as the service, the command line and the daily check share it (`server/db/client.ts`).
+
 **Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed.
 
 **Error cases, each with its own message**
