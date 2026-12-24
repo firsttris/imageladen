@@ -1,5 +1,4 @@
-import { existsSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
 import type { Release } from "../../shared/github.ts";
 import {
   type InstalledApp,
@@ -24,8 +23,8 @@ import {
   planFrom,
   versionPath,
 } from "../installer/index.ts";
-import { acquireLock } from "../installer/lock.ts";
-import { deleteVersion, getInstalled, listInstalled, recordCheck, setPinned } from "../registry/index.ts";
+import { getInstalled, listInstalled, recordCheck, setPinned } from "../registry/index.ts";
+import { cleanup } from "./cleanup.ts";
 
 /**
  * Updates, switching version, pinning and cleaning up (PLAN.md, module `updater`). The rule for old versions:
@@ -33,38 +32,8 @@ import { deleteVersion, getInstalled, listInstalled, recordCheck, setPinned } fr
  * when needed.
  */
 
+export { cleanup, dropOldVersions, keptVersions } from "./cleanup.ts";
 export { isNewer, sameTag, variantFor };
-
-/** The versions cleanup keeps: the active one, the previous one (activated last before it) and the pinned one */
-export function keptVersions(app: InstalledApp): Set<string> {
-  const when = (version: InstalledApp["versions"][number]) => version.activatedAt ?? version.installedAt;
-  const [previous] = app.versions
-    .filter((version) => version.version !== app.activeVersion)
-    .sort((a, b) => when(b).localeCompare(when(a)));
-  const pinned = pinnedVersion(app);
-  return new Set([app.activeVersion, previous?.version, pinned].filter((version) => version !== undefined));
-}
-
-/** Deletes the versions the rule does not keep, with their records; returns the files deleted */
-export function cleanup(ctx: Context, id: string): string[] {
-  const app = getInstalled(ctx.db, id);
-  if (!app) return [];
-  const keep = keptVersions(app);
-  const lock = acquireLock(join(ctx.paths.data, "locks"), id);
-  if (!lock) return [];
-  try {
-    return app.versions
-      .filter((version) => !keep.has(version.version))
-      .map((version) => {
-        rmSync(version.file, { force: true });
-        rmSync(`${version.file}.part`, { force: true });
-        deleteVersion(ctx.db, id, version.version);
-        return version.file;
-      });
-  } finally {
-    lock.release();
-  }
-}
 
 const appRefOf = (ctx: Context, app: InstalledApp) =>
   lookupApp(ctx.db, app.source === "catalog" ? app.id : app.repo);

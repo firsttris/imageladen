@@ -27,7 +27,8 @@ New apps start with the mode chosen in the [settings](settings.md) (Automatic un
 
 An update never replaces the running file: the new version goes next to it and the start menu entry switches to
 it. Imageladen keeps the current and the previous version on disk and deletes older ones; a pinned version always
-stays.
+stays. *Installed* shows how much space each app takes; *Delete earlier versions* in its menu, or `laden clean`, deletes
+the previous version too. It can still be downloaded again.
 
 ## Several files in one release
 

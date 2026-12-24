@@ -14,6 +14,7 @@ import { getInstalled, listInstalled, setMode } from "../../registry/index.ts";
 import {
   applyUpdate,
   checkUpdates,
+  dropOldVersions,
   onDisk,
   planSwitch,
   planUpdate,
@@ -85,6 +86,12 @@ export const updatesRoutes = (ctx: Context, jobs: Jobs) =>
       );
       if (!started) return c.json({ code: "busy", params: { app: id } } satisfies ApiError, 409);
       return c.json({ app: id, version: request.version }, 202);
+    })
+    // The versions besides the active and the pinned one, to free their space
+    .delete("/installed/:id/versions", (c) => {
+      const result = dropOldVersions(ctx, c.req.param("id"));
+      if (isFailure(result)) return c.json(apiError(result), STATUS[result.code] ?? 400);
+      return c.json(result, 200);
     })
     .patch("/installed/:id", zValidator("json", modeRequestSchema, invalidBody), (c) => {
       const id = c.req.param("id");

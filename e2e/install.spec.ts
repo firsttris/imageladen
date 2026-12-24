@@ -140,6 +140,12 @@ test("install an older version, update it, switch back with a pin and remove it"
   await expect(dialog.getByText("Installed · pinned")).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
 
+  // The version kept for going back takes space, which the menu gives free
+  const row = page.getByRole("listitem").filter({ hasText: "Kapitän" });
+  await expect(row.getByText(/^1 MB, 1 MB of it in earlier versions$/)).toBeVisible();
+  await choose(page, "Kapitän", "Delete earlier versions (1 MB)");
+  await expect(row.getByText("1 MB", { exact: true })).toBeVisible();
+
   await expect(page.getByText("v1.1.0 · pinned, newer version v1.2.0 available")).toBeVisible();
   await expect(page.getByRole("button", { name: "Update", exact: true })).toHaveCount(0);
   await choose(page, "Kapitän", "Remove");

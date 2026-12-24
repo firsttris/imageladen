@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { History, Trash2 } from "lucide-react";
+import { Eraser, History, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
@@ -18,11 +18,12 @@ import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { VersionDialog } from "@/components/version-dialog";
 import { WhatsNew } from "@/components/whats-new";
-import { formatRelative } from "@/lib/format";
+import { formatRelative, formatSize } from "@/lib/format";
 import {
   installedQuery,
   useCancel,
   useCheckUpdates,
+  useDropOldVersions,
   useSetMode,
   useUpdate,
   useUpdateAll,
@@ -31,8 +32,10 @@ import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
 import {
+  diskUse,
   type InstalledApp,
   newerVersion,
+  oldVersions,
   type Progress,
   pendingUpdate,
   pinnedVersion,
@@ -114,33 +117,58 @@ function rowText(app: InstalledApp, progress: Progress | undefined, waiting: boo
 function RowMenu({
   app,
   onSwitch,
+  onDropOld,
   onRemove,
 }: {
   app: InstalledApp;
   onSwitch: () => void;
+  onDropOld: () => void;
   onRemove: () => void;
 }) {
+  const old = oldVersions(app).reduce((sum, version) => sum + version.size, 0);
+  const dropOld = {
+    label: m.drop_old_versions({ size: formatSize(old) }),
+    icon: <Eraser aria-hidden="true" />,
+    onSelect: onDropOld,
+  };
   return (
     <Menu
       label={m.more_actions({ name: app.name })}
       items={[
         { label: m.switch_version(), icon: <History aria-hidden="true" />, onSelect: onSwitch },
+        ...(old > 0 ? [dropOld] : []),
         { label: m.remove(), icon: <Trash2 aria-hidden="true" />, danger: true, onSelect: onRemove },
       ]}
     />
   );
 }
 
+/** What the app takes on disk, and how much of it the versions kept for going back do */
+function DiskUse({ app }: { app: InstalledApp }) {
+  const old = app.versions.filter((version) => version.version !== app.activeVersion);
+  const size = formatSize(diskUse(app));
+  const kept = formatSize(old.reduce((sum, version) => sum + version.size, 0));
+  return (
+    <div className="text-[13px] text-muted-foreground">
+      {old.length > 0 ? m.disk_use_with_old({ size, old: kept }) : size}
+    </div>
+  );
+}
+
+const refusal = (result: { ok: true } | { ok: false; error: ApiError } | undefined) =>
+  result && !result.ok ? result.error : undefined;
+
 function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const [removing, setRemoving] = useState(false);
   const update = useUpdate();
   const cancel = useCancel();
+  const dropOld = useDropOldVersions();
   const progress = useAppProgress(app.id);
   const start = useJobStart(progress);
   const running = progress?.phase === "download" || progress?.phase === "setup";
   // From the click on: the service looks up the newest release before the download's first event
   const busy = start.waiting || update.isPending;
-  const refused = update.data && !update.data.ok ? update.data.error : undefined;
+  const refused = refusal(update.data) ?? refusal(dropOld.data);
   const status = rowText(app, progress, busy, refused);
   // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
   const run = (asset?: string) => {
@@ -155,6 +183,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
         <div aria-live="polite" className={`text-[13px] ${status.tone}`}>
           {status.text}
         </div>
+        {!running && !busy && <DiskUse app={app} />}
         {!running && !busy && (
           <div>
             <WhatsNew app={app} onUpdate={() => run()} />
@@ -184,7 +213,12 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
         ) : (
           <>
             <OpenButton id={app.id} size="sm" />
-            <RowMenu app={app} onSwitch={onSwitch} onRemove={() => setRemoving(true)} />
+            <RowMenu
+              app={app}
+              onSwitch={onSwitch}
+              onDropOld={() => dropOld.mutate(app.id)}
+              onRemove={() => setRemoving(true)}
+            />
           </>
         )}
       </div>
@@ -221,6 +255,8 @@ function Installed() {
               {checked
                 ? m.installed_checked({ count: apps.length, when: formatRelative(checked) })
                 : m.installed_count({ count: apps.length })}
+              {apps.length > 0 &&
+                ` · ${m.disk_total({ size: formatSize(apps.reduce((sum, app) => sum + diskUse(app), 0)) })}`}
             </p>
           )}
         </div>

@@ -11,6 +11,8 @@ import { search, searchHelp } from "./search.ts";
 import { setupCommand, setupHelp } from "./self.ts";
 import { scheduledCommand, settingsCommand, settingsHelp } from "./settings.ts";
 import {
+  cleanCommand,
+  cleanHelp,
   modeCommand,
   modeHelp,
   updateCommand,
@@ -37,6 +39,7 @@ commands:
   update [<id>]   install updates (--check: only look)
   version <id> <v>  switch to a version (--pin, --unpin)
   mode <id> <m>   update mode: auto, notify or manual
+  clean [<id>]    delete old versions to free their space (--dry-run)
   remove <id>     remove an app with its start menu entry
   scan            AppImages on disk that are not managed yet
   adopt <path>    take an AppImage on disk under management
@@ -77,6 +80,7 @@ const HELP: Record<string, string> = {
   update: updateHelp,
   version: versionHelp,
   mode: modeHelp,
+  clean: cleanHelp,
   scan: scanHelp,
   adopt: adoptHelp,
   export: exportHelp,
@@ -141,6 +145,7 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
         }),
   version: ({ ctx, io, rest, values }) =>
     versionCommand(ctx(), io, { ref: rest, pin: values.pin, unpin: values.unpin, asset: values.asset }),
+  clean: ({ ctx, rest, values }) => cleanCommand(ctx(), { ref: rest, dryRun: values["dry-run"] }),
   mode: ({ ctx, rest }) => modeCommand(ctx(), { ref: rest }),
   scan: ({ ctx }) => scanCommand(ctx()),
   adopt: ({ ctx, io, rest, values }) =>

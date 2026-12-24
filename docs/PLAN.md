@@ -251,7 +251,7 @@ The database is readable for the user only (mode 600, 2026-12-24), as it holds t
 
 GitHub's answers in the database are dropped a month after they were last asked for, at most 1,000 stay, and an app's log of more than 1 MB keeps its last 128 KB; the service does this at its start and the daily check on its run (2026-12-24, `server/housekeeping.ts`).
 
-**Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed.
+**Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed. "Installed" shows what each app takes and how much of it earlier versions do; "Delete earlier versions" in the row's menu, or `laden clean`, deletes the previous one too (2026-12-24), as it can be downloaded again. Apps without a repository keep theirs.
 
 **Error cases, each with its own message**
 - GitHub rate limit reached (hint at the token in the settings)
@@ -340,6 +340,7 @@ POST   /api/sources/github/preview   {url}
 GET    /api/scan
 POST   /api/scan/adopt               {path}
 POST   /api/installed/:id/open
+DELETE /api/installed/:id/versions         all versions but the active and the pinned one
 GET    /api/app-list                       the installed apps as a list for another computer
 POST   /api/app-list                       installs those of a list that are missing
 GET    /api/jobs, DELETE /api/jobs/:app   (running installs, cancel)
@@ -367,6 +368,7 @@ laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden mode <id> <auto|notify|manual>
 laden update --scheduled   (what the daily timer runs)
+laden clean [<id>] [--dry-run]
 laden export [<file>]
 laden import <file> [--dry-run]
 laden settings [set <key> <value> | unset <key>]

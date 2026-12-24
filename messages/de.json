@@ -182,6 +182,9 @@
       }
     }
   ],
+  "disk_use_with_old": "{size}, davon {old} in früheren Versionen",
+  "disk_total": "{size} belegt",
+  "drop_old_versions": "Frühere Versionen löschen ({size})",
   "switch_version": "Version wechseln",
   "versions_current": "{name} · aktuell {version}",
   "version_latest": "Neueste Version",

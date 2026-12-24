@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { sameTag } from "../../server/assets/index.ts";
-import { pendingUpdate, pinnedVersion } from "../../shared/installed.ts";
+import { diskUse, oldVersions, pendingUpdate, pinnedVersion } from "../../shared/installed.ts";
 import { demoApps } from "./apps.ts";
 import type { DemoDeps } from "./deps.ts";
 import { check, choose, optionsFor, versionFrom } from "./releases.ts";
@@ -46,6 +46,16 @@ export const versionsRoutes = (deps: DemoDeps) => {
         activate(find(id) ?? app, versionOf(id, versionFrom(chosen), now()), request.pin, now());
       if (!run(id, chosen, record)) return c.json(busy(id), 409);
       return c.json({ app: id, version: request.version }, 202);
+    })
+    .delete("/installed/:id/versions", (c) => {
+      const id = c.req.param("id");
+      const app = find(id);
+      if (!app) return c.json(notInstalled(id), 404);
+      const old = oldVersions(app);
+      const kept = { ...app, versions: app.versions.filter((version) => !old.includes(version)) };
+      save(kept);
+      const removed = old.map((version) => version.file);
+      return c.json({ app: kept, removed, freed: diskUse(app) - diskUse(kept) }, 200);
     })
     .post("/updates/check", async (c) => {
       const statuses = await Promise.all(deps.store.read().installed.map((app) => check(deps, app, now())));

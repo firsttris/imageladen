@@ -107,3 +107,14 @@ export const newerVersion = (app: InstalledApp): string | undefined =>
 /** An update to install: a newer version and no pin */
 export const pendingUpdate = (app: InstalledApp): string | undefined =>
   pinnedVersion(app) === undefined ? newerVersion(app) : undefined;
+
+/** What an app takes on disk, with every version still there */
+export const diskUse = (app: InstalledApp): number =>
+  app.versions.reduce((sum, version) => sum + version.size, 0);
+
+/**
+ * The versions that can go to free space: all but the active and the pinned one. None without a repository, as they
+ * could not be downloaded again.
+ */
+export const oldVersions = (app: InstalledApp): InstalledVersion[] =>
+  app.repo === "" ? [] : app.versions.filter((item) => item.version !== app.activeVersion && !item.pinned);
