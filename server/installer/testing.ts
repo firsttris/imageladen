@@ -40,34 +40,3 @@ export function pngHeader(size: number): Uint8Array {
 }
 
 export const sha256Of = (data: Uint8Array) => `sha256:${createHash("sha256").update(data).digest("hex")}`;
-
-/**
- * A minimal ELF64 file shaped like a type 2 AppImage (`AI\x02` at offset 8) with the given update information in
- * its `.upd_info` section, padded with zeros as appimagetool does. It does not run; extraction fails on it.
- */
-export function elfAppImage(updateInfo: string, padding = 1024): Uint8Array {
-  const names = new TextEncoder().encode("\0.shstrtab\0.upd_info\0");
-  const info = new Uint8Array(padding);
-  info.set(new TextEncoder().encode(updateInfo));
-  const namesAt = 64;
-  const infoAt = namesAt + names.length;
-  const tableAt = infoAt + info.length;
-  const bytes = new Uint8Array(tableAt + 3 * 64);
-  const view = new DataView(bytes.buffer);
-  bytes.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0x41, 0x49, 0x02]);
-  view.setBigUint64(0x28, BigInt(tableAt), true);
-  view.setUint16(0x3a, 64, true);
-  view.setUint16(0x3c, 3, true);
-  view.setUint16(0x3e, 1, true);
-  bytes.set(names, namesAt);
-  bytes.set(info, infoAt);
-  const section = (index: number, name: number, offset: number, size: number) => {
-    const at = tableAt + index * 64;
-    view.setUint32(at, name, true);
-    view.setBigUint64(at + 0x18, BigInt(offset), true);
-    view.setBigUint64(at + 0x20, BigInt(size), true);
-  };
-  section(1, 1, namesAt, names.length);
-  section(2, 11, infoAt, info.length);
-  return bytes;
-}

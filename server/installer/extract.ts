@@ -1,16 +1,19 @@
 import { spawn } from "node:child_process";
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readlinkSync, rmSync } from "node:fs";
 import { join, posix } from "node:path";
+import { elfEnd, withFile } from "../appimage/elf.ts";
+import { type Files, openSquashfs } from "../appimage/squashfs.ts";
 import { entryValue, parseDesktop } from "./desktop.ts";
 
 /**
- * Reads the start menu entry and the icon out of an AppImage with its own `--appimage-extract <pattern>`
- * (PLAN.md, module `installer`). Only the few files needed are extracted, into a temporary folder. Where to find
- * them follows the AppImage specification: one `.desktop` file in the root, icons below
- * `usr/share/icons/hicolor` named as `Icon=` says (Icon Theme Specification: the largest size, `scalable` first),
- * else `<Icon>.png|svg` in the root, else `.DirIcon`, else a picture in the root named like the desktop file.
- * The runtime's patterns do not let `*` cross a `/` and extract a link without its target, so links in the root
- * (linuxdeploy links the desktop file to `usr/share/applications`) are followed by extracting their targets.
+ * Reads the start menu entry and the icon out of an AppImage (PLAN.md, module `installer`): from its SquashFS image
+ * without running it (`server/appimage`), else, for the formats that cannot be read here (type 1, DwarFS), with its own
+ * `--appimage-extract <pattern>` into a temporary folder. Where to find them follows the AppImage specification: one
+ * `.desktop` file in the root, icons below `usr/share/icons/hicolor` named as `Icon=` says (Icon Theme
+ * Specification: the largest size, `scalable` first), else `<Icon>.png|svg` in the root, else `.DirIcon`, else a
+ * picture in the root named like the desktop file. The runtime's patterns do not let `*` cross a `/` and extract a
+ * link without its target, so links in the root (linuxdeploy links the desktop file to `usr/share/applications`) are
+ * followed by extracting their targets.
  */
 
 export type Extracted = { desktop?: string; icon?: { data: Uint8Array; kind: "png" | "svg" } };
@@ -125,15 +128,40 @@ async function readEntry(root: string, run: Run) {
   return { desktopName, desktop: data ? new TextDecoder().decode(data) : undefined };
 }
 
-const pickIcon = (root: string, candidates: string[]) =>
+const pickIcon = (read: Files["file"], candidates: string[]) =>
   candidates
-    .map((path) => readInside(root, path))
-    .flatMap((data) => {
+    .values()
+    .map((path) => {
+      const data = read(path);
       const kind = data && kindOf(data);
-      return data && kind ? [{ data, kind }] : [];
-    })[0];
+      return data && kind ? { data, kind } : undefined;
+    })
+    .find((icon) => icon !== undefined);
 
-export async function extract(file: string, workDir: string, timeoutMs = 30_000): Promise<Extracted> {
+/** The name in `Icon=`, unless it is a path */
+function iconNameOf(desktop: string | undefined): string | undefined {
+  const name = desktop ? entryValue(parseDesktop(desktop), "Desktop Entry", "Icon") : undefined;
+  return name?.includes("/") ? undefined : name;
+}
+
+const baseOf = (desktopName: string | undefined) => desktopName?.replace(/\.desktop$/, "");
+
+/** Entry and icon as read from the image; undefined when this is no SquashFS we can read */
+const readImage = (file: string): Extracted | undefined =>
+  withFile(file, (reader) => {
+    const start = elfEnd(reader);
+    if (start === undefined) return undefined;
+    const { names, file: read } = openSquashfs(reader, start);
+    const desktopName = names.toSorted().find((name) => name.endsWith(".desktop") && !name.startsWith("."));
+    const data = desktopName ? read(desktopName) : undefined;
+    const desktop = data && new TextDecoder().decode(data);
+    return { desktop, icon: pickIcon(read, iconCandidates(iconNameOf(desktop), baseOf(desktopName))) };
+  });
+
+export const extract = async (file: string, workDir: string, timeoutMs = 30_000): Promise<Extracted> =>
+  readImage(file) ?? (await extractByRunning(file, workDir, timeoutMs));
+
+async function extractByRunning(file: string, workDir: string, timeoutMs: number): Promise<Extracted> {
   const dir = mkdtempSync(join(workDir, "extract-"));
   try {
     const root = join(dir, "squashfs-root");
@@ -141,15 +169,14 @@ export async function extract(file: string, workDir: string, timeoutMs = 30_000)
     const entry = await readEntry(root, run);
     if (!entry) return {};
     const { desktopName, desktop } = entry;
-    const iconName = desktop ? entryValue(parseDesktop(desktop), "Desktop Entry", "Icon") : undefined;
-    const named = iconName && !iconName.includes("/") ? iconName : undefined;
-    const base = desktopName?.replace(/\.desktop$/, "");
+    const named = iconNameOf(desktop);
+    const base = baseOf(desktopName);
     if (named) await run(`usr/share/icons/hicolor/*/apps/${named}.*`);
     for (const pattern of new Set([named && `${named}.*`, ".DirIcon", base && `${base}.*`]))
       if (pattern) await run(pattern);
     const candidates = iconCandidates(named, base);
     for (const path of candidates.filter((item) => !item.includes("/"))) await followLinks(root, path, run);
-    return { desktop, icon: pickIcon(root, candidates) };
+    return { desktop, icon: pickIcon((path) => readInside(root, path), candidates) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
