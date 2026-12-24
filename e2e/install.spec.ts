@@ -90,7 +90,7 @@ test("install an older version, update it, switch back with a pin and remove it"
   await page.goto(`/installed?token=${token}`);
   await expect(page.getByRole("listitem").locator(icon)).toBeVisible();
   await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
-  await expect(page.getByRole("link", { name: /1 updates/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /1 update$/ })).toBeVisible();
   const update = page.getByRole("button", { name: "Update", exact: true });
   // An error of the lookup shows in the row, and the button can be clicked again
   await page.route("**/api/installed/kapitaen/update", (route) =>
@@ -273,7 +273,7 @@ test("a GitHub link pasted into the search opens the dialog, which leads a catal
 
 test("adopt an AppImage found in the downloads", async ({ page }) => {
   await page.goto(`/installed?token=${token}`);
-  await expect(page.getByText("1 AppImages found that are not managed yet")).toBeVisible();
+  await expect(page.getByText("1 AppImage found that is not managed yet")).toBeVisible();
   await page.getByRole("button", { name: "Review and adopt" }).click();
   const dialog = page.getByRole("dialog", { name: "Adopt AppImages" });
   await expect(dialog.getByText("No repository known, gets no updates")).toBeVisible();
@@ -282,5 +282,5 @@ test("adopt an AppImage found in the downloads", async ({ page }) => {
   await expect(dialog.getByText("Nothing left to adopt.")).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText("Werkzeug", { exact: true })).toBeVisible();
-  await expect(page.getByText("1 AppImages found")).toHaveCount(0);
+  await expect(page.getByText("1 AppImage found")).toHaveCount(0);
 });

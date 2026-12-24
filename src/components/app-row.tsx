@@ -2,14 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { InstalledBadge } from "@/components/installed-badge";
-import { formatNumber, formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
 /** An app in the list view of a category or search: icon, name, category, description, stars and last release */
 export function AppRow({ entry }: { entry: CatalogEntry }) {
   const meta = [
-    m.stars_count({ count: formatNumber(entry.stars) }),
+    m.stars_count({ count: entry.stars }),
     ...(entry.lastRelease ? [m.released_ago({ when: formatRelative(entry.lastRelease) })] : []),
   ].join(" · ");
   return (

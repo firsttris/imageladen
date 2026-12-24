@@ -96,7 +96,7 @@ function PreviewCard({
   chosen?: string;
   onChoose: (name: string) => void;
 }) {
-  const stars = formatNumber(preview.stars ?? 0);
+  const stars = preview.stars ?? 0;
   return (
     <div className="flex flex-col gap-3.5 rounded-xl border border-border bg-background p-[18px]">
       <div className="flex items-center gap-3.5">

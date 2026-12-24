@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { InstalledBadge } from "@/components/installed-badge";
-import { formatNumber } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
@@ -27,7 +26,7 @@ export function AppCard({ entry, meta }: { entry: CatalogEntry; meta?: ReactNode
             {categoryName[entry.category]()}
           </span>
           <InstalledBadge id={entry.id} />
-          <span>{m.stars_count({ count: formatNumber(entry.stars) })}</span>
+          <span>{m.stars_count({ count: entry.stars })}</span>
         </div>
       </div>
     </Link>

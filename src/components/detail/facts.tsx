@@ -1,6 +1,23 @@
+import { useQuery } from "@tanstack/react-query";
 import { formatNumber, formatRelative } from "@/lib/format";
+import { tildePath } from "@/lib/paths";
+import { settingsQuery } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../../shared/catalog.ts";
+
+/** Where the file goes and how updates come, as the settings say */
+function WhenInstalling() {
+  const settings = useQuery(settingsQuery).data;
+  if (!settings?.ok) return null;
+  const { installFolder, home, dailyCheck, defaultMode } = settings.data;
+  const updates = { auto: m.on_install_auto, notify: m.on_install_notify, manual: m.on_install_manual };
+  return (
+    <>
+      {m.on_install_text({ folder: tildePath(installFolder, home) })}{" "}
+      {updates[dailyCheck ? defaultMode : "manual"]()}
+    </>
+  );
+}
 
 /** Facts that help to trust an app, and what installing does (mockup: Detail) */
 export function Facts({ entry }: { entry: CatalogEntry }) {
@@ -28,7 +45,9 @@ export function Facts({ entry }: { entry: CatalogEntry }) {
       </section>
       <section className="flex flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-[18px] text-[13px] leading-normal">
         <h2 className="m-0 text-sm font-semibold">{m.on_install_title()}</h2>
-        <p className="m-0 text-muted-foreground">{m.on_install_text({ folder: "~/Applications" })}</p>
+        <p className="m-0 text-muted-foreground">
+          <WhenInstalling />
+        </p>
       </section>
     </aside>
   );

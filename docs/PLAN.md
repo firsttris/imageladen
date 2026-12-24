@@ -406,6 +406,8 @@ Discover, changed from the mockup at the user's request (2026-12-21, compared wi
 
 In the list of installed apps a row shows the update mode, *Update* (*Cancel* while it runs) and *Open*; "Switch version" and *Remove* are in a menu behind three dots, and removing asks once more in the row (2026-12-24, before all of them stood side by side).
 
+Counts are passed to the messages as numbers; the message chooses singular or plural and writes the number in its language (`count: plural`, `count: number`). "When installing" names the folder of the settings and says what the daily check will do with the app (2026-12-24, before it always promised ~/Applications and automatic updates).
+
 For an installed app the header of the detail page offers *Open* and *Remove*, and *Update* first when a newer version is known; cards and list rows mark installed apps (2026-12-24).
 
 "Back" at the top of the detail and collection pages returns to the page the user came from (a category, a search, Discover), or to Discover when the page was opened directly.
