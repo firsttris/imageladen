@@ -93,6 +93,7 @@ const parseOptions = (args: string[]) =>
       json: { type: "boolean" },
       category: { type: "string" },
       sort: { type: "string" },
+      established: { type: "boolean" },
       limit: { type: "string" },
       version: { type: "string" },
       asset: { type: "string" },

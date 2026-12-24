@@ -10,7 +10,7 @@ The AppImage is also a command line. After the first start it is on your PATH as
 `~/.local/bin` to the active version). The commands work on their own; no service needs to run.
 
 ```bash
-laden search <text> [--category <key>] [--sort trending|popular|new|updated|name] [--limit n]
+laden search <text> [--category <key>] [--sort trending|popular|new|updated|name] [--established] [--limit n]
 laden info <id|owner/repo>           # what the catalog knows about an app
 laden readme <id|owner/repo>         # the project's README as text
 laden releases <id|owner/repo>       # releases with their files

@@ -10,15 +10,22 @@ import { ensureCatalog, searchCatalog } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { failure, type Outcome, success, usage } from "./output.ts";
 
-export const searchHelp = `usage: laden search <text> [--category <key>] [--sort trending|popular|new|updated|name] [--limit n] [--json]
+export const searchHelp = `usage: laden search <text> [--category <key>] [--sort trending|popular|new|updated|name] [--established] [--limit n] [--json]
 
 Searches the catalog by name, description and repository. Without --sort the best matches come first.
+--established leaves out projects with fewer than 10 stars, without a release in two years, and archived ones.
 
 examples:
   laden search api
   laden search editor --category development --limit 5 --json`;
 
-export type SearchArgs = { text: string[]; category?: string; sort?: string; limit?: string };
+export type SearchArgs = {
+  text: string[];
+  category?: string;
+  sort?: string;
+  established?: boolean;
+  limit?: string;
+};
 
 const textOf = (result: {
   total: number;
@@ -39,6 +46,7 @@ export async function search(ctx: Context, args: SearchArgs): Promise<Outcome> {
     q: args.text.join(" "),
     category: args.category,
     sort: args.sort,
+    established: args.established,
     limit: args.limit ?? 20,
   });
   if (!parsed.success)

@@ -83,6 +83,19 @@ export const featuredSchema = z.object({
 });
 export type Featured = z.infer<typeof featuredSchema>;
 
+/** What makes a project established (PLAN.md, "Search"); the service asks the same in SQL (server/catalog/store.ts) */
+export const ESTABLISHED = { stars: 10, releasedWithinYears: 2 } as const;
+
+/** The day (YYYY-MM-DD) after which an established project has released, seen from `today` */
+export const establishedSince = (today: string): string =>
+  `${Number(today.slice(0, 4)) - ESTABLISHED.releasedWithinYears}${today.slice(4)}`;
+
+export const isEstablished = (entry: CatalogEntry, today: string): boolean =>
+  !entry.archived &&
+  entry.stars >= ESTABLISHED.stars &&
+  entry.lastRelease !== null &&
+  entry.lastRelease >= establishedSince(today);
+
 export const sorts = ["trending", "popular", "new", "updated", "name"] as const;
 export const sortSchema = z.enum(sorts);
 export type Sort = z.infer<typeof sortSchema>;
@@ -91,6 +104,8 @@ export const searchQuerySchema = z.object({
   q: z.string().optional(),
   category: categorySchema.optional(),
   sort: sortSchema.optional(),
+  /** Only established projects (`isEstablished`); a string in the address, a boolean from the command line */
+  established: z.union([z.boolean(), z.stringbool()]).optional(),
   limit: z.coerce.number().int().min(1).max(500).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 });

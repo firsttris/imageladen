@@ -3,6 +3,8 @@ import {
   type Catalog,
   type CatalogEntry,
   catalogEntrySchema,
+  ESTABLISHED,
+  establishedSince,
   type SearchQuery,
   type SearchResult,
 } from "../../shared/catalog.ts";
@@ -131,12 +133,18 @@ const order = (sort: NonNullable<SearchQuery["sort"]>, today: string): SQL[] => 
   }
 };
 
+/** `isEstablished` in SQL, so a page of the results is counted and cut among the ones shown */
+const isEstablishedSql = (today: string): SQL => sql`
+  ${catalogEntries.stars} >= ${ESTABLISHED.stars}
+  AND ${catalogEntries.lastRelease} >= ${establishedSince(today)}
+  AND coalesce(json_extract(${catalogEntries.data}, '$.archived'), 0) = 0`;
+
 /**
  * Search and browse. With a text and no sort the order is relevance; without a text it is popularity.
  */
 export function searchCatalog(
   db: Db,
-  { q, category, sort, limit = 50, offset = 0 }: SearchQuery,
+  { q, category, sort, established, limit = 50, offset = 0 }: SearchQuery,
   today = new Date().toISOString().slice(0, 10),
 ): SearchResult {
   const given = wordsOf(q ?? "");
@@ -152,6 +160,7 @@ export function searchCatalog(
     sql`1`,
     match ? sql`catalog_fts MATCH ${match}` : undefined,
     category ? eq(catalogEntries.category, category) : undefined,
+    established ? isEstablishedSql(today) : undefined,
   );
   // The id settles what is equal otherwise, so a page never repeats an app of the one before
   const orders = [

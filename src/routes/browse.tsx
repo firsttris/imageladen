@@ -7,7 +7,9 @@ import { AppCard } from "@/components/app-card";
 import { AppRow } from "@/components/app-row";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
+import { EstablishedToggle, useEstablished } from "@/components/established-toggle";
 import { SearchBox } from "@/components/search-box";
+import { Button } from "@/components/ui/button";
 import { useWidth } from "@/components/use-width";
 import { useView, ViewToggle } from "@/components/view-toggle";
 import { catalogPagesQuery } from "@/lib/api";
@@ -64,11 +66,17 @@ function SortButtons({ current, searching }: { current: Sort | undefined; search
  */
 const leftLists = new Map<string, { width: number; rows: VirtualItem[] }>();
 
+type ResultsProps = {
+  query: z.infer<typeof searchSchema> & { established?: boolean };
+  view: View;
+  onShowAll: () => void;
+};
+
 /**
  * The results as a virtual list of rows: cards side by side in the grid, one app per row in the list. Only the
  * visible rows are in the page; more are loaded near the end.
  */
-function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: View }) {
+function Results({ query, view, onShowAll }: ResultsProps) {
   const pages = useInfiniteQuery(catalogPagesQuery(query));
   const entries = pages.data?.pages.flatMap((page) => (page.ok ? page.data.entries : [])) ?? [];
   const [list, setList] = useState<HTMLUListElement | null>(null);
@@ -100,7 +108,17 @@ function Results({ query, view }: { query: z.infer<typeof searchSchema>; view: V
   }, [last, rows.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
   const first = pages.data?.pages[0];
   if (first && !first.ok) return <ErrorNotice error={first.error} onRetry={() => pages.refetch()} />;
-  if (first?.ok && first.data.total === 0) return <p className="text-muted-foreground">{m.no_results()}</p>;
+  if (first?.ok && first.data.total === 0)
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="m-0 text-muted-foreground">{m.no_results()}</p>
+        {query.established && (
+          <Button variant="outline" onClick={onShowAll}>
+            {m.show_all_projects()}
+          </Button>
+        )}
+      </div>
+    );
   return (
     <ul ref={setList} className="relative m-0 list-none p-0" style={{ height: virtualizer.getTotalSize() }}>
       {items.map((item) => {
@@ -138,7 +156,9 @@ function Browse() {
   const query = Route.useSearch();
   const [view, setView] = useView();
   const sort = query.sort ?? (query.q ? undefined : "popular");
-  const pages = useInfiniteQuery(catalogPagesQuery({ ...query, sort }));
+  const [established, setEstablished] = useEstablished();
+  const shown = { ...query, sort, ...(established ? { established } : {}) };
+  const pages = useInfiniteQuery(catalogPagesQuery(shown));
   const first = pages.data?.pages[0];
   const total = first?.ok ? formatNumber(first.data.total) : undefined;
   // A mistyped text is searched as what it means; the line below the title says so
@@ -160,10 +180,11 @@ function Browse() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SortButtons current={sort} searching={!!query.q} />
+          <EstablishedToggle active={established} onChange={setEstablished} />
           <ViewToggle view={view} onChange={setView} />
         </div>
       </div>
-      <Results query={{ ...query, sort }} view={view} />
+      <Results query={shown} view={view} onShowAll={() => setEstablished(false)} />
     </>
   );
 }

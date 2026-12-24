@@ -20,6 +20,9 @@ describe("searchEntries", () => {
     "orders by %s as the service does",
     (sort) => {
       expect(ids({ sort }, searchEntries)).toEqual(ids({ sort }, "service"));
+      expect(ids({ sort, established: true }, searchEntries)).toEqual(
+        ids({ sort, established: true }, "service"),
+      );
       expect(ids({ sort, category: "development" }, searchEntries)).toEqual(
         ids({ sort, category: "development" }, "service"),
       );
