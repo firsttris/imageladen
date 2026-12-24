@@ -123,7 +123,7 @@ test("a search is ordered by relevance until another sort is chosen", async ({ p
 test("a mistyped search shows what it means and says so", async ({ page }) => {
   await page.goto(`/browse?q=notizkitse&token=${token}`);
   await expect(page.getByRole("link", { name: /Notizkiste/ }).first()).toBeVisible();
-  await expect(page.getByText("1 results for “notizkiste” instead of “notizkitse”")).toBeVisible();
+  await expect(page.getByText("1 result for “notizkiste” instead of “notizkitse”")).toBeVisible();
 });
 
 test("small and old projects can be left out, and brought back when nothing else is there", async ({

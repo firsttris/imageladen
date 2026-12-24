@@ -13,8 +13,26 @@
   "show_all": "Show all",
   "search_title": "Search",
   "all_apps": "All apps",
-  "results": "{count} apps",
-  "results_for": "{count} results for “{query}”",
+  "results": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} app",
+        "many=other": "{n} apps"
+      }
+    }
+  ],
+  "results_for": [
+    {
+      "declarations": ["input count", "input query", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} result for “{query}”",
+        "many=other": "{n} results for “{query}”"
+      }
+    }
+  ],
   "results_instead_of": "instead of “{query}”",
   "no_results": "No apps found.",
   "sort_label": "Sort",
@@ -25,7 +43,16 @@
   "sort_popular": "Popular",
   "sort_updated": "Updated",
   "sort_name": "Name",
-  "stars_count": "{count} stars",
+  "stars_count": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} star",
+        "many=other": "{n} stars"
+      }
+    }
+  ],
   "released_ago": "Release {when}",
   "opens_in_browser": "(opens in the browser)",
   "archived": "Archived",
@@ -46,7 +73,10 @@
   "fact_license": "License",
   "unknown": "unknown",
   "on_install_title": "When installing",
-  "on_install_text": "The file goes to {folder}, gets a start menu entry with an icon and is kept up to date automatically from then on.",
+  "on_install_text": "The file goes to {folder} and gets a start menu entry with an icon.",
+  "on_install_auto": "The daily check installs its updates.",
+  "on_install_notify": "The daily check tells you about updates.",
+  "on_install_manual": "You look for updates yourself.",
   "loading": "Loading …",
   "retry": "Try again",
   "error_unauthorized": "This window is no longer connected to Imageladen. Close it and start Imageladen again.",
@@ -82,7 +112,16 @@
   "install_recognised": "Recognised by its checksum: the installed {name} {version} is a release of this repository. It is updated instead of installed a second time.",
   "installed_version": "{version} installed",
   "installed_title": "Installed",
-  "installed_count": "{count} apps",
+  "installed_count": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} app",
+        "many=other": "{n} apps"
+      }
+    }
+  ],
   "installed_empty": "No apps installed yet.",
   "installed_status": "{version} · installed {when}",
   "mode_auto": "Automatic",
@@ -107,14 +146,32 @@
   "update": "Update",
   "update_all": "Update all ({count})",
   "updates_check": "Check for updates",
-  "installed_checked": "{count} apps · last checked {when}",
+  "installed_checked": [
+    {
+      "declarations": ["input count", "input when", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} app · last checked {when}",
+        "many=other": "{n} apps · last checked {when}"
+      }
+    }
+  ],
   "status_update": "Update available: {from} → {to}",
   "status_current": "{version} · up to date",
   "status_pinned": "{version} · pinned",
   "status_pinned_newer": "{version} · pinned, newer version {newer} available",
   "mode_label": "Updates for {name}",
   "mode_pinned": "Pinned",
-  "nav_updates": "{count} updates",
+  "nav_updates": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} update",
+        "many=other": "{n} updates"
+      }
+    }
+  ],
   "switch_version": "Switch version",
   "versions_current": "{name} · current {version}",
   "version_latest": "Latest version",
@@ -137,8 +194,32 @@
   "add_intro": "For apps that are not in the catalog. The link to the repository is enough.",
   "add_url_label": "Repository link",
   "add_check": "Check",
-  "add_meta": "{repo} · {stars} stars",
-  "add_meta_release": "{repo} · {stars} stars · release {when}",
+  "add_meta": [
+    {
+      "declarations": ["input repo", "input stars", "local n = stars: number", "local many = stars: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{repo} · {n} star",
+        "many=other": "{repo} · {n} stars"
+      }
+    }
+  ],
+  "add_meta_release": [
+    {
+      "declarations": [
+        "input repo",
+        "input stars",
+        "input when",
+        "local n = stars: number",
+        "local many = stars: plural"
+      ],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{repo} · {n} star · release {when}",
+        "many=other": "{repo} · {n} stars · release {when}"
+      }
+    }
+  ],
   "add_found": "AppImage found in the newest release",
   "add_not_found": "No AppImage in the newest release",
   "add_no_release": "The repository has no release",
@@ -156,8 +237,17 @@
   "add_invalid": "That is no link to a GitHub repository.",
   "cancel": "Cancel",
   "close": "Close",
-  "scan_found": "{count} AppImages found that are not managed yet",
-  "scan_hint": "In ~/Downloads and ~/Applications. Adopted, they get a start menu entry and, when the repository is known, updates.",
+  "scan_found": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} AppImage found that is not managed yet",
+        "many=other": "{n} AppImages found that are not managed yet"
+      }
+    }
+  ],
+  "scan_hint": "Adopted, they get a start menu entry and, when the repository is known, updates.",
   "scan_review": "Review and adopt",
   "adopt_title": "Adopt AppImages",
   "adopt_catalog": "Catalog app {name}",
@@ -194,7 +284,7 @@
   "settings_saved": "Saved.",
   "settings_default_mode": "Update mode for new apps",
   "settings_scan_folders": "Folders to scan",
-  "settings_scan_hint": "One folder per line, as a full path. ~/Applications is always scanned.",
+  "settings_scan_hint": "Imageladen looks for AppImages here that it does not manage yet. ~/Applications is always scanned; add others as a full path or as ~/…",
   "settings_notifications": "Notify me after the daily check",
   "settings_daily_check": "Check for updates once a day",
   "settings_daily_check_hint": "A systemd user timer; it also runs while the interface is closed.",

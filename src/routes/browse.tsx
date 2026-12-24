@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { useWidth } from "@/components/use-width";
 import { useView, ViewToggle } from "@/components/view-toggle";
 import { catalogPagesQuery } from "@/lib/api";
-import { formatNumber } from "@/lib/format";
 import { columnsFor, rowsOf, type View } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -160,7 +159,7 @@ function Browse() {
   const shown = { ...query, sort, ...(established ? { established } : {}) };
   const pages = useInfiniteQuery(catalogPagesQuery(shown));
   const first = pages.data?.pages[0];
-  const total = first?.ok ? formatNumber(first.data.total) : undefined;
+  const total = first?.ok ? first.data.total : undefined;
   // A mistyped text is searched as what it means; the line below the title says so
   const corrected = first?.ok ? first.data.corrected : undefined;
   const searched = corrected ?? query.q;

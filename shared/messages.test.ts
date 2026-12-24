@@ -17,10 +17,12 @@ describe("messages", () => {
   });
 
   it("keeps the placeholders of a message in its translation", () => {
-    const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+    // A message with a singular and a plural is an object; its variants count too
+    const names = (text: unknown) =>
+      [...JSON.stringify(text).matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+    const german: Record<string, unknown> = de;
     const differ = Object.entries(en).filter(
-      ([key, text]) =>
-        JSON.stringify(names(text)) !== JSON.stringify(names((de as Record<string, string>)[key] ?? "")),
+      ([key, text]) => JSON.stringify(names(text)) !== JSON.stringify(names(german[key] ?? "")),
     );
     expect(differ.map(([key]) => key)).toEqual([]);
   });

@@ -88,7 +88,6 @@ export function AdoptDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** The note under the installed apps when the scan found something (mockup: Installiert) */
 /** Where the scan looks, "~/Applications, ~/AppImages and ~/Downloads", with a link to change it */
 function ScanFolders() {
   const settings = useQuery(settingsQuery).data;
