@@ -61,6 +61,27 @@ describe("ensureCatalog", () => {
     ).rejects.toThrow("offline");
   });
 
+  it("takes the collections from the snapshot, and keeps them when only featured.json fails to arrive", async () => {
+    const db = openDatabase(":memory:");
+    const dir = mkdtempSync(join(tmpdir(), "imageladen-catalog-"));
+    const snapshot = join(dir, "snapshot.json");
+    const collections = [{ id: "write", title: { en: "Write" }, text: { en: "" }, apps: ["notizkiste"] }];
+    writeFileSync(snapshot, JSON.stringify({ ...sampleCatalog, featured: { collections } }));
+    const location = "https://example.org/catalog.json";
+    const failing = (async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    await ensureCatalog({ db, cacheDir: dir, location, snapshot, fetcher: failing });
+    expect(featured(db).collections).toEqual(collections);
+    const half = (async (input: string | URL) =>
+      String(input).endsWith("featured.json")
+        ? new Response("", { status: 503 })
+        : Response.json(sampleCatalog)) as unknown as typeof fetch;
+    const later = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await ensureCatalog({ db, cacheDir: dir, location, snapshot, fetcher: half, now: later });
+    expect(featured(db).collections).toEqual(collections);
+  });
+
   it("remembers the new source when the configured catalog has the same generatedAt as the snapshot", async () => {
     const dir = folder();
     const db = openDatabase(":memory:");

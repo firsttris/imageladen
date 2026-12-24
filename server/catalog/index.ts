@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eq } from "drizzle-orm";
-import { type CatalogEntry, type Featured, featuredSchema } from "../../shared/catalog.ts";
+import { type CatalogEntry, type Featured, featuredSchema, snapshotSchema } from "../../shared/catalog.ts";
 import type { Db } from "../db/client.ts";
 import { catalogMeta } from "../db/schema.ts";
 import { DEFAULT_CATALOG_URL, type Loaded, loadCatalog, readCatalogFile } from "./source.ts";
@@ -51,6 +51,12 @@ async function loadFeatured({ base }: Loaded, fetcher: typeof fetch): Promise<Fe
   }
 }
 
+const NONE_FEATURED: Featured = { collections: [] };
+
+/** The collections the snapshot carries beside its catalog (`catalog/snapshot.ts`): an embedded file has no neighbours */
+const snapshotFeatured = (path: string): Featured =>
+  snapshotSchema.parse(JSON.parse(readFileSync(path, "utf8"))).featured ?? NONE_FEATURED;
+
 /**
  * Makes sure a catalog is loaded: the configured one when it is due for a check (every few hours, ETag keeps it
  * cheap), else what is loaded already, else the embedded snapshot. Returns where the loaded catalog came from.
@@ -59,9 +65,9 @@ export async function ensureCatalog(ctx: CatalogContext): Promise<string | undef
   const { db, now = () => new Date(), fetcher = fetch } = ctx;
   const location = ctx.location ?? DEFAULT_CATALOG_URL;
   const checkedAt = Number(meta(db, "checkedAt") ?? 0);
+  const before = meta(db, "location");
   const due =
-    location !== undefined &&
-    (meta(db, "location") !== location || now().getTime() - checkedAt > REFRESH_AFTER_MS);
+    location !== undefined && (before !== location || now().getTime() - checkedAt > REFRESH_AFTER_MS);
   if (due && location) {
     try {
       const loaded = await loadCatalog(location, ctx.cacheDir, fetcher);
@@ -69,7 +75,9 @@ export async function ensureCatalog(ctx: CatalogContext): Promise<string | undef
       setMeta(db, "location", location);
       setMeta(db, "checkedAt", String(now().getTime()));
       const featured = await loadFeatured(loaded, fetcher);
-      setMeta(db, "featured", JSON.stringify(featured ?? { collections: [] }));
+      // One that did not arrive leaves the last one, unless that belongs to another catalog
+      if (featured || (before !== undefined && before !== location))
+        setMeta(db, "featured", JSON.stringify(featured ?? NONE_FEATURED));
       return loaded.base;
     } catch (error) {
       if (loadedVersion(db) === undefined && !ctx.snapshot) throw error;
@@ -80,13 +88,14 @@ export async function ensureCatalog(ctx: CatalogContext): Promise<string | undef
   if (loadedVersion(db) === undefined && ctx.snapshot) {
     const loaded = readCatalogFile(ctx.snapshot);
     syncCatalog(db, loaded.catalog, loaded.base);
+    setMeta(db, "featured", JSON.stringify(snapshotFeatured(ctx.snapshot)));
   }
   return meta(db, "source");
 }
 
 export function featured(db: Db): Featured {
   const value = meta(db, "featured");
-  return value ? featuredSchema.parse(JSON.parse(value)) : { collections: [] };
+  return value ? featuredSchema.parse(JSON.parse(value)) : NONE_FEATURED;
 }
 
 export const catalogSource = (db: Db): string | undefined => meta(db, "source");

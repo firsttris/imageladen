@@ -83,6 +83,9 @@ export const featuredSchema = z.object({
 });
 export type Featured = z.infer<typeof featuredSchema>;
 
+/** The file a release embeds: a catalog that carries its collections, as nothing can lie next to it */
+export const snapshotSchema = z.object({ featured: featuredSchema.optional() });
+
 /** What makes a project established (PLAN.md, "Search"); the service asks the same in SQL (server/catalog/store.ts) */
 export const ESTABLISHED = { stars: 10, releasedWithinYears: 2 } as const;
 

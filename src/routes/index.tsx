@@ -255,7 +255,7 @@ function Discover() {
       {featured.data?.ok && (
         <div className="flex flex-wrap gap-4">
           <AppOfTheWeek featured={featured.data.data} />
-          <Collections featured={featured.data.data} />
+          {featured.data.data.collections.length > 0 && <Collections featured={featured.data.data} />}
         </div>
       )}
       <Lists />
