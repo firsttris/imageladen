@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readdirSync, rmdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Candidate } from "../../shared/errors.ts";
@@ -29,13 +29,14 @@ import {
 import { readSettings } from "../settings/index.ts";
 import { followSelf, unlinkSelf } from "../timer/link.ts";
 import { deltaPartOf } from "./delta/index.ts";
-import { extract } from "./extract.ts";
 import { fetchFile } from "./fetch-file.ts";
 import { appFolder, makeFolder } from "./folder.ts";
-import { integrate, refreshMenus } from "./integrate.ts";
+import { refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
-import { chooseName, embeddedName } from "./name.ts";
+import { chooseName } from "./name.ts";
 import { type Recognised, recogniseLocal } from "./recognise.ts";
+import { moveSandbox, removeLauncher } from "./sandbox/index.ts";
+import { setUp } from "./set-up.ts";
 
 /**
  * Installing and removing apps (PLAN.md, module `installer`), shared by the service and the command line.
@@ -50,6 +51,7 @@ export type Failure = {
   candidates?: Candidate[];
 };
 
+export { setUp } from "./set-up.ts";
 export type { Candidate };
 
 export type Plan = {
@@ -199,26 +201,6 @@ function choiceOf(release: Release, name: string, options?: PickOptions) {
   return !pick.ok && pick.code === "ambiguous_asset" ? { choice: variantOf(name, release.tag) } : {};
 }
 
-export type SetUp = { id: string; name: string; category: Category; version: string; file: string };
-
-/**
- * Extracts the entry and icon of a file on disk and writes them, replacing the app's previous icons; also answers
- * the name the AppImage's own entry gives
- */
-export async function setUp(ctx: Context, target: SetUp, onProgress: (progress: Progress) => void) {
-  onProgress({ phase: "setup", app: target.id, step: "extract" });
-  chmodSync(target.file, 0o755);
-  const workDir = join(ctx.paths.data, "tmp");
-  mkdirSync(workDir, { recursive: true });
-  const extracted = await extract(target.file, workDir);
-  onProgress({ phase: "setup", app: target.id, step: "integrate" });
-  const integration = integrate(
-    { paths: ctx.paths, ...target, extracted },
-    getInstalled(ctx.db, target.id)?.iconFiles,
-  );
-  return { integration, entryName: embeddedName(extracted.desktop) };
-}
-
 /**
  * Makes a version that is still on disk the active one: no download, the start menu entry points to it. An
  * update never replaces a running file, so switching back is as quick as this.
@@ -292,6 +274,7 @@ async function attach(
     const attached = attachRepo(ctx.db, { ...recognised, from: recognised.app });
     const active = attached.versions.find((item) => item.version === attached.activeVersion);
     if (recognised.app === recognised.id || !active) return attached;
+    moveSandbox(ctx.paths, recognised.app, recognised.id);
     for (const file of [app.desktopFile, ...app.iconFiles]) rmSync(file, { force: true });
     const category = getEntry(ctx.db, attached.id)?.category ?? "other";
     const target = { id: attached.id, name: attached.name, category };
@@ -388,6 +371,7 @@ export function remove(ctx: Context, id: string): InstalledApp | Failure {
     for (const folder of folders) rmSync(deltaPartOf(folder, id), { force: true });
     for (const folder of folders)
       if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
+    removeLauncher(ctx.paths, id);
     removeRecord(ctx.db, id);
     if (id === SELF.id) unlinkSelf(ctx);
     refreshMenus(ctx.paths);

@@ -60,6 +60,8 @@ export const installedApps = sqliteTable("installed_apps", {
    * (`variantOf` in `server/assets`); it settles the same choice in later releases
    */
   assetChoice: text("asset_choice"),
+  /** Started without access to the user's files (`server/installer/sandbox`) */
+  sandbox: integer("sandbox", { mode: "boolean" }).notNull().default(false),
 });
 
 /** The versions of an app on disk; the active one and the previous stay, pinned ones always */

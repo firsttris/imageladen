@@ -31,6 +31,7 @@ export const errorCodes = [
   "not_scanned",
   "fuse_missing",
   "open_failed",
+  "sandbox_unavailable",
   "timer_failed",
   "folder_unavailable",
   "self_not_set_up",

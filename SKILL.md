@@ -69,6 +69,7 @@ stays on disk. When the new release has several files for this machine and neith
 installed file's name settles it, the update ends with exit code 4 and `error.candidates`; pass one with
 `laden update <id> --asset <file name>`, and later updates take the same kind of file. The daily check (a systemd user timer) does this by itself according to each app's mode:
 `laden mode <id> auto|notify|manual`.
+`laden sandbox <id> on|off` starts an app without access to the user's files; it needs `bwrap`, else `sandbox_unavailable`.
 
 ## Go back to a version, or stay on one
 

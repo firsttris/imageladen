@@ -6,6 +6,7 @@ import { exportCommand, exportHelp, importCommand, importHelp } from "./app-list
 import { info, infoHelp, readme, readmeHelp, releases, releasesHelp } from "./apps.ts";
 import { installCommand, installHelp, listCommand, listHelp, removeCommand, removeHelp } from "./install.ts";
 import { type Io, type Outcome, print, usage } from "./output.ts";
+import { sandboxCommand, sandboxHelp } from "./sandbox.ts";
 import { adoptCommand, adoptHelp, scanCommand, scanHelp } from "./scan.ts";
 import { search, searchHelp } from "./search.ts";
 import { setupCommand, setupHelp } from "./self.ts";
@@ -39,6 +40,7 @@ commands:
   update [<id>]   install updates (--check: only look)
   version <id> <v>  switch to a version (--pin, --unpin)
   mode <id> <m>   update mode: auto, notify or manual
+  sandbox <id> <on|off>  start an app without access to your files
   clean [<id>]    delete old versions to free their space (--dry-run)
   remove <id>     remove an app with its start menu entry
   scan            AppImages on disk that are not managed yet
@@ -80,6 +82,7 @@ const HELP: Record<string, string> = {
   update: updateHelp,
   version: versionHelp,
   mode: modeHelp,
+  sandbox: sandboxHelp,
   clean: cleanHelp,
   scan: scanHelp,
   adopt: adoptHelp,
@@ -147,6 +150,7 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
     versionCommand(ctx(), io, { ref: rest, pin: values.pin, unpin: values.unpin, asset: values.asset }),
   clean: ({ ctx, rest, values }) => cleanCommand(ctx(), { ref: rest, dryRun: values["dry-run"] }),
   mode: ({ ctx, rest }) => modeCommand(ctx(), { ref: rest }),
+  sandbox: ({ ctx, rest }) => sandboxCommand(ctx(), { ref: rest }),
   scan: ({ ctx }) => scanCommand(ctx()),
   adopt: ({ ctx, io, rest, values }) =>
     adoptCommand(ctx(), io, {

@@ -1,0 +1,1 @@
+ALTER TABLE `installed_apps` ADD `sandbox` integer DEFAULT false NOT NULL;

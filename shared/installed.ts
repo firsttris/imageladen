@@ -33,6 +33,8 @@ export const installedAppSchema = z.object({
   checkedAt: z.string().nullable(),
   /** The file chosen among several, with the version taken out (`{version}`); later updates take the same */
   assetChoice: z.string().nullable(),
+  /** Started without access to the user's files; missing in what the demo stored before */
+  sandbox: z.boolean().default(false),
   versions: z.array(installedVersionSchema),
 });
 export type InstalledApp = z.infer<typeof installedAppSchema>;
@@ -59,6 +61,9 @@ export const updateRequestSchema = z.object({ asset: z.string().min(1).optional(
 
 /** Opening an app; `extractAndRun` starts it unpacked, for a system without libfuse2 */
 export const openRequestSchema = z.object({ extractAndRun: z.boolean().optional() });
+
+/** Whether an app starts without access to the user's files */
+export const sandboxRequestSchema = z.object({ on: z.boolean() });
 
 export const modeRequestSchema = z.object({ mode: updateModeSchema });
 

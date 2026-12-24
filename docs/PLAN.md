@@ -37,7 +37,8 @@ The double meaning in German: "Laden" is a shop, and "laden" means to load.
 **Deliberately not in the first version**
 - Apps without a GitHub repository (about 325 AM entries with their own website or GitLab)
 - Crawling GitHub for new AppImages
-- Per-app sandbox, Steam integration, zsync delta updates (the last added on 2026-12-24, "Delta updates")
+- Steam integration
+- Added later: zsync delta updates ("Delta updates") and a per-app sandbox ("Restricted apps"), both 2026-12-24
 - Architectures other than x86_64
 
 ## Architecture
@@ -305,6 +306,13 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 
 **Delta updates** (2026-12-24, `server/installer/delta`): when a release has `<file>.zsync` beside the AppImage and GitHub gives its SHA-256, an update looks for the blocks of the new file in the installed one, copies those and downloads the rest with Range requests, four at a time, gaps under 64 KB closed. It is our own reader of the zsync 0.6 control file, as `zsync2` and `appimageupdatetool` would be a second program to install. The result counts only with the SHA-256; with less than a fifth saved, a server without ranges, a part left from an earlier try, or anything else going wrong the whole file is downloaded as before. A cancelled delta starts over, as nothing of it is kept.
 
+**Restricted apps** (2026-12-24, `server/installer/sandbox`): off by default and switched on per app ("Restrict access to files" in the row's menu, `laden sandbox <id> on`). The start menu entry and "Open" then run the script `~/.local/share/imageladen/sandbox/<id>/start`, which starts the AppImage through bubblewrap; it is written again with every version, and needs no running Imageladen.
+- The app sees a home folder of its own (`sandbox/<id>/home`), `Downloads`, the files it is opened with, and the system read-only. It keeps network, screen, sound and the graphics card. The session bus stays out, because over it an app can start programs outside; notifications, tray icons and the desktop's own file dialogs over portals go with it. Under X11 an app can still read the keyboard and other windows: this protects files, it is no full isolation.
+- Only files the user opens are handed over: in the entry the app's own arguments come first, then the mark `--imageladen-files`, then the field code, so an app cannot name files for itself (`Exec=AppRun .ssh/id_rsa %U`). Links in `Downloads` that lead out of it are not followed, as the app can make them.
+- AppImages cannot mount themselves inside, so the runtime unpacks (`APPIMAGE_EXTRACT_AND_RUN=1`), which makes the start slower.
+- Switching on tries bubblewrap first; where it is missing or not allowed (Ubuntu 24.04 restricts user namespaces through AppArmor) the answer is `sandbox_unavailable` and nothing changes. A restricted app never falls back to a start without the restriction. Interrupted halfway, the record may call an app unrestricted that is restricted, never the other way round, and switching again repairs it.
+- The app's own home folder stays when the app is removed or let out again, as it holds its data. The exported list of apps does not carry the restriction.
+
 **Taking the apps along** (2026-12-24): `laden export`, or "Save list" in the settings, writes the installed apps as JSON (`shared/app-list.ts`: id, name, repository, update mode, pin, and which of several files); `laden import` or "Load list" installs those that are missing on another computer. An app there is left as it is. An app goes by its catalog id while that still names the same repository, else by the repository; a pinned one gets its pinned version, the others the newest. Apps without a known repository and Imageladen itself are not listed. In the service three download at a time, and one failure does not stop the others.
 
 **Choosing among several files** (2026-12-21, at the user's request after Eglantine-Community/Eglantine v1.1.0, which offers `eglantine_v1.1.0_linux-x86_64.AppImage` and `…-x86_64-pgo.AppImage`, installed from a file Gear Lever had renamed to `eglantine.appimage`)
@@ -336,6 +344,7 @@ DELETE /api/installed/:id
 POST   /api/installed/:id/update
 POST   /api/installed/:id/version    {version, pin?, asset?}
 PATCH  /api/installed/:id            {mode}
+PUT    /api/installed/:id/sandbox    {on}
 POST   /api/updates/check            {force?}
 POST   /api/updates                  (every pending update, as jobs)
 POST   /api/sources/github/preview   {url}
@@ -369,6 +378,7 @@ laden list [--updates]
 laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden mode <id> <auto|notify|manual>
+laden sandbox <id> <on|off>
 laden update --scheduled   (what the daily timer runs)
 laden clean [<id>] [--dry-run]
 laden export [<file>]

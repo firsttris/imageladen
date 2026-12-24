@@ -36,6 +36,7 @@ const toApp = (row: AppRow, versions: VersionRow[]): InstalledApp => ({
   latestVersion: row.latestVersion,
   checkedAt: isoOrNull(row.checkedAt),
   assetChoice: row.assetChoice,
+  sandbox: row.sandbox,
   versions: versions.sort((a, b) => b.installedAt - a.installedAt).map(toVersion),
 });
 
@@ -161,6 +162,11 @@ export function setAssetChoice(db: Db, id: string, variant: string): InstalledAp
 
 export function setMode(db: Db, id: string, mode: UpdateMode): InstalledApp {
   db.update(installedApps).set({ mode }).where(eq(installedApps.id, id)).run();
+  return mustGet(db, id);
+}
+
+export function setSandboxed(db: Db, id: string, sandbox: boolean): InstalledApp {
+  db.update(installedApps).set({ sandbox }).where(eq(installedApps.id, id)).run();
   return mustGet(db, id);
 }
 

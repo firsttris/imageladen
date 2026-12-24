@@ -296,3 +296,28 @@ test("adopt an AppImage found in the downloads", async ({ page }) => {
   await expect(page.getByText("Werkzeug", { exact: true })).toBeVisible();
   await expect(page.getByText("1 AppImage found")).toHaveCount(0);
 });
+
+test("an app is restricted from its menu, and a refusal shows in its row", async ({ page }) => {
+  const app = {
+    ...{ id: "dampfer", name: "Dampfer", repo: "seefahrt/dampfer", source: "catalog", mode: "auto" },
+    ...{ activeVersion: "v1.1.0", latestVersion: null, desktopFile: "", iconFiles: [], versions: [] },
+    ...{ installedAt: "2026-12-01", updatedAt: "2026-12-01", checkedAt: "2026-12-01", assetChoice: null },
+  };
+  const state = { sandbox: false, works: false };
+  await page.route("**/api/installed", (route) =>
+    route.fulfill({ json: [{ ...app, sandbox: state.sandbox }] }),
+  );
+  await page.route("**/api/installed/dampfer/sandbox", (route) => {
+    if (!state.works) return route.fulfill({ status: 409, json: { code: "sandbox_unavailable" } });
+    state.sandbox = route.request().postDataJSON().on;
+    return route.fulfill({ json: { ...app, sandbox: state.sandbox } });
+  });
+  await page.goto(`/installed?token=${token}`);
+  await choose(page, "Dampfer", "Restrict access to files");
+  await expect(page.getByText("This needs bubblewrap")).toBeVisible();
+  state.works = true;
+  await choose(page, "Dampfer", "Restrict access to files");
+  await expect(page.getByText("No access to your files except Downloads")).toBeVisible();
+  await choose(page, "Dampfer", "Allow access to files");
+  await expect(page.getByText("No access to your files except Downloads")).toHaveCount(0);
+});

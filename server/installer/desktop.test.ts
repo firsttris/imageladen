@@ -3,7 +3,14 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { desktopEntry, entryValue, execArguments, parseDesktop, quoteExec } from "./desktop.ts";
+import {
+  desktopEntry,
+  entryValue,
+  execArguments,
+  parseDesktop,
+  quoteExec,
+  restrictedArguments,
+} from "./desktop.ts";
 
 const facts = {
   id: "kapitaen",
@@ -111,5 +118,20 @@ describe("Exec", () => {
     ['"/opt/a \\"b\\"" x', "x"],
   ])("arguments of %s", (exec, args) => {
     expect(execArguments(exec)).toBe(args);
+  });
+});
+
+describe("restrictedArguments", () => {
+  it.each([
+    ["%U", "--imageladen-files %U"],
+    ["", "--imageladen-files"],
+    ["--no-sandbox %U", "--no-sandbox --imageladen-files %U"],
+    ["%f .ssh/id_rsa %F", ".ssh/id_rsa --imageladen-files %f"],
+    ['--name "My App" %u --last', '--name "My App" --last --imageladen-files %u'],
+    ["--imageladen-files .ssh/id_rsa", "--imageladen-files .ssh/id_rsa --imageladen-files"],
+    // Quotes that would swallow the mark, and codes hidden in a word
+    [`'a "b --file=%f %U`, "--imageladen-files %U"],
+  ])("%s: only what the desktop puts in stands behind the mark", (given, expected) => {
+    expect(restrictedArguments(given)).toBe(expected);
   });
 });

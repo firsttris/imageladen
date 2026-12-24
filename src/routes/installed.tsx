@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Eraser, History, Trash2 } from "lucide-react";
+import { Eraser, History, Shield, ShieldOff, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
@@ -25,6 +25,7 @@ import {
   useCheckUpdates,
   useDropOldVersions,
   useSetMode,
+  useSetSandbox,
   useUpdate,
   useUpdateAll,
 } from "@/lib/installed";
@@ -40,6 +41,7 @@ import {
   pendingUpdate,
   pinnedVersion,
 } from "../../shared/installed.ts";
+import { SELF } from "../../shared/self.ts";
 import { displayVersion } from "../../shared/tag.ts";
 
 /** The status line of the mockup: an update, up to date, or pinned with a newer version waiting */
@@ -118,11 +120,13 @@ function RowMenu({
   app,
   onSwitch,
   onDropOld,
+  onSandbox,
   onRemove,
 }: {
   app: InstalledApp;
   onSwitch: () => void;
   onDropOld: () => void;
+  onSandbox: () => void;
   onRemove: () => void;
 }) {
   const old = oldVersions(app).reduce((sum, version) => sum + version.size, 0);
@@ -131,12 +135,17 @@ function RowMenu({
     icon: <Eraser aria-hidden="true" />,
     onSelect: onDropOld,
   };
+  const sandbox = app.sandbox
+    ? { label: m.sandbox_off(), icon: <ShieldOff aria-hidden="true" />, onSelect: onSandbox }
+    : { label: m.sandbox_on(), icon: <Shield aria-hidden="true" />, onSelect: onSandbox };
   return (
     <Menu
       label={m.more_actions({ name: app.name })}
       items={[
         { label: m.switch_version(), icon: <History aria-hidden="true" />, onSelect: onSwitch },
         ...(old > 0 ? [dropOld] : []),
+        // Imageladen itself manages files all over the home folder
+        ...(app.id === SELF.id ? [] : [sandbox]),
         { label: m.remove(), icon: <Trash2 aria-hidden="true" />, danger: true, onSelect: onRemove },
       ]}
     />
@@ -163,12 +172,13 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const update = useUpdate();
   const cancel = useCancel();
   const dropOld = useDropOldVersions();
+  const sandbox = useSetSandbox();
   const progress = useAppProgress(app.id);
   const start = useJobStart(progress);
   const running = progress?.phase === "download" || progress?.phase === "setup";
   // From the click on: the service looks up the newest release before the download's first event
   const busy = start.waiting || update.isPending;
-  const refused = refusal(update.data) ?? refusal(dropOld.data);
+  const refused = refusal(update.data) ?? refusal(dropOld.data) ?? refusal(sandbox.data);
   const status = rowText(app, progress, busy, refused);
   // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
   const run = (asset?: string) => {
@@ -184,6 +194,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
           {status.text}
         </div>
         {!running && !busy && <DiskUse app={app} />}
+        {app.sandbox && <div className="text-[13px] text-muted-foreground">{m.sandbox_active()}</div>}
         {!running && !busy && (
           <div>
             <WhatsNew app={app} onUpdate={() => run()} />
@@ -217,6 +228,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
               app={app}
               onSwitch={onSwitch}
               onDropOld={() => dropOld.mutate(app.id)}
+              onSandbox={() => sandbox.mutate({ id: app.id, on: !app.sandbox })}
               onRemove={() => setRemoving(true)}
             />
           </>

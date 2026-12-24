@@ -46,6 +46,7 @@ export const installedRoutes = (deps: DemoDeps) => {
         }));
         return c.json(app, 200);
       })
+      .put("/installed/:id/sandbox", (c) => c.json(notInDemo, 409))
       .post("/installed/:id/open", (c) => c.json(notInDemo, 409))
       .patch("/installed/:id", async (c) => {
         const app = find(c.req.param("id"));
