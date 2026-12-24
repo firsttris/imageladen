@@ -19,8 +19,8 @@ lasting fix install FUSE 2:
 | Arch Linux | `sudo pacman -S fuse2` |
 | openSUSE | `sudo zypper install libfuse2` |
 
-When an app fails for another reason, its output of the first seconds is in
-`~/.local/share/imageladen/logs/<app>.log`.
+When an app fails for another reason, its output since the last start is in
+`~/.local/share/imageladen/logs/<app>.log`. A log of more than 1 MB is cut to its end once a day.
 
 ## "GitHub's limit is reached"
 

@@ -1,4 +1,5 @@
 import type { Context } from "../context.ts";
+import { tidyUp } from "../housekeeping.ts";
 import { notify } from "../notify.ts";
 import { getInstalled } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
@@ -18,6 +19,7 @@ export type ScheduledRun = {
 };
 
 export async function runScheduled(ctx: Context): Promise<ScheduledRun> {
+  tidyUp(ctx);
   const statuses = await checkUpdates(ctx);
   const run: ScheduledRun = { updated: [], available: [], failed: [], choose: [] };
   for (const status of statuses.filter((item) => item.available && item.latest)) {

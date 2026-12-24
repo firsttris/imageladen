@@ -4,6 +4,7 @@ import { createStartCode, randomToken } from "./api/security.ts";
 import { diskFiles, type StaticFiles } from "./api/static.ts";
 import { ensureCatalog } from "./catalog/index.ts";
 import type { Context } from "./context.ts";
+import { tidyUp } from "./housekeeping.ts";
 import { createIdleTimer, IDLE_TIMEOUT_MS } from "./lifecycle.ts";
 
 export type ServeOptions = {
@@ -60,6 +61,7 @@ export function serve(options: ServeOptions): URL {
   });
   // The first start loads the catalog in the background, so the interface shows something right away
   ensureCatalog(ctx.catalog).catch((error) => console.error(`catalog: ${(error as Error).message}`));
+  tidyUp(ctx);
   const url = new URL(`http://127.0.0.1:${server.port}/`);
   if (startCode) url.searchParams.set("code", startCode.code);
   else url.searchParams.set("token", token);

@@ -59,11 +59,13 @@ describe("ending when idle", () => {
   it("waits for an open event stream and ends once it is closed", async () => {
     const { exit, url } = start();
     const window = new AbortController();
-    await fetch(new URL("/api/events?token=t", url), { signal: window.signal });
+    // Kept until the end: a response nobody holds is collected, and its connection closed with it
+    const res = await fetch(new URL("/api/events?token=t", url), { signal: window.signal });
     // On a busy computer the first request may come after the short timeout; only what follows counts
     exit.mockClear();
     await Bun.sleep(600);
     expect(exit).not.toHaveBeenCalled();
+    expect(res.bodyUsed).toBe(false);
     window.abort();
     await vi.waitFor(() => expect(exit).toHaveBeenCalled(), 3000);
   });

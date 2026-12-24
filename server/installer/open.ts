@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { closeSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 /**
@@ -26,7 +26,9 @@ export function openApp(file: string, options: OpenOptions): Promise<OpenResult>
   const { env = process.env, log, extractAndRun = false, watchMs = 2000 } = options;
   const clean = Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith("IMAGELADEN_")));
   mkdirSync(dirname(log), { recursive: true });
-  const out = openSync(log, "w");
+  // Emptied for this start, then only appended to, so a log cut short while the app runs goes on at its new end
+  writeFileSync(log, "");
+  const out = openSync(log, "a");
   return new Promise((resolve) => {
     const finish = (result: OpenResult) => {
       clearTimeout(timer);
