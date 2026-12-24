@@ -1,0 +1,67 @@
+import { closeSync, ftruncateSync, openSync, readdirSync, readSync, statSync, writeSync } from "node:fs";
+import { join } from "node:path";
+import { desc, lt, notInArray } from "drizzle-orm";
+import type { Context } from "./context.ts";
+import { httpCache } from "./db/schema.ts";
+
+/**
+ * What would otherwise grow for good: GitHub's answers in the database and the output of started apps. Runs when
+ * the service starts and with the daily check (PLAN.md, "Layout on disk").
+ */
+
+const CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+/** A README or a release list each: far more than anyone reads in a month, and a bound for a long browse */
+const CACHE_MAX_ENTRIES = 1000;
+
+const LOG_MAX_BYTES = 1024 * 1024;
+/** What stays of a log that got too long: its end, which says what happened last */
+const LOG_KEPT_BYTES = 128 * 1024;
+
+export const logFolder = (ctx: Context) => join(ctx.paths.data, "logs");
+
+/** Drops answers not asked for in a month, and the oldest beyond the limit; freed space is used again */
+function pruneCache(ctx: Context, now: number, maxEntries: number): void {
+  ctx.db
+    .delete(httpCache)
+    .where(lt(httpCache.fetchedAt, now - CACHE_MAX_AGE_MS))
+    .run();
+  const newest = ctx.db
+    .select({ url: httpCache.url })
+    .from(httpCache)
+    .orderBy(desc(httpCache.fetchedAt))
+    .limit(maxEntries);
+  ctx.db.delete(httpCache).where(notInArray(httpCache.url, newest)).run();
+}
+
+/** Keeps the end of a log in place: the app may still be writing to it, always at its end (`openApp`) */
+function trimLog(file: string): void {
+  const { size } = statSync(file);
+  if (size <= LOG_MAX_BYTES) return;
+  const fd = openSync(file, "r+");
+  try {
+    const end = new Uint8Array(LOG_KEPT_BYTES);
+    const read = readSync(fd, end, 0, end.length, size - LOG_KEPT_BYTES);
+    ftruncateSync(fd, 0);
+    writeSync(fd, end, 0, read, 0);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+const logsIn = (folder: string): string[] => {
+  try {
+    return readdirSync(folder).filter((name) => name.endsWith(".log"));
+  } catch {
+    return [];
+  }
+};
+
+/** Never stands in the way of what it runs next to: what cannot be tidied up now is left for the next time */
+export function tidyUp(ctx: Context, now = Date.now(), maxEntries = CACHE_MAX_ENTRIES): void {
+  try {
+    pruneCache(ctx, now, maxEntries);
+    for (const name of logsIn(logFolder(ctx))) trimLog(join(logFolder(ctx), name));
+  } catch (error) {
+    console.error(`tidying up: ${(error as Error).message}`);
+  }
+}

@@ -248,6 +248,8 @@ The start menu entry points to the active version. Switching version means chang
 
 The database is readable for the user only (mode 600, 2026-12-24), as it holds the GitHub token. A write waits up to five seconds for another process, as the service, the command line and the daily check share it (`server/db/client.ts`).
 
+GitHub's answers in the database are dropped a month after they were last asked for, at most 1,000 stay, and an app's log of more than 1 MB keeps its last 128 KB; the service does this at its start and the daily check on its run (2026-12-24, `server/housekeeping.ts`).
+
 **Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed.
 
 **Error cases, each with its own message**

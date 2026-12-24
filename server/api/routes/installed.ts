@@ -6,6 +6,7 @@ import type { ApiError } from "../../../shared/errors.ts";
 import { installRequestSchema, openRequestSchema } from "../../../shared/installed.ts";
 import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
+import { logFolder } from "../../housekeeping.ts";
 import { install, planInstall, remove } from "../../installer/index.ts";
 import { openApp } from "../../installer/open.ts";
 import type { Hold, Jobs } from "../../jobs.ts";
@@ -55,7 +56,7 @@ export const installedRoutes = (ctx: Context, jobs: Jobs, hold: Hold) =>
       const version = app?.versions.find((item) => item.version === app.activeVersion);
       if (!version) return c.json({ code: "not_installed" } satisfies ApiError, 404);
       const result = await openApp(version.file, {
-        log: join(ctx.paths.data, "logs", `${id}.log`),
+        log: join(logFolder(ctx), `${id}.log`),
         extractAndRun: c.req.valid("json").extractAndRun === true,
       });
       if (!result.ok) return c.json({ code: result.code, params: { app: id } } satisfies ApiError, 409);

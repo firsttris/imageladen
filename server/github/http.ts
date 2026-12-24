@@ -31,7 +31,11 @@ export async function cachedGet(
     headers: { "user-agent": "imageladen", ...headers, ...conditional },
   }).catch((error: Error) => error);
   if (res instanceof Error) return { ok: false, status: 0, headers: new Headers(), error: res.message };
-  if (res.status === 304 && cached) return { ok: true, body: cached.body, fromCache: true };
+  if (res.status === 304 && cached) {
+    // Still in use: the time says when it was last asked for, by which old answers are dropped (housekeeping.ts)
+    cache.put(url, { etag: cached.etag, body: cached.body, fetchedAt: now() });
+    return { ok: true, body: cached.body, fromCache: true };
+  }
   if (!res.ok) return { ok: false, status: res.status, headers: res.headers };
   const body = await res.text();
   const etag = res.headers.get("etag");
