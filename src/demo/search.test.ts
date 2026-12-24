@@ -26,12 +26,18 @@ describe("searchEntries", () => {
     },
   );
 
-  it.each(["api", "post", "api client", "rest graph", "nothing-like-this"])(
-    "finds the same apps for %s",
-    (q) => {
-      expect(ids({ q }, searchEntries).toSorted()).toEqual(ids({ q }, "service").toSorted());
-    },
-  );
+  it.each([
+    "api",
+    "post",
+    "api client",
+    "rest graph",
+    "nothing-like-this",
+    "spiele",
+    "markdwon notes",
+    "notizkitse",
+  ])("finds the same apps for %s", (q) => {
+    expect(ids({ q }, searchEntries).toSorted()).toEqual(ids({ q }, "service").toSorted());
+  });
 
   it("puts a match in the name before one in the description", () => {
     const found = ids({ q: "post" }, searchEntries);

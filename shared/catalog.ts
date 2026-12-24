@@ -96,7 +96,12 @@ export const searchQuerySchema = z.object({
 });
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
 
-export const searchResultSchema = z.object({ total: z.number(), entries: z.array(catalogEntrySchema) });
+export const searchResultSchema = z.object({
+  total: z.number(),
+  entries: z.array(catalogEntrySchema),
+  /** What was searched for instead of a mistyped text */
+  corrected: z.string().optional(),
+});
 export type SearchResult = z.infer<typeof searchResultSchema>;
 
 /**

@@ -15,6 +15,7 @@
   "all_apps": "Alle Apps",
   "results": "{count} Apps",
   "results_for": "{count} Treffer für „{query}“",
+  "results_instead_of": "statt „{query}“",
   "no_results": "Keine Apps gefunden.",
   "sort_label": "Sortierung",
   "sort_relevance": "Relevanz",

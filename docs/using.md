@@ -9,7 +9,7 @@ description: >-
 ## Discover and search
 
 *Discover* shows the app of the week, two collections that change every week and, as tabs, the trending, popular, new and updated apps,
-each with what it does, its category and its stars; the categories on the left list everything in a category, as a grid of cards or as a list (the toggle beside the sort). Type into the search to look through names, descriptions and repositories; it runs on
+each with what it does, its category and its stars; the categories on the left list everything in a category, as a grid of cards or as a list (the toggle beside the sort). Type into the search to look through names, descriptions and repositories (a slip such as "obsidain" and common German words such as "Musik" find their apps too); it runs on
 your computer, so it is instant.
 
 ## The detail page
