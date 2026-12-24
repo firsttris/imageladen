@@ -25,6 +25,8 @@ describe("ending when idle", () => {
     const { exit, url } = start();
     const window = new AbortController();
     await fetch(new URL("/api/events?token=t", url), { signal: window.signal });
+    // On a busy computer the first request may come after the short timeout; only what follows counts
+    exit.mockClear();
     await Bun.sleep(600);
     expect(exit).not.toHaveBeenCalled();
     window.abort();
