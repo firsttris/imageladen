@@ -37,7 +37,7 @@ The double meaning in German: "Laden" is a shop, and "laden" means to load.
 **Deliberately not in the first version**
 - Apps without a GitHub repository (about 325 AM entries with their own website or GitLab)
 - Crawling GitHub for new AppImages
-- Per-app sandbox, Steam integration, zsync delta updates
+- Per-app sandbox, Steam integration, zsync delta updates (the last added on 2026-12-24, "Delta updates")
 - Architectures other than x86_64
 
 ## Architecture
@@ -302,6 +302,8 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 **Settled after release 0.0.1** (2026-12-21)
 - The interface opens in its **own window**, as in `Speicherstadt/abgeholt` (`src/server/window.ts`): `server/window.ts` starts the first browser found from Chrome, Edge, Brave and Chromium (installed, then Flatpak) with `--app=<address>`, a profile of its own (`~/.local/share/imageladen/window`, for a Flatpak `~/.var/app/<id>/data/imageladen-window`, for the Chromium snap, which may not write hidden folders and comes before Ubuntu's `chromium-browser` wrapper, `~/snap/chromium/common/imageladen-window`), `--class=Imageladen` and a window of 1280×860; without one it opens a tab with `xdg-open`. Chosen over Tauri (WebKitGTK, see "No Tauri") and Electron (a second runtime of 100 MB). The setting `ownWindow` (`laden settings set own-window on|off`, default on) switches it off; it applies from the next start.
 - So that the taskbar shows the window under the entry's icon, the desktop entry carries `StartupWMClass`: `Imageladen` under X11, and under Wayland the app id Chrome gives an app window, `chrome-127.0.0.1__-Default`, which depends on host and path only. The window therefore always opens at `/` and the start page forwards `?open=installed|updates|adopt` to "Installed" with `check=1` or `adopt=1`. The class is written at every start from a graphical session (`followSelf`), so it follows a change between X11 and Wayland; the daily timer, which runs without one, leaves it as it is. The Wayland app id is the one of Chrome and Chromium; whether Edge and Brave use another prefix is not checked yet.
+
+**Delta updates** (2026-12-24, `server/installer/delta`): when a release has `<file>.zsync` beside the AppImage and GitHub gives its SHA-256, an update looks for the blocks of the new file in the installed one, copies those and downloads the rest with Range requests, four at a time, gaps under 64 KB closed. It is our own reader of the zsync 0.6 control file, as `zsync2` and `appimageupdatetool` would be a second program to install. The result counts only with the SHA-256; with less than a fifth saved, a server without ranges, a part left from an earlier try, or anything else going wrong the whole file is downloaded as before. A cancelled delta starts over, as nothing of it is kept.
 
 **Taking the apps along** (2026-12-24): `laden export`, or "Save list" in the settings, writes the installed apps as JSON (`shared/app-list.ts`: id, name, repository, update mode, pin, and which of several files); `laden import` or "Load list" installs those that are missing on another computer. An app there is left as it is. An app goes by its catalog id while that still names the same repository, else by the repository; a pinned one gets its pinned version, the others the newest. Apps without a known repository and Imageladen itself are not listed. In the service three download at a time, and one failure does not stop the others.
 

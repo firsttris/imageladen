@@ -1,7 +1,8 @@
 import { rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type InstalledApp, oldVersions, pinnedVersion } from "../../shared/installed.ts";
 import type { Context } from "../context.ts";
+import { deltaPartOf } from "../installer/delta/index.ts";
 import { type Failure, fail } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { deleteVersion, getInstalled } from "../registry/index.ts";
@@ -21,6 +22,8 @@ function deleteVersions(ctx: Context, app: InstalledApp, versions: InstalledApp[
   const lock = acquireLock(join(ctx.paths.data, "locks"), app.id);
   if (!lock) return undefined;
   try {
+    // Left when an update was killed while it ran
+    for (const { file } of app.versions) rmSync(deltaPartOf(dirname(file), app.id), { force: true });
     return versions.map((version) => {
       rmSync(version.file, { force: true });
       rmSync(`${version.file}.part`, { force: true });

@@ -30,6 +30,13 @@ it. Imageladen keeps the current and the previous version on disk and deletes ol
 stays. *Installed* shows how much space each app takes; *Delete earlier versions* in its menu, or `laden clean`, deletes
 the previous version too. It can still be downloaded again.
 
+## Smaller downloads
+
+Many projects publish a `.zsync` file beside their AppImage. With it Imageladen downloads only the parts of a new
+version that the installed one does not have and copies the rest; the result is checked against GitHub's SHA-256 like
+any download. How much that saves depends on how the project builds its AppImage. Without the file, or when too
+little fits, the whole AppImage is downloaded.
+
 ## Several files in one release
 
 Some projects publish more than one AppImage for the same machine, for example a normal and an optimised (`-pgo`)

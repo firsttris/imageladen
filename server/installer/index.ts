@@ -28,8 +28,9 @@ import {
 } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
 import { followSelf, unlinkSelf } from "../timer/link.ts";
-import { download } from "./download.ts";
+import { deltaPartOf } from "./delta/index.ts";
 import { extract } from "./extract.ts";
+import { fetchFile } from "./fetch-file.ts";
 import { appFolder, makeFolder } from "./folder.ts";
 import { integrate, refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
@@ -323,14 +324,12 @@ async function installPlan(
   if (!lock) return fail("busy", { app: plan.id });
   try {
     if (!makeFolder(dirname(plan.file))) return fail("folder_unavailable", { folder: dirname(plan.file) });
-    const result = await download({
-      url: plan.asset.url,
-      file: plan.file,
-      digest: plan.asset.digest,
+    const report = (received: number, total: number | null) =>
+      onProgress({ phase: "download", app: plan.id, received, total: total ?? plan.asset.size });
+    const result = await fetchFile(plan, installed, {
       fetcher: ctx.github.fetcher,
       signal,
-      onProgress: (received, total) =>
-        onProgress({ phase: "download", app: plan.id, received, total: total ?? plan.asset.size }),
+      onProgress: report,
     });
     if (!result.ok) {
       if (signal?.aborted) return fail("cancelled", { app: plan.id });
@@ -386,6 +385,7 @@ export function remove(ctx: Context, id: string): InstalledApp | Failure {
     for (const version of app.versions)
       for (const leftover of [`${version.file}.part`, `${version.file}.part.from`])
         rmSync(leftover, { force: true });
+    for (const folder of folders) rmSync(deltaPartOf(folder, id), { force: true });
     for (const folder of folders)
       if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
     removeRecord(ctx.db, id);

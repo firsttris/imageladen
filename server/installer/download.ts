@@ -10,6 +10,7 @@ import {
   writeSync,
 } from "node:fs";
 import type { Fetcher } from "../github/http.ts";
+import { sha256 } from "./sha256.ts";
 
 /**
  * Downloads a release file (PLAN.md, module `installer`): into `<file>.part`, resumed with a Range request when
@@ -33,12 +34,6 @@ export type DownloadOptions = {
   signal?: AbortSignal;
   onProgress?: (received: number, total: number | null) => void;
 };
-
-export async function sha256(file: string): Promise<string> {
-  const hasher = new Bun.CryptoHasher("sha256");
-  for await (const chunk of Bun.file(file).stream()) hasher.update(chunk);
-  return `sha256:${hasher.digest("hex")}`;
-}
 
 const isDiskFull = (error: unknown) => (error as NodeJS.ErrnoException)?.code === "ENOSPC";
 
