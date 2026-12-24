@@ -31,14 +31,18 @@ const sortName: Record<Sort, () => string> = {
   name: m.sort_name,
 };
 
-function SortButtons({ current }: { current: Sort }) {
+/** A search is ordered by relevance until another sort is chosen; without a text there is no relevance */
+function SortButtons({ current, searching }: { current: Sort | undefined; searching: boolean }) {
+  const shown: (Sort | undefined)[] = searching ? [undefined, ...sorts] : [...sorts];
   return (
     <nav aria-label={m.sort_label()} className="flex flex-wrap gap-2">
-      {sorts.map((sort) => (
+      {shown.map((sort) => (
         <Link
-          key={sort}
+          key={sort ?? "relevance"}
           to="/browse"
           search={(previous) => ({ ...previous, sort })}
+          // Exact: the link without a sort would otherwise count as the current page beside the chosen one
+          activeOptions={{ exact: true }}
           aria-current={sort === current ? "true" : undefined}
           className={cn(
             "rounded-full px-4 py-2 text-[13px] font-medium",
@@ -47,7 +51,7 @@ function SortButtons({ current }: { current: Sort }) {
               : "bg-card text-foreground",
           )}
         >
-          {sortName[sort]()}
+          {sort ? sortName[sort]() : m.sort_relevance()}
         </Link>
       ))}
     </nav>
@@ -151,7 +155,7 @@ function Browse() {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <SortButtons current={sort ?? "popular"} />
+          <SortButtons current={sort} searching={!!query.q} />
           <ViewToggle view={view} onChange={setView} />
         </div>
       </div>

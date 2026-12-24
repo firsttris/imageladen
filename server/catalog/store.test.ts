@@ -37,6 +37,28 @@ describe("catalog store", () => {
     expect(searchCatalog(db, { q: "nothing-like-this" }).total).toBe(0);
   });
 
+  it("puts the app people look for first: by the words, its stars, and an exact name", () => {
+    const db = openDatabase(":memory:");
+    const [sample] = sampleCatalog.entries;
+    if (!sample) throw new Error("no sample");
+    const app = (id: string, name: string, stars: number, summary = "") => ({
+      ...sample,
+      ...{ id, name, stars, summary, repo: `example/${id}` },
+    });
+    const entries = [
+      app("wrapper", "Desktop Browser", 8, "Chrome in a window"),
+      app("sea", "Sea Browser", 46_000, "A calm browser"),
+      app("translator", "Translator", 25_000, "Translates in the browser"),
+      app("sea-tools", "Sea Browser Tools", 9000),
+      app("see", "Sea", 3),
+    ];
+    syncCatalog(db, { ...sampleCatalog, entries }, "test");
+    expect(ids(searchCatalog(db, { q: "browser" }))[0]).toBe("sea");
+    expect(ids(searchCatalog(db, { q: "Desktop Browser " }))).toEqual(["wrapper"]);
+    expect(ids(searchCatalog(db, { q: "browser", limit: 2, offset: 1 }))).toHaveLength(2);
+    expect(searchCatalog(db, { q: "browser", limit: 1 }).total).toBe(4);
+  });
+
   it("takes FTS syntax in the input as text", () => {
     expect(ftsQuery('api" OR *')).toBe('"api"* "or"*');
     expect(ftsQuery("  ")).toBeUndefined();

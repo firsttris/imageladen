@@ -17,6 +17,7 @@
   "results_for": "{count} Treffer für „{query}“",
   "no_results": "Keine Apps gefunden.",
   "sort_label": "Sortierung",
+  "sort_relevance": "Relevanz",
   "sort_popular": "Beliebt",
   "sort_updated": "Aktualisiert",
   "sort_name": "Name",

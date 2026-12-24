@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, type SQL, sql } from "drizzle-orm";
 import {
   type Catalog,
   type CatalogEntry,
@@ -39,21 +39,24 @@ export function syncCatalog(db: Db, catalog: Catalog, source: string): boolean {
   sqlite.transaction(() => {
     db.delete(catalogEntries).run();
     sqlite.run("DELETE FROM catalog_fts");
+    // Prepared once: building the query anew for each of the 10,000 entries held the service up noticeably
+    const insert = db
+      .insert(catalogEntries)
+      .values({
+        id: sql.placeholder("id"),
+        name: sql.placeholder("name"),
+        summary: sql.placeholder("summary"),
+        repo: sql.placeholder("repo"),
+        category: sql.placeholder("category"),
+        stars: sql.placeholder("stars"),
+        lastRelease: sql.placeholder("lastRelease"),
+        created: sql.placeholder("created"),
+        data: sql.placeholder("data"),
+      })
+      .prepare();
     const insertFts = sqlite.prepare("INSERT INTO catalog_fts (id, name, summary, repo) VALUES (?, ?, ?, ?)");
     for (const entry of catalog.entries) {
-      db.insert(catalogEntries)
-        .values({
-          id: entry.id,
-          name: entry.name,
-          summary: entry.summary,
-          repo: entry.repo,
-          category: entry.category,
-          stars: entry.stars,
-          lastRelease: entry.lastRelease,
-          created: entry.created ?? null,
-          data: JSON.stringify(entry),
-        })
-        .run();
+      insert.run({ ...entry, created: entry.created ?? null, data: JSON.stringify(entry) });
       insertFts.run(entry.id, entry.name, entry.summary, entry.repo.replace("/", " "));
     }
     setMeta(db, "generatedAt", catalog.generatedAt);
@@ -73,17 +76,16 @@ export function ftsQuery(text: string): string | undefined {
 
 export const parse = (data: string): CatalogEntry => catalogEntrySchema.parse(JSON.parse(data));
 
-/** Ids matching the text, best first (name weighs most, then repository, then description) */
-function matchingIds(db: Db, text: string): string[] {
-  const query = ftsQuery(text);
-  if (!query) return [];
-  return db.$client
-    .query<{ id: string }, [string]>(
-      "SELECT id FROM catalog_fts WHERE catalog_fts MATCH ? ORDER BY bm25(catalog_fts, 0, 10, 1, 4) LIMIT 2000",
-    )
-    .all(query)
-    .map((row) => row.id);
-}
+/**
+ * How well an app fits the text, lowest first as `bm25` counts: a word in the name weighs most, then the repository
+ * and the description. The stars multiply it, on a logarithmic scale, as words alone put a wrapper with eight stars
+ * before the browser people look for; an app called exactly like the text counts double, however few it has.
+ * Weighed on the published catalog with everyday searches (browser, password, terminal, 3d …), 2026-12-24.
+ */
+const relevance = (text: string): SQL => sql`
+  bm25(catalog_fts, 0, 10, 2, 2)
+  * (1 + ln(1 + ${catalogEntries.stars}))
+  * (CASE WHEN lower(${catalogEntries.name}) = ${text} OR ${catalogEntries.id} = ${text} THEN 2 ELSE 1 END)`;
 
 /** The orders of the sorts; `today` (YYYY-MM-DD) is passed in so "Trending" can be tested on fixed dates */
 const order = (sort: NonNullable<SearchQuery["sort"]>, today: string): SQL[] => {
@@ -124,25 +126,27 @@ export function searchCatalog(
   { q, category, sort, limit = 50, offset = 0 }: SearchQuery,
   today = new Date().toISOString().slice(0, 10),
 ): SearchResult {
-  const ids = q?.trim() ? matchingIds(db, q) : undefined;
-  if (ids?.length === 0) return { total: 0, entries: [] };
+  const text = q?.trim().toLowerCase() ?? "";
+  const match = ftsQuery(text);
+  if (text !== "" && !match) return { total: 0, entries: [] };
+  const from = match
+    ? sql`${catalogEntries} JOIN catalog_fts ON catalog_fts.id = ${catalogEntries.id}`
+    : sql`${catalogEntries}`;
   const where = and(
-    ids ? inArray(catalogEntries.id, ids) : undefined,
+    sql`1`,
+    match ? sql`catalog_fts MATCH ${match}` : undefined,
     category ? eq(catalogEntries.category, category) : undefined,
   );
-  const rows = db
-    .select({ id: catalogEntries.id, data: catalogEntries.data })
-    .from(catalogEntries)
-    .where(where)
-    .orderBy(...order(sort ?? "popular", today))
-    .all();
-  const rank = new Map(ids?.map((id, i) => [id, i]));
-  const ordered =
-    ids && !sort ? rows.toSorted((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)) : rows;
-  return {
-    total: ordered.length,
-    entries: ordered.slice(offset, offset + limit).map((row) => parse(row.data)),
-  };
+  // The id settles what is equal otherwise, so a page never repeats an app of the one before
+  const orders = [
+    ...(match && !sort ? [relevance(text)] : order(sort ?? "popular", today)),
+    catalogEntries.id,
+  ];
+  const [count] = db.all<{ total: number }>(sql`SELECT count(*) AS total FROM ${from} WHERE ${where}`);
+  const rows = db.all<{ data: string }>(sql`
+    SELECT ${catalogEntries.data} AS data FROM ${from} WHERE ${where}
+    ORDER BY ${sql.join(orders, sql`, `)} LIMIT ${limit} OFFSET ${offset}`);
+  return { total: count?.total ?? 0, entries: rows.map((row) => parse(row.data)) };
 }
 
 export function getEntry(db: Db, id: string): CatalogEntry | undefined {

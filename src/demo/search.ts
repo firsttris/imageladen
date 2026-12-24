@@ -11,12 +11,15 @@ const words = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 
-/** How well an entry matches the words: 0 when one of them is missing; name 10, repository 4, description 1 */
+/**
+ * How well an entry matches the words: 0 when one of them is missing. Name 10, repository and description 2 each,
+ * times its stars on a logarithmic scale, double for an app called exactly so, as in the service
+ */
 export function relevance(entry: CatalogEntry, query: string[]): number {
   const fields = [
     { words: words(entry.name), weight: 10 },
-    { words: words(entry.repo), weight: 4 },
-    { words: words(entry.summary), weight: 1 },
+    { words: words(entry.repo), weight: 2 },
+    { words: words(entry.summary), weight: 2 },
   ];
   const scores = query.map((term) =>
     fields.reduce(
@@ -24,7 +27,9 @@ export function relevance(entry: CatalogEntry, query: string[]): number {
       0,
     ),
   );
-  return scores.includes(0) ? 0 : scores.reduce((sum, score) => sum + score, 0);
+  if (scores.includes(0)) return 0;
+  const exact = words(entry.name).join(" ") === query.join(" ") || entry.id === query.join(" ");
+  return scores.reduce((sum, score) => sum + score, 0) * (1 + Math.log(1 + entry.stars)) * (exact ? 2 : 1);
 }
 
 const DAY = 86_400_000;
