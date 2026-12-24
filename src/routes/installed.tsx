@@ -10,19 +10,13 @@ import { InstalledIcon } from "@/components/installed-icon";
 import { modeOptions } from "@/components/mode";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
+import { RemoveButton } from "@/components/remove-button";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { VersionDialog } from "@/components/version-dialog";
 import { formatRelative } from "@/lib/format";
-import {
-  installedQuery,
-  useCheckUpdates,
-  useRemove,
-  useSetMode,
-  useUpdate,
-  useUpdateAll,
-} from "@/lib/installed";
+import { installedQuery, useCheckUpdates, useSetMode, useUpdate, useUpdateAll } from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
@@ -34,31 +28,6 @@ import {
   pinnedVersion,
 } from "../../shared/installed.ts";
 import { displayVersion } from "../../shared/tag.ts";
-
-/** Removing asks once more in place: the first click arms the button, the second removes */
-function RemoveButton({ app }: { app: InstalledApp }) {
-  const [armed, setArmed] = useState(false);
-  const remove = useRemove();
-  const refused = remove.data && !remove.data.ok ? remove.data.error : undefined;
-  return (
-    <>
-      <Button
-        variant="danger"
-        size="sm"
-        disabled={remove.isPending}
-        onClick={() => (armed ? remove.mutate(app.id) : setArmed(true))}
-        onBlur={() => setArmed(false)}
-      >
-        {armed ? m.remove_confirm({ name: app.name }) : m.remove()}
-      </Button>
-      {refused && (
-        <span role="alert" className="text-[13px] text-danger">
-          {errorText(refused)}
-        </span>
-      )}
-    </>
-  );
-}
 
 /** The status line of the mockup: an update, up to date, or pinned with a newer version waiting */
 function statusOf(app: InstalledApp): { text: string; tone: string } {

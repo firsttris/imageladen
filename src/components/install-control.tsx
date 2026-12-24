@@ -3,14 +3,15 @@ import { AssetChoice } from "@/components/asset-choice";
 import { errorText } from "@/components/error-notice";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
+import { RemoveButton } from "@/components/remove-button";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { formatNumber } from "@/lib/format";
-import { installedQuery, useCancel, useInstall } from "@/lib/installed";
+import { installedQuery, useCancel, useInstall, useUpdate } from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
-import type { Progress } from "../../shared/installed.ts";
+import { type InstalledApp, type Progress, pendingUpdate } from "../../shared/installed.ts";
 import { displayVersion } from "../../shared/tag.ts";
 
 const megabytes = (bytes: number) => formatNumber(Math.round(bytes / 1024 / 1024));
@@ -47,26 +48,42 @@ function Bar({ progress }: { progress: Progress }) {
   );
 }
 
-/** Install, progress, open: the button and status of the detail page's header */
+/** The version of an installed app, or the update waiting for it */
+function InstalledStatus({ app }: { app: InstalledApp }) {
+  const newer = pendingUpdate(app);
+  const version = displayVersion(app.activeVersion);
+  return newer ? (
+    <span className="text-success">{m.status_update({ from: version, to: displayVersion(newer) })}</span>
+  ) : (
+    <span className="text-muted-foreground">{m.installed_version({ version })}</span>
+  );
+}
+
+/** Install, progress, then open, update and remove: the button and status of the detail page's header */
 export function InstallControl({ id }: { id: string }) {
   const installed = useQuery(installedQuery).data;
   const app = installed?.ok ? installed.data.find((item) => item.id === id) : undefined;
   const progress = useAppProgress(id);
   const install = useInstall();
+  const update = useUpdate();
   const cancel = useCancel();
-  const refused = install.data && !install.data.ok ? install.data.error : undefined;
+  const job = app ? update : install;
+  const refused = job.data && !job.data.ok ? job.data.error : undefined;
   const recognised = install.data?.ok ? install.data.data.recognised : undefined;
   const start = useJobStart(progress);
   // From the click on: the service looks up the release before the download's first event
-  const waiting = start.waiting || install.isPending;
+  const waiting = start.waiting || install.isPending || update.isPending;
   const running = !waiting && progress && (progress.phase === "download" || progress.phase === "setup");
   const failed = progress?.phase === "error";
   // A refusal of this click outranks how an earlier job of the app ended
-  const shown = refused && !running ? undefined : progress;
+  // A finished job is news until the app is removed or a newer version waits
+  const ended = progress?.phase === "done" && (!app || pendingUpdate(app) !== undefined);
+  const shown = (refused && !running) || ended ? undefined : progress;
   // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
   const run = (asset?: string) => {
     start.begin();
-    install.mutate({ app: id, asset }, { onSettled: start.settle });
+    if (app) update.mutate({ id, asset }, { onSettled: start.settle });
+    else install.mutate({ app: id, asset }, { onSettled: start.settle });
   };
   return (
     <div className="flex flex-[1_1_260px] flex-col items-end gap-2">
@@ -75,7 +92,11 @@ export function InstallControl({ id }: { id: string }) {
           {m.install_cancel()}
         </Button>
       ) : app && !failed && !waiting && !refused ? (
-        <OpenButton id={id} />
+        <div className="flex flex-wrap justify-end gap-2.5">
+          {pendingUpdate(app) && <Button onClick={() => run()}>{m.update()}</Button>}
+          <OpenButton id={id} variant={pendingUpdate(app) ? "outline" : "primary"} />
+          <RemoveButton app={app} size="md" />
+        </div>
       ) : (
         <Button
           variant={failed || refused ? "outline" : "primary"}
@@ -88,7 +109,11 @@ export function InstallControl({ id }: { id: string }) {
         </Button>
       )}
       <div aria-live="polite" className="flex w-full flex-col items-end gap-1.5 text-right text-[13px]">
-        {waiting && <span className="text-muted-foreground">{m.install_looking_up()}</span>}
+        {waiting && (
+          <span className="text-muted-foreground">
+            {app ? m.update_looking_up() : m.install_looking_up()}
+          </span>
+        )}
         {recognised && <span className="text-muted-foreground">{m.install_recognised(recognised)}</span>}
         {!waiting && shown && (
           <>
@@ -104,11 +129,7 @@ export function InstallControl({ id }: { id: string }) {
         )}
         {!waiting && !shown && refused && <span className="text-danger">{errorText(refused)}</span>}
         <AssetChoice error={refused} onChoose={run} />
-        {!waiting && !shown && !refused && app && (
-          <span className="text-muted-foreground">
-            {m.installed_version({ version: displayVersion(app.activeVersion) })}
-          </span>
-        )}
+        {!waiting && !shown && !refused && app && <InstalledStatus app={app} />}
       </div>
     </div>
   );

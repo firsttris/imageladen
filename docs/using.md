@@ -31,7 +31,8 @@ cancel it, and an interrupted download continues where it stopped.
 When a release offers more than one AppImage for your machine, *Install* asks which file to take, with the size
 of each; on the command line, `--asset` settles it. Imageladen remembers the choice for the app's updates.
 
-*Open* starts the app; it also appears in your start menu like any other application.
+*Open* starts the app; it also appears in your start menu like any other application. An installed app's page also
+updates and removes it, and it is marked *Installed* wherever the catalog lists it.
 
 ## Add from GitHub
 

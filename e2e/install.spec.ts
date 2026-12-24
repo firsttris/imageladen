@@ -49,6 +49,28 @@ test("install an app from its detail page and remove it again", async ({ page })
   await expect(page.getByText("No apps installed yet.")).toBeVisible();
 });
 
+test("the detail page updates and removes an installed app, and cards mark it", async ({ page }) => {
+  await page.goto(`/apps/kapitaen?tab=releases&token=${token}`);
+  await page.getByRole("button", { name: "Install this version v1.1.0" }).click();
+  await expect(page.getByText("Active version")).toBeVisible({ timeout: 15_000 });
+  const headers = { authorization: `Bearer ${token}` };
+  await page.request.post("/api/updates/check", { headers, data: { force: true } });
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
+  await page.getByRole("button", { name: "Update", exact: true }).click();
+  await expect(page.getByText("v1.2.0 installed, you'll find it in the start menu")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Update", exact: true })).toHaveCount(0);
+
+  await page.goto(`/browse?category=games&token=${token}`);
+  const card = page.getByRole("link", { name: /Kapitän/ });
+  await expect(card.getByText("Installed", { exact: true })).toBeVisible();
+  await card.click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await page.getByRole("button", { name: "Really remove Kapitän?" }).click();
+  await expect(page.getByRole("button", { name: "Install", exact: true })).toBeVisible();
+  await expect(page.getByText("you'll find it in the start menu")).toHaveCount(0);
+});
+
 test("install an older version, update it, switch back with a pin and remove it", async ({ page }) => {
   await page.goto(`/apps/kapitaen?tab=releases&token=${token}`);
   await page.getByRole("button", { name: "Install this version v1.1.0" }).click();
