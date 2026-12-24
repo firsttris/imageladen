@@ -19,6 +19,9 @@ async function githubToMock(page: Page) {
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "Main navigation" });
 
+// An answer still under way when a test ends would fail it
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "wait" }));
+
 test.beforeEach(async ({ page }) => {
   await githubToMock(page);
 });

@@ -17,6 +17,8 @@ export const defaultSettings = (home: string): StoredSettings => ({
   installFolder: join(home, "Applications"),
   notifications: true,
   ownWindow: true,
+  language: "system",
+  theme: "system",
 });
 
 const keys = Object.keys(storedSettingsSchema.shape) as (keyof StoredSettings)[];

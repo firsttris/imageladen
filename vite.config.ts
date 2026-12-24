@@ -27,7 +27,8 @@ export default defineConfig(({ mode }) => ({
       project: "./project.inlang",
       outdir: "./src/paraglide",
       emitTsDeclarations: true,
-      strategy: ["localStorage", "preferredLanguage", "baseLocale"],
+      // The language chosen in the settings comes in through src/lib/appearance.ts
+      strategy: ["preferredLanguage", "baseLocale"],
     }),
   ],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },

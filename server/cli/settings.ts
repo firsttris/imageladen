@@ -19,6 +19,8 @@ keys:
   notifications   on or off: a desktop notification after the daily check
   daily-check     on or off: the systemd user timer that runs "laden update --scheduled" once a day
   own-window      on or off: the interface in its own window (needs a Chromium browser) or a browser tab
+  language        en, de or system: the language of the interface and the notifications
+  theme           light, dark or system: the colours of the interface
   open-appimages  on or off: Imageladen as the default app for AppImage files (in ~/.config/mimeapps.list)
 
 examples:
@@ -52,6 +54,8 @@ const PARSE: Record<string, (value: string, home: string) => SettingsUpdate | un
   notifications: (value) => (onOff(value) === undefined ? undefined : { notifications: onOff(value) }),
   "daily-check": (value) => (onOff(value) === undefined ? undefined : { dailyCheck: onOff(value) }),
   "own-window": (value) => (onOff(value) === undefined ? undefined : { ownWindow: onOff(value) }),
+  language: (value) => ({ language: value as SettingsUpdate["language"] }),
+  theme: (value) => ({ theme: value as SettingsUpdate["theme"] }),
   "open-appimages": (value) => (onOff(value) === undefined ? undefined : { openAppImages: onOff(value) }),
 };
 
@@ -64,6 +68,8 @@ const settingsText = (settings: Settings) =>
     `notifications   ${settings.notifications ? "on" : "off"}`,
     `daily-check     ${settings.dailyCheck ? "on" : "off"}`,
     `own-window      ${settings.ownWindow ? "on" : "off"}`,
+    `language        ${settings.language}`,
+    `theme           ${settings.theme}`,
     `open-appimages  ${settings.openAppImages === null ? "off (Imageladen is not set up yet)" : settings.openAppImages ? "on" : "off"}`,
   ].join("\n");
 

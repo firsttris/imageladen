@@ -18,6 +18,8 @@ const defaults = (home: string) => ({
   installFolder: join(home, "Applications"),
   notifications: true,
   ownWindow: true,
+  language: "system",
+  theme: "system",
   dailyCheck: false,
   openAppImages: null,
   home,
