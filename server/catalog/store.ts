@@ -6,6 +6,7 @@ import {
   type SearchQuery,
   type SearchResult,
 } from "../../shared/catalog.ts";
+import { correctWords, type KnownWord, termOf, wordsOf } from "../../shared/search-terms.ts";
 import type { Db } from "../db/client.ts";
 import { catalogEntries, catalogMeta } from "../db/schema.ts";
 
@@ -65,13 +66,25 @@ export function syncCatalog(db: Db, catalog: Catalog, source: string): boolean {
   return true;
 }
 
-/** Each word of the input as a quoted prefix term, so FTS5 syntax in the input is taken as text */
-export function ftsQuery(text: string): string | undefined {
-  const words = text
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-  return words.length === 0 ? undefined : words.map((word) => `"${word}"*`).join(" ");
+/**
+ * The words as an FTS5 query: each a quoted prefix term, so FTS5 syntax in the input is taken as text, with what the
+ * catalog calls it beside it (`termOf`)
+ */
+export function ftsQuery(words: string[]): string | undefined {
+  const all = (beginnings: string[]) => `(${beginnings.map((word) => `"${word}"*`).join(" AND ")})`;
+  const terms = words.map((word) => `(${termOf(word).map(all).join(" OR ")})`);
+  return terms.length === 0 ? undefined : terms.join(" AND ");
+}
+
+/** The search text's words, a mistyped one corrected from the words of the full-text index (`catalog_words`) */
+function searchWords(db: Db, words: string[]): string[] {
+  const isKnown = (word: string) =>
+    db.$client
+      .query("SELECT 1 FROM catalog_words WHERE term >= ?1 AND term < ?1 || char(1114111) LIMIT 1")
+      .get(word) !== null;
+  const known = () =>
+    db.$client.query<KnownWord, []>("SELECT term AS word, doc AS apps FROM catalog_words").all();
+  return correctWords(words, isKnown, known);
 }
 
 export const parse = (data: string): CatalogEntry => catalogEntrySchema.parse(JSON.parse(data));
@@ -126,9 +139,12 @@ export function searchCatalog(
   { q, category, sort, limit = 50, offset = 0 }: SearchQuery,
   today = new Date().toISOString().slice(0, 10),
 ): SearchResult {
-  const text = q?.trim().toLowerCase() ?? "";
-  const match = ftsQuery(text);
-  if (text !== "" && !match) return { total: 0, entries: [] };
+  const given = wordsOf(q ?? "");
+  if (q?.trim() && given.length === 0) return { total: 0, entries: [] };
+  const words = searchWords(db, given);
+  const corrected = words.join(" ") === given.join(" ") ? undefined : words.join(" ");
+  const text = corrected ?? (q ?? "").trim().toLowerCase();
+  const match = ftsQuery(words);
   const from = match
     ? sql`${catalogEntries} JOIN catalog_fts ON catalog_fts.id = ${catalogEntries.id}`
     : sql`${catalogEntries}`;
@@ -146,7 +162,8 @@ export function searchCatalog(
   const rows = db.all<{ data: string }>(sql`
     SELECT ${catalogEntries.data} AS data FROM ${from} WHERE ${where}
     ORDER BY ${sql.join(orders, sql`, `)} LIMIT ${limit} OFFSET ${offset}`);
-  return { total: count?.total ?? 0, entries: rows.map((row) => parse(row.data)) };
+  const entries = rows.map((row) => parse(row.data));
+  return { total: count?.total ?? 0, entries, ...(corrected && entries.length > 0 ? { corrected } : {}) };
 }
 
 export function getEntry(db: Db, id: string): CatalogEntry | undefined {

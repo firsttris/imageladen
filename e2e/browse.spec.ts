@@ -119,3 +119,9 @@ test("a search is ordered by relevance until another sort is chosen", async ({ p
   await expect(chosen).toHaveText(["Popular"]);
   await expect(sorts.getByRole("link", { name: "Relevance" })).toHaveCount(0);
 });
+
+test("a mistyped search shows what it means and says so", async ({ page }) => {
+  await page.goto(`/browse?q=notizkitse&token=${token}`);
+  await expect(page.getByRole("link", { name: /Notizkiste/ }).first()).toBeVisible();
+  await expect(page.getByText("1 results for “notizkiste” instead of “notizkitse”")).toBeVisible();
+});

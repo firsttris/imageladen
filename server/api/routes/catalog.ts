@@ -36,7 +36,7 @@ export const catalogRoutes = (ctx: Context) => {
         const source = await ready();
         if (source === undefined) return c.json(unavailable, 503);
         const result = searchCatalog(ctx.db, c.req.valid("query"));
-        return c.json({ total: result.total, entries: result.entries.map(resolve(source)) }, 200);
+        return c.json({ ...result, entries: result.entries.map(resolve(source)) }, 200);
       },
     )
     .get("/categories", async (c) => {

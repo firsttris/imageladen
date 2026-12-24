@@ -57,6 +57,13 @@
       "when": 1797863327950,
       "tag": "0007_asset_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798147862066,
+      "tag": "0008_search_words",
+      "breakpoints": true
     }
   ]
 }

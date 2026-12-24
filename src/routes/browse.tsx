@@ -141,6 +141,9 @@ function Browse() {
   const pages = useInfiniteQuery(catalogPagesQuery({ ...query, sort }));
   const first = pages.data?.pages[0];
   const total = first?.ok ? formatNumber(first.data.total) : undefined;
+  // A mistyped text is searched as what it means; the line below the title says so
+  const corrected = first?.ok ? first.data.corrected : undefined;
+  const searched = corrected ?? query.q;
   const title = query.category ? categoryName[query.category]() : query.q ? m.search_title() : m.all_apps();
   return (
     <>
@@ -150,7 +153,8 @@ function Browse() {
           <h1 className="m-0 text-[28px] font-semibold">{title}</h1>
           {total !== undefined && (
             <p aria-live="polite" className="m-0 text-muted-foreground">
-              {query.q ? m.results_for({ count: total, query: query.q }) : m.results({ count: total })}
+              {searched ? m.results_for({ count: total, query: searched }) : m.results({ count: total })}
+              {corrected && ` ${m.results_instead_of({ query: query.q ?? "" })}`}
             </p>
           )}
         </div>

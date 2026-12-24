@@ -32,4 +32,8 @@ export const migrations: { tag: string; sql: string }[] = [
     tag: "0007_asset_choice",
     sql: "ALTER TABLE `installed_apps` ADD `asset_choice` text;",
   },
+  {
+    tag: "0008_search_words",
+    sql: "-- The words of the full-text index with the number of apps they stand in, to correct a mistyped one (PLAN.md, \"Search\")\nCREATE VIRTUAL TABLE `catalog_words` USING fts5vocab('catalog_fts', 'row');\n",
+  },
 ];

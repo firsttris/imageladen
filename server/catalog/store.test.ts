@@ -60,9 +60,25 @@ describe("catalog store", () => {
   });
 
   it("takes FTS syntax in the input as text", () => {
-    expect(ftsQuery('api" OR *')).toBe('"api"* "or"*');
-    expect(ftsQuery("  ")).toBeUndefined();
+    expect(ftsQuery(["api", "or"])).toBe('(("api"*)) AND (("or"*))');
+    expect(ftsQuery([])).toBeUndefined();
+    expect(searchCatalog(loaded(), { q: '" *' }).total).toBe(0);
     expect(() => searchCatalog(loaded(), { q: 'NEAR("a" "b")' })).not.toThrow();
+  });
+
+  it("finds what a mistyped word means and says so", () => {
+    const db = loaded();
+    expect(searchCatalog(db, { q: "notizkitse" })).toMatchObject({ total: 1, corrected: "notizkiste" });
+    expect(searchCatalog(db, { q: "markdwon notes" }).corrected).toBe("markdown notes");
+    expect(searchCatalog(db, { q: "notes" }).corrected).toBeUndefined();
+    expect(searchCatalog(db, { q: "xqzwv" })).toEqual({ total: 0, entries: [] });
+  });
+
+  it("finds English descriptions by German words", () => {
+    const db = loaded();
+    expect(ids(searchCatalog(db, { q: "Spiele" }))).toEqual(["kapitaen"]);
+    expect(ids(searchCatalog(db, { q: "zeichnen malen" }))).toEqual([]);
+    expect(ids(searchCatalog(db, { q: "malen" }))).toEqual(["pinselstrich"]);
   });
 
   it("filters by category and sorts", () => {

@@ -22,9 +22,11 @@ export type SearchArgs = { text: string[]; category?: string; sort?: string; lim
 
 const textOf = (result: {
   total: number;
+  corrected?: string;
   entries: { id: string; name: string; stars: number; category: string; summary: string }[];
 }) =>
   [
+    ...(result.corrected ? [`showing results for "${result.corrected}"`] : []),
     ...result.entries.map(
       (entry) =>
         `${entry.id.padEnd(28)} ${String(entry.stars).padStart(7)}★  ${entry.category.padEnd(17)} ${entry.summary}`,
@@ -46,7 +48,7 @@ export async function search(ctx: Context, args: SearchArgs): Promise<Outcome> {
     const query: SearchQuery = parsed.data;
     const result = searchCatalog(ctx.db, query);
     const entries = result.entries.map((entry) => resolveAssets(entry, source ?? "file:///"));
-    return success(searchResultSchema.parse({ total: result.total, entries }), textOf(result));
+    return success(searchResultSchema.parse({ ...result, entries }), textOf(result));
   } catch (error) {
     return failure("catalog_unavailable", EXIT.network, `no catalog available: ${(error as Error).message}`);
   }

@@ -1,15 +1,10 @@
 import type { CatalogEntry, SearchQuery, SearchResult } from "../../shared/catalog.ts";
+import { correctWords, type KnownWord, termOf, wordsOf } from "../../shared/search-terms.ts";
 
 /**
  * The catalog search of the service (server/catalog/store.ts) for the demo, over the entries in memory: every
  * word of the text must begin a word of the name, the repository or the description; name weighs most.
  */
-
-const words = (text: string) =>
-  text
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
 
 /**
  * How well an entry matches the words: 0 when one of them is missing. Name 10, repository and description 2 each,
@@ -17,19 +12,35 @@ const words = (text: string) =>
  */
 export function relevance(entry: CatalogEntry, query: string[]): number {
   const fields = [
-    { words: words(entry.name), weight: 10 },
-    { words: words(entry.repo), weight: 2 },
-    { words: words(entry.summary), weight: 2 },
+    { words: wordsOf(entry.name), weight: 10 },
+    { words: wordsOf(entry.repo), weight: 2 },
+    { words: wordsOf(entry.summary), weight: 2 },
   ];
-  const scores = query.map((term) =>
+  const beginning = (start: string) =>
     fields.reduce(
-      (sum, field) => sum + (field.words.some((word) => word.startsWith(term)) ? field.weight : 0),
+      (sum, field) => sum + (field.words.some((word) => word.startsWith(start)) ? field.weight : 0),
       0,
-    ),
+    );
+  // All words of an alternative must match; the best alternative counts
+  const scores = query.map((word) =>
+    Math.max(...termOf(word).map((starts) => Math.min(...starts.map(beginning)))),
   );
   if (scores.includes(0)) return 0;
-  const exact = words(entry.name).join(" ") === query.join(" ") || entry.id === query.join(" ");
+  const exact = wordsOf(entry.name).join(" ") === query.join(" ") || entry.id === query.join(" ");
   return scores.reduce((sum, score) => sum + score, 0) * (1 + Math.log(1 + entry.stars)) * (exact ? 2 : 1);
+}
+
+const entryWords = (entry: CatalogEntry) => new Set(wordsOf(`${entry.name} ${entry.repo} ${entry.summary}`));
+
+const isKnownIn = (entries: readonly CatalogEntry[]) => (start: string) =>
+  entries.some((entry) => [...entryWords(entry)].some((word) => word.startsWith(start)));
+
+/** The words of the catalog with the number of apps they stand in, as the service reads them from its index */
+function knownWords(entries: readonly CatalogEntry[]): KnownWord[] {
+  const counts = new Map<string, number>();
+  for (const word of entries.flatMap((entry) => [...entryWords(entry)]))
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  return [...counts].map(([word, apps]) => ({ word, apps }));
 }
 
 const DAY = 86_400_000;
@@ -67,7 +78,9 @@ export function searchEntries(
   { q, category, sort, limit = 50, offset = 0 }: SearchQuery,
   today = new Date().toISOString().slice(0, 10),
 ): SearchResult {
-  const query = words(q ?? "");
+  const given = wordsOf(q ?? "");
+  const query = correctWords(given, isKnownIn(entries), () => knownWords(entries));
+  const corrected = query.join(" ") === given.join(" ") ? undefined : query.join(" ");
   const scored = entries
     .filter((entry) => !category || entry.category === category)
     .map((entry) => ({ entry, score: query.length > 0 ? relevance(entry, query) : 1 }))
@@ -77,7 +90,11 @@ export function searchEntries(
     query.length > 0 && !sort
       ? scored.toSorted((a, b) => b.score - a.score || byStars(a.entry, b.entry))
       : scored.toSorted((a, b) => order(a.entry, b.entry));
-  return { total: sorted.length, entries: sorted.slice(offset, offset + limit).map((item) => item.entry) };
+  return {
+    total: sorted.length,
+    entries: sorted.slice(offset, offset + limit).map((item) => item.entry),
+    ...(corrected && sorted.length > 0 ? { corrected } : {}),
+  };
 }
 
 export const categoryCounts = (entries: readonly CatalogEntry[]): Record<string, number> =>
