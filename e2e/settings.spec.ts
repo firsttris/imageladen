@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { token } from "../playwright.config.ts";
 
+// An answer still under way when a test ends would fail it
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "wait" }));
+
 // The settings page (PLAN.md, "Part 4: Interface" 8). Other specs run at the same time against the same
 // service, so this one changes only what they do not depend on: the token and notifications. The daily
 // check would call the runner's systemctl and is covered by the tests of the command line.
@@ -63,4 +66,32 @@ test("the install folder shows as ~/… and takes only a new absolute folder", a
   await expect(save).toBeDisabled();
   await field.fill("~/Software");
   await expect(save).toBeEnabled();
+});
+
+test("language and colours change at once and stay after a reload", async ({ page }) => {
+  // Other specs read the same service's texts, so this page alone sees the change
+  const chosen: Record<string, unknown> = {};
+  await page.route("**/api/settings", async (route) => {
+    const change = route.request().method() === "PUT" ? route.request().postDataJSON() : {};
+    Object.assign(chosen, change);
+    const response = await route.fetch({ method: "GET", postData: undefined });
+    await route.fulfill({ response, json: { ...(await response.json()), ...chosen } });
+  });
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto(`/settings?token=${token}`);
+  await page.getByRole("combobox", { name: "Colours" }).click();
+  await page.getByRole("option", { name: "Dark" }).click();
+  await expect.poll(background).toBe("rgb(9, 9, 11)");
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Deutsch" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Einstellungen" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Einstellungen" })).toBeVisible();
+  expect(await background()).toBe("rgb(9, 9, 11)");
+  await page.getByRole("combobox", { name: "Sprache" }).click();
+  await page.getByRole("option", { name: "Systemsprache" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
 });

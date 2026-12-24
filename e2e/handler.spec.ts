@@ -22,6 +22,9 @@ async function setUpButOff(page: Page) {
 
 const hint = (page: Page) => page.getByRole("region", { name: "Open AppImages with Imageladen" });
 
+// An answer still under way when a test ends would fail it
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "wait" }));
+
 test("the hint turns opening AppImages on and does not ask again", async ({ page }) => {
   const puts = await setUpButOff(page);
   await page.goto(`/?token=${token}`);

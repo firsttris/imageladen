@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { updateModeSchema } from "./installed.ts";
 
+export const languageSchema = z.enum(["system", "en", "de"]);
+export const themeSchema = z.enum(["system", "light", "dark"]);
+
 /** The settings (PLAN.md, "Part 4: Interface" 8): stored in the database, validated on the way in and out */
 export const storedSettingsSchema = z.object({
   githubToken: z.string().min(1).nullable(),
@@ -14,6 +17,10 @@ export const storedSettingsSchema = z.object({
   notifications: z.boolean(),
   /** The interface in its own window (Chromium app mode) rather than a tab of the default browser */
   ownWindow: z.boolean(),
+  /** Language of the interface and the notifications; "system" follows the browser and the session */
+  language: languageSchema,
+  /** Light or dark colours; "system" follows the desktop */
+  theme: themeSchema,
 });
 export type StoredSettings = z.infer<typeof storedSettingsSchema>;
 

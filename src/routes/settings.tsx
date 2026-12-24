@@ -108,7 +108,6 @@ function ModeSection({ mode }: { mode: Settings["defaultMode"] }) {
   );
 }
 
-/** The scanned folders as a list: each removed on its own, a new one added by its path; every change saves */
 /** Where new apps go; saved on its own, shown as ~/… */
 function InstallFolderSection({ folder, home }: { folder: string; home: string }) {
   const save = useSaveSettings();
@@ -142,6 +141,7 @@ function InstallFolderSection({ folder, home }: { folder: string; home: string }
   );
 }
 
+/** The scanned folders as a list: each removed on its own, a new one added by its path; every change saves */
 function FoldersSection({ folders, home }: { folders: string[]; home: string }) {
   const save = useSaveSettings();
   const [typed, setTyped] = useState("");
@@ -243,6 +243,40 @@ function Toggle({
   );
 }
 
+/** Language and colours, both at once in effect (src/components/appearance-provider.tsx) */
+function AppearanceSection({ language, theme }: Pick<Settings, "language" | "theme">) {
+  const save = useSaveSettings();
+  const asked = save.isPending ? save.variables : {};
+  return (
+    <Section title={m.settings_appearance()}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Select
+          label={m.settings_language()}
+          value={asked.language ?? language}
+          options={[
+            { value: "system", label: m.settings_language_system() },
+            // Each by its own name in every translation, so it can be found from any other
+            { value: "en", label: m.settings_language_en() },
+            { value: "de", label: m.settings_language_de() },
+          ]}
+          onChange={(value) => save.mutate({ language: value })}
+        />
+        <Select
+          label={m.settings_theme()}
+          value={asked.theme ?? theme}
+          options={[
+            { value: "system", label: m.settings_theme_system() },
+            { value: "light", label: m.settings_theme_light() },
+            { value: "dark", label: m.settings_theme_dark() },
+          ]}
+          onChange={(value) => save.mutate({ theme: value })}
+        />
+        <Outcome save={save} />
+      </div>
+    </Section>
+  );
+}
+
 function SettingsPage() {
   const query = useQuery(settingsQuery);
   const answer = query.data;
@@ -269,6 +303,7 @@ function SettingsPage() {
               value={answer.data.notifications}
             />
           </Section>
+          <AppearanceSection language={answer.data.language} theme={answer.data.theme} />
           <Section title={m.settings_window()}>
             <Toggle
               label={m.settings_own_window()}

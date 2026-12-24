@@ -23,6 +23,8 @@ const initial = (): DemoState => ({
     installFolder: `${DEMO_HOME}/Applications`,
     notifications: true,
     ownWindow: true,
+    language: "system",
+    theme: "system",
   },
 });
 

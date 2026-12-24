@@ -38,6 +38,9 @@ const rowsFitTheWindow = async (page: Page, bottom: number) => {
   expect(button.y + button.height + last.height + 12).toBeGreaterThan(bottom);
 };
 
+// An answer still under way when a test ends would fail it
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "wait" }));
+
 test("Discover shows the rows that fit the window, after the app of the week has loaded above them", async ({
   page,
 }) => {

@@ -67,6 +67,9 @@ const scrollSettled = (page: Page) =>
       }),
   );
 
+// An answer still under way when a test ends would fail it
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "wait" }));
+
 test("the sidebar stays in the window while a long category scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await longCategory(page);

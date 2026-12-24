@@ -1,7 +1,7 @@
 ---
 description: >-
   The settings of Imageladen: a GitHub token, the update mode of new apps, the install folder, the folders to scan for AppImages,
-  notifications, the daily update check, the own window and opening AppImage files; in the interface and with laden settings.
+  notifications, the daily update check, the own window, language and colours, and opening AppImage files; in the interface and with laden settings.
 ---
 
 # Settings
@@ -20,6 +20,8 @@ The settings page is linked at the bottom of the navigation; `laden settings` sh
 | Notifications after the daily check | on | `laden settings set notifications on\|off` |
 | Daily update check | on after the first start | `laden settings set daily-check on\|off` |
 | Open in its own window | on | `laden settings set own-window on\|off` |
+| Language of the interface and the notifications | the system's | `laden settings set language en\|de\|system` |
+| Colours | the system's | `laden settings set theme light\|dark\|system` |
 | Open AppImages with Imageladen | off | `laden settings set open-appimages on\|off` |
 
 ## GitHub token
