@@ -1,7 +1,7 @@
 /**
  * Downloads the published catalog for the release's binary to embed (PLAN.md, "First start and system
- * integration": the first start shows the catalog without network), with its icons as absolute addresses
- * (catalog/snapshot.ts). Writes .cache/snapshot/catalog.json, which `bun run appimage` passes to
+ * integration": the first start shows the catalog without network), with its
+ * icons as absolute addresses (catalog/snapshot.ts) and its collections. Writes .cache/snapshot/catalog.json, which `bun run appimage` passes to
  * scripts/binary-entry.ts.
  *
  *   bun scripts/release-snapshot.ts [--url <catalog.json>] [--optional]
@@ -14,7 +14,7 @@ import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { absoluteCatalog } from "../catalog/snapshot.ts";
 import { DEFAULT_CATALOG_URL } from "../server/catalog/source.ts";
-import { catalogSchema } from "../shared/catalog.ts";
+import { catalogSchema, featuredSchema } from "../shared/catalog.ts";
 
 const SNAPSHOT = ".cache/snapshot/catalog.json";
 
@@ -26,10 +26,22 @@ const url = values.url ?? DEFAULT_CATALOG_URL;
 // A snapshot of an earlier run is never reused: it is this run's catalog or none
 rmSync(SNAPSHOT, { force: true });
 
-async function download(from: string) {
+async function fetchJson(from: string): Promise<unknown> {
   const res = await fetch(from, { signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return absoluteCatalog(catalogSchema.parse(await res.json()), from);
+  if (!res.ok) throw new Error(`${from}: HTTP ${res.status}`);
+  return res.json();
+}
+
+/** The catalog with its collections in the same file, as the binary embeds one */
+async function download(from: string) {
+  const [catalog, featured] = await Promise.all([
+    fetchJson(from),
+    fetchJson(new URL("featured.json", from).href),
+  ]);
+  return {
+    ...absoluteCatalog(catalogSchema.parse(catalog), from),
+    featured: featuredSchema.parse(featured),
+  };
 }
 
 try {
