@@ -55,7 +55,7 @@ Browser (app mode)  ──REST/SSE──>  Bun service  ──>  ~/Applications,
 - **Lifecycle:** The service exits after 10 minutes without an open interface and without a running download.
 - **Background updates:** A systemd user timer calls `laden update` once a day.
 - **Delivery:** `bun build --compile` produces one binary, packaged as an AppImage. The app manages and updates itself that way.
-- **Security:** Bind to `127.0.0.1` only. A random token per start, carried in the start URL and checked on every request. Check the `Origin` header. Without this any web page could trigger installations.
+- **Security:** Bind to `127.0.0.1` only. A random token per start, checked on every request. The start URL carries a code that is exchanged for it once (`POST /api/start`, 2026-12-24), as the URL is an argument of the browser's process, which every user of the computer can read; only `laden serve` prints the token itself. Check the `Origin` header. Without this any web page could trigger installations.
 
 
 ## Stack

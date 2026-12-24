@@ -68,6 +68,7 @@ export async function openInterface(options: OpenOptions) {
     port: DEFAULT_PORT,
     anyPortIfTaken: true,
     exitWhenIdle: true,
+    withStartCode: true,
     files,
     ctx,
     offered: file ? [resolve(file)] : [],

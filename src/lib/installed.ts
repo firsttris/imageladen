@@ -17,7 +17,11 @@ export const installedQuery = queryOptions({
 
 const jobsQuery = queryOptions({
   queryKey: ["jobs"],
-  queryFn: async () => ((await (await api.jobs.$get()).json()) as Progress[]) ?? [],
+  // Without an answer (a window whose key is no longer valid) there is no progress to show; the page says why
+  queryFn: async () => {
+    const jobs = await answer<Progress[]>(api.jobs.$get());
+    return jobs.ok ? jobs.data : [];
+  },
 });
 
 /**

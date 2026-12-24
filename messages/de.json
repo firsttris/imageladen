@@ -44,6 +44,7 @@
   "on_install_text": "Die Datei landet in {folder}, bekommt einen Eintrag im Startmenü mit Icon und wird ab dann automatisch aktualisiert.",
   "loading": "Wird geladen …",
   "retry": "Erneut versuchen",
+  "error_unauthorized": "Dieses Fenster ist nicht mehr mit Imageladen verbunden. Schließe es und starte Imageladen neu.",
   "error_generic": "Etwas ist schiefgegangen.",
   "error_not_found": "Diese App ist nicht im Katalog.",
   "error_catalog_unavailable": "Der Katalog konnte nicht geladen werden. Prüfe die Netzwerkverbindung.",

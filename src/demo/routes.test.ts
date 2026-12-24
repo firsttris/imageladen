@@ -34,8 +34,10 @@ it("the demo answers every route of the service's API", () => {
       now: () => new Date(),
     }),
   );
-  // Server-Sent Events: the demo sends its progress through the page instead (src/demo/start.ts)
-  const missing = [...service].filter((route) => !demo.has(route) && route !== "GET /api/events");
+  // Server-Sent Events: the demo sends its progress through the page instead (src/demo/start.ts). The start code
+  // is only in the URL a service opens
+  const notCalled = ["GET /api/events", "POST /api/start"];
+  const missing = [...service].filter((route) => !demo.has(route) && !notCalled.includes(route));
   expect(service.size).toBeGreaterThan(20);
   expect(missing).toEqual([]);
 });

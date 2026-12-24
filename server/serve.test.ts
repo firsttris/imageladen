@@ -12,6 +12,41 @@ it("accepts requests on the port the system chose for port 0", async () => {
   expect(res.status).toBe(200);
 });
 
+describe("the start code", () => {
+  const start = () =>
+    serve({
+      port: 0,
+      token: "secret",
+      withStartCode: true,
+      exitWhenIdle: false,
+      files: async () => undefined,
+      ctx: createContext({ env: { HOME: mkdtempSync(join(tmpdir(), "imageladen-home-")) } }),
+    });
+  const redeem = (url: URL, code: string | null, headers = {}) =>
+    fetch(new URL("/api/start", url), {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify({ code }),
+    });
+
+  it("stands in the start URL in place of the token and gives it once", async () => {
+    const url = start();
+    expect(url.href).not.toContain("secret");
+    const code = url.searchParams.get("code");
+    const first = await redeem(url, code);
+    expect(await first.json()).toEqual({ token: "secret" });
+    expect((await redeem(url, code)).status).toBe(401);
+  });
+
+  it("is refused when wrong or handed in by another page, and still works afterwards", async () => {
+    const url = start();
+    const code = url.searchParams.get("code");
+    expect((await redeem(url, "wrong")).status).toBe(401);
+    expect((await redeem(url, code, { origin: "https://evil.example" })).status).toBe(403);
+    expect((await redeem(url, code)).status).toBe(200);
+  });
+});
+
 describe("ending when idle", () => {
   const start = () => {
     const exit = vi.fn();

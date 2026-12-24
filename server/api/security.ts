@@ -11,6 +11,25 @@ import type { ApiError } from "../../shared/errors.ts";
 export const randomToken = (): string =>
   Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString("base64url");
 
+/**
+ * The code in the start URL: whoever hands it in gets the token, once. The start URL is an argument of the browser's
+ * process, which every user of the computer can read for as long as the window is open; a used code is worth
+ * nothing to them.
+ */
+export type StartCode = { code: string; redeem: (given: string) => boolean };
+
+export function createStartCode(code: string = randomToken()): StartCode {
+  const state = { used: false };
+  return {
+    code,
+    redeem: (given) => {
+      if (state.used || !sameToken(given, code)) return false;
+      state.used = true;
+      return true;
+    },
+  };
+}
+
 export const allowedHosts = (port: number): string[] => [`127.0.0.1:${port}`, `localhost:${port}`];
 
 const tokenOf = (authorization: string | undefined, query: string | undefined): string | undefined =>
@@ -34,7 +53,8 @@ export function hostGuard(port: number): MiddlewareHandler {
   };
 }
 
-export function guard(token: string, port: number): MiddlewareHandler {
+/** Only the service's own Host, and from a browser only its own origin */
+export function originGuard(port: number): MiddlewareHandler {
   const hosts = allowedHosts(port);
   const origins = hosts.map((host) => `http://${host}`);
   return async (c, next) => {
@@ -43,6 +63,13 @@ export function guard(token: string, port: number): MiddlewareHandler {
     if (!host || !hosts.includes(host) || (origin !== undefined && !origins.includes(origin))) {
       return c.json({ code: "forbidden_origin" } satisfies ApiError, 403);
     }
+    await next();
+  };
+}
+
+/** The token of this start; comes after `originGuard` */
+export function tokenGuard(token: string): MiddlewareHandler {
+  return async (c, next) => {
     // EventSource cannot set headers, so Server-Sent Events carry the token in the query
     if (!sameToken(tokenOf(c.req.header("authorization"), c.req.query("token")), token)) {
       return c.json({ code: "unauthorized" } satisfies ApiError, 401);
