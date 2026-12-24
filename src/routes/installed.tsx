@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { History, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
@@ -10,13 +11,21 @@ import { InstalledIcon } from "@/components/installed-icon";
 import { modeOptions } from "@/components/mode";
 import { OpenButton } from "@/components/open-button";
 import { useAppProgress } from "@/components/progress-provider";
-import { RemoveButton } from "@/components/remove-button";
+import { RemoveConfirm } from "@/components/remove-button";
 import { Button } from "@/components/ui/button";
+import { Menu } from "@/components/ui/menu";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { VersionDialog } from "@/components/version-dialog";
 import { formatRelative } from "@/lib/format";
-import { installedQuery, useCheckUpdates, useSetMode, useUpdate, useUpdateAll } from "@/lib/installed";
+import {
+  installedQuery,
+  useCancel,
+  useCheckUpdates,
+  useSetMode,
+  useUpdate,
+  useUpdateAll,
+} from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
@@ -100,8 +109,31 @@ function rowText(app: InstalledApp, progress: Progress | undefined, waiting: boo
   return statusOf(app);
 }
 
+/** What is rarely needed for an app */
+function RowMenu({
+  app,
+  onSwitch,
+  onRemove,
+}: {
+  app: InstalledApp;
+  onSwitch: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <Menu
+      label={m.more_actions({ name: app.name })}
+      items={[
+        { label: m.switch_version(), icon: <History aria-hidden="true" />, onSelect: onSwitch },
+        { label: m.remove(), icon: <Trash2 aria-hidden="true" />, danger: true, onSelect: onRemove },
+      ]}
+    />
+  );
+}
+
 function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
+  const [removing, setRemoving] = useState(false);
   const update = useUpdate();
+  const cancel = useCancel();
   const progress = useAppProgress(app.id);
   const start = useJobStart(progress);
   const running = progress?.phase === "download" || progress?.phase === "setup";
@@ -125,17 +157,30 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
       </div>
       <ModeSelect app={app} />
       <div className="flex flex-wrap items-center gap-2">
-        {pendingUpdate(app) && (
-          <Button size="sm" disabled={running || busy} aria-busy={busy} onClick={() => run()}>
+        {running && (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={m.update_cancel({ name: app.name })}
+            onClick={() => cancel.mutate(app.id)}
+          >
+            {m.cancel()}
+          </Button>
+        )}
+        {!running && !removing && pendingUpdate(app) && (
+          <Button size="sm" disabled={busy} aria-busy={busy} onClick={() => run()}>
             {busy && <Spinner />}
             {m.update()}
           </Button>
         )}
-        <OpenButton id={app.id} size="sm" />
-        <Button variant="outline" size="sm" onClick={onSwitch}>
-          {m.switch_version()}
-        </Button>
-        <RemoveButton app={app} />
+        {removing ? (
+          <RemoveConfirm app={app} onCancel={() => setRemoving(false)} />
+        ) : (
+          <>
+            <OpenButton id={app.id} size="sm" />
+            <RowMenu app={app} onSwitch={onSwitch} onRemove={() => setRemoving(true)} />
+          </>
+        )}
       </div>
       <AssetChoice error={refused} onChoose={run} />
     </li>
