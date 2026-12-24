@@ -2,8 +2,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { elfAppImage } from "../appimage/testing.ts";
 import { apiRelease } from "../github/testing.ts";
-import { elfAppImage, fakeAppImage, pngHeader, sha256Of } from "../installer/testing.ts";
+import { fakeAppImage, pngHeader, sha256Of } from "../installer/testing.ts";
 import { appImage, binary, ownBuild, setup } from "./testing.ts";
 
 /*

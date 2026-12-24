@@ -3,7 +3,7 @@ import { hc } from "hono/client";
 import type { ApiType } from "../../server/api/app.ts";
 import type { CatalogEntry, SearchQuery, SearchResult } from "../../shared/catalog.ts";
 import { type ApiError, apiErrorSchema } from "../../shared/errors.ts";
-import type { Readme, ReleasesResult } from "../../shared/github.ts";
+import type { DownloadInfo, Readme, ReleasesResult } from "../../shared/github.ts";
 import { redeemCode, takeToken } from "./token.ts";
 
 const session = { token: "" };
@@ -93,6 +93,13 @@ export const readmeQuery = (id: string) =>
     queryKey: ["readme", id],
     queryFn: () => answer<Readme>(api.apps[":id"].readme.$get({ param: { id } })),
     staleTime: 10 * 60 * 1000,
+  });
+
+/** Size and checksum of what installing would download; costs an API request like the releases */
+export const downloadQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["download", id],
+    queryFn: () => answer<DownloadInfo>(api.apps[":id"].download.$get({ param: { id } })),
   });
 
 export const releasesQuery = (id: string) =>

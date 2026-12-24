@@ -116,6 +116,26 @@ export function useSwitchVersion() {
   });
 }
 
+/** Deletes the versions besides the active and the pinned one */
+export function useDropOldVersions() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: string) =>
+      answer<{ freed: number }>(api.installed[":id"].versions.$delete({ param: { id } })),
+    onSuccess: refresh,
+  });
+}
+
+/** Whether an app starts without access to the user's files */
+export function useSetSandbox() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) =>
+      answer<InstalledApp>(api.installed[":id"].sandbox.$put({ param: { id }, json: { on } })),
+    onSuccess: refresh,
+  });
+}
+
 export function useSetMode() {
   const refresh = useRefresh();
   return useMutation({

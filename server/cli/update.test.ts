@@ -23,7 +23,7 @@ function kapitaen() {
   const desktop = join(context.home, ".local", "share", "applications", "imageladen-kapitaen.desktop");
   const onDisk = (version: string) => existsSync(join(folder, `${version}.AppImage`));
   const execOf = () => /^Exec=(.*)$/m.exec(readFileSync(desktop, "utf8"))?.[1];
-  const downloads = () => context.calls.filter((call) => call.url.includes("/download/")).length;
+  const downloads = () => context.calls.filter((call) => call.url.endsWith(".AppImage")).length;
   return { ...context, folder, onDisk, execOf, downloads };
 }
 

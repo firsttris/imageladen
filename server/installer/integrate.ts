@@ -17,6 +17,8 @@ export type IntegrateOptions = {
   category: Category;
   version: string;
   file: string;
+  /** The script that restricts the app, when it is restricted */
+  start?: string;
   extracted: Extracted;
 };
 

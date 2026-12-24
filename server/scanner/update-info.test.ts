@@ -2,7 +2,8 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { elfAppImage, fakeAppImage } from "../installer/testing.ts";
+import { elfAppImage } from "../appimage/testing.ts";
+import { fakeAppImage } from "../installer/testing.ts";
 import { parseUpdateInfo, readUpdateInfo } from "./update-info.ts";
 
 const write = (name: string, data: Uint8Array) => {

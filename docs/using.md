@@ -17,7 +17,9 @@ your computer, so it is instant.
 An app's page shows its project's README straight from GitHub, with the README's pictures as screenshots;
 click one to see it large, and use the arrows or the arrow keys to go through them. The
 facts on the right help you judge an app: where it comes from, its stars on GitHub, its last release and its
-license. The tab *Releases* lists every release with its notes and files.
+license, and, on *Look up the size*, how large the download is and whether GitHub publishes a checksum for it.
+With a GitHub token in the settings the size shows by itself. *Unofficial* marks apps not made by those whose service or
+app they are for. The tab *Releases* lists every release with its notes and files.
 
 ![The detail page of an app](screenshot-detail.png#only-light){ width="1440" height="900" loading="lazy" }
 ![The detail page of an app](screenshot-detail-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
@@ -33,6 +35,20 @@ of each; on the command line, `--asset` settles it. Imageladen remembers the cho
 
 *Open* starts the app; it also appears in your start menu like any other application. An installed app's page also
 updates and removes it, and it is marked *Installed* wherever the catalog lists it.
+
+## Restricting an app
+
+An AppImage may do what you may do: read and change all of your files. *Restrict access to files* in the app's menu on
+the *Installed* page (or `laden sandbox <id> on`) starts it with a home folder of its own instead. Of your files it then
+sees only *Downloads* and those you open with it; it keeps network, screen, sound and the graphics card. It applies
+from the app's next start, from the start menu as from Imageladen.
+
+- It needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`), which most distributions have as the
+  package `bubblewrap`. Ubuntu since 24.04 may not let it work; Imageladen then says so and changes nothing.
+- The app starts as if new, as its settings are in its own folder, `~/.local/share/imageladen/sandbox/<id>/home`. The
+  folder stays when you allow the access again or remove the app; delete it yourself when you don't need it.
+- Notifications, tray icons and logins through the browser may not work, and the app starts more slowly.
+- It protects your files and is no complete isolation: under X11 every app can read the keyboard and other windows.
 
 ## Add from GitHub
 

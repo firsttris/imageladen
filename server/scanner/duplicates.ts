@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import type { ScanItem } from "../../shared/scan.ts";
 import type { Context } from "../context.ts";
-import { sha256 } from "../installer/download.ts";
+import { sha256 } from "../installer/sha256.ts";
 import { findByDigest, listInstalled } from "../registry/index.ts";
 
 /**

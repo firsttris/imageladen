@@ -42,6 +42,12 @@ Besides `~/Applications`, which is always looked at, Imageladen looks for AppIma
 folders: `~/AppImages`, where Gear Lever keeps them, and `~/Downloads` to begin with. Remove a folder with its
 button, or type a path such as `~/Software` and add it. *Installed* says where it looked and links here.
 
+## Your apps on another computer
+
+*Save list* writes the list of your apps to a file, *Load list* on another computer installs the ones missing there,
+each with its update mode and pin. The apps' own data is not part of it, and neither are apps for which no repository
+is known. On the command line: `laden export my-apps.json` and `laden import my-apps.json`.
+
 ## Own window
 
 Imageladen opens in a window of its own through the app mode of Chrome, Chromium, Edge or Brave, installed or as a

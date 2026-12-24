@@ -70,6 +70,13 @@
   "fact_source_value": "GitHub Releases",
   "fact_stars": "Sterne",
   "fact_last_release": "Letztes Release",
+  "fact_download": "Download",
+  "fact_download_ask": "Größe nachsehen",
+  "fact_checksum": "Prüfsumme",
+  "fact_checksum_yes": "vorhanden, wird geprüft",
+  "fact_checksum_no": "nicht vorhanden",
+  "unofficial": "Inoffiziell",
+  "unofficial_hint": "Nicht von denen gemacht, zu deren Dienst oder App es gehört",
   "fact_license": "Lizenz",
   "unknown": "unbekannt",
   "on_install_title": "Beim Installieren",
@@ -175,6 +182,12 @@
       }
     }
   ],
+  "disk_use_with_old": "{size}, davon {old} in früheren Versionen",
+  "disk_total": "{size} belegt",
+  "drop_old_versions": "Frühere Versionen löschen ({size})",
+  "sandbox_on": "Dateizugriff beschränken",
+  "sandbox_off": "Dateizugriff erlauben",
+  "sandbox_active": "Kein Zugriff auf deine Dateien außer Downloads",
   "switch_version": "Version wechseln",
   "versions_current": "{name} · aktuell {version}",
   "version_latest": "Neueste Version",
@@ -274,6 +287,7 @@
   "notify_choose": "Wähle die Datei für das Update: {apps}",
   "error_fuse_missing": "Dieses AppImage braucht FUSE (libfuse2), das nicht installiert ist. Installiere es über die Paketverwaltung oder starte die App entpackt.",
   "error_open_failed": "Die App ist nicht gestartet.",
+  "error_sandbox_unavailable": "Dafür braucht es bubblewrap, das nicht installiert ist oder auf diesem System nicht arbeiten darf. Es wurde nichts geändert.",
   "error_timer_failed": "Die tägliche Prüfung ließ sich nicht einrichten: systemd hat den Timer abgelehnt.",
   "open_unpacked": "Entpackt starten",
   "nav_settings": "Einstellungen",
@@ -299,6 +313,36 @@
   "settings_appearance": "Sprache und Farben",
   "settings_language": "Sprache",
   "settings_language_system": "Systemsprache",
+  "apps_list": "Deine Apps auf einem anderen Rechner",
+  "apps_list_hint": "Speichere die Liste deiner Apps als Datei und lade sie auf einem anderen Rechner: Dort werden dieselben Apps installiert, jede mit ihrem Update-Modus und ihrer festgehaltenen Version. Die Daten der Apps gehören nicht dazu.",
+  "apps_export": "Liste speichern",
+  "apps_import": "Liste laden",
+  "apps_export_left": "Nicht in der Liste, da kein Repository bekannt ist: {names}",
+  "apps_import_no_list": "Diese Datei ist keine von Imageladen gespeicherte Liste.",
+  "apps_import_result": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} App wird installiert.",
+        "countPlural=other": "{count} Apps werden installiert."
+      }
+    }
+  ],
+  "apps_import_present": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} war schon da.",
+        "countPlural=other": "{count} waren schon da."
+      }
+    }
+  ],
+  "apps_import_done": "Installiert",
+  "apps_import_setup": "Wird eingerichtet …",
+  "apps_import_waiting": "Wartet …",
+  "apps_import_percent": "{percent} %",
   "settings_language_en": "English",
   "settings_language_de": "Deutsch",
   "settings_theme": "Farben",

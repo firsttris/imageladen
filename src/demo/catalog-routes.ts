@@ -1,10 +1,12 @@
 import { Hono } from "hono";
 import { githubError } from "../../server/api/routes/github-error.ts";
+import { downloadInfo } from "../../server/assets/index.ts";
 import { fetchReadme } from "../../server/github/readme.ts";
 import { fetchReleases } from "../../server/github/releases.ts";
 import { type CatalogEntry, searchQuerySchema } from "../../shared/catalog.ts";
 import { chooseWeekApp, isoWeek, isWeekCandidate, WEEK_RULES, weekSince } from "../../shared/week.ts";
 import type { DemoDeps } from "./deps.ts";
+import { ARCH } from "./releases.ts";
 import { categoryCounts, searchEntries } from "./search.ts";
 
 /** The app of the week by the service's rule (server/catalog/week.ts), over the entries in memory */
@@ -83,5 +85,18 @@ export const catalogRoutes = (deps: DemoDeps) => {
       if (result.ok) return c.json(result.value, 200);
       const { body, status } = githubError(result);
       return c.json(body, status);
+    })
+    .get("/apps/:id/download", async (c) => {
+      const source = await repoOf(c.req.param("id"));
+      if (!source) return c.json(notFound, 404);
+      const result = await fetchReleases(deps.github, source.repo);
+      if (!result.ok) {
+        const { body, status } = githubError(result);
+        return c.json(body, status);
+      }
+      if (result.value.source === "feed") return c.json({ code: "rate_limited" } as const, 429);
+      const pattern = "assetPattern" in source ? source.assetPattern : undefined;
+      const info = downloadInfo(result.value.releases, { arch: ARCH, pattern });
+      return info ? c.json(info, 200) : c.json({ code: "no_release" } as const, 404);
     });
 };

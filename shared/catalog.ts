@@ -86,6 +86,12 @@ export type Featured = z.infer<typeof featuredSchema>;
 /** The file a release embeds: a catalog that carries its collections, as nothing can lie next to it */
 export const snapshotSchema = z.object({ featured: featuredSchema.optional() });
 
+/**
+ * A client or package not made by those whose service or app it is for: the sources of the catalog begin such a
+ * description with "Unofficial"
+ */
+export const isUnofficial = (entry: CatalogEntry): boolean => /^unofficial\b/i.test(entry.summary);
+
 /** What makes a project established (PLAN.md, "Search"); the service asks the same in SQL (server/catalog/store.ts) */
 export const ESTABLISHED = { stars: 10, releasedWithinYears: 2 } as const;
 

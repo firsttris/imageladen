@@ -3,12 +3,14 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import type { ApiError } from "../../../shared/errors.ts";
-import { installRequestSchema, openRequestSchema } from "../../../shared/installed.ts";
+import { installRequestSchema, openRequestSchema, sandboxRequestSchema } from "../../../shared/installed.ts";
 import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
 import { logFolder } from "../../housekeeping.ts";
 import { install, planInstall, remove } from "../../installer/index.ts";
 import { openApp } from "../../installer/open.ts";
+import { startOf } from "../../installer/sandbox/index.ts";
+import { setSandbox } from "../../installer/sandbox/switch.ts";
 import type { Hold, Jobs } from "../../jobs.ts";
 import { getInstalled, listInstalled } from "../../registry/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
@@ -54,13 +56,18 @@ export const installedRoutes = (ctx: Context, jobs: Jobs, hold: Hold) =>
       const id = c.req.param("id");
       const app = getInstalled(ctx.db, id);
       const version = app?.versions.find((item) => item.version === app.activeVersion);
-      if (!version) return c.json({ code: "not_installed" } satisfies ApiError, 404);
-      const result = await openApp(version.file, {
+      if (!app || !version) return c.json({ code: "not_installed" } satisfies ApiError, 404);
+      const result = await openApp(startOf(ctx.paths, app, version.file), {
         log: join(logFolder(ctx), `${id}.log`),
         extractAndRun: c.req.valid("json").extractAndRun === true,
       });
       if (!result.ok) return c.json({ code: result.code, params: { app: id } } satisfies ApiError, 409);
       return c.json({ started: version.version }, 200);
+    })
+    .put("/installed/:id/sandbox", zValidator("json", sandboxRequestSchema, invalidBody), async (c) => {
+      const result = await setSandbox(ctx, c.req.param("id"), c.req.valid("json").on);
+      if (isFailure(result)) return c.json(apiError(result), STATUS[result.code] ?? 400);
+      return c.json(result, 200);
     })
     .get("/jobs", (c) => c.json(jobs.current(), 200))
     .delete("/jobs/:app", (c) =>

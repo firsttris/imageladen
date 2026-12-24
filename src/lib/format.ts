@@ -4,6 +4,14 @@ import { getLocale } from "@/paraglide/runtime.js";
 export const formatNumber = (value: number, locale = getLocale()) =>
   new Intl.NumberFormat(locale).format(value);
 
+/** "312 MB", "1.4 GB": what a file or an app takes on disk */
+export function formatSize(bytes: number, locale = getLocale()): string {
+  const megabytes = bytes / 1024 / 1024;
+  const [value, unit] =
+    megabytes < 1000 ? [Math.ceil(megabytes), "megabyte"] : [megabytes / 1024, "gigabyte"];
+  return new Intl.NumberFormat(locale, { style: "unit", unit, maximumFractionDigits: 1 }).format(value);
+}
+
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 24 * 3600],
   ["month", 30 * 24 * 3600],

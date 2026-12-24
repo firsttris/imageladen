@@ -92,6 +92,7 @@ export function installedApp(
     latestVersion: version.tag,
     checkedAt: now,
     assetChoice: null,
+    sandbox: false,
     versions: [versionOf(entry.id, version, now)],
   };
 }

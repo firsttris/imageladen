@@ -2,12 +2,20 @@ import { EXIT } from "../../shared/exit-codes.ts";
 import {
   type InstalledApp,
   installedAppSchema,
+  oldVersions,
   type UpdateStatus,
   updateModes,
 } from "../../shared/installed.ts";
 import type { Context } from "../context.ts";
-import { getInstalled, setMode } from "../registry/index.ts";
-import { checkUpdates, planUpdate, switchVersion, type Updated, update } from "../updater/index.ts";
+import { getInstalled, listInstalled, setMode } from "../registry/index.ts";
+import {
+  checkUpdates,
+  dropOldVersions,
+  planUpdate,
+  switchVersion,
+  type Updated,
+  update,
+} from "../updater/index.ts";
 import { failureMessage, fromFailure, isFailure, progressPrinter } from "./failure.ts";
 import { type Io, type Outcome, success, usage } from "./output.ts";
 
@@ -45,6 +53,16 @@ nothing until you update it yourself.
 
 examples:
   laden mode bruno notify`;
+
+export const cleanHelp = `usage: laden clean [<id>] [--dry-run] [--json]
+
+Deletes the versions besides the active and the pinned one, of one app or of all, to free their space. After an
+update the previous version otherwise stays on disk, so that going back takes a second; it can still be
+downloaded again. Apps without a known repository keep their versions.
+
+examples:
+  laden clean --dry-run
+  laden clean bruno --json`;
 
 const statusLine = (status: UpdateStatus) =>
   `${status.app.padEnd(28)} ${status.current} → ${status.latest}${status.pinned ? " (pinned)" : ""}`;
@@ -179,4 +197,33 @@ export function modeCommand(ctx: Context, args: { ref: string[] }): Outcome {
     return fromFailure({ ok: false, code: "not_installed", params: { app: id } });
   const app: InstalledApp = setMode(ctx.db, id, known);
   return success(installedAppSchema.parse(app), `${app.name}: updates ${known}`);
+}
+
+const megabytes = (bytes: number) => `${Math.ceil(bytes / 1024 / 1024)} MB`;
+const sizeOf = (versions: InstalledApp["versions"]) =>
+  versions.reduce((sum, version) => sum + version.size, 0);
+
+export function cleanCommand(ctx: Context, args: { ref: string[]; dryRun?: boolean }): Outcome {
+  const [id] = args.ref;
+  if (args.ref.length > 1) return usage(`names at most one app\n\n${cleanHelp}`);
+  if (id !== undefined && !getInstalled(ctx.db, id))
+    return fromFailure({ ok: false, code: "not_installed", params: { app: id } });
+  const due = listInstalled(ctx.db)
+    .filter((app) => (id === undefined || app.id === id) && oldVersions(app).length > 0)
+    .map((app) => ({ app: app.id, old: oldVersions(app) }));
+  if (args.dryRun) {
+    const files = due.flatMap(({ old }) => old.map((version) => version.file));
+    const freed = sizeOf(due.flatMap(({ old }) => old));
+    const text =
+      files.length > 0 ? `would delete (${megabytes(freed)}):\n${files.join("\n")}` : "nothing to delete";
+    return success({ dryRun: true, removed: files, freed }, text);
+  }
+  const results = due.map(({ app }) => dropOldVersions(ctx, app));
+  const failed = results.find(isFailure);
+  if (failed) return fromFailure(failed);
+  const done = results.flatMap((result) => (isFailure(result) ? [] : [result]));
+  const removed = done.flatMap((result) => result.removed);
+  const freed = done.reduce((sum, result) => sum + result.freed, 0);
+  const text = removed.length > 0 ? `${removed.join("\n")}\n${megabytes(freed)} freed` : "nothing to delete";
+  return success({ removed, freed }, text);
 }

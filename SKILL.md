@@ -69,6 +69,7 @@ stays on disk. When the new release has several files for this machine and neith
 installed file's name settles it, the update ends with exit code 4 and `error.candidates`; pass one with
 `laden update <id> --asset <file name>`, and later updates take the same kind of file. The daily check (a systemd user timer) does this by itself according to each app's mode:
 `laden mode <id> auto|notify|manual`.
+`laden sandbox <id> on|off` starts an app without access to the user's files; it needs `bwrap`, else `sandbox_unavailable`.
 
 ## Go back to a version, or stay on one
 
@@ -91,6 +92,17 @@ comes from the release whose file has the same SHA-256. `--dry-run` shows the re
 same as an installed version ends with `duplicate` (exit code 1) and stays where it is; `laden scan` marks such
 files with `duplicate`. Installing a repository whose release was adopted without one updates that app instead
 of adding a second (`recognised` in the JSON).
+
+## The same apps on another computer
+
+```bash
+laden export my-apps.json
+laden import my-apps.json --dry-run --json
+laden import my-apps.json --json
+```
+
+One app that fails does not stop the others: the answer has a `status` for each, the exit code is that of the first
+failure, and running it again continues.
 
 ## Remove
 

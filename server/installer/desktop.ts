@@ -47,6 +47,21 @@ export function execArguments(exec: string): string {
   return space === -1 ? "" : trimmed.slice(space + 1).trim();
 }
 
+/** Stands before the files the user opens in the arguments of a restricted app's script */
+export const FILES_FOLLOW = "--imageladen-files";
+
+/**
+ * The arguments for the script that restricts an app: it lets the app at the files it is opened with, and must not
+ * take a path the app wrote into its own entry (`Exec=AppRun .ssh/id_rsa %U`) for one of them. So the app's own
+ * arguments come first, those with odd quoting left out, then the mark, and behind it only what the desktop puts in.
+ */
+export function restrictedArguments(args: string): string {
+  const words = args.match(/"(?:[^"\\]|\\.)*"|\S+/g) ?? [];
+  const files = words.find((word) => /^%[uUfF]$/.test(word));
+  const own = words.filter((word) => /^(?:"(?:[^"\\%]|\\.|%%)*"|(?:[^\s"'`$\\%]|%%)+)$/.test(word));
+  return [...own, FILES_FOLLOW, ...(files ? [files] : [])].join(" ");
+}
+
 /** Main categories of the Desktop Menu Specification for the catalog's own categories */
 const MENU_CATEGORY: Record<Category, string> = {
   utilities: "Utility;",
@@ -68,6 +83,8 @@ export type EntryFacts = {
   category: Category;
   version: string;
   file: string;
+  /** The script that restricts the app, when the entry starts that instead of the file */
+  start?: string;
   icon?: string;
 };
 
@@ -92,11 +109,12 @@ function rewriteGroup(
     const key = keyOf(line);
     return !(key && DROPPED.has(key.replace(/\[.*\]$/, "")));
   });
-  const args = exec === undefined ? (main ? "%U" : "") : execArguments(exec);
+  const given = exec === undefined ? (main ? "%U" : "") : execArguments(exec);
+  const args = facts.start ? restrictedArguments(given) : given;
   const icon = facts.icon ?? original("Icon");
   return [
     ...kept.filter((line) => line.trim() !== ""),
-    `Exec=${[quoteExec(facts.file), args].filter(Boolean).join(" ")}`,
+    `Exec=${[quoteExec(facts.start ?? facts.file), args].filter(Boolean).join(" ")}`,
     ...(main ? [`TryExec=${facts.file.replace(/\\/g, "\\\\")}`] : []),
     ...(icon ? [`Icon=${icon}`] : []),
     ...(main ? [`X-AppImage-Version=${facts.version}`, `X-Imageladen-Id=${facts.id}`] : []),

@@ -37,7 +37,8 @@ The double meaning in German: "Laden" is a shop, and "laden" means to load.
 **Deliberately not in the first version**
 - Apps without a GitHub repository (about 325 AM entries with their own website or GitLab)
 - Crawling GitHub for new AppImages
-- Per-app sandbox, Steam integration, zsync delta updates
+- Steam integration
+- Added later: zsync delta updates ("Delta updates") and a per-app sandbox ("Restricted apps"), both 2026-12-24
 - Architectures other than x86_64
 
 ## Architecture
@@ -180,21 +181,21 @@ All testable without the interface.
 | `catalog` | load and cache `catalog.json`, search, categories, sorting |
 | `github` | README, releases, repository info. Cache in SQLite with ETag. Optional token. Rewrite relative image links to `raw.githubusercontent.com`. Collect images for the gallery, filter out badges and tiny images |
 | `assets` | pick the matching `.AppImage` from a release: architecture, no pre-releases, no `.zsync` files. Return all candidates when ambiguous |
-| `installer` | download with progress and resume, checksum where offered, `chmod +x`, extract `.desktop` and icon with `--appimage-extract`, write the start menu entry. Removal deletes the file, the entry and the icon |
+| `installer` | download with progress and resume, checksum where offered, `chmod +x`, read `.desktop` and icon out of the image, write the start menu entry. Removal deletes the file, the entry and the icon |
 | `registry` | installed apps: source, version, mode, paths |
 | `updater` | compare with releases, apply an update, switch version, clean up old versions |
 | `scanner` | find existing AppImages in `~/Downloads` and `~/Applications`, read the embedded update information, match a repository |
 
 **Settled in step 3**
 - `assets`: a file counts when its name ends in `.AppImage` (any case); `.zsync`, signatures and checksum files do not. Architecture spellings matched as whole words: x86_64 (`x86_64`, `x86-64`, `amd64`, `x64`, `linux64`), aarch64 (`aarch64`, `arm64`, `armv8`), armhf, i686 (`x86` alone). Files naming this machine's architecture win; a name without any architecture counts as the x86_64 build. More than one candidate is `ambiguous_asset` with the list; `assetPattern` from `overrides.json` or `--asset` settles it. The release is the newest that is no pre-release and has an AppImage for this machine (or is ambiguous); `--version` takes a tag with or without `v`. Tested against real "List releases" answers of 24 projects (`server/assets/fixtures/releases.json`, fetched 2026-12-20).
-- Installing: download to `<version>.AppImage.part`, resumed with `Range` when a part is there (a range the server refuses with 416 starts the download over); SHA-256 checked against the asset's `digest` where GitHub offers one (a mismatch deletes the file); then `chmod 755`. The `.desktop` file and the icon come from the AppImage's own `--appimage-extract <pattern>`, run in a temporary folder with a clean environment and a timeout, only for `*.desktop`, `usr/share/icons/hicolor/*/apps/<Icon>.*`, `<Icon>.*`, `.DirIcon` and `<desktop file name>.*`. The runtime matches with `fnmatch(…, FNM_FILE_NAME | FNM_LEADING_DIR)` (`AppImage/type2-runtime`, `runtime.c`), so `*` does not cross a `/`, and it extracts a link without its target: links in the root are followed by extracting their targets hop by hop (settled 2026-12-21, after linuxdeploy's desktop file linked into `usr/share/applications` left the Epic Games Launcher and ES-DE without entry and icon); a link with an absolute target or one leaving the image is ignored. The largest theme icon wins, SVG first; then `<Icon>.svg|png` in the root, then `.DirIcon`, then a picture in the root named like the desktop file. When nothing can be extracted (type 1, broken file) a minimal entry is written.
+- Installing: download to `<version>.AppImage.part`, resumed with `Range` when a part is there (a range the server refuses with 416 starts the download over); SHA-256 checked against the asset's `digest` where GitHub offers one (a mismatch deletes the file); then `chmod 755`. The `.desktop` file and the icon are read from the SquashFS image behind the program without running it (2026-12-24, `server/appimage`: gzip and zstd with what Bun brings, xz through the `xz` program), so an app first runs when the user opens it. Only an image that cannot be read this way (type 1, DwarFS, lzo or lz4, no `xz` installed) falls back to the AppImage's own `--appimage-extract <pattern>`, run in a temporary folder with a clean environment and a timeout, only for `*.desktop`, `usr/share/icons/hicolor/*/apps/<Icon>.*`, `<Icon>.*`, `.DirIcon` and `<desktop file name>.*`. The runtime matches with `fnmatch(…, FNM_FILE_NAME | FNM_LEADING_DIR)` (`AppImage/type2-runtime`, `runtime.c`), so `*` does not cross a `/`, and it extracts a link without its target: links in the root are followed by extracting their targets hop by hop (settled 2026-12-21, after linuxdeploy's desktop file linked into `usr/share/applications` left the Epic Games Launcher and ES-DE without entry and icon); a link with an absolute target or one leaving the image is ignored. The largest theme icon wins, SVG first; then `<Icon>.svg|png` in the root, then `.DirIcon`, then a picture in the root named like the desktop file. When nothing can be extracted (type 1, broken file) a minimal entry is written.
 - The start menu entry is the app's own with `Exec` (quoted as the Desktop Entry Specification asks) and `TryExec` pointing to the installed file, the arguments and actions kept, `Icon=imageladen-<id>`, `DBusActivatable` dropped, `X-AppImage-Version` and `X-Imageladen-Id` added, and `Categories` from the catalog when the app has none. Entries are checked with `desktop-file-validate` in the tests (CI installs desktop-file-utils).
 - Versions are stored as `~/Applications/<id>/<tag>.AppImage` (characters outside `A-Za-z0-9._+@-` replaced by `_`). Settled 2026-12-21: a tag with a prefix before its version names the file by the version (`windows-v3.3.0` → `v3.3.0.AppImage`), unless another version of the app already holds that file (`linux-v3.3.0` next to it), which keeps the whole tag, and when that is taken too (`v3.3.0` after `linux-v3.3.0` took `v3.3.0.AppImage`) the whole tag and a number (`v3.3.0_2.AppImage`); a tag without a dotted version (`build-731-0d1788a`, `UNKNOWN`) stays as it is (`shared/tag.ts`, `displayVersion`). The interface shows versions the same way; the tag stays the version's identity: it is what `installed_versions.version`, `activeVersion` and `latestVersion` store, what is compared with the releases and what the command line takes and prints. Files already on disk keep their names, as the registry stores each file's path.
 - The name an app is recorded with (settled 2026-12-21): `Name=` of the AppImage's own desktop entry (the `.desktop` file in the root of the image, as the AppImage specification places it, read when the start menu entry is written), else the catalog's name, else the repository's name as written on GitHub, else one made from the file name, with roman numerals in capitals and joining words (`of`, `the`, `and` …) in lower case after the first word (`God of War III Remastered`; `server/installer/name.ts`). The first install or adopt picks it; an app already recorded keeps its name through updates, switches and reinstalls. Apps recorded before this keep their names too: there is no migration, as a name is not data Imageladen relies on and the user may know the app by it; removing and adopting or installing again picks the new name. Installing a version that is already there changes nothing. An app outside the catalog gets its repository name as `<id>`, or `<owner>-<repo>` (lower case) when that name is a catalog id or an installed app of another repository.
 - The lock is `~/.local/share/imageladen/locks/<id>.lock` with the process id; a lock whose process is gone is taken over. A second change of the same app ends with `busy`.
 - Installs in the service run as background jobs; `GET /api/events` sends their progress (`download`, `setup`, `done`, `error`), `GET /api/jobs` the current state, `DELETE /api/jobs/:app` cancels. `POST /api/installed/:id/open` starts the active version detached, without the `IMAGELADEN_*` variables.
 - `POST /api/installed` and `POST /api/installed/:id/update` look up the release on GitHub before they start the job and answer, so the interface shows its own wait from the click on (2026-12-21, at the user's request: "you click Update, at first nothing happens, and then suddenly it updates"; `src/lib/job-start.ts`): the button turns busy with a spinner and the status line says "Looking up the release …" or "Looking for the newest version …" until the app's first progress event arrives; a refusal shows at once in its place, a job's error in the Installed row too. A switch and "Update all" start their jobs before looking anything up, so their first event comes at once.
-- Tests replace the AppImage with a shell script that answers `--appimage-extract <pattern>` like the runtime (`server/installer/testing.ts`), since a real one needs FUSE or a built runtime.
+- Tests replace the AppImage with a shell script that answers `--appimage-extract <pattern>` like the runtime (`server/installer/testing.ts`), since a real one needs FUSE or a built runtime. The reader of the image is tested against images made by `mksquashfs` (`server/appimage/fixtures`).
 
 **Settled in step 4**
 - "Previous version" is the one made active last before the current one (`installed_versions.activated_at`, set on install and on every switch). After an update or a switch, cleanup deletes every version that is neither active, previous nor pinned.
@@ -202,6 +203,7 @@ All testable without the interface.
 - Switching to a version on disk needs no network: the entry and icon are written again from that file. A version no longer on disk is downloaded again like an install of that version. Installing a version that is on disk but not active makes it active.
 - "Newer" goes by the order of the releases GitHub lists (newest first), not by parsing versions: an active version missing from the list counts as older, an active pre-release newer than the newest stable release is not downgraded.
 - When a newer release offers several AppImages for this machine, the name of the installed file with its version taken out settles which one (in place of `--asset`); see "Choosing among several files" below.
+- The update check asks for six apps at a time (2026-12-24), as one after the other took 17 seconds for 14 apps.
 - The update check stores the newest version found and when it ran (`installed_apps.latest_version`, `checked_at`). An install or a switch that downloads stores the same from the release list it used, so a version newer than the last check's answer is not offered an "update" to that older one. The interface checks when the Installed page opens; the service answers from the stored check when it is younger than a day, the "Check for updates" button forces a new one. `laden list --updates` and `laden update --check` always check.
 - The update mode decides only what the daily timer (step 6) does: `auto` installs, `notify` tells, `manual` does nothing. `laden mode <id> <auto|notify|manual>` sets it on the command line.
 - API additions: `POST /api/updates/check {force?}` (the statuses), `POST /api/updates` (starts a job for every pending update). `POST /api/installed/:id/version` answers 200 at once for a version on disk and 202 with a job for one it downloads; `POST /api/installed/:id/update` answers 200 with `version: null` when the app is up to date. New error codes: `pinned`, `version_not_on_disk`.
@@ -250,7 +252,7 @@ The database is readable for the user only (mode 600, 2026-12-24), as it holds t
 
 GitHub's answers in the database are dropped a month after they were last asked for, at most 1,000 stay, and an app's log of more than 1 MB keeps its last 128 KB; the service does this at its start and the daily check on its run (2026-12-24, `server/housekeeping.ts`).
 
-**Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed.
+**Rule for old versions:** the current and the previous version stay on disk, pinned ones always. Older ones are downloaded again when needed. "Installed" shows what each app takes and how much of it earlier versions do; "Delete earlier versions" in the row's menu, or `laden clean`, deletes the previous one too (2026-12-24), as it can be downloaded again. Apps without a repository keep theirs.
 
 **Error cases, each with its own message**
 - GitHub rate limit reached (hint at the token in the settings)
@@ -302,6 +304,17 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 - The interface opens in its **own window**, as in `Speicherstadt/abgeholt` (`src/server/window.ts`): `server/window.ts` starts the first browser found from Chrome, Edge, Brave and Chromium (installed, then Flatpak) with `--app=<address>`, a profile of its own (`~/.local/share/imageladen/window`, for a Flatpak `~/.var/app/<id>/data/imageladen-window`, for the Chromium snap, which may not write hidden folders and comes before Ubuntu's `chromium-browser` wrapper, `~/snap/chromium/common/imageladen-window`), `--class=Imageladen` and a window of 1280×860; without one it opens a tab with `xdg-open`. Chosen over Tauri (WebKitGTK, see "No Tauri") and Electron (a second runtime of 100 MB). The setting `ownWindow` (`laden settings set own-window on|off`, default on) switches it off; it applies from the next start.
 - So that the taskbar shows the window under the entry's icon, the desktop entry carries `StartupWMClass`: `Imageladen` under X11, and under Wayland the app id Chrome gives an app window, `chrome-127.0.0.1__-Default`, which depends on host and path only. The window therefore always opens at `/` and the start page forwards `?open=installed|updates|adopt` to "Installed" with `check=1` or `adopt=1`. The class is written at every start from a graphical session (`followSelf`), so it follows a change between X11 and Wayland; the daily timer, which runs without one, leaves it as it is. The Wayland app id is the one of Chrome and Chromium; whether Edge and Brave use another prefix is not checked yet.
 
+**Delta updates** (2026-12-24, `server/installer/delta`): when a release has `<file>.zsync` beside the AppImage and GitHub gives its SHA-256, an update looks for the blocks of the new file in the installed one, copies those and downloads the rest with Range requests, four at a time, gaps under 64 KB closed. It is our own reader of the zsync 0.6 control file, as `zsync2` and `appimageupdatetool` would be a second program to install. The result counts only with the SHA-256; with less than a fifth saved, a server without ranges, a part left from an earlier try, or anything else going wrong the whole file is downloaded as before. A cancelled delta starts over, as nothing of it is kept.
+
+**Restricted apps** (2026-12-24, `server/installer/sandbox`): off by default and switched on per app ("Restrict access to files" in the row's menu, `laden sandbox <id> on`). The start menu entry and "Open" then run the script `~/.local/share/imageladen/sandbox/<id>/start`, which starts the AppImage through bubblewrap; it is written again with every version, and needs no running Imageladen.
+- The app sees a home folder of its own (`sandbox/<id>/home`), `Downloads`, the files it is opened with, and the system read-only. It keeps network, screen, sound and the graphics card. The session bus stays out, because over it an app can start programs outside; notifications, tray icons and the desktop's own file dialogs over portals go with it. Under X11 an app can still read the keyboard and other windows: this protects files, it is no full isolation.
+- Only files the user opens are handed over: in the entry the app's own arguments come first, then the mark `--imageladen-files`, then the field code, so an app cannot name files for itself (`Exec=AppRun .ssh/id_rsa %U`). Links in `Downloads` that lead out of it are not followed, as the app can make them.
+- AppImages cannot mount themselves inside, so the runtime unpacks (`APPIMAGE_EXTRACT_AND_RUN=1`), which makes the start slower.
+- Switching on tries bubblewrap first; where it is missing or not allowed (Ubuntu 24.04 restricts user namespaces through AppArmor) the answer is `sandbox_unavailable` and nothing changes. A restricted app never falls back to a start without the restriction. Interrupted halfway, the record may call an app unrestricted that is restricted, never the other way round, and switching again repairs it.
+- The app's own home folder stays when the app is removed or let out again, as it holds its data. The exported list of apps does not carry the restriction.
+
+**Taking the apps along** (2026-12-24): `laden export`, or "Save list" in the settings, writes the installed apps as JSON (`shared/app-list.ts`: id, name, repository, update mode, pin, and which of several files); `laden import` or "Load list" installs those that are missing on another computer. An app there is left as it is. An app goes by its catalog id while that still names the same repository, else by the repository; a pinned one gets its pinned version, the others the newest. Apps without a known repository and Imageladen itself are not listed. In the service three download at a time, and one failure does not stop the others.
+
 **Choosing among several files** (2026-12-21, at the user's request after Eglantine-Community/Eglantine v1.1.0, which offers `eglantine_v1.1.0_linux-x86_64.AppImage` and `…-x86_64-pgo.AppImage`, installed from a file Gear Lever had renamed to `eglantine.appimage`)
 - The choice is asked where the action starts, not in the *Releases* tab: *Update* in the list of installed apps, *Install* on the detail page, *Install this version* and *Switch* in the *Releases* tab and in "Switch version". The API answers `ambiguous_asset` (409) with `candidates` (name and size of each file for this machine) before any job starts; a small dialog lists them, and the choice repeats the request with `asset`. `POST /api/installed/:id/update` takes an optional body `{ asset }`; `POST /api/installed/:id/version` plans a download before its job for the same reason.
 - A file chosen among several is remembered per app as its **variant**: the file name in lower case with the release's tag (or the tag without `v`) replaced by `{version}`, e.g. `eglantine_{version}_linux-x86_64-pgo.appimage` (`installed_apps.asset_choice`, `variantOf` in `server/assets`). Only the tag is replaced, not every number, because `ubuntu22.04` and `ubuntu24.04` are different builds. A name the release would have picked anyway is no choice and is not stored.
@@ -310,7 +323,7 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 
 ## Special cases with AppImages
 
-- Old type 1 AppImages do not know `--appimage-extract`. Icon and `.desktop` are then read through a SquashFS or ISO library, or the app gets a plain entry with the catalog icon.
+- Old type 1 AppImages do not know `--appimage-extract`. The app then gets a plain entry.
 - Releases that wrap the AppImage in an archive are out of scope for the first version.
 - Installation is always for the current user only, never system-wide.
 
@@ -324,18 +337,23 @@ GET    /api/featured
 GET    /api/apps/:id
 GET    /api/apps/:id/readme
 GET    /api/apps/:id/releases
+GET    /api/apps/:id/download              size and checksum of what an install would download
 GET    /api/installed
 POST   /api/installed                {id | repo, version?, asset?}
 DELETE /api/installed/:id
 POST   /api/installed/:id/update
 POST   /api/installed/:id/version    {version, pin?, asset?}
 PATCH  /api/installed/:id            {mode}
+PUT    /api/installed/:id/sandbox    {on}
 POST   /api/updates/check            {force?}
 POST   /api/updates                  (every pending update, as jobs)
 POST   /api/sources/github/preview   {url}
 GET    /api/scan
 POST   /api/scan/adopt               {path}
 POST   /api/installed/:id/open
+DELETE /api/installed/:id/versions         all versions but the active and the pinned one
+GET    /api/app-list                       the installed apps as a list for another computer
+POST   /api/app-list                       installs those of a list that are missing
 GET    /api/jobs, DELETE /api/jobs/:app   (running installs, cancel)
 GET    /api/events                   (Server-Sent Events: progress)
 GET    /api/settings, PUT /api/settings
@@ -360,7 +378,11 @@ laden list [--updates]
 laden update [<id>] [--check]
 laden version <id> <version> [--pin | --unpin]
 laden mode <id> <auto|notify|manual>
+laden sandbox <id> <on|off>
 laden update --scheduled   (what the daily timer runs)
+laden clean [<id>] [--dry-run]
+laden export [<file>]
+laden import <file> [--dry-run]
 laden settings [set <key> <value> | unset <key>]
 laden scan
 laden adopt <path> [--repo owner/repo] [--id id] [--version v]
@@ -405,6 +427,8 @@ Search and categories show the apps as a grid of the cards from Discover (as man
 Discover, changed from the mockup at the user's request (2026-12-21, compared with the store Bazaar): the cards have a glow instead of one flat colour; the app of the week shows the first picture of its README (else the catalog's screenshot) beside its name, or a large icon without one; a collection card shows its first apps' icons. Below them the lists are tabs (Trending, Popular, New, Updated, as in Bazaar; Trending first) with apps as cards in the full rows that fit on one screen with "Show all" below them (the columns that fit times the rows below the tabs, one to six rows of a fixed height that holds a two-line sentence, `cardsThatFit`; 2026-12-21, at the user's request, instead of a fixed twelve; no row is cut off at the window's bottom): icon, name, the one sentence from the catalog, a category chip, the stars and the rank, the age of the repository or the date of the last release; "Show all" leads to the full list. A list shows one build per repository (`onePerRepo`), and the catalog names builds of one repository that share a name after their suffix, "Neovim (Nightly)" (`nameVariants`). Icons are shown without a tile behind them.
 
 **Language and colours** can be chosen in the settings (`language`: system, en, de; `theme`: system, light, dark; 2026-12-24). The service stores them, as the own window and a browser tab are two browsers to the interface and the notifications speak the language too; the browser keeps a copy (`imageladen.appearance`), so a start does not change colours halfway. Both take effect without a reload (`src/lib/appearance.ts`). The tokens in `src/styles.css` are written with `light-dark()`.
+
+**Size and checksum** stand among the trust facts (2026-12-24). They cost the one API request of the detail page, so without a token they are asked for on a click ("Look up the size"); with one they come by themselves. An app whose description begins with "Unofficial", as the sources mark clients not made by the service they are for, carries that as a tag.
 
 **What's new** beside a waiting update, in the list and on the detail page, opens the notes of the releases between the installed version and the newest, without previews, and updates from there (2026-12-24). They come from `/api/apps/:id/releases`, whose answer the update check has cached.
 

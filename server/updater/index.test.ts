@@ -27,6 +27,7 @@ const app = (active: string, versions: ReturnType<typeof version>[]): InstalledA
   latestVersion: null,
   checkedAt: null,
   assetChoice: null,
+  sandbox: false,
   versions,
 });
 

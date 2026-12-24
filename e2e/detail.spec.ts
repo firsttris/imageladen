@@ -182,3 +182,10 @@ test("the README fills a wide window while its pictures keep the size they have 
   expect(await width("Full")).toBe(830);
   expect(await width("Left")).toBe(415);
 });
+
+test("the facts tell the size and the checksum when asked, as that costs a request", async ({ page }) => {
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  await page.getByRole("button", { name: "Look up the size" }).click();
+  await expect(page.getByRole("term").filter({ hasText: "Checksum" })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: /^\d+ MB$/ })).toBeVisible();
+});

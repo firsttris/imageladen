@@ -70,6 +70,13 @@
   "fact_source_value": "GitHub Releases",
   "fact_stars": "Stars",
   "fact_last_release": "Last release",
+  "fact_download": "Download",
+  "fact_download_ask": "Look up the size",
+  "fact_checksum": "Checksum",
+  "fact_checksum_yes": "published, will be checked",
+  "fact_checksum_no": "none published",
+  "unofficial": "Unofficial",
+  "unofficial_hint": "Not made by those whose service or app it is for",
   "fact_license": "License",
   "unknown": "unknown",
   "on_install_title": "When installing",
@@ -175,6 +182,12 @@
       }
     }
   ],
+  "disk_use_with_old": "{size}, {old} of it in earlier versions",
+  "disk_total": "{size} on disk",
+  "drop_old_versions": "Delete earlier versions ({size})",
+  "sandbox_on": "Restrict access to files",
+  "sandbox_off": "Allow access to files",
+  "sandbox_active": "No access to your files except Downloads",
   "switch_version": "Switch version",
   "versions_current": "{name} · current {version}",
   "version_latest": "Latest version",
@@ -274,6 +287,7 @@
   "notify_choose": "Choose the file for the update: {apps}",
   "error_fuse_missing": "This AppImage needs FUSE (libfuse2), which is not installed. Install it with your package manager, or start the app unpacked.",
   "error_open_failed": "The app did not start.",
+  "error_sandbox_unavailable": "This needs bubblewrap, which is not installed or not allowed to work on this system. Nothing was changed.",
   "error_timer_failed": "The daily check could not be set up: systemd refused the timer.",
   "open_unpacked": "Start unpacked",
   "nav_settings": "Settings",
@@ -299,6 +313,36 @@
   "settings_appearance": "Language and colours",
   "settings_language": "Language",
   "settings_language_system": "System language",
+  "apps_list": "Your apps on another computer",
+  "apps_list_hint": "Save the list of your apps as a file and load it on another computer: it installs the same apps, each with its update mode and pin. Their data is not part of it.",
+  "apps_export": "Save list",
+  "apps_import": "Load list",
+  "apps_export_left": "Not in the list, as no repository is known: {names}",
+  "apps_import_no_list": "This file is not a list saved by Imageladen.",
+  "apps_import_result": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} app is being installed.",
+        "countPlural=other": "{count} apps are being installed."
+      }
+    }
+  ],
+  "apps_import_present": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} was already there.",
+        "countPlural=other": "{count} were already there."
+      }
+    }
+  ],
+  "apps_import_done": "Installed",
+  "apps_import_setup": "Setting up …",
+  "apps_import_waiting": "Waiting …",
+  "apps_import_percent": "{percent} %",
   "settings_language_en": "English",
   "settings_language_de": "Deutsch",
   "settings_theme": "Colours",

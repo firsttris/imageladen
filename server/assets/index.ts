@@ -1,4 +1,4 @@
-import type { Asset, Release } from "../../shared/github.ts";
+import type { Asset, DownloadInfo, Release } from "../../shared/github.ts";
 import type { InstalledApp } from "../../shared/installed.ts";
 
 /**
@@ -153,6 +153,19 @@ export function latestFor(releases: Release[], current: string, pattern?: string
     )
     ? latest
     : current;
+}
+
+/** The files an install would download or ask about, for the facts of the detail page; none without a match */
+export function downloadInfo(releases: Release[], options: PickOptions = {}): DownloadInfo | undefined {
+  const chosen = pickRelease(releases, options);
+  if (!chosen || !("pick" in chosen)) return undefined;
+  const { pick, release } = chosen;
+  const files = pick.ok ? [pick.asset] : pick.code === "ambiguous_asset" ? pick.candidates : [];
+  if (files.length === 0) return undefined;
+  return {
+    version: release.tag,
+    files: files.map(({ name, size, digest }) => ({ name, size, checksum: digest !== null })),
+  };
 }
 
 /**
