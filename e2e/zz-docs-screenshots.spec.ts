@@ -50,7 +50,11 @@ test("installed apps with an update", async ({ page }) => {
   const icon = page.locator('img[src$="/icons/kapitaen.svg"]');
   await expect(icon).toHaveJSProperty("complete", true);
   await shoot(page, "installed");
-  await page.getByRole("button", { name: "Switch version" }).click();
+  await page
+    .getByRole("button", { name: /^More for / })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Switch version" }).click();
   const dialog = page.getByRole("dialog", { name: "Switch version" });
   // The dialog opens with the versions on disk; the newer one comes with the releases from GitHub
   await expect(dialog.getByText("Latest version")).toBeVisible();

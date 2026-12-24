@@ -25,6 +25,12 @@ async function holdPost(page: Page, path: string) {
   };
 }
 
+/** Chooses an item of the menu in an app's row on "Installed" */
+async function choose(page: Page, app: string, item: string) {
+  await page.getByRole("button", { name: `More for ${app}` }).click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
 test("install an app from its detail page and remove it again", async ({ page }) => {
   await page.goto(`/apps/kapitaen?token=${token}`);
   const release = await holdPost(page, "installed");
@@ -44,7 +50,7 @@ test("install an app from its detail page and remove it again", async ({ page })
     .click();
   await expect(page.getByRole("heading", { name: "Installed" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Kapitän" })).toBeVisible();
-  await page.getByRole("button", { name: "Remove" }).click();
+  await choose(page, "Kapitän", "Remove");
   await page.getByRole("button", { name: "Really remove Kapitän?" }).click();
   await expect(page.getByText("No apps installed yet.")).toBeVisible();
 });
@@ -117,7 +123,7 @@ test("install an older version, update it, switch back with a pin and remove it"
   // Saving the choice keeps the keyboard on the dropdown instead of dropping it to the page
   await expect(mode).toBeFocused();
 
-  await page.getByRole("button", { name: "Switch version" }).click();
+  await choose(page, "Kapitän", "Switch version");
   const dialog = page.getByRole("dialog", { name: "Switch version" });
   await expect(dialog.getByText("Still on disk, available at once")).toBeVisible();
   await expect(dialog.locator(icon)).toBeVisible();
@@ -130,9 +136,57 @@ test("install an older version, update it, switch back with a pin and remove it"
 
   await expect(page.getByText("v1.1.0 · pinned, newer version v1.2.0 available")).toBeVisible();
   await expect(page.getByRole("button", { name: "Update", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Remove" }).click();
+  await choose(page, "Kapitän", "Remove");
   await page.getByRole("button", { name: "Really remove Kapitän?" }).click();
   await expect(page.getByText("No apps installed yet.")).toBeVisible();
+});
+
+test("the menu of an installed app works with the keyboard, and removing can be called off", async ({
+  page,
+}) => {
+  await page.goto(`/apps/kapitaen?token=${token}`);
+  await page.getByRole("button", { name: "Install", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Open" })).toBeVisible({ timeout: 15_000 });
+  await page.goto(`/installed?token=${token}`);
+  const more = page.getByRole("button", { name: "More for Kapitän" });
+  await more.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Switch version" })).toBeFocused();
+  expect((await new AxeBuilder({ page }).include('[role="menu"]').analyze()).violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await more.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Switch version" })).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("menuitem", { name: "Remove" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const confirm = page.getByRole("button", { name: "Really remove Kapitän?" });
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await choose(page, "Kapitän", "Remove");
+  await confirm.click();
+  await expect(page.getByText("No apps installed yet.")).toBeVisible();
+});
+
+test("an update that runs can be cancelled in its row", async ({ page }) => {
+  // An app the service has no job of, so its own events do not speak against the made-up one
+  await page.route("**/api/installed", async (route) => {
+    const app = {
+      ...{ id: "dampfer", name: "Dampfer", repo: "seefahrt/dampfer", source: "catalog", mode: "auto" },
+      ...{ activeVersion: "v1.1.0", latestVersion: "v1.2.0", desktopFile: "", iconFiles: [], versions: [] },
+      ...{ installedAt: "2026-12-01", updatedAt: "2026-12-01", checkedAt: "2026-12-01", assetChoice: null },
+    };
+    await route.fulfill({ json: [app] });
+  });
+  const job = { phase: "download", app: "dampfer", received: 10 * 1024 ** 2, total: 80 * 1024 ** 2 };
+  await page.route("**/api/jobs", (route) => route.fulfill({ json: [job] }));
+  await page.goto(`/installed?token=${token}`);
+  await expect(page.getByText("10 of 80 MB")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Update", exact: true })).toHaveCount(0);
+  const cancelled = page.waitForRequest((request) => request.method() === "DELETE");
+  await page.route("**/api/jobs/dampfer", (route) => route.fulfill({ json: { cancelled: true } }));
+  await page.getByRole("button", { name: "Cancel the update of Dampfer" }).click();
+  expect((await cancelled).url()).toContain("/api/jobs/dampfer");
 });
 
 test("an update with several AppImages asks which file, in place, and remembers it", async ({
@@ -175,7 +229,7 @@ test("an update with several AppImages asks which file, in place, and remembers 
     "eglantine_v1.2.0_linux-x86_64-pgo.AppImage",
   );
 
-  await row.getByRole("button", { name: "Remove" }).click();
+  await choose(page, "Eglantine", "Remove");
   await row.getByRole("button", { name: "Really remove Eglantine?" }).click();
   await expect(page.getByRole("link", { name: "Eglantine" })).toHaveCount(0);
 });
@@ -201,7 +255,7 @@ test("add a repository outside the catalog from its GitHub link", async ({ page 
     "href",
     "https://github.com/matrose/logbuch",
   );
-  await page.getByRole("button", { name: "Remove" }).first().click();
+  await choose(page, "Logbuch", "Remove");
   await page.getByRole("button", { name: "Really remove Logbuch?" }).click();
   await expect(page.getByRole("link", { name: "Logbuch" })).toHaveCount(0);
 });

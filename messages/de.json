@@ -89,6 +89,8 @@
   "mode_notify": "Benachrichtigen",
   "mode_manual": "Manuell",
   "remove": "Entfernen",
+  "more_actions": "Mehr zu {name}",
+  "update_cancel": "Aktualisierung von {name} abbrechen",
   "remove_confirm": "{name} wirklich entfernen?",
   "error_no_release": "Dieses Projekt hat noch kein Release.",
   "error_version_not_found": "Diese Version gibt es nicht.",
