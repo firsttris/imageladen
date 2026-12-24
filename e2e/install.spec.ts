@@ -91,6 +91,12 @@ test("install an older version, update it, switch back with a pin and remove it"
   await expect(page.getByRole("listitem").locator(icon)).toBeVisible();
   await expect(page.getByText("Update available: v1.1.0 → v1.2.0")).toBeVisible();
   await expect(page.getByRole("link", { name: /1 update$/ })).toBeVisible();
+  // The notes of what the update brings, before it is installed
+  await page.getByRole("button", { name: "What's new in Kapitän" }).click();
+  const news = page.getByRole("dialog", { name: "What's new in Kapitän" });
+  await expect(news.getByRole("heading", { level: 3 })).toHaveText([/^v1\.2\.0/]);
+  expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
+  await news.getByRole("button", { name: "Close" }).click();
   const update = page.getByRole("button", { name: "Update", exact: true });
   // An error of the lookup shows in the row, and the button can be clicked again
   await page.route("**/api/installed/kapitaen/update", (route) =>

@@ -6,6 +6,7 @@ import { useAppProgress } from "@/components/progress-provider";
 import { RemoveButton } from "@/components/remove-button";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { WhatsNew } from "@/components/whats-new";
 import { formatNumber } from "@/lib/format";
 import { installedQuery, useCancel, useInstall, useUpdate } from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
@@ -129,7 +130,12 @@ export function InstallControl({ id }: { id: string }) {
         )}
         {!waiting && !shown && refused && <span className="text-danger">{errorText(refused)}</span>}
         <AssetChoice error={refused} onChoose={run} />
-        {!waiting && !shown && !refused && app && <InstalledStatus app={app} />}
+        {!waiting && !shown && !refused && app && (
+          <>
+            <InstalledStatus app={app} />
+            <WhatsNew app={app} onUpdate={() => run()} />
+          </>
+        )}
       </div>
     </div>
   );

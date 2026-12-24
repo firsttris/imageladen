@@ -145,6 +145,9 @@
   "error_version_not_on_disk": "Diese Version liegt nicht mehr auf der Platte.",
   "update": "Aktualisieren",
   "update_all": "Alle aktualisieren ({count})",
+  "whats_new": "Was ist neu?",
+  "whats_new_in": "Neu in {name}",
+  "notes_empty": "Zu diesem Release gibt es keine Notizen.",
   "updates_check": "Nach Updates suchen",
   "installed_checked": [
     {

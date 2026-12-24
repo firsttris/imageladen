@@ -406,6 +406,8 @@ Discover, changed from the mockup at the user's request (2026-12-21, compared wi
 
 **Language and colours** can be chosen in the settings (`language`: system, en, de; `theme`: system, light, dark; 2026-12-24). The service stores them, as the own window and a browser tab are two browsers to the interface and the notifications speak the language too; the browser keeps a copy (`imageladen.appearance`), so a start does not change colours halfway. Both take effect without a reload (`src/lib/appearance.ts`). The tokens in `src/styles.css` are written with `light-dark()`.
 
+**What's new** beside a waiting update, in the list and on the detail page, opens the notes of the releases between the installed version and the newest, without previews, and updates from there (2026-12-24). They come from `/api/apps/:id/releases`, whose answer the update check has cached.
+
 In the list of installed apps a row shows the update mode, *Update* (*Cancel* while it runs) and *Open*; "Switch version" and *Remove* are in a menu behind three dots, and removing asks once more in the row (2026-12-24, before all of them stood side by side).
 
 Counts are passed to the messages as numbers; the message chooses singular or plural and writes the number in its language (`count: plural`, `count: number`). "When installing" names the folder of the settings and says what the daily check will do with the app (2026-12-24, before it always promised ~/Applications and automatic updates).

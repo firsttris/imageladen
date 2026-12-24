@@ -17,6 +17,7 @@ import { Menu } from "@/components/ui/menu";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { VersionDialog } from "@/components/version-dialog";
+import { WhatsNew } from "@/components/whats-new";
 import { formatRelative } from "@/lib/format";
 import {
   installedQuery,
@@ -154,6 +155,11 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
         <div aria-live="polite" className={`text-[13px] ${status.tone}`}>
           {status.text}
         </div>
+        {!running && !busy && (
+          <div>
+            <WhatsNew app={app} onUpdate={() => run()} />
+          </div>
+        )}
       </div>
       <ModeSelect app={app} />
       <div className="flex flex-wrap items-center gap-2">
