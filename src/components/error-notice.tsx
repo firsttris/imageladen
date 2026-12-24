@@ -10,7 +10,7 @@ type Params = ApiError["params"];
  * a new code does not compile until it has a text. The codes in `genericErrors` say nothing a user can act on.
  */
 const TEXT: Record<ErrorCode, (params: Params) => string> = {
-  unauthorized: m.error_generic,
+  unauthorized: m.error_unauthorized,
   forbidden_origin: m.error_generic,
   invalid_input: m.error_generic,
   internal: m.error_generic,

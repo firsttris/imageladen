@@ -1,7 +1,9 @@
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
 import type { ApiError } from "../../shared/errors.ts";
 import { versionInfo } from "../../shared/version.ts";
 import { catalogSource } from "../catalog/index.ts";
@@ -10,16 +12,19 @@ import { createJobs, type Hold } from "../jobs.ts";
 import { launchDetached } from "../self/update.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { CATALOG_FILES, catalogRoutes } from "./routes/catalog.ts";
+import { invalidBody } from "./routes/failure.ts";
 import { installedRoutes } from "./routes/installed.ts";
 import { type Restart, selfRoutes } from "./routes/self.ts";
 import { settingsRoutes } from "./routes/settings.ts";
 import { sourcesRoutes } from "./routes/sources.ts";
 import { updatesRoutes } from "./routes/updates.ts";
-import { guard, hostGuard } from "./security.ts";
+import { hostGuard, originGuard, type StartCode, tokenGuard } from "./security.ts";
 import type { StaticFiles } from "./static.ts";
 
 export type AppOptions = {
   token: string;
+  /** The code of the start URL, exchanged for the token once */
+  startCode?: StartCode;
   port: number;
   ctx: Context;
   files?: StaticFiles;
@@ -117,11 +122,17 @@ const withPolicy = (res: Response, policy: string) => {
 };
 
 export function createApp(options: AppOptions) {
-  const { token, port, ctx, files, onActivity = () => {}, hold, offered, restart } = options;
+  const { token, startCode, port, ctx, files, onActivity = () => {}, hold, offered, restart } = options;
   const policy = contentSecurityPolicy(githubOrigins(ctx));
   return new Hono()
     .get("/healthz", (c) => c.text("ok"))
-    .use("/api/*", guard(token, port))
+    .use("/api/*", originGuard(port))
+    .post("/api/start", zValidator("json", z.object({ code: z.string() }), invalidBody), (c) =>
+      startCode?.redeem(c.req.valid("json").code)
+        ? c.json({ token }, 200)
+        : c.json({ code: "unauthorized" } satisfies ApiError, 401),
+    )
+    .use("/api/*", tokenGuard(token))
     .route("/api", api(ctx, onActivity, offered, restart, hold))
     .all("/api/*", (c) => c.json({ code: "not_found" } satisfies ApiError, 404))
     .use(`${CATALOG_FILES}*`, hostGuard(port))

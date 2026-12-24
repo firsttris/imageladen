@@ -96,7 +96,7 @@ split it past ~400 lines, a function past ~80. A refactor changes no behaviour.
   Hono app, `server/db` Drizzle with SQLite, one folder per core module), `shared/` the Zod schemas
   both sides use, `catalog/` the catalog build, `e2e/` Playwright.
 - The service binds to `127.0.0.1`, checks a per-start token (`Authorization: Bearer`, or `?token=`
-  for Server-Sent Events) and the `Host` and `Origin` headers on every `/api` request.
+  for Server-Sent Events; the start URL carries a code exchanged for it once) and the `Host` and `Origin` headers on every `/api` request.
 - Data lives under `HOME` (`~/Applications`, `~/.local/share/imageladen`); tests set `HOME` to a
   temporary folder and never touch the real one.
 - Migrations: change `server/db/schema.ts`, then `bun run db:generate` (drizzle-kit, then

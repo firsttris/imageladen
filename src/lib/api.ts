@@ -4,12 +4,17 @@ import type { ApiType } from "../../server/api/app.ts";
 import type { CatalogEntry, SearchQuery, SearchResult } from "../../shared/catalog.ts";
 import { type ApiError, apiErrorSchema } from "../../shared/errors.ts";
 import type { Readme, ReleasesResult } from "../../shared/github.ts";
-import { takeToken } from "./token.ts";
+import { redeemCode, takeToken } from "./token.ts";
 
-const token = takeToken(window.location, window.history, window.sessionStorage);
+const session = { token: "" };
+
+/** Takes the token from the start URL; runs before the first request and before the router reads the address */
+export async function signIn(): Promise<void> {
+  session.token = await takeToken(window.location, window.history, window.sessionStorage, redeemCode);
+}
 
 /** The typed Hono client; every request carries the token of this start */
-export const api = hc<ApiType>("/api", { headers: () => ({ authorization: `Bearer ${token}` }) });
+export const api = hc<ApiType>("/api", { headers: () => ({ authorization: `Bearer ${session.token}` }) });
 
 /** An answer of the API: its data, or the error code it sent (errors are values, PLAN.md "Localization") */
 export type Answer<T> = { ok: true; data: T } | { ok: false; error: ApiError };
@@ -98,4 +103,4 @@ export const releasesQuery = (id: string) =>
   });
 
 /** The Server-Sent Events of the service; EventSource cannot send headers, so the token goes in the query */
-export const eventsUrl = () => `/api/events?token=${encodeURIComponent(token)}`;
+export const eventsUrl = () => `/api/events?token=${encodeURIComponent(session.token)}`;

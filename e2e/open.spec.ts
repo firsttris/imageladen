@@ -12,3 +12,8 @@ test("forward the desktop actions from the start page", async ({ page }) => {
   await page.goto(`/?token=${token}&open=nonsense`);
   await expect(page).not.toHaveURL(/\/installed/);
 });
+
+test("say so when the window's key is no longer valid", async ({ page }) => {
+  await page.goto("/installed?code=used-before");
+  await expect(page.getByText("This window is no longer connected to Imageladen.")).toBeVisible();
+});

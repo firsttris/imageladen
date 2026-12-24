@@ -44,6 +44,7 @@
   "on_install_text": "The file goes to {folder}, gets a start menu entry with an icon and is kept up to date automatically from then on.",
   "loading": "Loading …",
   "retry": "Try again",
+  "error_unauthorized": "This window is no longer connected to Imageladen. Close it and start Imageladen again.",
   "error_generic": "Something went wrong.",
   "error_not_found": "This app is not in the catalog.",
   "error_catalog_unavailable": "The catalog could not be loaded. Check the network connection.",
