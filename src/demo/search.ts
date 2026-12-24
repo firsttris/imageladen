@@ -1,4 +1,9 @@
-import type { CatalogEntry, SearchQuery, SearchResult } from "../../shared/catalog.ts";
+import {
+  type CatalogEntry,
+  isEstablished,
+  type SearchQuery,
+  type SearchResult,
+} from "../../shared/catalog.ts";
 import { correctWords, type KnownWord, termOf, wordsOf } from "../../shared/search-terms.ts";
 
 /**
@@ -75,7 +80,7 @@ const ORDERS: Record<
 /** Search and browse; with a text and no sort the order is relevance, without a text it is popularity */
 export function searchEntries(
   entries: readonly CatalogEntry[],
-  { q, category, sort, limit = 50, offset = 0 }: SearchQuery,
+  { q, category, sort, established, limit = 50, offset = 0 }: SearchQuery,
   today = new Date().toISOString().slice(0, 10),
 ): SearchResult {
   const given = wordsOf(q ?? "");
@@ -83,6 +88,7 @@ export function searchEntries(
   const corrected = query.join(" ") === given.join(" ") ? undefined : query.join(" ");
   const scored = entries
     .filter((entry) => !category || entry.category === category)
+    .filter((entry) => !established || isEstablished(entry, today))
     .map((entry) => ({ entry, score: query.length > 0 ? relevance(entry, query) : 1 }))
     .filter((item) => item.score > 0);
   const order = ORDERS[sort ?? "popular"](today);

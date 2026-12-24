@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isEstablished } from "../../shared/catalog.ts";
 import { openDatabase } from "../db/client.ts";
 import {
   categoryCounts,
@@ -79,6 +80,29 @@ describe("catalog store", () => {
     expect(ids(searchCatalog(db, { q: "Spiele" }))).toEqual(["kapitaen"]);
     expect(ids(searchCatalog(db, { q: "zeichnen malen" }))).toEqual([]);
     expect(ids(searchCatalog(db, { q: "malen" }))).toEqual(["pinselstrich"]);
+  });
+
+  it("leaves out small, old and archived projects when asked", () => {
+    const db = openDatabase(":memory:");
+    const changed = {
+      rohrpost: { stars: 9 },
+      kapitaen: { archived: true },
+      notizkiste: { lastRelease: "2024-12-20" },
+    };
+    const entries = sampleCatalog.entries.map((entry) => ({
+      ...entry,
+      ...changed[entry.id as keyof typeof changed],
+    }));
+    syncCatalog(db, { ...sampleCatalog, entries }, "test");
+    // Apfelmus never released anything
+    const result = searchCatalog(db, { established: true, sort: "name" }, "2026-12-21");
+    expect(ids(result)).toEqual(["pinselstrich", "postbote"]);
+    expect(result.total).toBe(2);
+    expect(entries.filter((entry) => isEstablished(entry, "2026-12-21")).map((entry) => entry.id)).toEqual([
+      "postbote",
+      "pinselstrich",
+    ]);
+    expect(searchCatalog(db, { established: false }).total).toBe(6);
   });
 
   it("filters by category and sorts", () => {

@@ -125,3 +125,19 @@ test("a mistyped search shows what it means and says so", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Notizkiste/ }).first()).toBeVisible();
   await expect(page.getByText("1 results for “notizkiste” instead of “notizkitse”")).toBeVisible();
 });
+
+test("small and old projects can be left out, and brought back when nothing else is there", async ({
+  page,
+}) => {
+  await page.goto(`/browse?category=utilities&token=${token}`);
+  const apfelmus = page.getByRole("link", { name: /Apfelmus/ });
+  await expect(apfelmus).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Hide small and old" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(apfelmus).toHaveCount(0);
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Show small and old projects too" }).click();
+  await expect(apfelmus).toBeVisible();
+});
