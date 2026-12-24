@@ -17,7 +17,10 @@ export type Jobs = {
 
 const finished = (progress: Progress) => progress.phase === "done" || progress.phase === "error";
 
-export function createJobs(): Jobs {
+/** `hold` keeps the service alive until the function it returns is called (server/lifecycle.ts) */
+export type Hold = () => () => void;
+
+export function createJobs(hold: Hold = () => () => {}): Jobs {
   const state = new Map<string, { progress: Progress; controller: AbortController }>();
   const listeners = new Set<(progress: Progress) => void>();
   const report = (progress: Progress, controller: AbortController) => {
@@ -30,10 +33,13 @@ export function createJobs(): Jobs {
       if (running && !finished(running.progress)) return false;
       const controller = new AbortController();
       report({ phase: "download", app, received: 0, total: null }, controller);
-      run((progress) => report(progress, controller), controller.signal).catch((error: Error) => {
-        console.error(`install ${app}: ${error.message}`);
-        report({ phase: "error", app, code: "internal" }, controller);
-      });
+      const release = hold();
+      run((progress) => report(progress, controller), controller.signal)
+        .catch((error: Error) => {
+          console.error(`install ${app}: ${error.message}`);
+          report({ phase: "error", app, code: "internal" }, controller);
+        })
+        .finally(release);
       return true;
     },
     cancel: (app) => {

@@ -8,12 +8,15 @@ import { ensureCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
 import { install, planInstall, remove } from "../../installer/index.ts";
 import { openApp } from "../../installer/open.ts";
-import type { Jobs } from "../../jobs.ts";
+import type { Hold, Jobs } from "../../jobs.ts";
 import { getInstalled, listInstalled } from "../../registry/index.ts";
 import { apiError, invalidBody, isFailure, STATUS } from "./failure.ts";
 
+/** How often a quiet event stream sends a comment: Bun ends a connection without traffic after its idle timeout */
+const HEARTBEAT_MS = 5000;
+
 /** Installed apps, installs with progress, removal and starting (PLAN.md, "Part 3: API") */
-export const installedRoutes = (ctx: Context, jobs: Jobs) =>
+export const installedRoutes = (ctx: Context, jobs: Jobs, hold: Hold) =>
   new Hono()
     .get("/installed", (c) => c.json(listInstalled(ctx.db), 200))
     .post("/installed", zValidator("json", installRequestSchema, invalidBody), async (c) => {
@@ -69,11 +72,24 @@ export const installedRoutes = (ctx: Context, jobs: Jobs) =>
         // What runs already comes first, then every change as it happens
         const queue = jobs.current().map((progress) => JSON.stringify(progress));
         const unsubscribe = jobs.subscribe((progress) => queue.push(JSON.stringify(progress)));
-        stream.onAbort(unsubscribe);
-        while (!stream.aborted) {
-          const next = queue.shift();
-          if (next) await stream.writeSSE({ event: "progress", data: next });
-          else await stream.sleep(100);
+        // An open stream is an open interface: the service stays until it closes
+        const release = hold();
+        // The first comment goes out at once: the answer's headers only leave with the first bytes
+        const sent = { at: 0 };
+        try {
+          while (!stream.aborted) {
+            const next = queue.shift();
+            if (next) await stream.writeSSE({ event: "progress", data: next });
+            else if (Date.now() - sent.at >= HEARTBEAT_MS) await stream.write(": alive\n\n");
+            else {
+              await stream.sleep(100);
+              continue;
+            }
+            sent.at = Date.now();
+          }
+        } finally {
+          unsubscribe();
+          release();
         }
       }),
     );

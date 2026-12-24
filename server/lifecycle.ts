@@ -1,7 +1,7 @@
 /**
  * The service exits after a while without an open interface and without a running download
- * (PLAN.md, "Architecture", Lifecycle). Every API request and every open event stream counts as activity;
- * `hold` keeps the service alive while something runs (a download, an open stream).
+ * (PLAN.md, "Architecture", Lifecycle). Every API request counts as activity; `hold`
+ * keeps the service alive while something runs: a job (server/jobs.ts) or an open event stream.
  */
 export type IdleTimer = { touch: () => void; hold: () => () => void; stop: () => void };
 
