@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { inflateSync, zstdDecompressSync } from "node:zlib";
-import type { Reader } from "./elf.ts";
+import { elfEnd, type Reader, withFile } from "./elf.ts";
 
 /**
  * Reads single files out of the SquashFS image of a type 2 AppImage, so that nothing of it has to run. The format
@@ -45,6 +45,9 @@ const DECOMPRESS: Record<number, Decompress> = {
   6: (data, limit) => zstdDecompressSync(data, { maxOutputLength: limit }),
 };
 
+/** `hsqs` */
+const MAGIC = 0x73717368;
+
 type Image = {
   blockSize: number;
   fragments: number;
@@ -70,8 +73,7 @@ function openImage(reader: Reader, start: number, maxMs: number): Image {
   const head = viewOf(reader.read(start, SUPERBLOCK));
   const blockSize = head.getUint32(12, true);
   const decompress = DECOMPRESS[head.getUint16(20, true)];
-  if (head.getUint32(0, true) !== 0x73717368 || head.getUint16(28, true) !== 4)
-    throw new Error("no SquashFS");
+  if (head.getUint32(0, true) !== MAGIC || head.getUint16(28, true) !== 4) throw new Error("no SquashFS");
   if (!decompress) throw new Error("unknown compression");
   if (blockSize < 4096 || blockSize > MAX_BLOCK || blockSize !== 2 ** head.getUint16(22, true))
     throw new Error("bad block size");
@@ -270,6 +272,18 @@ export type Files = {
   /** A file's data, links followed as long as they stay inside the image; undefined when there is none */
   file: (path: string) => Uint8Array | undefined;
 };
+
+/**
+ * Whether the end of the file is missing: the image says how long it is (`bytes_used` in the superblock). False for
+ * a file that holds no SquashFS, or is cut so short that nothing says what it is
+ */
+export const isCutOff = (file: string): boolean =>
+  withFile(file, (reader) => {
+    const start = elfEnd(reader);
+    if (start === undefined) return false;
+    const head = viewOf(reader.read(start, SUPERBLOCK));
+    return head.getUint32(0, true) === MAGIC && start + Number(head.getBigUint64(40, true)) > reader.size;
+  }) ?? false;
 
 /** `start` is where the image begins in the file (`elfEnd`) */
 export function openSquashfs(reader: Reader, start: number, maxMs = MAX_MS): Files {

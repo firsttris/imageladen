@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Asset, Release } from "../../shared/github.ts";
 import type { InstalledApp } from "../../shared/installed.ts";
+import { isRolling } from "../../shared/tag.ts";
 import { hasRoom } from "../files.ts";
 import type { Fetcher } from "../github/http.ts";
 import { deltaDownload, deltaPartOf } from "./delta/index.ts";
@@ -44,8 +45,11 @@ export async function fetchFile(
   installed: InstalledApp | undefined,
   { fetcher = fetch, ...options }: Options,
 ): Promise<DownloadResult> {
-  const { asset, file } = wanted;
-  const part = partSize(`${file}.part`, asset.url);
+  const { asset, file, release } = wanted;
+  // Every build of a rolling release has the same address: a part belongs to one digest, and without one only to
+  // this download
+  const source = isRolling(release.tag) ? `${asset.url}#${asset.digest ?? Date.now()}` : asset.url;
+  const part = partSize(`${file}.part`, source);
   if (asset.size !== null && !hasRoom(dirname(file), asset.size - part))
     return { ok: false, code: "disk_full" };
   const delta = deltaOf(wanted, installed);
@@ -54,7 +58,7 @@ export async function fetchFile(
   if (options.signal?.aborted)
     return { ok: false, code: "download_interrupted", received: 0, reason: "cancelled" };
   return downloadOn(
-    { url: asset.url, file, digest: asset.digest, size: asset.size, ...options, fetcher },
+    { url: asset.url, file, digest: asset.digest, size: asset.size, source, ...options, fetcher },
     RETRIES,
     part,
   );

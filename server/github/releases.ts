@@ -142,6 +142,11 @@ export type FetchedReleases = {
   releases: Release[];
   /** Why GitHub could not be asked, when these are the releases of its last answer: newer ones may be out */
   stale?: GithubFailure;
+  /**
+   * Why the API could not be asked, when the feed names no newer release: the list is right, but the files of a
+   * rolling release may have been replaced since
+   */
+  unconfirmed?: GithubFailure;
   /** The releases with their notes rendered: only what shows them needs that, and it takes a while */
   shown: () => Promise<ReleasesResult>;
 };
@@ -216,7 +221,10 @@ export async function fetchReleases(
     const listed = parseFeed(feed.body);
     return {
       ok: true,
-      value: last && isCurrent(last, listed) ? fromApi(gh, repo, last) : fromFeed(gh, repo, listed),
+      value:
+        last && isCurrent(last, listed)
+          ? { ...fromApi(gh, repo, last), unconfirmed: failureOf(got) }
+          : fromFeed(gh, repo, listed),
     };
   }
   if (last) return { ok: true, value: fromApi(gh, repo, last, failureOf(got)) };

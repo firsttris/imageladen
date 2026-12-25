@@ -13,9 +13,44 @@ const SEARCH_PAGES = ["/", "/browse"];
  * category. The layout shows it, not the pages: as one field that stays through the change of page, it keeps the
  * focus and the letters typed meanwhile.
  */
-export function SearchBox() {
+export function SearchBox({ onSearchKey }: { onSearchKey: () => void }) {
+  useSearchKeys(onSearchKey);
   const page = useRouterState({ select: (state) => state.location.pathname });
   return SEARCH_PAGES.includes(page) ? <Field /> : null;
+}
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.matches("input, textarea, select, [role=combobox]"));
+
+/** `/` and Ctrl+K lead to the search field from anywhere, as on GitHub; an open dialog keeps the keyboard */
+function useSearchKeys(onSearchKey: () => void) {
+  const before = useRef(onSearchKey);
+  before.current = onSearchKey;
+  const navigate = useNavigate();
+  useEffect(() => {
+    const focus = () => {
+      const field = document.querySelector<HTMLInputElement>("#q");
+      field?.focus();
+      field?.select();
+      return field !== null;
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey;
+      const command =
+        event.key.toLowerCase() === "k" &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey;
+      if (!command && !(slash && !isTyping(event.target))) return;
+      if (event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      before.current();
+      if (!focus()) navigate({ to: "/browse" }).then(() => requestAnimationFrame(focus));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
 }
 
 const textOf = (value: unknown) => (typeof value === "string" ? value : "");
@@ -62,6 +97,7 @@ function Field() {
       <input
         id="q"
         type="search"
+        aria-keyshortcuts="/ Control+K"
         value={text}
         onChange={(event) => {
           const next = event.target.value;

@@ -37,6 +37,8 @@ export type DownloadOptions = {
   digest: string | null;
   /** The length the release gives, when it gives one */
   size?: number | null;
+  /** What a part must come from to be gone on with; the address, unless the file behind it gets replaced */
+  source?: string;
   fetcher?: Fetcher;
   signal?: AbortSignal;
   onProgress?: (received: number, total: number | null) => void;
@@ -85,25 +87,25 @@ function dropPart(part: string): void {
   rmSync(sourceOf(part), { force: true });
 }
 
-/** How much of the file at this address is there already */
-export function partSize(part: string, url: string): number {
+/** How much of the file from this source is there already */
+export function partSize(part: string, source: string): number {
   const from = existsSync(sourceOf(part)) ? readFileSync(sourceOf(part), "utf8") : undefined;
-  return existsSync(part) && from === url ? statSync(part).size : 0;
+  return existsSync(part) && from === source ? statSync(part).size : 0;
 }
 
 /** Where the download goes on; at the start a part of anything else is cleared away and the source noted */
-function resumable(part: string, url: string): number {
-  const size = partSize(part, url);
+function resumable(part: string, source: string): number {
+  const size = partSize(part, source);
   if (size > 0) return size;
   rmSync(part, { force: true });
-  writeFileSync(sourceOf(part), url);
+  writeFileSync(sourceOf(part), source);
   return 0;
 }
 
 /** Gets what is missing of the part; undefined when it is complete, as far as the server says */
 async function fetchPart(options: DownloadOptions, part: string): Promise<DownloadFailure | undefined> {
   const { url, fetcher = fetch, signal } = options;
-  const start = resumable(part, url);
+  const start = resumable(part, options.source ?? url);
   // Complete already, when the program ended while it was checked
   if (start > 0 && start === options.size) return undefined;
   // In use again: tidying up goes by the time (parts.ts)

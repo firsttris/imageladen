@@ -108,6 +108,7 @@ export const appQuery = (id: string) =>
   queryOptions({
     queryKey: ["app", id],
     queryFn: () => answer<CatalogEntry>(api.apps[":id"].$get({ param: { id } })),
+    staleTime: freshFor(CATALOG_FRESH),
   });
 
 export const readmeQuery = (id: string) =>

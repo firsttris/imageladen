@@ -331,6 +331,9 @@ Without a token the GitHub API allows 60 requests per hour. A detail page may th
 ## Special cases with AppImages
 
 - Old type 1 AppImages do not know `--appimage-extract`. The app then gets a plain entry.
+- **Rolling releases** (2026-12-25): a project that publishes every build under one tag (`continuous`, `nightly`; `isRolling` in `shared/tag.ts`) replaces the files of the same release. An app installed from such a tag has an update when the file's digest differs from the installed one (`newerBuild` in `server/assets`); the check stores it as `continuous+3f2a91c0`, the tag and the start of the new digest. The new build becomes `continuous`, the one before takes its own `continuous+…` and stays on disk as the previous version always does. While the tag is there the app follows it: a stable release beside it is no update, wherever GitHub lists it. The feed does not list files, so these apps cost one API request a day even without a token. Without a digest nothing tells the builds apart, and no update is offered.
+- **A file whose end is missing** (2026-12-25): the SquashFS superblock says how long the image is (`bytes_used`), so a file shorter than that was cut off (`isCutOff` in `server/appimage/squashfs.ts`). Installing refuses it with `incomplete_file` when the release has no digest, which would have noticed; the scan marks it `incomplete`, and it is not adopted.
+- **A new version that does not start** (2026-12-25): when an app ends with an error right after opening and its version was made active less than 14 days ago, the interface offers the version before it (`versionBefore` in `shared/installed.ts`). Going back pins it, as the next daily check would otherwise bring the broken one again.
 - Releases that wrap the AppImage in an archive are out of scope for the first version.
 - Installation is always for the current user only, never system-wide.
 
@@ -423,7 +426,7 @@ Screens as in the mockup:
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
-**The search field** belongs to the layout, not to Discover and the search screen (2026-12-25, `src/components/search-box.tsx`): the first letters lead from one to the other, and a field of each page lost the focus and the letters typed meanwhile. The apps shown stay until the next answer is there. Catalog answers are used again for an hour, errors never.
+**The search field** belongs to the layout, not to Discover and the search screen (2026-12-25, `src/components/search-box.tsx`): the first letters lead from one to the other, and a field of each page lost the focus and the letters typed meanwhile. The apps shown stay until the next answer is there. Catalog answers are used again for an hour, errors never. `/` and Ctrl+K lead to it from every page unless a dialog is open; a search that finds nothing in its category offers all of them. A pointer that rests on an app for 150 ms loads its page and README ahead (2026-12-25).
 
 **The service gone** (2026-12-25): a request without a connection is the error `service_unreachable`, which only the interface says; when the event stream stays away for five seconds a notice stands above every page, and once it is back everything shown is read again. The code of all pages is loaded a second after the start, so a page still opens then.
 

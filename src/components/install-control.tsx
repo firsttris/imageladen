@@ -108,7 +108,7 @@ export function InstallControl({ id }: { id: string }) {
               {m.update()}
             </Button>
           )}
-          <OpenButton id={id} variant={pendingUpdate(app) ? "outline" : "primary"} />
+          <OpenButton app={app} variant={pendingUpdate(app) ? "outline" : "primary"} />
           <RemoveButton app={app} size="md" />
         </div>
       ) : (

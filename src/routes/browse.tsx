@@ -69,13 +69,14 @@ type ResultsProps = {
   query: z.infer<typeof searchSchema> & { established?: boolean };
   view: View;
   onShowAll: () => void;
+  onAllCategories: () => void;
 };
 
 /**
  * The results as a virtual list of rows: cards side by side in the grid, one app per row in the list. Only the
  * visible rows are in the page; more are loaded near the end.
  */
-function Results({ query, view, onShowAll }: ResultsProps) {
+function Results({ query, view, onShowAll, onAllCategories }: ResultsProps) {
   const pages = useInfiniteQuery(catalogPagesQuery(query));
   const entries = pages.data?.pages.flatMap((page) => (page.ok ? page.data.entries : [])) ?? [];
   const [list, setList] = useState<HTMLUListElement | null>(null);
@@ -111,6 +112,11 @@ function Results({ query, view, onShowAll }: ResultsProps) {
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="m-0 text-muted-foreground">{m.no_results()}</p>
+        {query.q && query.category && (
+          <Button variant="outline" onClick={onAllCategories}>
+            {m.search_all_categories()}
+          </Button>
+        )}
         {query.established && (
           <Button variant="outline" onClick={onShowAll}>
             {m.show_all_projects()}
@@ -156,6 +162,7 @@ const NBSP = "\u00a0";
 
 function Browse() {
   const query = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [view, setView] = useView();
   const sort = query.sort ?? (query.q ? undefined : "popular");
   const [established, setEstablished] = useEstablished();
@@ -189,7 +196,12 @@ function Browse() {
           <ViewToggle view={view} onChange={setView} />
         </div>
       </div>
-      <Results query={shown} view={view} onShowAll={() => setEstablished(false)} />
+      <Results
+        query={shown}
+        view={view}
+        onShowAll={() => setEstablished(false)}
+        onAllCategories={() => navigate({ search: (previous) => ({ ...previous, category: undefined }) })}
+      />
     </>
   );
 }

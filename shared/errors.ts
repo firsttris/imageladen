@@ -26,6 +26,7 @@ export const errorCodes = [
   "pinned",
   "version_not_on_disk",
   "not_appimage",
+  "incomplete_file",
   "already_installed",
   "duplicate",
   "not_scanned",

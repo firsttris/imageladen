@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayVersion } from "./tag.ts";
+import { buildName, displayVersion, isRolling, releaseTag } from "./tag.ts";
 
 describe("displayVersion", () => {
   it("drops a prefix before the version", () => {
@@ -17,5 +17,22 @@ describe("displayVersion", () => {
   it("leaves tags without a dotted version as they are", () => {
     for (const tag of ["build-731-0d1788a", "UNKNOWN", "unknown", "nightly", "continuous", "app-v2"])
       expect(displayVersion(tag)).toBe(tag);
+  });
+});
+
+describe("rolling releases", () => {
+  it("are tags that name no version or date", () => {
+    for (const tag of ["continuous", "nightly", "Latest", "continuous-master", "nightly-x64"])
+      expect(isRolling(tag), tag).toBe(true);
+    for (const tag of ["v1.2.3", "nightly-2026-12-25", "latest-1.0", "unknown", "app-v2", "mainline"])
+      expect(isRolling(tag), tag).toBe(false);
+  });
+
+  it("have builds named by their digest, which lead back to the tag", () => {
+    const build = buildName("continuous", "sha256:3F2A91C0ffff");
+    expect(build).toBe("continuous+3f2a91c0");
+    expect(releaseTag(build)).toBe("continuous");
+    for (const version of ["v1.2.3+3f2a91c0", "continuous", "v1.2.3"])
+      expect(releaseTag(version)).toBe(version);
   });
 });

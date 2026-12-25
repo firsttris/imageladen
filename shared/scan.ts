@@ -15,6 +15,8 @@ export const scanItemSchema = z.object({
   version: z.string().nullable(),
   /** The installed app whose version is the same file (same SHA-256): adopting it would make a second app */
   duplicate: z.object({ app: z.string(), name: z.string(), version: z.string() }).nullable(),
+  /** Its end is missing, as after a download that broke off: it cannot start */
+  incomplete: z.boolean(),
 });
 export type ScanItem = z.infer<typeof scanItemSchema>;
 
