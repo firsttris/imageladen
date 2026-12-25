@@ -114,6 +114,15 @@ describe("fetchBatch", () => {
     expect(result.infos.has("slow/one")).toBe(false);
   });
 
+  it("does not take an incomplete answer for a missing repository", async () => {
+    const answered = {
+      rateLimit: { cost: 1, remaining: 900, resetAt: "x" },
+      r0: { nameWithOwner: "half/one" },
+    };
+    const result = await fetchBatch(["half/one"], "t", async () => response(answered, []));
+    expect(result.infos.has("half/one")).toBe(false);
+  });
+
   it("fails on an HTTP error", async () => {
     const fetcher = async () => new Response("bad credentials", { status: 401 });
     await expect(fetchBatch(["a/b"], "t", fetcher)).rejects.toThrow("HTTP 401");

@@ -6,6 +6,7 @@ import { ensureCatalog } from "./catalog/index.ts";
 import type { Context } from "./context.ts";
 import { tidyUp } from "./housekeeping.ts";
 import { createIdleTimer, IDLE_TIMEOUT_MS } from "./lifecycle.ts";
+import { renewTimer } from "./timer/index.ts";
 
 export type ServeOptions = {
   port: number;
@@ -25,16 +26,22 @@ export type ServeOptions = {
 
 export const DEFAULT_PORT = 47800;
 
+/**
+ * Bun closes a connection without an answer after ten seconds. An answer that asks GitHub up to three times (feed,
+ * API, feed) for at most 20 seconds each (server/github/http.ts) takes longer when GitHub does not respond
+ */
+const ANSWER_WITHIN_S = 90;
+
 function bind(
   port: number,
   anyPortIfTaken: boolean,
   fetch: (request: Request) => Response | Promise<Response>,
 ) {
   try {
-    return Bun.serve({ hostname: "127.0.0.1", port, fetch });
+    return Bun.serve({ hostname: "127.0.0.1", port, fetch, idleTimeout: ANSWER_WITHIN_S });
   } catch (error) {
     if (!anyPortIfTaken || (error as NodeJS.ErrnoException).code !== "EADDRINUSE") throw error;
-    return Bun.serve({ hostname: "127.0.0.1", port: 0, fetch });
+    return Bun.serve({ hostname: "127.0.0.1", port: 0, fetch, idleTimeout: ANSWER_WITHIN_S });
   }
 }
 
@@ -62,6 +69,7 @@ export function serve(options: ServeOptions): URL {
   // The first start loads the catalog in the background, so the interface shows something right away
   ensureCatalog(ctx.catalog).catch((error) => console.error(`catalog: ${(error as Error).message}`));
   tidyUp(ctx);
+  renewTimer(ctx);
   const url = new URL(`http://127.0.0.1:${server.port}/`);
   if (startCode) url.searchParams.set("code", startCode.code);
   else url.searchParams.set("token", token);

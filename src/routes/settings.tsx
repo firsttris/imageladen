@@ -37,7 +37,8 @@ function TokenSection({ token }: { token: Settings["githubToken"] }) {
   return (
     <Section title={m.settings_token()} hint={m.settings_token_hint()}>
       {token.fromEnvironment && <p className="m-0 text-sm">{m.settings_token_env()}</p>}
-      {!token.fromEnvironment && token.set && (
+      {token.refused && <p className="m-0 text-sm text-danger">{m.settings_token_refused()}</p>}
+      {!token.fromEnvironment && token.set && !token.refused && (
         <p className="m-0 text-sm text-success">{m.settings_token_set()}</p>
       )}
       <form

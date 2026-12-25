@@ -169,6 +169,14 @@ const COMMANDS: Record<string, (call: Call) => Outcome | Promise<Outcome>> = {
 
 export type CliDeps = { io: Io; context: () => Context };
 
+/** A command is about how things are now: GitHub's answers of the minutes before are asked for again */
+const fromNow =
+  (context: () => Context, startedAt = Date.now()) =>
+  (): Context => {
+    const ctx = context();
+    return { ...ctx, github: { ...ctx.github, startedAt } };
+  };
+
 export async function runCli(argv: string[], { io, context }: CliDeps): Promise<ExitCode> {
   // `laden --version` prints the version; after a command, `--version v` names a release (install)
   if (
@@ -203,6 +211,6 @@ export async function runCli(argv: string[], { io, context }: CliDeps): Promise<
   return print(
     io,
     json,
-    run ? await run({ ctx: context, io, rest, values }) : usage(`unknown command: ${command}`),
+    run ? await run({ ctx: fromNow(context), io, rest, values }) : usage(`unknown command: ${command}`),
   );
 }

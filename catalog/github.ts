@@ -154,8 +154,11 @@ export async function fetchBatch(
   const infos = new Map(
     repos.flatMap((repo, i): [string, RepoInfo | null][] => {
       const raw = (data as Record<string, unknown>)[`r${i}`];
-      if (raw == null && !onlyNotFound) return [];
-      return [[repo.toLowerCase(), toRepoInfo(raw, fetchedAt) ?? null]];
+      if (raw == null) return onlyNotFound ? [[repo.toLowerCase(), null]] : [];
+      const info = toRepoInfo(raw, fetchedAt);
+      // It exists, so it is not gone: GitHub left out a part of it, and the next run asks again
+      if (!info) console.error(`GitHub GraphQL: incomplete answer for ${repo}`);
+      return info ? [[repo.toLowerCase(), info]] : [];
     }),
   );
   return { infos, remaining: data.rateLimit?.remaining };

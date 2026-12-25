@@ -12,7 +12,7 @@ const units = (home: string) => join(home, ".config", "systemd", "user");
 
 /** What `laden settings --json` shows before anything is set */
 const defaults = (home: string) => ({
-  githubToken: { set: false, fromEnvironment: false },
+  githubToken: { set: false, fromEnvironment: false, refused: false },
   defaultMode: "auto",
   scanFolders: [join(home, "AppImages"), join(home, "Downloads")],
   installFolder: join(home, "Applications"),
@@ -153,6 +153,7 @@ describe("laden update --scheduled", () => {
       available: [{ app: "kapitaen", latest: "v1.3.0" }],
       failed: [],
       choose: [],
+      unchecked: [],
     });
     expect(commands.at(-1)).toEqual([
       "notify-send",
@@ -164,13 +165,38 @@ describe("laden update --scheduled", () => {
     expect(await run("mode", "kapitaen", "manual")).toBe(0);
     const before = commands.length;
     expect(await run("update", "--scheduled", "--json")).toBe(0);
-    expect(json()).toEqual({ updated: [], available: [], failed: [], choose: [] });
+    expect(json()).toEqual({ updated: [], available: [], failed: [], choose: [], unchecked: [] });
     expect(commands.length).toBe(before);
 
     expect(await run("mode", "kapitaen", "auto")).toBe(0);
     expect(await run("update", "--scheduled", "--json")).toBe(0);
     expect(json().updated).toEqual([{ app: "kapitaen", from: "v1.1.0", to: "v1.3.0" }]);
     expect(commands.at(-1)?.at(-1)).toBe("Updated: Kapitän");
+  });
+
+  it("ends with an error without a network, so that systemd tries again, and says nothing of an old update", async () => {
+    const { run, json, routes, commands } = setup();
+    await run("install", "kapitaen", "--version", "v1.1.0");
+    expect(await run("list", "--updates")).toBe(0);
+    routes[RELEASES] = { status: 503 };
+    const before = commands.length;
+    expect(await run("update", "--scheduled", "--json")).toBe(5);
+    expect(json().error).toMatchObject({
+      code: "check_failed",
+      unchecked: [{ app: "kapitaen", code: "github_unavailable" }],
+    });
+    expect(commands).toHaveLength(before);
+  });
+
+  it("says each thing once when systemd repeats the run", async () => {
+    const { run, json, routes, commands } = setup();
+    await run("install", "kapitaen", "--version", "v1.1.0");
+    await run("mode", "kapitaen", "notify");
+    routes[RELEASES] = { body: JSON.stringify([release("v1.2.0"), release("v1.1.0")]) };
+    expect(await run("update", "--scheduled")).toBe(0);
+    expect(await run("update", "--scheduled", "--json")).toBe(0);
+    expect(json().available).toHaveLength(1);
+    expect(commands.filter((command) => command[0] === "notify-send")).toHaveLength(1);
   });
 
   it("sends no notification when they are switched off", async () => {

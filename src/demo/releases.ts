@@ -87,8 +87,9 @@ export async function check(
   app: InstalledApp,
   now: string,
 ): Promise<{ app: InstalledApp; status: UpdateStatus }> {
-  const releases = await fetchReleases(deps.github, app.repo);
-  if (!releases.ok) return { app, status: { ...statusOf(app), error: releases.code } };
+  const releases = await fetchReleases(deps.github, app.repo, { maxAgeMs: 0 });
+  const failed = releases.ok ? releases.value.stale : releases;
+  if (!releases.ok || failed) return { app, status: { ...statusOf(app), error: failed?.code } };
   const pick = pickRelease(releases.value.releases, { arch: ARCH, pattern: await patternOf(deps, app) });
   const latest = pick && "release" in pick ? pick.release.tag : null;
   const tags = releases.value.releases.map((release) => release.tag);

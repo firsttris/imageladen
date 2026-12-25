@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { Release, ReleasesResult } from "../../shared/github.ts";
-import type { GithubContext, GithubResult } from "./context.ts";
-import { cachedBody, cachedGet, isRateLimited, resetOf } from "./http.ts";
+import { apiGet, failureOf } from "./api.ts";
+import type { GithubContext, GithubFailure, GithubResult } from "./context.ts";
+import { cachedBody, cachedGet } from "./http.ts";
 import { renderNotes } from "./render.ts";
 import { decode, field, htmlToText } from "./text.ts";
 
@@ -10,15 +11,6 @@ export const PER_PAGE = 20;
 
 const releasesUrl = (gh: GithubContext, repo: string, page = 1) =>
   `${gh.endpoints.api}/repos/${repo}/releases?per_page=${PER_PAGE}${page > 1 ? `&page=${page}` : ""}`;
-
-const apiHeaders = (gh: GithubContext): Record<string, string> => {
-  const token = gh.token();
-  return {
-    accept: "application/vnd.github+json",
-    "x-github-api-version": "2022-11-28",
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  };
-};
 
 /** The fields of GitHub's release object that Imageladen reads (REST "List releases") */
 const apiReleaseSchema = z.object({
@@ -48,7 +40,7 @@ const location = (gh: GithubContext, repo: string, tag: string) => ({
 });
 
 /** The API answer as releases, drafts left out; undefined when it is not what GitHub documents */
-export function parseApiReleases(gh: GithubContext, repo: string, body: string): Release[] | undefined {
+export function parseApiReleases(body: string): Release[] | undefined {
   const parsed = (() => {
     try {
       return apiReleasesSchema.safeParse(JSON.parse(body));
@@ -65,7 +57,6 @@ export function parseApiReleases(gh: GithubContext, repo: string, body: string):
       publishedAt: release.published_at,
       prerelease: release.prerelease,
       notes: release.body ?? "",
-      notesHtml: renderNotes(release.body ?? "", "markdown", location(gh, repo, release.tag_name)),
       url: release.html_url,
       assets: release.assets.map((asset) => ({
         name: asset.name,
@@ -76,11 +67,14 @@ export function parseApiReleases(gh: GithubContext, repo: string, body: string):
     }));
 }
 
+/** The feed has its notes as HTML */
+type FeedRelease = Release & { html: string };
+
 /**
  * The releases.atom feed of a repository (github.com/<owner>/<repo>/releases.atom): versions and notes, but no
  * files. The tag is the last part of the entry's link, as the feed's title is the release name.
  */
-export function parseFeed(gh: GithubContext, repo: string, xml: string): Release[] {
+export function parseFeed(xml: string): FeedRelease[] {
   return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(([, entry = ""]) => {
     const href =
       /<link[^>]*rel="alternate"[^>]*href="([^"]+)"/.exec(entry)?.[1] ??
@@ -96,7 +90,7 @@ export function parseFeed(gh: GithubContext, repo: string, xml: string): Release
         publishedAt: field(entry, "updated")?.trim() ?? null,
         prerelease: false,
         notes: htmlToText(html),
-        notesHtml: renderNotes(html, "html", location(gh, repo, tag)),
+        html,
         url: decode(href),
         assets: [],
       },
@@ -104,40 +98,124 @@ export function parseFeed(gh: GithubContext, repo: string, xml: string): Release
   });
 }
 
+/** Answers this young are not asked for again: checking, planning and showing an app follow each other in seconds */
+const FRESH_MS = 5 * 60 * 1000;
+
+const freshBody = (
+  { cache, startedAt = 0 }: GithubContext,
+  url: string,
+  maxAgeMs: number,
+): string | undefined => {
+  const cached = cache.get(url);
+  const now = Date.now();
+  const since = Math.max(startedAt, now - maxAgeMs);
+  // Not from the future either: a clock set back since would keep the answer for as long
+  return cached && cached.fetchedAt > since && cached.fetchedAt <= now ? cached.body : undefined;
+};
+
+export type ReleaseOptions = {
+  /** How old an answer may be to be used without asking; 0 asks in any case, as a check the user starts does */
+  maxAgeMs?: number;
+  /** A tag known to exist: an answer from before it is not used without asking */
+  tag?: string;
+};
+
+const feedUrl = (gh: GithubContext, repo: string) => `${gh.endpoints.web}/${repo}/releases.atom`;
+
 /**
  * Only the feed, which costs no API request: the daily update check without a token reads it first (PLAN.md,
  * "Handling the GitHub rate limit"). Undefined when it cannot be read.
  */
-export async function fetchFeed(gh: GithubContext, repo: string): Promise<Release[] | undefined> {
-  const feed = await cachedGet(`${gh.endpoints.web}/${repo}/releases.atom`, {
-    cache: gh.cache,
-    fetcher: gh.fetcher,
-  });
-  return feed.ok ? parseFeed(gh, repo, feed.body) : undefined;
+export async function fetchFeed(
+  gh: GithubContext,
+  repo: string,
+  { maxAgeMs = FRESH_MS }: ReleaseOptions = {},
+): Promise<Release[] | undefined> {
+  const url = feedUrl(gh, repo);
+  const fresh = freshBody(gh, url, maxAgeMs);
+  if (fresh !== undefined) return parseFeed(fresh);
+  const feed = await cachedGet(url, { cache: gh.cache, fetcher: gh.fetcher });
+  return feed.ok ? parseFeed(feed.body) : undefined;
 }
 
+export type FetchedReleases = {
+  source: ReleasesResult["source"];
+  releases: Release[];
+  /** Why GitHub could not be asked, when these are the releases of its last answer: newer ones may be out */
+  stale?: GithubFailure;
+  /** The releases with their notes rendered: only what shows them needs that, and it takes a while */
+  shown: () => ReleasesResult;
+};
+
+const fromApi = (gh: GithubContext, repo: string, releases: Release[], stale?: GithubFailure) => ({
+  source: "api" as const,
+  releases,
+  ...(stale ? { stale } : {}),
+  shown: (): ReleasesResult => ({
+    source: "api",
+    releases: releases.map((release) => ({
+      ...release,
+      notesHtml: renderNotes(release.notes, "markdown", location(gh, repo, release.tag)),
+    })),
+  }),
+});
+
+const fromFeed = (gh: GithubContext, repo: string, releases: FeedRelease[]) => ({
+  source: "feed" as const,
+  releases,
+  shown: (): ReleasesResult => ({
+    source: "feed",
+    releases: releases.map(({ html, ...release }) => ({
+      ...release,
+      notesHtml: renderNotes(html, "html", location(gh, repo, release.tag)),
+    })),
+  }),
+});
+
+const APPIMAGE = /\.appimage$/i;
+
 /**
- * The releases of a repository: one API request with ETag. When the rate limit is used up, or GitHub cannot be
- * reached, the Atom feed stands in, then the last API answer (PLAN.md, "Handling the GitHub rate limit").
+ * Whether the last API answer still holds: the feed names nothing newer, and its newest release already had its
+ * AppImage then. Many projects publish a release first and add the files minutes later
  */
-export async function fetchReleases(gh: GithubContext, repo: string): Promise<GithubResult<ReleasesResult>> {
-  const { cache, fetcher, endpoints } = gh;
+const isCurrent = (last: Release[], listed: Release[]): boolean => {
+  const newest = last.find((release) => !release.prerelease);
+  const complete = newest?.assets.some((asset) => APPIMAGE.test(asset.name)) ?? false;
+  return complete && last[0]?.tag === listed[0]?.tag;
+};
+
+/**
+ * The releases of a repository: one API request with ETag, none within five minutes of the last. When the rate
+ * limit is used up, or GitHub cannot be reached, the Atom feed stands in, or the last API answer, which has the
+ * files, as long as the feed names no newer release (PLAN.md, "Handling the GitHub rate limit").
+ */
+export async function fetchReleases(
+  gh: GithubContext,
+  repo: string,
+  { maxAgeMs = FRESH_MS, tag }: ReleaseOptions = {},
+): Promise<GithubResult<FetchedReleases>> {
   const url = releasesUrl(gh, repo);
-  const got = await cachedGet(url, { cache, fetcher, headers: apiHeaders(gh) });
+  const fresh = parseApiReleases(freshBody(gh, url, maxAgeMs) ?? "");
+  if (fresh && (tag === undefined || fresh.some((release) => release.tag === tag)))
+    return { ok: true, value: fromApi(gh, repo, fresh) };
+  const got = await apiGet(gh, url);
   if (got.ok) {
-    const releases = parseApiReleases(gh, repo, got.body);
-    if (releases) return { ok: true, value: { source: "api", releases } };
+    const releases = parseApiReleases(got.body);
+    if (releases) return { ok: true, value: fromApi(gh, repo, releases) };
     return { ok: false, code: "github_unavailable", reason: "unexpected answer from the GitHub API" };
   }
   if (got.status === 404) return { ok: false, code: "not_found" };
-  const feed = await cachedGet(`${endpoints.web}/${repo}/releases.atom`, { cache, fetcher });
-  if (feed.ok) return { ok: true, value: { source: "feed", releases: parseFeed(gh, repo, feed.body) } };
-  const stale = cachedBody(cache, url);
-  const releases = stale === undefined ? undefined : parseApiReleases(gh, repo, stale);
-  if (releases) return { ok: true, value: { source: "api", releases } };
-  return isRateLimited(got.status, got.headers)
-    ? { ok: false, code: "rate_limited", reset: resetOf(got.headers) }
-    : { ok: false, code: "github_unavailable", reason: got.error ?? `HTTP ${got.status}` };
+  const last = parseApiReleases(cachedBody(gh.cache, url) ?? "");
+  const feed = await cachedGet(feedUrl(gh, repo), { cache: gh.cache, fetcher: gh.fetcher });
+  if (feed.ok) {
+    const listed = parseFeed(feed.body);
+    return {
+      ok: true,
+      value: last && isCurrent(last, listed) ? fromApi(gh, repo, last) : fromFeed(gh, repo, listed),
+    };
+  }
+  if (last) return { ok: true, value: fromApi(gh, repo, last, failureOf(got)) };
+  return { ok: false, ...failureOf(got) };
 }
 
 /**
@@ -149,10 +227,6 @@ export async function fetchReleasePage(
   repo: string,
   page: number,
 ): Promise<Release[] | undefined> {
-  const got = await cachedGet(releasesUrl(gh, repo, page), {
-    cache: gh.cache,
-    fetcher: gh.fetcher,
-    headers: apiHeaders(gh),
-  });
-  return got.ok ? parseApiReleases(gh, repo, got.body) : undefined;
+  const got = await apiGet(gh, releasesUrl(gh, repo, page));
+  return got.ok ? parseApiReleases(got.body) : undefined;
 }

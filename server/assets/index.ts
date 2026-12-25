@@ -1,5 +1,6 @@
 import type { Asset, DownloadInfo, Release } from "../../shared/github.ts";
 import type { InstalledApp } from "../../shared/installed.ts";
+import { displayVersion } from "../../shared/tag.ts";
 
 /**
  * Picks the AppImage of a release for this machine (PLAN.md, module `assets`): files ending in `.AppImage`, no
@@ -51,16 +52,20 @@ export type PickOptions = {
 /**
  * A file name with the release's version taken out, so the same build of a later release has the same variant:
  * `eglantine_v1.1.0_linux-x86_64-pgo.AppImage` of `v1.1.0` is `eglantine_{version}_linux-x86_64-pgo.appimage`.
- * Only the tag is replaced, not every number: `ubuntu22.04` and `ubuntu24.04` are different builds. A name
+ * Only the tag and long numbers are replaced, not every number: `ubuntu22.04` and `ubuntu24.04` are different builds. A name
  * without the version stays as it is (lower case), which matches the same name in a later release.
  */
 export function variantOf(name: string, tag: string): string {
   const lower = name.toLowerCase();
-  const version = [tag, stripV(tag)]
+  // The names of a prefixed tag (`desktop-v1.2.3`) mostly carry the version alone
+  const version = [tag, stripV(tag), displayVersion(tag), stripV(displayVersion(tag))]
     .map((item) => item.toLowerCase())
     .find((item) => item.length > 1 && versionIn(item).test(lower));
-  return version ? lower.replace(versionIn(version, "g"), "{version}") : lower;
+  return (version ? lower.replace(versionIn(version, "g"), "{version}") : lower).replace(STAMP, "{stamp}");
 }
+
+/** A date or build number of eight digits or more differs in every release, whatever its tag says */
+const STAMP = /(?<!\d)\d{8,}(?!\d)/g;
 
 /** The version where it stands alone: `22.0` is not the version in `ubuntu22.04` */
 const versionIn = (version: string, flags = "") =>
@@ -174,7 +179,12 @@ export function downloadInfo(releases: Release[], options: PickOptions = {}): Do
  * replaced by a guess; the release stays ambiguous and the user is asked.
  */
 export function variantFor(app: InstalledApp): string | undefined {
-  if (app.assetChoice !== null) return app.assetChoice;
   const active = app.versions.find((version) => version.version === app.activeVersion);
+  // Once more, as a choice stored by an earlier version may still hold what `variantOf` takes out by now. Not the
+  // version when that is gone already: `v64` would also be found in `x86_64`
+  if (app.assetChoice !== null)
+    return app.assetChoice.includes("{version}")
+      ? app.assetChoice.replace(STAMP, "{stamp}")
+      : variantOf(app.assetChoice, app.activeVersion);
   return active ? variantOf(active.asset, active.version) : undefined;
 }

@@ -23,7 +23,7 @@ export type Outcome =
       details?: Record<string, unknown>;
     };
 
-export const success = (json: unknown, text: string): Outcome => ({ ok: true, json, text });
+export const success = (json: unknown, text: string): Outcome & { ok: true } => ({ ok: true, json, text });
 
 export const failure = (
   code: ErrorCode | string,

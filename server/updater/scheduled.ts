@@ -1,8 +1,9 @@
 import type { Context } from "../context.ts";
 import { tidyUp } from "../housekeeping.ts";
-import { notify } from "../notify.ts";
+import { type NotificationKey, notify } from "../notify.ts";
 import { getInstalled } from "../registry/index.ts";
-import { readSettings } from "../settings/index.ts";
+import { alreadyTold, readSettings } from "../settings/index.ts";
+import { renewTimer } from "../timer/index.ts";
 import { checkUpdates, update } from "./index.ts";
 
 /**
@@ -16,13 +17,17 @@ export type ScheduledRun = {
   available: { app: string; latest: string }[];
   failed: { app: string; code: string }[];
   choose: { app: string; latest: string; candidates: string[] }[];
+  /** Not checked, as GitHub could not be asked */
+  unchecked: { app: string; code: string }[];
 };
 
 export async function runScheduled(ctx: Context): Promise<ScheduledRun> {
   tidyUp(ctx);
+  renewTimer(ctx);
   const statuses = await checkUpdates(ctx);
-  const run: ScheduledRun = { updated: [], available: [], failed: [], choose: [] };
-  for (const status of statuses.filter((item) => item.available && item.latest)) {
+  const run: ScheduledRun = { updated: [], available: [], failed: [], choose: [], unchecked: [] };
+  run.unchecked = statuses.flatMap(({ app, error }) => (error ? [{ app, code: error }] : []));
+  for (const status of statuses.filter((item) => item.available && item.latest && !item.error)) {
     const mode = getInstalled(ctx.db, status.app)?.mode;
     if (mode === "notify") run.available.push({ app: status.app, latest: status.latest ?? "" });
     if (mode !== "auto") continue;
@@ -37,12 +42,16 @@ export async function runScheduled(ctx: Context): Promise<ScheduledRun> {
     else if (result.to) run.updated.push({ app: status.app, from: result.from, to: result.to });
   }
   if (readSettings(ctx.db, ctx.paths.home).notifications) {
-    const names = (apps: { app: string }[]) =>
-      apps.map((item) => getInstalled(ctx.db, item.app)?.name ?? item.app).join(", ");
-    if (run.updated.length > 0) notify(ctx, "notify_updated", { apps: names(run.updated) });
-    if (run.available.length > 0) notify(ctx, "notify_available", { apps: names(run.available) });
-    if (run.failed.length > 0) notify(ctx, "notify_failed", { apps: names(run.failed) });
-    if (run.choose.length > 0) notify(ctx, "notify_choose", { apps: names(run.choose) });
+    // A run that could not ask about every app is repeated minutes later (server/timer): each thing is said once
+    const tell = (key: NotificationKey, items: { app: string }[]) => {
+      const news = items.filter((item) => !alreadyTold(ctx.db, `${key}:${JSON.stringify(item)}`));
+      const names = news.map((item) => getInstalled(ctx.db, item.app)?.name ?? item.app);
+      if (names.length > 0) notify(ctx, key, { apps: names.join(", ") });
+    };
+    tell("notify_updated", run.updated);
+    tell("notify_available", run.available);
+    tell("notify_failed", run.failed);
+    tell("notify_choose", run.choose);
   }
   return run;
 }

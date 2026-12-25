@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Release } from "../../shared/github.ts";
-import { openDatabase } from "../db/client.ts";
-import { createGithubContext } from "../github/context.ts";
 import { parseApiReleases } from "../github/releases.ts";
 // Real answers of GitHub's "List releases" for 24 projects, fetched 2026-12-20 (three releases each, files other
 // than packages left out)
 import fixtures from "./fixtures/releases.json";
 import { type Arch, archesOf, hostArch, pickAsset, pickRelease, variantOf } from "./index.ts";
 
-const gh = createGithubContext(openDatabase(":memory:"), {});
 const releasesOf = (repo: string): Release[] =>
-  parseApiReleases(gh, repo, JSON.stringify((fixtures as Record<string, unknown>)[repo])) ?? [];
+  parseApiReleases(JSON.stringify((fixtures as Record<string, unknown>)[repo])) ?? [];
 
 const picked = (repo: string, arch: Arch) => {
   const result = pickRelease(releasesOf(repo), { arch });
@@ -131,7 +128,6 @@ const eglantine = (tag: string, prerelease = false): Release => ({
   publishedAt: null,
   prerelease,
   notes: "",
-  notesHtml: "",
   url: `https://github.com/Eglantine-Community/Eglantine/releases/tag/${tag}`,
   assets: ["linux-aarch64-pgo", "linux-aarch64", "linux-x86_64-pgo", "linux-x86_64"].flatMap((build) =>
     [".AppImage", ".AppImage.zsync", ".tar.gz"].map((ending) => ({
@@ -168,6 +164,11 @@ describe("variants (Eglantine)", () => {
     );
     expect(variantOf("BambuStudio_ubuntu24.04-v02.09.02.65.AppImage", "v02.09.02.65")).not.toBe(
       variantOf("BambuStudio_ubuntu22.04-v02.09.02.65.AppImage", "v02.09.02.65"),
+    );
+    // A prefixed tag, whose files carry the version alone, and a build number beside the version
+    expect(variantOf("App-1.2.3-x64.AppImage", "desktop-v1.2.3")).toBe("app-{version}-x64.appimage");
+    expect(variantOf("app-v1.2.3-20261221-x64.AppImage", "app@v1.2.3")).toBe(
+      "app-{version}-{stamp}-x64.appimage",
     );
     // Gear Lever renames the file it manages; nothing in that name tells the build
     expect(variantOf("eglantine.appimage", "v1.1.0")).toBe("eglantine.appimage");
@@ -221,7 +222,6 @@ describe("variants inside longer numbers", () => {
     publishedAt: null,
     prerelease: false,
     notes: "",
-    notesHtml: "",
     url: `https://example.invalid/${tag}`,
     assets: [build(tag, "22.04"), build(tag, "24.04")],
   });

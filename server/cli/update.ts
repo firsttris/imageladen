@@ -16,7 +16,7 @@ import {
   type Updated,
   update,
 } from "../updater/index.ts";
-import { failureMessage, fromFailure, isFailure, progressPrinter } from "./failure.ts";
+import { EXIT_OF, failureMessage, fromFailure, isFailure, MESSAGES, progressPrinter } from "./failure.ts";
 import { type Io, type Outcome, success, usage } from "./output.ts";
 
 export const updateHelp = `usage: laden update [<id>] [--asset name] [--check] [--dry-run] [--json]
@@ -67,14 +67,36 @@ examples:
 const statusLine = (status: UpdateStatus) =>
   `${status.app.padEnd(28)} ${status.current} → ${status.latest}${status.pinned ? " (pinned)" : ""}`;
 
+const reasonOf = ({ app, error = "" }: UpdateStatus) =>
+  error === "not_found" ? "the repository is gone from GitHub" : (MESSAGES[error]?.({ app }) ?? error);
+
+const uncheckedLine = (status: UpdateStatus) => `${status.app.padEnd(28)} check failed: ${reasonOf(status)}`;
+
+/**
+ * The outcome, unless GitHub could not be asked: an error then, as nobody knows whether these apps are up to date. A
+ * repository that is gone is only named, as it would otherwise fail every run from now on
+ */
+function checked(
+  statuses: UpdateStatus[],
+  outcome: Outcome & { ok: true },
+  details: Record<string, unknown>,
+): Outcome {
+  const offline = statuses.some((status) => EXIT_OF[status.error ?? ""] === EXIT.network);
+  if (!offline) return outcome;
+  const unchecked = statuses.filter((status) => status.error);
+  return {
+    ok: false,
+    code: "check_failed",
+    exit: EXIT.network,
+    message: outcome.text,
+    details: { ...details, unchecked },
+  };
+}
+
 /** `laden list --updates`: checks now and lists the apps with a newer version */
 export async function updatesCommand(ctx: Context): Promise<Outcome> {
   const found = (await checkUpdates(ctx)).filter((status) => status.latest !== null || status.error);
-  const text = found
-    .map((status) =>
-      status.error ? `${status.app.padEnd(28)} check failed: ${status.error}` : statusLine(status),
-    )
-    .join("\n");
+  const text = found.map((status) => (status.error ? uncheckedLine(status) : statusLine(status))).join("\n");
   return success(found, text || "everything is up to date");
 }
 
@@ -101,14 +123,16 @@ export async function updateCommand(ctx: Context, io: Io, args: UpdateArgs): Pro
     return fromFailure({ ok: false, code: "not_installed", params: { app: id } });
   if (args.check) {
     const statuses = await checkUpdates(ctx, id ? { ids: [id] } : {});
-    return success(
-      statuses,
-      statuses
-        .map((status) =>
-          status.latest ? statusLine(status) : `${status.app.padEnd(28)} ${status.current} · up to date`,
-        )
-        .join("\n"),
-    );
+    const text = statuses
+      .map((status) =>
+        status.error
+          ? uncheckedLine(status)
+          : status.latest
+            ? statusLine(status)
+            : `${status.app.padEnd(28)} ${status.current} · up to date`,
+      )
+      .join("\n");
+    return checked(statuses, success(statuses, text), { updates: statuses });
   }
   if (id !== undefined) return updateOne(ctx, io, id, args);
   return updateAll(ctx, io, args.dryRun);
@@ -132,11 +156,19 @@ async function updateOne(ctx: Context, io: Io, id: string, args: UpdateArgs): Pr
 /** Every app with an update, pinned ones left out; one failing app does not stop the others */
 async function updateAll(ctx: Context, io: Io, dryRun?: boolean): Promise<Outcome> {
   const statuses = await checkUpdates(ctx);
-  const due = statuses.filter((status) => status.available);
+  const due = statuses.filter((status) => status.available && !status.error);
+  const unchecked = statuses.filter((status) => status.error);
   if (dryRun)
-    return success(
+    return checked(
+      statuses,
+      success(
+        { dryRun: true, updates: due },
+        [
+          ...(due.length > 0 ? ["would update:", ...due.map(statusLine)] : []),
+          ...unchecked.map(uncheckedLine),
+        ].join("\n") || "everything is up to date",
+      ),
       { dryRun: true, updates: due },
-      due.length > 0 ? `would update:\n${due.map(statusLine).join("\n")}` : "everything is up to date",
     );
   const results = [];
   for (const status of due) {
@@ -161,10 +193,19 @@ async function updateAll(ctx: Context, io: Io, dryRun?: boolean): Promise<Outcom
         ? `${result.app}: ${result.message}`
         : `${result.app.name} ${result.from} → ${result.to}`,
     ),
+    ...unchecked.map(uncheckedLine),
   ].join("\n");
   if (failed.length > 0)
-    return { ok: false, code: "update_failed", exit: EXIT.error, message: text, details: { results } };
-  return success({ updated: results }, text || "everything is up to date");
+    return {
+      ok: false,
+      code: "update_failed",
+      exit: EXIT.error,
+      message: text,
+      details: { results, unchecked },
+    };
+  return checked(statuses, success({ updated: results }, text || "everything is up to date"), {
+    updated: results,
+  });
 }
 
 export type VersionArgs = { ref: string[]; pin?: boolean; unpin?: boolean; asset?: string };

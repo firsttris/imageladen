@@ -15,6 +15,7 @@ const TEXT: Record<ErrorCode, (params: Params) => string> = {
   invalid_input: m.error_generic,
   internal: m.error_generic,
   timer_failed: m.error_timer_failed,
+  token_refused: m.error_token_refused,
   self_not_set_up: m.error_self_not_set_up,
   handler_failed: (params) => m.error_handler_failed({ output: String(params?.output ?? "") }),
   rate_limited: (params) =>

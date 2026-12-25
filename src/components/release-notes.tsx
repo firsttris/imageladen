@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages.js";
-import type { Release } from "../../shared/github.ts";
+import type { ShownRelease } from "../../shared/github.ts";
 
 /** A release's notes as its project wrote them */
-export function ReleaseNotes({ release }: { release: Release }) {
+export function ReleaseNotes({ release }: { release: ShownRelease }) {
   if (release.notesHtml === "")
     return <p className="m-0 text-[13px] text-muted-foreground">{m.notes_empty()}</p>;
   return (

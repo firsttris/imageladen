@@ -64,6 +64,9 @@ laden update --json             # every app with an update; pinned apps are left
 laden update marktext --json    # one app
 ```
 
+When GitHub cannot be asked about an app, the update ends with `check_failed` and exit code 5; the apps are in
+`error.unchecked`. It does not mean that they are up to date.
+
 An update puts the new version next to the running one and switches the start menu entry; the previous version
 stays on disk. When the new release has several files for this machine and neither an earlier choice nor the
 installed file's name settles it, the update ends with exit code 4 and `error.candidates`; pass one with

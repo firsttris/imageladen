@@ -9,7 +9,6 @@ const release = (tag: string, prerelease = false): Release => ({
   publishedAt: "2026-12-01T00:00:00Z",
   prerelease,
   notes: "",
-  notesHtml: "",
   url: "",
   assets: [{ name: `a-${tag}.AppImage`, size: 5_000_000, url: "", digest: null }],
 });

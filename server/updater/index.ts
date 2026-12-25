@@ -12,7 +12,7 @@ import { inPool } from "../../shared/pool.ts";
 import { isNewer, pickRelease, sameTag, variantFor } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
-import { fetchFeed, fetchReleases } from "../github/index.ts";
+import { fetchFeed, fetchReleases, type GithubFailure, type ReleaseOptions } from "../github/index.ts";
 import {
   activate,
   type Failure,
@@ -58,25 +58,28 @@ function planVersion(
   };
 }
 
+const githubFailure = (failure: GithubFailure) =>
+  fail(failure.code, failure.code === "rate_limited" && failure.reset ? { reset: failure.reset } : undefined);
+
 type Found = { latest: string | null; newer: boolean; releases?: Release[] };
 
 /**
  * The newest version of an app. Without a token the feed comes first and costs no API request; the API is
  * asked only when the feed shows another version than the active one, to get the files.
  */
-async function newest(ctx: Context, app: InstalledApp): Promise<Found | Failure> {
+async function newest(
+  ctx: Context,
+  app: InstalledApp,
+  options: ReleaseOptions = {},
+): Promise<Found | Failure> {
   // An app adopted without a repository has nowhere to look
   if (app.repo === "") return { latest: null, newer: false };
-  if (!ctx.github.token()) {
-    const [top] = (await fetchFeed(ctx.github, app.repo)) ?? [];
-    if (top && sameTag(top.tag, app.activeVersion)) return { latest: app.activeVersion, newer: false };
-  }
-  const result = await fetchReleases(ctx.github, app.repo);
-  if (!result.ok)
-    return fail(
-      result.code,
-      result.code === "rate_limited" && result.reset ? { reset: result.reset } : undefined,
-    );
+  const [top] = ctx.github.token() ? [] : ((await fetchFeed(ctx.github, app.repo, options)) ?? []);
+  if (top && sameTag(top.tag, app.activeVersion)) return { latest: app.activeVersion, newer: false };
+  const result = await fetchReleases(ctx.github, app.repo, { ...options, tag: top?.tag });
+  if (!result.ok) return githubFailure(result);
+  // GitHub could not be asked: "up to date" would be a guess
+  if (result.value.stale) return githubFailure(result.value.stale);
   const { releases, source } = result.value;
   const tags = releases.map((release) => release.tag);
   if (source === "feed") {
@@ -112,7 +115,8 @@ export async function checkUpdates(ctx: Context, options: CheckOptions = {}): Pr
     const fresh =
       maxAgeMs !== undefined && app.checkedAt !== null && now - Date.parse(app.checkedAt) < maxAgeMs;
     if (fresh) return statusOf(app);
-    const found = await newest(ctx, app);
+    // Without an age the user or the timer asks: what GitHub says now counts
+    const found = await newest(ctx, app, maxAgeMs === undefined ? { maxAgeMs: 0 } : {});
     if ("ok" in found) return statusOf(app, found.code);
     // An update that ran meanwhile has changed what is installed: its own check stands
     const current = getInstalled(ctx.db, app.id);
@@ -224,11 +228,7 @@ export async function planSwitch(ctx: Context, id: string, options: SwitchOption
   // An app adopted without a repository has only what is on disk
   if (app.repo === "") return fail("version_not_on_disk", { app: app.id, version: options.version });
   const result = await fetchReleases(ctx.github, app.repo);
-  if (!result.ok)
-    return fail(
-      result.code,
-      result.code === "rate_limited" && result.reset ? { reset: result.reset } : undefined,
-    );
+  if (!result.ok) return githubFailure(result);
   if (result.value.source === "feed") return fail("rate_limited");
   return planVersion(ctx, app, result.value.releases, options);
 }

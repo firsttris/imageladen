@@ -27,6 +27,29 @@ function kapitaen() {
   return { ...context, folder, onDisk, execOf, downloads };
 }
 
+describe("laden update without an answer from GitHub", () => {
+  it("does not claim that everything is up to date", async () => {
+    const { run, json, err, routes } = kapitaen();
+    await run("install", "kapitaen");
+    routes[RELEASES] = { status: 503 };
+    expect(await run("update", "--check")).toBe(5);
+    expect(err.at(-1)).toContain("check failed: GitHub cannot be reached");
+    expect(await run("update", "--json")).toBe(5);
+    expect(json().error).toMatchObject({ code: "check_failed", unchecked: [{ app: "kapitaen" }] });
+    expect(await run("update", "--dry-run")).toBe(5);
+    expect(await run("list", "--json")).toBe(0);
+  });
+
+  it("names a repository that is gone, without failing every run from now on", async () => {
+    const { run, out, routes } = kapitaen();
+    await run("install", "kapitaen");
+    routes[RELEASES] = { status: 404 };
+    expect(await run("update", "--check")).toBe(0);
+    expect(out.at(-1)).toContain("the repository is gone from GitHub");
+    expect(await run("update")).toBe(0);
+  });
+});
+
 describe("laden update", () => {
   it("finds, shows and installs an update, keeping the previous version on disk", async () => {
     const { run, json, onDisk, execOf, folder, downloads } = kapitaen();

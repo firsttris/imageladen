@@ -33,6 +33,7 @@ export const errorCodes = [
   "open_failed",
   "sandbox_unavailable",
   "timer_failed",
+  "token_refused",
   "folder_unavailable",
   "self_not_set_up",
   "handler_failed",

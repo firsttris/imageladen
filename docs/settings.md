@@ -30,6 +30,8 @@ Optional. A token raises GitHub's limit from 60 to 5,000 requests an hour, which
 apps. A [fine-grained token](https://github.com/settings/personal-access-tokens/new) with read access to public
 repositories and no other permission is enough. Imageladen stores it on your computer and never shows it again;
 `IMAGELADEN_GITHUB_TOKEN` in the environment takes precedence over it.
+A token GitHub does not accept is not stored. When a stored one expires or is revoked, the settings say so, and
+Imageladen goes on without it.
 
 ## Install folder
 
