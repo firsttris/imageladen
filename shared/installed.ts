@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { buildName, isRolling, releaseTag } from "./tag.ts";
 
 /** An installed app as the API, the command line and the interface see it (PLAN.md, module `registry`) */
 export const updateModes = ["auto", "notify", "manual"] as const;
@@ -106,12 +107,34 @@ export const pinnedVersion = (app: InstalledApp): string | undefined =>
   app.versions.find((version) => version.pinned)?.version;
 
 /** The newer version the last check found, also for a pinned app (which shows it but does not install it) */
-export const newerVersion = (app: InstalledApp): string | undefined =>
-  app.latestVersion !== null && app.latestVersion !== app.activeVersion ? app.latestVersion : undefined;
+export function newerVersion(app: InstalledApp): string | undefined {
+  const { latestVersion, activeVersion } = app;
+  if (latestVersion === null || latestVersion === activeVersion) return undefined;
+  // A new build of a rolling release is found under a name of its own and has the plain tag once it is installed
+  const active = app.versions.find((version) => version.version === activeVersion);
+  return active && buildOf(active) === latestVersion ? undefined : latestVersion;
+}
+
+/** The name that tells this build of a rolling release from the others; the version itself for any other */
+export const buildOf = ({ version, digest }: Pick<InstalledVersion, "version" | "digest">): string =>
+  isRolling(releaseTag(version)) ? buildName(releaseTag(version), digest) : version;
 
 /** An update to install: a newer version and no pin */
 export const pendingUpdate = (app: InstalledApp): string | undefined =>
   pinnedVersion(app) === undefined ? newerVersion(app) : undefined;
+
+/** How long an update is new enough to be the likely reason when the app does not start any more */
+const NEW_FOR_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** The version an update replaced not long ago, still on disk: the way back when the new one does not start */
+export function versionBefore(app: InstalledApp, now = Date.now()): string | undefined {
+  const active = app.versions.find((version) => version.version === app.activeVersion);
+  if (!active?.activatedAt || now - Date.parse(active.activatedAt) > NEW_FOR_MS) return undefined;
+  const { installedAt } = active;
+  return app.versions
+    .filter((version) => version.activatedAt !== null && version.installedAt < installedAt)
+    .toSorted((a, b) => (b.activatedAt ?? "").localeCompare(a.activatedAt ?? ""))[0]?.version;
+}
 
 /** What an app takes on disk, with every version still there */
 export const diskUse = (app: InstalledApp): number =>

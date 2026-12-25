@@ -113,19 +113,23 @@ test("links in a README lead to its headings", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Next" })).toBeFocused();
 });
 
+const at = "2026-12-20T10:00:00.000Z";
+const versionOnDisk = (version: string, day: string) => ({
+  ...{ version, file: `/${version}`, asset: "a.AppImage", size: 1, digest: "", pinned: false },
+  ...{ installedAt: day, activatedAt: day },
+});
+const kapitaen = {
+  ...{ id: "kapitaen", name: "Kapitän", repo: "matrose/kapitaen", source: "catalog", mode: "auto" },
+  ...{ desktopFile: "/a.desktop", iconFiles: [], installedAt: at, updatedAt: at, checkedAt: at },
+  ...{ activeVersion: "v1.0.0", latestVersion: "v1.1.0", assetChoice: null, sandbox: false },
+  versions: [versionOnDisk("v1.0.0", at)],
+};
+
 test("a refused update says so although another action of the row began meanwhile", async ({ page }) => {
-  const at = "2026-12-20T10:00:00.000Z";
-  const version = { version: "v1.0.0", file: "/a", asset: "a.AppImage", size: 1, digest: "", pinned: false };
-  const app = {
-    ...{ id: "kapitaen", name: "Kapitän", repo: "matrose/kapitaen", source: "catalog", mode: "auto" },
-    ...{ desktopFile: "/a.desktop", iconFiles: [], installedAt: at, updatedAt: at, checkedAt: at },
-    ...{ activeVersion: "v1.0.0", latestVersion: "v1.1.0", assetChoice: null, sandbox: false },
-    versions: [{ ...version, installedAt: at, activatedAt: at }],
-  };
   const answered = Promise.withResolvers<void>();
-  await page.route("**/api/installed", (route) => route.fulfill({ json: [app] }));
+  await page.route("**/api/installed", (route) => route.fulfill({ json: [kapitaen] }));
   await page.route("**/api/updates/check", (route) => route.fulfill({ json: [] }));
-  await page.route("**/api/installed/kapitaen/sandbox", (route) => route.fulfill({ json: app }));
+  await page.route("**/api/installed/kapitaen/sandbox", (route) => route.fulfill({ json: kapitaen }));
   await page.route("**/api/installed/kapitaen/update", async (route) => {
     await answered.promise;
     await route.fulfill({ status: 429, json: { code: "rate_limited" } });
@@ -140,4 +144,50 @@ test("a refused update says so although another action of the row began meanwhil
   answered.resolve();
   await expect(page.getByText(/request limit/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Update", exact: true })).toBeEnabled();
+});
+
+test("an app that does not start after an update offers the version before", async ({ page }) => {
+  const now = new Date().toISOString();
+  const versions = [versionOnDisk("v1.1.0", now), versionOnDisk("v1.0.0", at)];
+  const app = { ...kapitaen, activeVersion: "v1.1.0", versions };
+  await page.route("**/api/installed", (route) => route.fulfill({ json: [app] }));
+  await page.route("**/api/updates/check", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/installed/kapitaen/open", (route) =>
+    route.fulfill({ status: 409, json: { code: "open_failed" } }),
+  );
+  const asked = page.waitForRequest("**/api/installed/kapitaen/version");
+  await page.route("**/api/installed/kapitaen/version", (route) =>
+    route.fulfill({ json: { app: "kapitaen", version: "v1.0.0" } }),
+  );
+  await page.goto(`/installed?token=${token}`);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("button", { name: "Back to v1.0.0 and stay there" }).click();
+  // Pinned, or the next update would bring the broken version back
+  expect((await asked).postDataJSON()).toEqual({ version: "v1.0.0", pin: true });
+  await expect(page.getByText("The app did not start.")).toHaveCount(0);
+});
+
+test("/ and Ctrl+K lead to the search from every page", async ({ page }) => {
+  await page.goto(`/settings?token=${token}`);
+  await page.getByRole("heading", { name: "Settings", level: 1 }).waitFor();
+  await page.keyboard.press("/");
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.type("a/b");
+  await expect(search(page)).toHaveValue("a/b");
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.keyboard.press("Control+k");
+  await expect(search(page)).toBeFocused();
+  // In a narrow window the open menu makes way
+  await page.setViewportSize({ width: 500, height: 800 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+  await expect(search(page)).toBeFocused();
+});
+
+test("a search without results in a category goes on in all of them", async ({ page }) => {
+  await page.goto(`/browse?q=kapitaen&category=office&token=${token}`);
+  await page.getByRole("button", { name: "Search all categories" }).click();
+  await expect(page).toHaveURL(/browse\?q=kapitaen$/);
+  await expect(page.getByRole("link", { name: /Kapitän/ }).first()).toBeVisible();
 });

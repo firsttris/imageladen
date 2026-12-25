@@ -17,6 +17,9 @@ const makeRouter = () =>
     ...(import.meta.env.VITE_DEMO ? { history: createHashHistory() } : {}),
     // Back and forward return to where the page was scrolled; a new page starts at the top
     scrollRestoration: true,
+    // A pointer that rests on an app is likely to open it: its page is read by then
+    defaultPreload: "intent",
+    defaultPreloadDelay: 150,
   });
 
 declare module "@tanstack/react-router" {

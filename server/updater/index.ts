@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import type { Release } from "../../shared/github.ts";
 import {
+  buildOf,
   type InstalledApp,
   newerVersion,
   type Progress,
@@ -9,14 +10,24 @@ import {
   type UpdateStatus,
 } from "../../shared/installed.ts";
 import { inPool } from "../../shared/pool.ts";
-import { isNewer, pickRelease, sameTag, variantFor } from "../assets/index.ts";
+import { buildName, isRolling, releaseTag } from "../../shared/tag.ts";
+import {
+  follows,
+  isNewer,
+  isRebuilt,
+  newerBuild,
+  pickRelease,
+  sameTag,
+  variantFor,
+} from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
-import { fetchFeed, fetchReleases, type GithubFailure, type ReleaseOptions } from "../github/index.ts";
+import { fetchFeed, fetchReleases, type ReleaseOptions } from "../github/index.ts";
 import {
   activate,
   type Failure,
   fail,
+  githubFailure,
   type InstallOptions,
   install,
   type Plan,
@@ -54,14 +65,12 @@ function planVersion(
     ...plan,
     id: app.id,
     name: app.name,
-    file: versionPath(ctx, app.id, plan.release.tag),
+    file: versionPath(ctx, app.id, plan.release.tag, { digest: plan.asset.digest }),
   };
 }
 
-const githubFailure = (failure: GithubFailure) =>
-  fail(failure.code, failure.code === "rate_limited" && failure.reset ? { reset: failure.reset } : undefined);
-
-type Found = { latest: string | null; newer: boolean; releases?: Release[] };
+/** `tag`: the release of a newer build, whose version has a name of its own (`buildName`) */
+type Found = { latest: string | null; newer: boolean; releases?: Release[]; tag?: string };
 
 /**
  * The newest version of an app. Without a token the feed comes first and costs no API request; the API is
@@ -74,22 +83,37 @@ async function newest(
 ): Promise<Found | Failure> {
   // An app adopted without a repository has nowhere to look
   if (app.repo === "") return { latest: null, newer: false };
-  const [top] = ctx.github.token() ? [] : ((await fetchFeed(ctx.github, app.repo, options)) ?? []);
+  const followed = releaseTag(app.activeVersion);
+  // The feed says nothing of the files, and only they tell the builds of a rolling release apart
+  const rolling = isRolling(followed);
+  const [top] = ctx.github.token() || rolling ? [] : ((await fetchFeed(ctx.github, app.repo, options)) ?? []);
   if (top && sameTag(top.tag, app.activeVersion)) return { latest: app.activeVersion, newer: false };
   const result = await fetchReleases(ctx.github, app.repo, { ...options, tag: top?.tag });
   if (!result.ok) return githubFailure(result);
   // GitHub could not be asked: "up to date" would be a guess
   if (result.value.stale) return githubFailure(result.value.stale);
   const { releases, source } = result.value;
+  if (rolling && source === "feed") return fail("rate_limited");
+  if (rolling && result.value.unconfirmed) return githubFailure(result.value.unconfirmed);
+  const pattern = appRefOf(ctx, app)?.entry?.assetPattern;
+  const build = rolling ? newerBuild(app, releases, pattern) : undefined;
+  if (build) return { latest: build, newer: true, releases, tag: followed };
+  if (follows(releases, app.activeVersion)) return { latest: app.activeVersion, newer: false };
   const tags = releases.map((release) => release.tag);
   if (source === "feed") {
     const latest = releases.find((release) => !release.prerelease)?.tag ?? null;
     return { latest, newer: isNewer(tags, latest, app.activeVersion) };
   }
-  const chosen = pickRelease(releases, { pattern: appRefOf(ctx, app)?.entry?.assetPattern });
+  const chosen = pickRelease(releases, { pattern });
   const latest = chosen && "pick" in chosen ? chosen.release.tag : null;
   return { latest, newer: isNewer(tags, latest, app.activeVersion), releases };
 }
+
+/** The active version, for a rolling release with its build */
+const activeBuild = (app: InstalledApp) => {
+  const active = app.versions.find((version) => version.version === app.activeVersion);
+  return active ? buildOf(active) : app.activeVersion;
+};
 
 const statusOf = (app: InstalledApp, error?: string): UpdateStatus => ({
   app: app.id,
@@ -120,7 +144,7 @@ export async function checkUpdates(ctx: Context, options: CheckOptions = {}): Pr
     if ("ok" in found) return statusOf(app, found.code);
     // An update that ran meanwhile has changed what is installed: its own check stands
     const current = getInstalled(ctx.db, app.id);
-    if (current && current.activeVersion !== app.activeVersion) return statusOf(current);
+    if (current && activeBuild(current) !== activeBuild(app)) return statusOf(current);
     recordCheck(ctx.db, app.id, found.newer ? found.latest : app.activeVersion, now);
     const checked = getInstalled(ctx.db, app.id);
     return checked && statusOf(checked);
@@ -146,7 +170,7 @@ export async function planUpdate(
   recordCheck(ctx.db, id, found.newer ? found.latest : app.activeVersion);
   if (!found.newer || found.latest === null) return null;
   if (!found.releases) return fail("rate_limited");
-  return planVersion(ctx, app, found.releases, { ...options, version: found.latest });
+  return planVersion(ctx, app, found.releases, { ...options, version: found.tag ?? found.latest });
 }
 
 /** Installs the newest version next to the running one, switches the entry to it and cleans up */
@@ -172,11 +196,20 @@ export async function applyUpdate(
   plan: Plan,
   options: InstallOptions = {},
 ): Promise<Updated | Failure> {
-  const from = getInstalled(ctx.db, plan.id)?.activeVersion ?? plan.release.tag;
+  const before = getInstalled(ctx.db, plan.id);
+  const old = before?.versions.find((version) => version.version === before.activeVersion);
   const result = await install(ctx, plan, options);
   if ("ok" in result) return result;
   const removed = cleanup(ctx, plan.id);
-  return { app: getInstalled(ctx.db, plan.id) ?? result, from, to: plan.release.tag, removed };
+  const { tag } = plan.release;
+  const from = old?.version ?? tag;
+  const rebuilt = old && plan.asset.digest && isRebuilt(old, tag, plan.asset.digest);
+  return {
+    app: getInstalled(ctx.db, plan.id) ?? result,
+    from: rebuilt && from === tag ? buildName(tag, old.digest) : from,
+    to: rebuilt && plan.asset.digest ? buildName(tag, plan.asset.digest) : tag,
+    removed,
+  };
 }
 
 export type SwitchOptions = InstallOptions & {
@@ -188,7 +221,9 @@ export type SwitchOptions = InstallOptions & {
 
 /** Whether a version is on disk, so switching to it needs no download */
 export const onDisk = (app: InstalledApp, version: string) =>
-  app.versions.find((item) => sameTag(item.version, version) && existsSync(item.file));
+  app.versions.find(
+    (item) => (sameTag(item.version, version) || buildOf(item) === version) && existsSync(item.file),
+  );
 
 /**
  * Makes a version the active one: from disk when it is still there, else downloaded again. `pin` pins it or
@@ -221,6 +256,13 @@ export async function switchVersion(
   return { app: switched, from: app.activeVersion, to: switched.activeVersion, removed };
 }
 
+/** The tag a build named by its digest (`continuous+3f2a91c0`) has while it is the published one */
+const publishedTag = (releases: Release[], version: string): string => {
+  const tag = releaseTag(version);
+  const assets = releases.find((release) => release.tag === tag)?.assets ?? [];
+  return assets.some(({ digest }) => digest && buildName(tag, digest) === version) ? tag : version;
+};
+
 /** What switching to a version no longer on disk downloads */
 export async function planSwitch(ctx: Context, id: string, options: SwitchOptions): Promise<Plan | Failure> {
   const app = getInstalled(ctx.db, id);
@@ -230,7 +272,13 @@ export async function planSwitch(ctx: Context, id: string, options: SwitchOption
   const result = await fetchReleases(ctx.github, app.repo);
   if (!result.ok) return githubFailure(result);
   if (result.value.source === "feed") return fail("rate_limited");
-  return planVersion(ctx, app, result.value.releases, options);
+  const { releases, unconfirmed } = result.value;
+  const plan = planVersion(ctx, app, releases, {
+    ...options,
+    version: publishedTag(releases, options.version),
+  });
+  if (!("ok" in plan) && unconfirmed && isRolling(plan.release.tag)) return githubFailure(unconfirmed);
+  return plan;
 }
 
 async function download(

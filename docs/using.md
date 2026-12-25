@@ -9,7 +9,7 @@ description: >-
 ## Discover and search
 
 *Discover* shows the app of the week, two collections that change every week and, as tabs, the trending, popular, new and updated apps,
-each with what it does, its category and its stars; the categories on the left list everything in a category, as a grid of cards or as a list (the toggle beside the sort). Type into the search to look through names, descriptions and repositories (a slip such as "obsidain" and common German words such as "Musik" find their apps too); it runs on
+each with what it does, its category and its stars; the categories on the left list everything in a category, as a grid of cards or as a list (the toggle beside the sort). Type into the search (`/` or Ctrl+K leads there from every page) to look through names, descriptions and repositories (a slip such as "obsidain" and common German words such as "Musik" find their apps too); it runs on
 your computer, so it is instant.
 
 ## The detail page
@@ -75,6 +75,8 @@ entry and, when its repository is known (from the update information inside the 
 updates. With a known repository the version is the release whose file has the same SHA-256, where GitHub
 lists one, else the version in the file name or inside the AppImage. Which folders are looked at is a
 [setting](settings.md).
+
+A file whose end is missing, as after a download that broke off, is marked and cannot be adopted: download it again.
 
 A file that is the same as an installed app (same SHA-256, for example a second copy under another name in
 Gear Lever's folder) is not adopted a second time: the dialog marks it, and it stays where it is for you to

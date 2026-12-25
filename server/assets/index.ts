@@ -1,6 +1,6 @@
 import type { Asset, DownloadInfo, Release } from "../../shared/github.ts";
-import type { InstalledApp } from "../../shared/installed.ts";
-import { displayVersion } from "../../shared/tag.ts";
+import type { InstalledApp, InstalledVersion } from "../../shared/installed.ts";
+import { buildName, displayVersion, isRolling, releaseTag } from "../../shared/tag.ts";
 
 /**
  * Picks the AppImage of a release for this machine (PLAN.md, module `assets`): files ending in `.AppImage`, no
@@ -144,10 +144,20 @@ export function isNewer(tags: string[], latest: string | null, current: string):
 }
 
 /**
+ * Whether an app follows a rolling release that is still there: another release is no update for it, wherever it
+ * stands in the list, as the user chose the builds of this one
+ */
+export const follows = (releases: Release[], version: string): boolean => {
+  const tag = releaseTag(version);
+  return isRolling(tag) && releases.some((release) => release.tag === tag);
+};
+
+/**
  * What an update check of these releases finds once `current` is active: the newest release when it is newer,
  * else `current` itself
  */
 export function latestFor(releases: Release[], current: string, pattern?: string): string {
+  if (follows(releases, current)) return current;
   const chosen = pickRelease(releases, { pattern });
   const latest = chosen && "pick" in chosen ? chosen.release.tag : null;
   return latest !== null &&
@@ -185,6 +195,29 @@ export function variantFor(app: InstalledApp): string | undefined {
   if (app.assetChoice !== null)
     return app.assetChoice.includes("{version}")
       ? app.assetChoice.replace(STAMP, "{stamp}")
-      : variantOf(app.assetChoice, app.activeVersion);
-  return active ? variantOf(active.asset, active.version) : undefined;
+      : variantOf(app.assetChoice, releaseTag(app.activeVersion));
+  return active ? variantOf(active.asset, releaseTag(active.version)) : undefined;
+}
+
+/** Whether a rolling release was built anew since this version was installed; without a digest nobody can tell */
+export const isRebuilt = (installed: InstalledVersion, tag: string, digest: string | null): boolean =>
+  isRolling(tag) &&
+  releaseTag(installed.version) === tag &&
+  digest?.startsWith("sha256:") === true &&
+  digest.toLowerCase() !== installed.digest.toLowerCase();
+
+/**
+ * The newer build of the rolling release an app follows, as the version an update check stores: by its digest, as
+ * the tag stays the same
+ */
+export function newerBuild(app: InstalledApp, releases: Release[], pattern?: string): string | undefined {
+  const active = app.versions.find((version) => version.version === app.activeVersion);
+  const release = releases.find((item) => item.tag === releaseTag(app.activeVersion));
+  if (!active || !release) return undefined;
+  const pick = pickAsset(release, { pattern, variant: variantFor(app) });
+  const assets = pick.ok ? [pick.asset] : pick.code === "ambiguous_asset" ? pick.candidates : [];
+  const [first] = assets;
+  return first?.digest && assets.every(({ digest }) => isRebuilt(active, release.tag, digest))
+    ? buildName(release.tag, first.digest)
+    : undefined;
 }

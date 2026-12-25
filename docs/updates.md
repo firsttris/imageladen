@@ -30,6 +30,16 @@ it. Imageladen keeps the current and the previous version on disk and deletes ol
 stays. *Installed* shows how much space each app takes; *Delete earlier versions* in its menu, or `laden clean`, deletes
 the previous version too. It can still be downloaded again.
 
+When an app does not start soon after an update, its *Open* button offers the version before. Going back also pins
+it, so the next check does not bring the broken version again; unpin it in *Switch version* once a fixed one is out.
+
+## Projects that keep one release
+
+Some projects publish every build under the same name, such as `continuous` or `nightly`. Imageladen tells the builds
+apart by their SHA-256: when the file was replaced, that is an update like any other, shown as `continuous+3f2a91c0`,
+and the build before stays on disk. The app follows that name; to change to a numbered release choose it in *Switch
+version*.
+
 ## Smaller downloads
 
 Many projects publish a `.zsync` file beside their AppImage. With it Imageladen downloads only the parts of a new

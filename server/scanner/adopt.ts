@@ -58,6 +58,7 @@ export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}
   if (repo !== undefined && !REPO.test(repo)) return fail("invalid_input", { repo });
   if (!item.updateInfo && !/\.appimage$/i.test(item.name) && !hasAppImageMagic(path))
     return fail("not_appimage", { path });
+  if (item.incomplete) return fail("incomplete_file", { path });
   // A repository given with --repo is the user's word; the file name's catalog app does not override it
   const entry =
     (repo ? findByRepo(ctx.db, repo) : undefined) ??
@@ -148,7 +149,7 @@ export async function adopt(
         version: twin.version,
         path: plan.path,
       });
-    const file = plan.target ?? versionPath(ctx, plan.id, version, plan.path);
+    const file = plan.target ?? versionPath(ctx, plan.id, version, { own: plan.path });
     if (!makeFolder(dirname(file))) return fail("folder_unavailable", { folder: dirname(file) });
     // In its place already, maybe under another name of the same folder
     const moves = canonical(plan.path) !== canonical(file);

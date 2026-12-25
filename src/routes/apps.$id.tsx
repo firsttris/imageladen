@@ -80,4 +80,12 @@ function Detail() {
   );
 }
 
-export const Route = createFileRoute("/apps/$id")({ validateSearch: searchSchema, component: Detail });
+export const Route = createFileRoute("/apps/$id")({
+  validateSearch: searchSchema,
+  // Not waited for: the page opens at once and shows what is there
+  loader: ({ context: { queryClient }, params: { id } }) => {
+    queryClient.prefetchQuery(appQuery(id));
+    queryClient.prefetchQuery(readmeQuery(id));
+  },
+  component: Detail,
+});

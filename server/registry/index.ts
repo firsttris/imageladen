@@ -80,6 +80,8 @@ export type Installed = {
   /** The newest release of the list it was installed from, stored as an update check */
   latest?: string;
   version: Omit<InstalledVersion, "installedAt" | "activatedAt" | "pinned">;
+  /** The name the version recorded under the same tag gets: the build before of a rolling release (`buildName`) */
+  keepAs?: string;
   /** The mode of an app installed for the first time (the setting `defaultMode`); an installed app keeps its own */
   mode?: UpdateMode;
 };
@@ -102,9 +104,14 @@ export function recordInstall(db: Db, item: Installed, now = Date.now()): Instal
       .values({ id: item.id, ...fields, installedAt: now, ...(item.mode ? { mode: item.mode } : {}) })
       .onConflictDoUpdate({ target: installedApps.id, set: fields })
       .run();
-    tx.delete(installedVersions)
-      .where(and(eq(installedVersions.appId, item.id), eq(installedVersions.version, item.version.version)))
-      .run();
+    if (item.keepAs) {
+      tx.delete(installedVersions).where(versionOf(item.id, item.keepAs)).run();
+      tx.update(installedVersions)
+        .set({ version: item.keepAs })
+        .where(versionOf(item.id, item.version.version))
+        .run();
+    }
+    tx.delete(installedVersions).where(versionOf(item.id, item.version.version)).run();
     tx.insert(installedVersions)
       .values({ appId: item.id, ...item.version, installedAt: now, activatedAt: now })
       .run();

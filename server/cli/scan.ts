@@ -29,7 +29,7 @@ examples:
   laden adopt ~/Downloads/tool.AppImage --repo owner/tool --version v1.0.0`;
 
 const line = (item: ScanItem) =>
-  `${item.path}\n  ${[item.app ? `catalog: ${item.app.id}` : "", item.repo ? `repo: ${item.repo}` : "no repository", item.version ? `version: ${item.version}` : "", item.duplicate ? `same file as the installed ${item.duplicate.app} ${item.duplicate.version}` : ""].filter(Boolean).join(", ")}`;
+  `${item.path}\n  ${[item.app ? `catalog: ${item.app.id}` : "", item.repo ? `repo: ${item.repo}` : "no repository", item.version ? `version: ${item.version}` : "", item.incomplete ? "incomplete: the end of the file is missing" : "", item.duplicate ? `same file as the installed ${item.duplicate.app} ${item.duplicate.version}` : ""].filter(Boolean).join(", ")}`;
 
 export async function scanCommand(ctx: Context): Promise<Outcome> {
   await ensureCatalog(ctx.catalog).catch(() => undefined);

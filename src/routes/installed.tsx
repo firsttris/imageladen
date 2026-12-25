@@ -217,7 +217,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
           <RemoveConfirm app={app} onCancel={() => setRemoving(false)} />
         ) : (
           <>
-            <OpenButton id={app.id} size="sm" />
+            <OpenButton app={app} size="sm" />
             <RowMenu
               app={app}
               onSwitch={onSwitch}

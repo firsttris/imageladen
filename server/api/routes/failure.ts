@@ -16,6 +16,7 @@ export const STATUS: Record<string, 400 | 404 | 409 | 429 | 502> = {
   duplicate: 409,
   sandbox_unavailable: 409,
   not_appimage: 400,
+  incomplete_file: 400,
   invalid_input: 400,
   rate_limited: 429,
   github_unavailable: 502,

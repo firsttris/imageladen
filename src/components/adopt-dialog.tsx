@@ -35,9 +35,10 @@ function Item({ item }: { item: ScanItem }) {
             {m.adopt_duplicate({ name: item.duplicate.name, version: item.duplicate.version })}
           </div>
         )}
+        {item.incomplete && <div className="text-[13px] text-warning">{m.adopt_incomplete()}</div>}
         {refused && <div className="text-[13px] text-danger">{errorText(refused)}</div>}
       </div>
-      {!item.duplicate && (
+      {!item.duplicate && !item.incomplete && (
         <Button
           variant="outline"
           size="sm"
@@ -106,8 +107,8 @@ function ScanFolders() {
  */
 export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
   const scan = useQuery(scanQuery).data;
-  // A copy of an installed app is listed in the dialog, but is nothing left to adopt
-  const count = scan?.ok ? scan.data.filter((item) => !item.duplicate).length : 0;
+  // An incomplete file, like a copy of an installed app, is listed in the dialog, but is nothing left to adopt
+  const count = scan?.ok ? scan.data.filter((item) => !item.duplicate && !item.incomplete).length : 0;
   const [open, setOpen] = useState(startOpen);
   return (
     <>

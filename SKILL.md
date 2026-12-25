@@ -68,7 +68,8 @@ When GitHub cannot be asked about an app, the update ends with `check_failed` an
 `error.unchecked`. It does not mean that they are up to date.
 
 An update puts the new version next to the running one and switches the start menu entry; the previous version
-stays on disk. When the new release has several files for this machine and neither an earlier choice nor the
+stays on disk. A project that replaces the files of one release (`continuous`) gets updates named after the file's
+digest (`continuous+3f2a91c0`). When the new release has several files for this machine and neither an earlier choice nor the
 installed file's name settles it, the update ends with exit code 4 and `error.candidates`; pass one with
 `laden update <id> --asset <file name>`, and later updates take the same kind of file. The daily check (a systemd user timer) does this by itself according to each app's mode:
 `laden mode <id> auto|notify|manual`.
@@ -93,7 +94,7 @@ laden adopt ~/Downloads/Some-App-2.1.0-x86_64.AppImage --repo owner/some-app --j
 `--repo` makes updates possible; without it the app is managed but not updated. With a repository the version
 comes from the release whose file has the same SHA-256. `--dry-run` shows the result first. A file that is the
 same as an installed version ends with `duplicate` (exit code 1) and stays where it is; `laden scan` marks such
-files with `duplicate`. Installing a repository whose release was adopted without one updates that app instead
+files with `duplicate`. One whose end is missing is marked `incomplete` and refused with `incomplete_file`. Installing a repository whose release was adopted without one updates that app instead
 of adding a second (`recognised` in the JSON).
 
 ## The same apps on another computer

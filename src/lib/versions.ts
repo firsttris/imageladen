@@ -1,5 +1,6 @@
 import type { Release } from "../../shared/github.ts";
 import type { InstalledApp } from "../../shared/installed.ts";
+import { releaseTag } from "../../shared/tag.ts";
 
 /** One row of the "Switch version" dialog (mockup: Versionen) */
 export type VersionRow = {
@@ -54,8 +55,8 @@ export function versionRows(app: InstalledApp, releases: Release[] = []): Versio
  * goes) leaves only the newest, as nothing tells how many lie between.
  */
 export function releasesSince<R extends Release>(releases: R[], installed: string, latest: string): R[] {
-  const from = releases.findIndex((release) => same(release.tag, latest));
-  const to = releases.findIndex((release) => same(release.tag, installed));
+  const from = releases.findIndex((release) => same(release.tag, releaseTag(latest)));
+  const to = releases.findIndex((release) => same(release.tag, releaseTag(installed)));
   if (from === -1) return [];
   return releases
     .slice(from, to > from ? to : from + 1)

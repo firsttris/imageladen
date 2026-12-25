@@ -44,6 +44,7 @@ export const MESSAGES: Record<string, (params: Record<string, string | number>) 
     `${p.app} is pinned to ${p.version}; unpin it with: laden version ${p.app} ${p.version} --unpin`,
   version_not_on_disk: (p) => `${p.app} ${p.version} is no longer on disk`,
   not_appimage: (p) => `${p.path} is not an AppImage`,
+  incomplete_file: (p) => `${p.path ?? p.app} is incomplete: the end of the file is missing`,
   already_installed: (p) => `${p.app} ${p.version} is already installed`,
   sandbox_unavailable: () =>
     "bubblewrap (bwrap) is not installed, or the system does not let it work; nothing was changed",

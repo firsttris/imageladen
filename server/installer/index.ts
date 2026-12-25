@@ -1,12 +1,14 @@
-import { existsSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Candidate } from "../../shared/errors.ts";
 import type { Release } from "../../shared/github.ts";
 import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
-import { displayVersion } from "../../shared/tag.ts";
+import { buildName, displayVersion, isRolling } from "../../shared/tag.ts";
+import { isCutOff } from "../appimage/squashfs.ts";
 import {
   type Arch,
+  isRebuilt,
   latestFor,
   type PickOptions,
   pickAsset,
@@ -16,7 +18,7 @@ import {
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
 import { isDiskFull } from "../files.ts";
-import { fetchReleases } from "../github/index.ts";
+import { fetchReleases, type GithubFailure } from "../github/index.ts";
 import { canonical } from "../paths.ts";
 import {
   getInstalled,
@@ -90,6 +92,9 @@ export const fail = (code: string, params?: Failure["params"], candidates?: Cand
   ...(candidates ? { candidates } : {}),
 });
 
+export const githubFailure = (failure: GithubFailure): Failure =>
+  fail(failure.code, failure.code === "rate_limited" && failure.reset ? { reset: failure.reset } : undefined);
+
 /** For a `catch`: a full disk is the user's to solve and gets its code, anything else is thrown on */
 export function diskFull(error: unknown): Failure {
   if (isDiskFull(error)) return fail("disk_full");
@@ -112,9 +117,15 @@ export const versionFile = (version: string) => `${version.replace(/[^A-Za-z0-9.
  * Where a version of an app goes: named by the version its tag shows (`windows-v3.3.0` → `v3.3.0.AppImage`), or by
  * the whole tag when another version of the app already holds that file (`linux-v3.3.0` next to `windows-v3.3.0`),
  * else by the whole tag and a number (`v3.3.0_2` when `linux-v3.3.0` took `v3.3.0.AppImage` first). `own` is a file
- * about to go there, which may lie in its place already
+ * about to go there, which may lie in its place already; `digest` that of the file to come, as a new build of a
+ * rolling release does not replace the one that may be running
  */
-export function versionPath(ctx: Context, id: string, tag: string, own?: string): string {
+export function versionPath(
+  ctx: Context,
+  id: string,
+  tag: string,
+  { own, digest = null }: { own?: string; digest?: string | null } = {},
+): string {
   const folder = appFolder(ctx, id);
   const versions = getInstalled(ctx.db, id)?.versions ?? [];
   const holder = (file: string) => versions.find((item) => item.file === file);
@@ -122,7 +133,8 @@ export function versionPath(ctx: Context, id: string, tag: string, own?: string)
     const file = join(folder, name);
     if (own !== undefined && canonical(own) === canonical(file)) return true;
     // A file nobody recorded was put there by the user; it is not ours to replace
-    return holder(file) ? holder(file)?.version === tag : !existsSync(file);
+    const held = holder(file);
+    return held ? held.version === tag && !isRebuilt(held, tag, digest) : !existsSync(file);
   };
   const whole = versionFile(tag);
   const numbered = Array.from({ length: versions.length + 100 }, (_, index) =>
@@ -153,19 +165,18 @@ export async function planInstall(
   const app = lookupApp(ctx.db, parseAppRef(ref));
   if (!app) return fail("not_found", { app: ref });
   const releases = await fetchReleases(ctx.github, app.repo);
-  if (!releases.ok)
-    return fail(
-      releases.code,
-      releases.code === "rate_limited" && releases.reset ? { reset: releases.reset } : undefined,
-    );
+  if (!releases.ok) return githubFailure(releases);
   // The feed lists no files; installing needs the API
   if (releases.value.source === "feed") return fail("rate_limited");
   const plan = planFrom(ctx, app, releases.value.releases, options);
   if ("ok" in plan) return plan;
+  const { unconfirmed } = releases.value;
+  // The last known digest of a file that may have been replaced since
+  if (unconfirmed && isRolling(plan.release.tag)) return githubFailure(unconfirmed);
   const recognised = await recogniseLocal(ctx, app, releases.value.releases);
   if (!recognised) return plan;
   // The app's files stay in the folder the local app has
-  const file = versionPath(ctx, recognised.app, plan.release.tag);
+  const file = versionPath(ctx, recognised.app, plan.release.tag, { digest: plan.asset.digest });
   const { id, name, source } = recognised;
   return { ...plan, id, name, source, file, recognised };
 }
@@ -202,7 +213,7 @@ export function planFrom(
     category: app.entry?.category ?? "other",
     release,
     asset: pick.asset,
-    file: versionPath(ctx, id, release.tag),
+    file: versionPath(ctx, id, release.tag, { digest: pick.asset.digest }),
     latest: latestFor(releases, release.tag, app.entry?.assetPattern),
     ...choiceOf(release, pick.asset.name, options.asset !== undefined ? pickOptions : undefined),
   };
@@ -278,7 +289,8 @@ async function installPlan(
   const { onProgress = () => {} } = options;
   const installed = getInstalled(ctx.db, plan.id);
   const same = installed?.versions.find((version) => version.version === plan.release.tag);
-  if (installed && same && existsSync(same.file)) {
+  const current = same && !isRebuilt(same, plan.release.tag, plan.asset.digest);
+  if (installed && current && existsSync(same.file)) {
     if (installed.activeVersion !== plan.release.tag)
       return activate(ctx, plan.id, plan.release.tag, options);
     onProgress({ phase: "done", app: plan.id, version: plan.release.tag });
@@ -295,13 +307,24 @@ async function installPlan(
   }
 }
 
-/** The file of an install that was killed before its record: whole, and nothing knows of it */
+/**
+ * The file of an install that was killed before its record: whole, and nothing knows of it. It may have a number, as
+ * the builds of a rolling release do
+ */
 async function leftBehind(ctx: Context, { id, release, asset, file }: Plan): Promise<string | undefined> {
-  const left = join(dirname(file), versionFile(displayVersion(release.tag)));
-  if (left === file || !asset.digest || !existsSync(left) || statSync(left).size !== asset.size)
-    return undefined;
-  if (getInstalled(ctx.db, id)?.versions.some((version) => version.file === left)) return undefined;
-  return (await sha256(left)) === asset.digest.toLowerCase() ? left : undefined;
+  const { digest, size } = asset;
+  const folder = dirname(file);
+  if (!digest || !existsSync(folder)) return undefined;
+  const stem = versionFile(displayVersion(release.tag)).replace(/\.AppImage$/, "");
+  const recorded = getInstalled(ctx.db, id)?.versions.map((version) => version.file) ?? [];
+  const isLeft = (name: string) =>
+    name.startsWith(stem) && /^(_\d+)?\.AppImage$/.test(name.slice(stem.length));
+  const left = readdirSync(folder)
+    .filter(isLeft)
+    .map((name) => join(folder, name))
+    .filter((path) => path !== file && !recorded.includes(path) && statSync(path).size === size);
+  for (const path of left) if ((await sha256(path)) === digest.toLowerCase()) return path;
+  return undefined;
 }
 
 async function downloadAndSetUp(ctx: Context, plan: Plan, options: InstallOptions) {
@@ -325,8 +348,14 @@ async function downloadAndSetUp(ctx: Context, plan: Plan, options: InstallOption
     const { ok: _ok, code, ...params } = result;
     return fail(code, params as Failure["params"]);
   }
+  // Without a checksum nothing else tells that the uploaded file itself was cut off
+  if (!plan.asset.digest && isCutOff(file)) {
+    rmSync(file, { force: true });
+    return fail("incomplete_file", { app: plan.id });
+  }
   const { id, name, category } = plan;
   const version = plan.release.tag;
+  const replaced = installed?.versions.find((item) => item.version === version && item.file !== file);
   try {
     const app = await setUp(ctx, { id, name, category, file, version }, onProgress, (done) =>
       recordInstall(ctx.db, {
@@ -336,6 +365,7 @@ async function downloadAndSetUp(ctx: Context, plan: Plan, options: InstallOption
         source: plan.source,
         mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
         latest: plan.latest,
+        keepAs: replaced && existsSync(replaced.file) ? buildName(version, replaced.digest) : undefined,
         ...done.integration,
         version: { version, file, asset: plan.asset.name, size: result.size, digest: result.digest },
       }),

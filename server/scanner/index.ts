@@ -2,6 +2,7 @@ import { readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 import type { ScanItem } from "../../shared/scan.ts";
+import { isCutOff } from "../appimage/squashfs.ts";
 import { isAppImage } from "../assets/index.ts";
 import { findByRepo, getEntry } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
@@ -86,6 +87,7 @@ export function describeFile(ctx: Context, path: string): ScanItem {
     app: entry ? { id: entry.id, name: entry.name } : null,
     version: versionOf(name) ?? null,
     duplicate: null,
+    incomplete: isCutOff(path),
   };
 }
 

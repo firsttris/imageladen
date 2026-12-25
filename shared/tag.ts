@@ -8,3 +8,25 @@
 const PREFIXED = /^(?!v?\d).*?[-_/@ ](v?\d+(?:\.\d+)+(?:[-+_.].*)?)$/i;
 
 export const displayVersion = (tag: string): string => PREFIXED.exec(tag)?.[1] ?? tag;
+
+/**
+ * Whether a tag stands for whatever was built last (`continuous`, `nightly`): its files are replaced under the same
+ * tag, so only their digest tells one build from the next. A tag with a version or date in it names one build.
+ */
+export const isRolling = (tag: string): boolean => ROLLING.test(tag) && !/\d+\.\d|\d{4,}/.test(tag);
+
+const ROLLING =
+  /(^|[^a-z])(continuous|nightly|latest|rolling|tip|edge|canary|snapshot|stable|preview|unstable|testing|master|main|dev|devel)($|[^a-z])/i;
+
+/** A build of a rolling tag that is not simply its current one: `continuous+3f2a91c0`, by its file's digest */
+export const buildName = (tag: string, digest: string): string =>
+  `${tag}+${digest
+    .toLowerCase()
+    .replace(/^sha256:/, "")
+    .slice(0, 8)}`;
+
+/** The release tag of a version: `continuous` for `continuous+3f2a91c0`, any other as it is */
+export function releaseTag(version: string): string {
+  const [, tag] = /^(.+)\+[0-9a-f]{8}$/.exec(version) ?? [];
+  return tag !== undefined && isRolling(tag) ? tag : version;
+}

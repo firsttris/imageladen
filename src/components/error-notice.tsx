@@ -38,6 +38,7 @@ const TEXT: Record<ErrorCode, (params: Params) => string> = {
   pinned: (params) => m.error_pinned({ version: String(params?.version ?? "") }),
   version_not_on_disk: m.error_version_not_on_disk,
   not_appimage: m.error_not_appimage,
+  incomplete_file: m.error_incomplete_file,
   already_installed: m.error_already_installed,
   duplicate: (params) =>
     m.error_duplicate({

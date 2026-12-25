@@ -21,7 +21,7 @@ function Layout() {
             {/* In the page, not above the sidebar, so the sidebar keeps the height of the window */}
             {import.meta.env.VITE_DEMO && <DemoBanner />}
             <ServiceLost />
-            <SearchBox />
+            <SearchBox onSearchKey={menu.close} />
             <Outlet />
           </main>
         </div>
