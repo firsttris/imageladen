@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { apiGet, failureOf } from "./api.ts";
 import type { GithubContext, GithubResult } from "./context.ts";
-import { cachedGet, isRateLimited, resetOf } from "./http.ts";
 
 /** The fields of GitHub's repository object Imageladen reads (REST "Get a repository") */
 const apiRepoSchema = z.object({
@@ -21,22 +21,8 @@ export type RepoInfo = {
 
 /** A repository outside the catalog, for "Add from GitHub": one API request, cached with its ETag */
 export async function fetchRepo(gh: GithubContext, repo: string): Promise<GithubResult<RepoInfo>> {
-  const token = gh.token();
-  const got = await cachedGet(`${gh.endpoints.api}/repos/${repo}`, {
-    cache: gh.cache,
-    fetcher: gh.fetcher,
-    headers: {
-      accept: "application/vnd.github+json",
-      "x-github-api-version": "2022-11-28",
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-    },
-  });
-  if (!got.ok) {
-    if (got.status === 404) return { ok: false, code: "not_found" };
-    return isRateLimited(got.status, got.headers)
-      ? { ok: false, code: "rate_limited", reset: resetOf(got.headers) }
-      : { ok: false, code: "github_unavailable", reason: got.error ?? `HTTP ${got.status}` };
-  }
+  const got = await apiGet(gh, `${gh.endpoints.api}/repos/${repo}`);
+  if (!got.ok) return { ok: false, ...(got.status === 404 ? { code: "not_found" } : failureOf(got)) };
   const parsed = (() => {
     try {
       return apiRepoSchema.safeParse(JSON.parse(got.body));

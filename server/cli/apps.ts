@@ -103,7 +103,7 @@ export async function releases(ctx: Context, ref: string[]): Promise<Outcome> {
   const note =
     result.value.source === "feed" ? ["(from the Atom feed: rate limit reached, files not listed)"] : [];
   return success(
-    releasesResultSchema.parse(result.value),
+    releasesResultSchema.parse(result.value.shown()),
     [...note, ...(lines.length > 0 ? lines : [`${app.repo} has no releases`])].join("\n"),
   );
 }

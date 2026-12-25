@@ -17,18 +17,20 @@ export const releaseSchema = z.object({
   prerelease: z.boolean(),
   /** The notes as written: Markdown from the API, plain text from the feed */
   notes: z.string(),
-  /** The notes as sanitized HTML for the interface */
-  notesHtml: z.string(),
   url: z.string(),
   /** Empty when the releases came from the Atom feed, which lists no files */
   assets: z.array(assetSchema),
 });
 export type Release = z.infer<typeof releaseSchema>;
 
+/** A release with its notes as sanitized HTML, for the interface */
+export const shownReleaseSchema = releaseSchema.extend({ notesHtml: z.string() });
+export type ShownRelease = z.infer<typeof shownReleaseSchema>;
+
 /** `api`: GitHub API; `feed`: releases.atom after the rate limit was reached (no files, no sizes) */
 export const releasesResultSchema = z.object({
   source: z.enum(["api", "feed"]),
-  releases: z.array(releaseSchema),
+  releases: z.array(shownReleaseSchema),
 });
 export type ReleasesResult = z.infer<typeof releasesResultSchema>;
 

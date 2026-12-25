@@ -4,13 +4,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fakeRunner } from "../../cli/testing.ts";
 import { createContext } from "../../context.ts";
+import { fakeFetcher } from "../../github/testing.ts";
 import type { RunResult } from "../../system.ts";
 import { createApp } from "../app.ts";
 
-function setup(answer?: (command: string, args: string[]) => RunResult) {
+function setup(answer?: (command: string, args: string[]) => RunResult, status = 200) {
   const home = mkdtempSync(join(tmpdir(), "imageladen-home-"));
   const runner = fakeRunner(answer);
-  const ctx = createContext({ env: { HOME: home }, run: runner.run });
+  const { fetcher } = fakeFetcher({ "https://api.github.com/rate_limit": { status } });
+  const ctx = createContext({ env: { HOME: home }, run: runner.run, fetcher: fetcher as typeof fetch });
   const app = createApp({ token: "t", port: 47004, ctx });
   const headers = { host: "127.0.0.1:47004", authorization: "Bearer t", "content-type": "application/json" };
   const put = (body: unknown) =>
@@ -30,6 +32,14 @@ describe("settings API", () => {
       githubToken: { set: true, fromEnvironment: false },
       defaultMode: "notify",
     });
+  });
+
+  it("does not store a token GitHub refuses", async () => {
+    const { put, get } = setup(undefined, 401);
+    const answer = await put({ githubToken: "expired" });
+    expect(answer.status).toBe(409);
+    expect(await answer.json()).toEqual({ code: "token_refused" });
+    expect(await (await get()).json()).toMatchObject({ githubToken: { set: false, refused: false } });
   });
 
   it("refuses what does not fit, and says when systemctl refuses the timer", async () => {

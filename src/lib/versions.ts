@@ -53,7 +53,7 @@ export function versionRows(app: InstalledApp, releases: Release[] = []): Versio
  * are left out, as nobody is updated to them; the installed one missing (deleted, or further back than the list
  * goes) leaves only the newest, as nothing tells how many lie between.
  */
-export function releasesSince(releases: Release[], installed: string, latest: string): Release[] {
+export function releasesSince<R extends Release>(releases: R[], installed: string, latest: string): R[] {
   const from = releases.findIndex((release) => same(release.tag, latest));
   const to = releases.findIndex((release) => same(release.tag, installed));
   if (from === -1) return [];

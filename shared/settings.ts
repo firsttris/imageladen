@@ -6,7 +6,11 @@ export const themeSchema = z.enum(["system", "light", "dark"]);
 
 /** The settings (PLAN.md, "Part 4: Interface" 8): stored in the database, validated on the way in and out */
 export const storedSettingsSchema = z.object({
-  githubToken: z.string().min(1).nullable(),
+  /** Only what fits into a header: a pasted ellipsis or space would make every request fail */
+  githubToken: z
+    .string()
+    .regex(/^[\x21-\x7e]+$/)
+    .nullable(),
   /** The update mode a newly installed app starts with */
   defaultMode: updateModeSchema,
   /** Folders the scan looks into besides ~/Applications, top level only; absolute paths */
@@ -26,7 +30,12 @@ export type StoredSettings = z.infer<typeof storedSettingsSchema>;
 
 /** What the API shows: never the token itself, and whether the daily check is set up */
 export const settingsSchema = storedSettingsSchema.omit({ githubToken: true }).extend({
-  githubToken: z.object({ set: z.boolean(), fromEnvironment: z.boolean() }),
+  githubToken: z.object({
+    set: z.boolean(),
+    fromEnvironment: z.boolean(),
+    /** GitHub did not accept it (expired or revoked), so requests go without it */
+    refused: z.boolean(),
+  }),
   dailyCheck: z.boolean(),
   /**
    * Whether a double click on an AppImage opens Imageladen: read from the user's mimeapps.list, not stored. Null

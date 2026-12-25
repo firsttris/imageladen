@@ -2,8 +2,10 @@ import { isAbsolute, join, normalize } from "node:path";
 import { EXIT } from "../../shared/exit-codes.ts";
 import { type Settings, type SettingsUpdate, settingsUpdateSchema } from "../../shared/settings.ts";
 import type { Context } from "../context.ts";
+import { bringsRefusedToken } from "../github/index.ts";
 import { applySettings, settingsView } from "../settings/apply.ts";
 import { runScheduled } from "../updater/scheduled.ts";
+import { EXIT_OF } from "./failure.ts";
 import { failure, type Outcome, success, usage } from "./output.ts";
 
 export const settingsHelp = `usage: laden settings [set <key> <value> | unset <key>] [--json]
@@ -61,7 +63,7 @@ const PARSE: Record<string, (value: string, home: string) => SettingsUpdate | un
 
 const settingsText = (settings: Settings) =>
   [
-    `github-token    ${settings.githubToken.fromEnvironment ? "from IMAGELADEN_GITHUB_TOKEN" : settings.githubToken.set ? "set" : "not set"}`,
+    `github-token    ${settings.githubToken.fromEnvironment ? "from IMAGELADEN_GITHUB_TOKEN" : settings.githubToken.set ? "set" : "not set"}${settings.githubToken.refused ? " (refused by GitHub: expired or revoked)" : ""}`,
     `default-mode    ${settings.defaultMode}`,
     `scan-folders    ${settings.scanFolders.join(":")}`,
     `install-folder  ${settings.installFolder}`,
@@ -73,7 +75,9 @@ const settingsText = (settings: Settings) =>
     `open-appimages  ${settings.openAppImages === null ? "off (Imageladen is not set up yet)" : settings.openAppImages ? "on" : "off"}`,
   ].join("\n");
 
-function change(ctx: Context, update: SettingsUpdate): Outcome {
+async function change(ctx: Context, update: SettingsUpdate): Promise<Outcome> {
+  if (await bringsRefusedToken(ctx, update))
+    return failure("token_refused", EXIT.error, "GitHub does not accept this token; nothing was changed");
   const { settings, timer, handler } = applySettings(ctx, update);
   if (handler && !handler.ok) return failure(handler.code, EXIT.error, handler.output);
   if (timer && !timer.ok)
@@ -85,7 +89,7 @@ function change(ctx: Context, update: SettingsUpdate): Outcome {
   return success(settings, settingsText(settings) + note);
 }
 
-export function settingsCommand(ctx: Context, args: { ref: string[] }): Outcome {
+export async function settingsCommand(ctx: Context, args: { ref: string[] }): Promise<Outcome> {
   const [action, key, value, ...extra] = args.ref;
   if (action === undefined) {
     const settings = settingsView(ctx);
@@ -110,13 +114,17 @@ export async function scheduledCommand(ctx: Context): Promise<Outcome> {
   const text = [
     ...run.updated.map((item) => `${item.app} ${item.from} → ${item.to}`),
     ...run.available.map((item) => `${item.app}: ${item.latest} available`),
-    ...run.failed.map((item) => `${item.app}: ${item.code}`),
+    ...[...run.failed, ...run.unchecked].map((item) => `${item.app}: ${item.code}`),
     ...run.choose.map(
       (item) =>
         `${item.app}: ${item.latest} has several AppImages for this machine; choose one with laden update ${item.app} --asset:\n${item.candidates.map((name) => `  ${name}`).join("\n")}`,
     ),
   ].join("\n");
-  if (run.failed.length > 0)
-    return { ok: false, code: "update_failed", exit: EXIT.error, message: text, details: run };
+  // With this exit code the unit tries again later (server/timer): the network is often not up yet when the timer
+  // catches up on a day
+  const offline = [...run.failed, ...run.unchecked].some((item) => EXIT_OF[item.code] === EXIT.network);
+  const exit = offline ? EXIT.network : EXIT.error;
+  if (run.failed.length > 0) return { ok: false, code: "update_failed", exit, message: text, details: run };
+  if (offline) return { ok: false, code: "check_failed", exit, message: text, details: run };
   return success(run, text || "everything is up to date");
 }

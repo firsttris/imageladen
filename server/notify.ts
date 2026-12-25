@@ -9,17 +9,17 @@ import { readSettings } from "./settings/index.ts";
  * texts are the interface's own (`messages/*.json`); Paraglide's compiled messages exist only in the Vite build.
  */
 
-type Key = "notify_available" | "notify_updated" | "notify_failed" | "notify_choose";
+export type NotificationKey = "notify_available" | "notify_updated" | "notify_failed" | "notify_choose";
 
 /** German when LC_ALL, LC_MESSAGES or LANG says so, else English, the base language */
 export const localeOf = (env: Record<string, string | undefined>) =>
   (env.LC_ALL || env.LC_MESSAGES || env.LANG || "").toLowerCase().startsWith("de") ? "de" : "en";
 
-export const notificationText = (key: Key, params: Record<string, string>, locale: "en" | "de") =>
+export const notificationText = (key: NotificationKey, params: Record<string, string>, locale: "en" | "de") =>
   (locale === "de" ? de : en)[key].replace(/\{(\w+)\}/g, (_, name: string) => params[name] ?? "");
 
 /** Sends one notification; a desktop without notify-send just gets none */
-export function notify(ctx: Context, key: Key, params: Record<string, string>): void {
+export function notify(ctx: Context, key: NotificationKey, params: Record<string, string>): void {
   const { language } = readSettings(ctx.db, ctx.paths.home);
   const locale = language === "system" ? localeOf(ctx.env) : language;
   ctx.run("notify-send", [

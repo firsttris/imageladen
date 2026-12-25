@@ -4,8 +4,8 @@ import type { Fetcher, HttpCache } from "../../server/github/http.ts";
 
 /** Answers kept for the visit; the browser's own HTTP cache does the rest */
 export const memoryCache = (): HttpCache => {
-  const entries = new Map<string, { etag: string | null; body: string }>();
-  return { get: (url) => entries.get(url), put: (url, { etag, body }) => entries.set(url, { etag, body }) };
+  const entries = new Map<string, { etag: string | null; body: string; fetchedAt: number }>();
+  return { get: (url) => entries.get(url), put: (url, entry) => entries.set(url, entry) };
 };
 
 /**

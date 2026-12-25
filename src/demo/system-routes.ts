@@ -9,7 +9,7 @@ import { DEMO_HOME, type DemoState } from "./store.ts";
 
 const view = (settings: DemoState["settings"]) => ({
   ...settings,
-  githubToken: { set: false, fromEnvironment: false },
+  githubToken: { set: false, fromEnvironment: false, refused: false },
   dailyCheck: true,
   openAppImages: null,
   home: DEMO_HOME,

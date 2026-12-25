@@ -88,7 +88,7 @@ describe("recogniseLocal", () => {
     const { ctx, calls } = context();
     local(ctx, GOW3);
     // The first page is the one the install flow fetched already
-    const first = parseApiReleases(ctx.github, REPO, releasesJson(0, 20)) ?? [];
+    const first = parseApiReleases(releasesJson(0, 20)) ?? [];
     const found = await recogniseLocal(ctx, { repo: REPO, defaultBranch: "HEAD", readmePath: null }, first);
     expect(found).toEqual({
       app: "god-of-war-iii-remastered",
@@ -135,7 +135,7 @@ describe("releaseOfDigest", () => {
     expect(calls.filter((call) => call.url.startsWith(PAGE))).toHaveLength(MAX_PAGES);
   });
 
-  it("names the release of the user's file, and asks the same pages with ETag the next time", async () => {
+  it("names the release of the user's file, and asks further pages with ETag the next time, the first not within minutes", async () => {
     const { ctx, calls } = context({
       [PAGE]: { body: releasesJson(0, 20), headers: { etag: '"one"' } },
       [`${PAGE}&page=2`]: { body: releasesJson(20, 40), headers: { etag: '"two"' } },
@@ -145,6 +145,6 @@ describe("releaseOfDigest", () => {
       asset: "gow3-x86_64.AppImage",
     });
     await releaseOfDigest(ctx, REPO, GOW3);
-    expect(calls.slice(2).map((call) => call.headers["if-none-match"])).toEqual(['"one"', '"two"']);
+    expect(calls.slice(2).map((call) => call.headers["if-none-match"])).toEqual(['"two"']);
   });
 });

@@ -84,3 +84,5 @@ there; once it is installed, *Restart to use …* starts the new version in a ne
 Without a token GitHub answers 60 requests an hour. Imageladen spends them carefully: a detail page costs at most
 one, and the daily check reads each project's release feed first, which costs none. With many apps, a
 [token in the settings](settings.md#github-token) raises the limit to 5,000.
+
+When the daily check finds no network, it tries again every ten minutes, six times at most.

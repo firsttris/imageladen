@@ -48,8 +48,11 @@ export const updatesRoutes = (ctx: Context, jobs: Jobs) =>
     .post("/updates", (c) => {
       const due = listInstalled(ctx.db).filter((app) => pendingUpdate(app) !== undefined);
       const started = due.filter((app) =>
-        jobs.start(app.id, (report, signal) =>
-          update(ctx, app.id, { onProgress: report, signal }).then(reportFailure(report, app.id)),
+        jobs.start(
+          app.id,
+          (report, signal) =>
+            update(ctx, app.id, { onProgress: report, signal }).then(reportFailure(report, app.id)),
+          { queued: true },
         ),
       );
       return c.json({ apps: started.map((app) => app.id) }, 202);

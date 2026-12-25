@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Context } from "../context.ts";
 
@@ -39,13 +39,21 @@ export function selfCommand(
   return /\.[cm]?[jt]s$/.test(main) ? [exec, main] : [exec];
 }
 
+/**
+ * A user unit cannot wait for the network: `network-online.target` belongs to the system's manager. When the check
+ * finds none it ends with exit code 5, and systemd starts it again ten minutes later, six times at most. Other
+ * errors, such as a file whose checksum is wrong, are the same ten minutes later and wait for the next day.
+ */
 export const serviceUnit = (command: string[]) => `[Unit]
 Description=Imageladen: check for updates of the installed AppImages
-Wants=network-online.target
-After=network-online.target
+StartLimitIntervalSec=3h
+StartLimitBurst=6
 
 [Service]
 Type=oneshot
+Restart=on-failure
+RestartPreventExitStatus=1 2 3 4
+RestartSec=10min
 ExecStart=${[...command, "update", "--scheduled"].map(unitArgument).join(" ")}
 `;
 
@@ -100,6 +108,22 @@ export function installTimer(ctx: Context, command: string[]): TimerResult {
   const reload = ctx.run("systemctl", ["--user", "daemon-reload"]);
   const start = reload.ok && ctx.run("systemctl", ["--user", "start", TIMER]).ok;
   return { ok: true, running: start };
+}
+
+/**
+ * Writes a service unit of an earlier version again, with the command it has; runs in the version an update
+ * brought, which knows what its own units look like
+ */
+export function renewTimer(ctx: Context): void {
+  const { service, timer } = files(ctx);
+  if (!existsSync(timer) || !existsSync(service)) return;
+  const current = readFileSync(service, "utf8");
+  const command = /^ExecStart=.*$/m.exec(current)?.[0];
+  if (!command) return;
+  const renewed = serviceUnit([]).replace(/^ExecStart=.*$/m, () => command);
+  if (renewed === current) return;
+  writeFileSync(service, renewed);
+  ctx.run("systemctl", ["--user", "daemon-reload"]);
 }
 
 /** Stops and disables the timer where systemd can, and removes its units in any case */
