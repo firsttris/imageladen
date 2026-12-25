@@ -99,7 +99,9 @@ export function windowCommand(
   const { exists = existsSync, flatpaks = installedFlatpaks } = deps;
   const installed = BROWSERS.find(exists);
   if (installed) return [installed, appArgs(url, installedProfile(installed, dirs))];
-  const flatpak = FLATPAKS.find((id) => flatpaks().includes(id));
+  // Asked once: `flatpak list` takes a moment
+  const available = flatpaks();
+  const flatpak = FLATPAKS.find((id) => available.includes(id));
   if (!flatpak) return undefined;
   // In a Flatpak only its own data folder is writable: the profile goes there
   const profile = join(dirs.home, ".var", "app", flatpak, "data", "imageladen-window");
@@ -132,7 +134,7 @@ export type OpenWindowOptions = WindowDeps & {
   ownWindow: boolean;
   dirs: { data: string; home: string };
   launcher?: Launcher;
-  /** Opens a tab of the default browser (xdg-open); false when that failed */
+  /** Opens a tab of the default browser (xdg-open); false when there is no way to */
   openTab: (url: string) => boolean;
 };
 

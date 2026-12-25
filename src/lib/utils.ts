@@ -1,4 +1,4 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
 
-export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
+/** Class names from strings and conditions; nothing here overrides a class given before, so they are only joined */
+export const cn = (...inputs: ClassValue[]) => clsx(inputs);

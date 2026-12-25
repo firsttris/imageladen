@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { createContext, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useId, useState } from "react";
 import { AppIcon } from "@/components/app-icon";
 import { errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
 import { useAppProgress } from "@/components/progress-provider";
 import { Button } from "@/components/ui/button";
-import { formatNumber, formatRelative } from "@/lib/format";
+import { Dialog } from "@/components/ui/dialog";
+import { formatRelative, formatSize } from "@/lib/format";
 import { useInstall } from "@/lib/installed";
 import { usePreview } from "@/lib/sources";
 import { m } from "@/paraglide/messages.js";
@@ -26,8 +27,6 @@ export function AddFromGithubProvider({ children }: { children: ReactNode }) {
     </AddContext.Provider>
   );
 }
-
-const megabytes = (bytes: number | null) => formatNumber(Math.round((bytes ?? 0) / 1024 / 1024));
 
 function Checks({ preview }: { preview: GithubPreview }) {
   const found = preview.assets.length > 0;
@@ -78,8 +77,8 @@ function Files({
           <span className="flex-1 break-all">{asset.name}</span>
           <span className="text-xs text-muted-foreground">
             {asset.fits
-              ? m.add_fits({ size: megabytes(asset.size) })
-              : m.add_other_arch({ size: megabytes(asset.size), arch: asset.arches.join(", ") })}
+              ? m.add_fits({ size: formatSize(asset.size ?? 0) })
+              : m.add_other_arch({ size: formatSize(asset.size ?? 0), arch: asset.arches.join(", ") })}
           </span>
         </label>
       ))}
@@ -122,8 +121,6 @@ function PreviewCard({
 
 /** The dialog of the mockup "Hinzufuegen": link, what the repository offers, the file, then install */
 function AddDialog({ initialUrl, onClose }: { initialUrl: string; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
   const inputId = useId();
   const [url, setUrl] = useState(initialUrl);
   const [chosen, setChosen] = useState<string>();
@@ -135,7 +132,6 @@ function AddDialog({ initialUrl, onClose }: { initialUrl: string; onClose: () =>
   const shown = preview.data?.ok ? preview.data.data : undefined;
   const refused = [preview.data, install.data].find((answer) => answer && !answer.ok);
   const { mutate } = preview;
-  useEffect(() => dialog.current?.showModal(), []);
   useEffect(() => {
     if (initialUrl !== "")
       mutate(initialUrl, {
@@ -148,94 +144,91 @@ function AddDialog({ initialUrl, onClose }: { initialUrl: string; onClose: () =>
   };
   const error = refused && !refused.ok ? (refused.error as ApiError) : undefined;
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      onClose={onClose}
-      className="m-auto w-[calc(100%-32px)] max-w-[600px] rounded-2xl border border-border bg-card p-7 text-foreground backdrop:bg-black/60"
-    >
-      <form
-        className="flex flex-col gap-[18px]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          check();
-        }}
-      >
-        <div className="flex flex-col gap-1.5">
-          <h2 id={titleId} className="m-0 text-xl font-semibold">
-            {m.add_title()}
-          </h2>
-          <p className="m-0 leading-normal text-muted-foreground">{m.add_intro()}</p>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={inputId} className="text-[13px] font-medium">
-            {m.add_url_label()}
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <input
-              id={inputId}
-              // Not `url`, whose check refuses the short forms the service takes (owner/repo, github.com/owner/repo)
-              type="text"
-              inputMode="url"
-              autoComplete="off"
-              spellCheck={false}
-              value={url}
-              onChange={(event) => {
-                setUrl(event.target.value);
-                // What was found belongs to the link before
-                preview.reset();
-                install.reset();
-              }}
-              className="h-11 min-w-0 flex-[1_1_280px] rounded-lg border border-muted bg-background px-3.5 text-foreground"
-            />
-            <Button type="submit" variant="outline" disabled={preview.isPending || url.trim() === ""}>
-              {m.add_check()}
-            </Button>
+    <Dialog width="md" onClose={onClose}>
+      {({ titleId, close }) => (
+        <form
+          className="flex flex-col gap-[18px]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            check();
+          }}
+        >
+          <div className="flex flex-col gap-1.5">
+            <h2 id={titleId} className="m-0 text-xl font-semibold">
+              {m.add_title()}
+            </h2>
+            <p className="m-0 leading-normal text-muted-foreground">{m.add_intro()}</p>
           </div>
-        </div>
-        {shown?.catalogId ? (
-          <p className="m-0">
-            {m.add_in_catalog({ name: shown.name })}{" "}
-            <Link to="/apps/$id" params={{ id: shown.catalogId }} onClick={() => dialog.current?.close()}>
-              {m.add_open_page()}
-            </Link>
-          </p>
-        ) : (
-          shown && <PreviewCard preview={shown} chosen={chosen} onChoose={setChosen} />
-        )}
-        <div aria-live="polite" className="text-[13px]">
-          {error && (
-            <span className="text-danger">
-              {error.code === "invalid_input" ? m.add_invalid() : errorText(error)}
-            </span>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={inputId} className="text-[13px] font-medium">
+              {m.add_url_label()}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <input
+                id={inputId}
+                // Not `url`, whose check refuses the short forms the service takes (owner/repo, github.com/owner/repo)
+                type="text"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+                value={url}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  // What was found belongs to the link before
+                  preview.reset();
+                  install.reset();
+                }}
+                className="h-11 min-w-0 flex-[1_1_280px] rounded-lg border border-muted bg-background px-3.5 text-foreground"
+              />
+              <Button type="submit" variant="outline" disabled={preview.isPending || url.trim() === ""}>
+                {m.add_check()}
+              </Button>
+            </div>
+          </div>
+          {shown?.catalogId ? (
+            <p className="m-0">
+              {m.add_in_catalog({ name: shown.name })}{" "}
+              <Link to="/apps/$id" params={{ id: shown.catalogId }} onClick={close}>
+                {m.add_open_page()}
+              </Link>
+            </p>
+          ) : (
+            shown && <PreviewCard preview={shown} chosen={chosen} onChoose={setChosen} />
           )}
-          {!error && shown?.installedId && !started && (
-            <span className="text-muted-foreground">{m.add_installed()}</span>
-          )}
-          {!error && recognised && (
-            <span className="block text-muted-foreground">{m.install_recognised(recognised)}</span>
-          )}
-          {!error && started && progress && (
-            <span className={progress.phase === "error" ? "text-danger" : "text-muted-foreground"}>
-              {progressText(progress)}
-            </span>
-          )}
-        </div>
-        <div className="flex justify-end gap-2.5">
-          <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>
-            {started ? m.close() : m.cancel()}
-          </Button>
-          {!started && (
-            <Button
-              type="button"
-              disabled={!shown || shown.catalogId !== null || !chosen || install.isPending}
-              onClick={() => shown && chosen && install.mutate({ app: shown.repo, asset: chosen })}
-            >
-              {m.add_install()}
+          <div aria-live="polite" className="text-[13px]">
+            {error && (
+              <span className="text-danger">
+                {error.code === "invalid_input" ? m.add_invalid() : errorText(error)}
+              </span>
+            )}
+            {!error && shown?.installedId && !started && (
+              <span className="text-muted-foreground">{m.add_installed()}</span>
+            )}
+            {!error && recognised && (
+              <span className="block text-muted-foreground">{m.install_recognised(recognised)}</span>
+            )}
+            {!error && started && progress && (
+              <span className={progress.phase === "error" ? "text-danger" : "text-muted-foreground"}>
+                {progressText(progress)}
+              </span>
+            )}
+          </div>
+          <div className="flex justify-end gap-2.5">
+            <Button type="button" variant="outline" onClick={close}>
+              {started ? m.close() : m.cancel()}
             </Button>
-          )}
-        </div>
-      </form>
-    </dialog>
+            {!started && (
+              <Button
+                type="button"
+                disabled={!shown || shown.catalogId !== null || !chosen || install.isPending}
+                onClick={() => shown && chosen && install.mutate({ app: shown.repo, asset: chosen })}
+              >
+                {m.add_install()}
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
+    </Dialog>
   );
 }

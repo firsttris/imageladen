@@ -1,11 +1,12 @@
 import { join } from "node:path";
 import { createApp } from "./api/app.ts";
-import { createStartCode, randomToken } from "./api/security.ts";
+import { createStartCodes, randomToken } from "./api/security.ts";
 import { diskFiles, type StaticFiles } from "./api/static.ts";
 import { ensureCatalog } from "./catalog/index.ts";
 import type { Context } from "./context.ts";
 import { tidyUp } from "./housekeeping.ts";
 import { createIdleTimer, IDLE_TIMEOUT_MS } from "./lifecycle.ts";
+import { announce } from "./running.ts";
 import { renewTimer } from "./timer/index.ts";
 
 export type ServeOptions = {
@@ -47,9 +48,10 @@ function bind(
 
 /** Starts the service on 127.0.0.1; returns the start URL that carries the token, or the start code */
 export function serve(options: ServeOptions): URL {
-  const { port, token = randomToken(), exitWhenIdle, files, ctx, offered } = options;
+  const { port, token = randomToken(), exitWhenIdle, files, offered } = options;
+  const ctx = { ...options.ctx, catalog: { ...options.ctx.catalog, inBackground: true } };
   const { timeoutMs, exit } = options.idle ?? { timeoutMs: IDLE_TIMEOUT_MS, exit: () => process.exit(0) };
-  const startCode = options.withStartCode ? createStartCode() : undefined;
+  const startCodes = options.withStartCode ? createStartCodes() : undefined;
   // Bound before the idle timer starts, so a refused port leaves no timer behind that would end the process
   const server = bind(port, options.anyPortIfTaken === true, (request) => app.fetch(request));
   const idle = createIdleTimer(timeoutMs, () => {
@@ -58,7 +60,7 @@ export function serve(options: ServeOptions): URL {
   // The Host check needs the port actually bound, which differs from the requested one for port 0
   const app = createApp({
     token,
-    startCode,
+    startCodes,
     port: server.port ?? port,
     ctx,
     files: files ?? diskFiles(join(import.meta.dir, "..", "dist")),
@@ -68,10 +70,11 @@ export function serve(options: ServeOptions): URL {
   });
   // The first start loads the catalog in the background, so the interface shows something right away
   ensureCatalog(ctx.catalog).catch((error) => console.error(`catalog: ${(error as Error).message}`));
+  if (options.withStartCode) announce(ctx, { port: server.port ?? port, token });
   tidyUp(ctx);
   renewTimer(ctx);
   const url = new URL(`http://127.0.0.1:${server.port}/`);
-  if (startCode) url.searchParams.set("code", startCode.code);
+  if (startCodes) url.searchParams.set("code", startCodes.issue());
   else url.searchParams.set("token", token);
   return url;
 }

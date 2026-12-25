@@ -96,27 +96,33 @@ const allowedSlips = (word: string) => (word.length < 4 ? 0 : word.length < 8 ? 
 
 /**
  * How many slips are between two words: a letter missing, added or another, or two neighbours swapped (the
- * optimal string alignment distance)
+ * optimal string alignment distance). Beyond `limit` it stops counting: most words are far from each other
  */
-export function slips(a: string, b: string): number {
-  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
-  for (const [i, letter] of [...a].entries()) {
-    const above = rows[i] ?? [];
-    const row = [i + 1];
-    for (const [j, other] of [...b].entries()) {
-      const swapped = i > 0 && j > 0 && letter === b[j - 1] && a[i - 1] === other;
-      row.push(
-        Math.min(
-          (above[j + 1] ?? 0) + 1,
-          (row[j] ?? 0) + 1,
-          (above[j] ?? 0) + (letter === other ? 0 : 1),
-          swapped ? (rows[i - 1]?.[j - 1] ?? 0) + 1 : Number.POSITIVE_INFINITY,
-        ),
-      );
+export function slips(a: string, b: string, limit = Number.POSITIVE_INFINITY): number {
+  const width = b.length + 1;
+  // Three rows of the table, used in turn: a search measures thousands of words, and a table for each took most of
+  // its time
+  const rows = [0, 1, 2].map(() => new Uint16Array(width));
+  const rowAt = (i: number) => rows[(i + 3) % 3] as Uint16Array;
+  for (const j of rowAt(0).keys()) rowAt(0)[j] = j;
+  const at = (row: Uint16Array, j: number) => row[j] ?? 0;
+  // let: the table is filled by position, twice for each of thousands of words
+  for (let i = 1; i <= a.length; i++) {
+    const [row, above, earlier] = [rowAt(i), rowAt(i - 1), rowAt(i - 2)];
+    row[0] = i;
+    const lowest = { value: i };
+    // let: as above
+    for (let j = 1; j < width; j++) {
+      const same = a[i - 1] === b[j - 1];
+      const swapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
+      const slips = Math.min(at(above, j) + 1, at(row, j - 1) + 1, at(above, j - 1) + (same ? 0 : 1));
+      row[j] = swapped ? Math.min(slips, at(earlier, j - 2) + 1) : slips;
+      lowest.value = Math.min(lowest.value, row[j] ?? 0);
     }
-    rows.push(row);
+    // No later row gets below it, not even by a swap, which adds one to a row at most one below
+    if (lowest.value > limit) return limit + 1;
   }
-  return rows.at(-1)?.at(-1) ?? 0;
+  return at(rowAt(a.length), b.length);
 }
 
 /** A word of the catalog and in how many apps it stands */
@@ -127,7 +133,7 @@ export function meantBy(word: string, known: readonly KnownWord[]): string | und
   const allowed = allowedSlips(word);
   const [best] = known
     .filter((item) => item.word.length > 3 && Math.abs(item.word.length - word.length) <= allowed)
-    .map((item) => ({ ...item, slips: slips(word, item.word) }))
+    .map((item) => ({ ...item, slips: slips(word, item.word, allowed) }))
     .filter((item) => item.slips <= allowed)
     .toSorted((a, b) => a.slips - b.slips || b.apps - a.apps);
   return best?.word;
@@ -141,5 +147,9 @@ export const correctWords = (
   words: string[],
   isKnown: (word: string) => boolean,
   known: () => readonly KnownWord[],
-): string[] =>
-  words.map((word) => (word in GERMAN || isKnown(word) ? word : (meantBy(word, known()) ?? word)));
+): string[] => {
+  const mistyped = new Set(words.filter((word) => !(word in GERMAN) && !isKnown(word)));
+  // Read once and only when needed: the catalog has tens of thousands of words
+  const all = mistyped.size > 0 ? known() : [];
+  return words.map((word) => (mistyped.has(word) ? (meantBy(word, all) ?? word) : word));
+};

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { migrate, openDatabase } from "../db/client.ts";
 import { migrations } from "../db/migrations.gen.ts";
-import { ensureCatalog, featured, searchCatalog } from "./index.ts";
+import { ensureCatalog, featured, onNewCatalog, searchCatalog } from "./index.ts";
 import { sampleCatalog } from "./testing.ts";
 
 const folder = () => {
@@ -22,7 +22,7 @@ describe("ensureCatalog", () => {
   it("loads the configured catalog and its featured.json", async () => {
     const dir = folder();
     const db = openDatabase(":memory:");
-    const source = await ensureCatalog({ db, cacheDir: dir, location: join(dir, "catalog.json") });
+    const source = await ensureCatalog({ db, location: join(dir, "catalog.json") });
     expect(source).toBe(`file://${dir}/catalog.json`);
     expect(searchCatalog(db, {}).total).toBe(6);
     expect(featured(db).collections[0]?.apps).toEqual(["postbote"]);
@@ -31,7 +31,7 @@ describe("ensureCatalog", () => {
   it("falls back to the snapshot when nothing is configured", async () => {
     const dir = folder();
     const db = openDatabase(":memory:");
-    await ensureCatalog({ db, cacheDir: dir, snapshot: join(dir, "catalog.json") });
+    await ensureCatalog({ db, snapshot: join(dir, "catalog.json") });
     expect(searchCatalog(db, {}).total).toBe(6);
   });
 
@@ -43,7 +43,6 @@ describe("ensureCatalog", () => {
     }) as unknown as typeof fetch;
     await ensureCatalog({
       db,
-      cacheDir: dir,
       location: "https://catalog.example/catalog.json",
       snapshot: join(dir, "catalog.json"),
       fetcher: offline,
@@ -57,7 +56,7 @@ describe("ensureCatalog", () => {
     }) as unknown as typeof fetch;
     const db = openDatabase(":memory:");
     await expect(
-      ensureCatalog({ db, cacheDir: folder(), location: "https://catalog.example/c.json", fetcher: offline }),
+      ensureCatalog({ db, location: "https://catalog.example/c.json", fetcher: offline }),
     ).rejects.toThrow("offline");
   });
 
@@ -71,14 +70,14 @@ describe("ensureCatalog", () => {
     const failing = (async () => {
       throw new Error("offline");
     }) as unknown as typeof fetch;
-    await ensureCatalog({ db, cacheDir: dir, location, snapshot, fetcher: failing });
+    await ensureCatalog({ db, location, snapshot, fetcher: failing });
     expect(featured(db).collections).toEqual(collections);
     const half = (async (input: string | URL) =>
       String(input).endsWith("featured.json")
         ? new Response("", { status: 503 })
         : Response.json(sampleCatalog)) as unknown as typeof fetch;
     const later = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
-    await ensureCatalog({ db, cacheDir: dir, location, snapshot, fetcher: half, now: later });
+    await ensureCatalog({ db, location, snapshot, fetcher: half, now: later });
     expect(featured(db).collections).toEqual(collections);
   });
 
@@ -86,10 +85,10 @@ describe("ensureCatalog", () => {
     const dir = folder();
     const db = openDatabase(":memory:");
     const snapshot = join(dir, "catalog.json");
-    await ensureCatalog({ db, cacheDir: dir, snapshot });
+    await ensureCatalog({ db, snapshot });
     const url = "https://catalog.example/catalog.json";
     const online = (async () => new Response(JSON.stringify(sampleCatalog))) as unknown as typeof fetch;
-    const ctx = { db, cacheDir: dir, location: url, snapshot, fetcher: online };
+    const ctx = { db, location: url, snapshot, fetcher: online };
     expect(await ensureCatalog(ctx)).toBe(url);
     // the next request is not due for a check and reads the source from the database
     expect(await ensureCatalog(ctx)).toBe(url);
@@ -99,11 +98,11 @@ describe("ensureCatalog", () => {
     const dir = folder();
     const db = openDatabase(":memory:");
     let calls = 0;
-    const unreachable = (async () => {
-      calls += 1;
+    const unreachable = (async (url: string) => {
+      if (url.endsWith("catalog.json")) calls += 1;
       return new Response("Not Found", { status: 404 });
     }) as unknown as typeof fetch;
-    const ctx = { db, cacheDir: dir, snapshot: join(dir, "catalog.json"), fetcher: unreachable };
+    const ctx = { db, snapshot: join(dir, "catalog.json"), fetcher: unreachable };
     await ensureCatalog(ctx);
     await ensureCatalog(ctx);
     await ensureCatalog(ctx);
@@ -122,7 +121,6 @@ describe("ensureCatalog", () => {
         )) as unknown as typeof fetch;
       const pending = ensureCatalog({
         db,
-        cacheDir: dir,
         snapshot: join(dir, "catalog.json"),
         fetcher: silent,
       });
@@ -136,6 +134,75 @@ describe("ensureCatalog", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("ensureCatalog in the service", () => {
+  const url = "https://catalog.example/catalog.json";
+  const newer = {
+    ...sampleCatalog,
+    generatedAt: "2027-01-01T00:00:00Z",
+    entries: sampleCatalog.entries.slice(1),
+  };
+  /** A catalog server that answers once it is let go */
+  const slow = () => {
+    const held = Promise.withResolvers<void>();
+    const asked: (string | null)[] = [];
+    const fetcher = (async (input: string, init?: RequestInit) => {
+      if (String(input).endsWith("featured.json")) return new Response("", { status: 404 });
+      const etag = new Headers(init?.headers).get("if-none-match");
+      asked.push(etag);
+      await held.promise;
+      return etag === '"n"'
+        ? new Response(null, { status: 304 })
+        : Response.json(newer, { headers: { etag: '"n"' } });
+    }) as unknown as typeof fetch;
+    return { fetcher, asked, letGo: held.resolve };
+  };
+
+  it("answers from the snapshot at once and tells when the newer catalog has arrived behind it", async () => {
+    const db = openDatabase(":memory:");
+    const { fetcher, asked, letGo } = slow();
+    const ctx = { db, location: url, snapshot: join(folder(), "catalog.json"), inBackground: true, fetcher };
+    expect(await ensureCatalog(ctx)).toContain("file://");
+    await ensureCatalog(ctx);
+    expect(searchCatalog(db, {}).total).toBe(6);
+    // Both requests share the one check
+    expect(asked).toEqual([null]);
+    const arrived = new Promise<void>((resolve) => onNewCatalog(db, resolve));
+    letGo();
+    await arrived;
+    expect(await ensureCatalog(ctx)).toBe(url);
+    expect(searchCatalog(db, {}).total).toBe(5);
+  });
+
+  it("does not ask another place with the ETag of the one before, also after a failed try", async () => {
+    const db = openDatabase(":memory:");
+    const { fetcher, asked, letGo } = slow();
+    letGo();
+    await ensureCatalog({ db, location: url, fetcher });
+    const other = "https://mirror.example/catalog.json";
+    const offline = (async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    await ensureCatalog({ db, location: other, fetcher: offline });
+    const now = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
+    expect(await ensureCatalog({ db, location: other, fetcher, now })).toBe(other);
+    expect(asked).toEqual([null, null]);
+  });
+
+  it("asks with the ETag of the catalog in the database and says nothing when it is still the one", async () => {
+    const db = openDatabase(":memory:");
+    const { fetcher, asked, letGo } = slow();
+    letGo();
+    await ensureCatalog({ db, location: url, fetcher });
+    const told = vi.fn();
+    onNewCatalog(db, told);
+    const now = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await ensureCatalog({ db, location: url, fetcher, now });
+    expect(asked).toEqual([null, '"n"']);
+    expect(searchCatalog(db, {}).total).toBe(5);
+    expect(told).not.toHaveBeenCalled();
   });
 });
 
@@ -176,7 +243,7 @@ describe("ensureCatalog after an update", () => {
       sqlite.run("INSERT INTO catalog_meta (key, value) VALUES (?, ?)", [key, value]);
     sqlite.close();
     const db = openDatabase(path);
-    await ensureCatalog({ db, cacheDir: dir, location, now });
+    await ensureCatalog({ db, location, now });
     expect(searchCatalog(db, { sort: "new" }).entries[0]?.id).toBe("kapitaen");
   });
 });

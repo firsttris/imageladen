@@ -3,7 +3,6 @@ import type { Release, ReleasesResult } from "../../shared/github.ts";
 import { apiGet, failureOf } from "./api.ts";
 import type { GithubContext, GithubFailure, GithubResult } from "./context.ts";
 import { cachedBody, cachedGet } from "./http.ts";
-import { renderNotes } from "./render.ts";
 import { decode, decodeEscapes, field, htmlToText } from "./text.ts";
 
 /** Releases per page of "List releases"; the install flow reads the first page, a digest search a few more */
@@ -144,32 +143,38 @@ export type FetchedReleases = {
   /** Why GitHub could not be asked, when these are the releases of its last answer: newer ones may be out */
   stale?: GithubFailure;
   /** The releases with their notes rendered: only what shows them needs that, and it takes a while */
-  shown: () => ReleasesResult;
+  shown: () => Promise<ReleasesResult>;
 };
 
 const fromApi = (gh: GithubContext, repo: string, releases: Release[], stale?: GithubFailure) => ({
   source: "api" as const,
   releases,
   ...(stale ? { stale } : {}),
-  shown: (): ReleasesResult => ({
-    source: "api",
-    releases: releases.map((release) => ({
-      ...release,
-      notesHtml: renderNotes(release.notes, "markdown", location(gh, repo, release.tag)),
-    })),
-  }),
+  shown: async (): Promise<ReleasesResult> => {
+    const { renderNotes } = await import("./render.ts");
+    return {
+      source: "api",
+      releases: releases.map((release) => ({
+        ...release,
+        notesHtml: renderNotes(release.notes, "markdown", location(gh, repo, release.tag)),
+      })),
+    };
+  },
 });
 
 const fromFeed = (gh: GithubContext, repo: string, releases: FeedRelease[]) => ({
   source: "feed" as const,
   releases,
-  shown: (): ReleasesResult => ({
-    source: "feed",
-    releases: releases.map(({ html, ...release }) => ({
-      ...release,
-      notesHtml: renderNotes(html, "html", location(gh, repo, release.tag)),
-    })),
-  }),
+  shown: async (): Promise<ReleasesResult> => {
+    const { renderNotes } = await import("./render.ts");
+    return {
+      source: "feed",
+      releases: releases.map(({ html, ...release }) => ({
+        ...release,
+        notesHtml: renderNotes(html, "html", location(gh, repo, release.tag)),
+      })),
+    };
+  },
 });
 
 const APPIMAGE = /\.appimage$/i;

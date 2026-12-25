@@ -11,16 +11,30 @@ import { correctWords, type KnownWord, termOf, wordsOf } from "../../shared/sear
  * word of the text must begin a word of the name, the repository or the description; name weighs most.
  */
 
-/**
- * How well an entry matches the words: 0 when one of them is missing. Name 10, repository and description 2 each,
- * times its stars on a logarithmic scale, double for an app called exactly so, as in the service
- */
-export function relevance(entry: CatalogEntry, query: string[]): number {
+type Index = { fields: { words: string[]; weight: number }[]; all: Set<string> };
+
+/** Each entry's words, taken apart once and not for every letter typed */
+const indexes = new WeakMap<CatalogEntry, Index>();
+
+function indexOf(entry: CatalogEntry): Index {
+  const known = indexes.get(entry);
+  if (known) return known;
   const fields = [
     { words: wordsOf(entry.name), weight: 10 },
     { words: wordsOf(entry.repo), weight: 2 },
     { words: wordsOf(entry.summary), weight: 2 },
   ];
+  const index = { fields, all: new Set(fields.flatMap((field) => field.words)) };
+  indexes.set(entry, index);
+  return index;
+}
+
+/**
+ * How well an entry matches the words: 0 when one of them is missing. Name 10, repository and description 2 each,
+ * times its stars on a logarithmic scale, double for an app called exactly so, as in the service
+ */
+export function relevance(entry: CatalogEntry, query: string[]): number {
+  const { fields } = indexOf(entry);
   const beginning = (start: string) =>
     fields.reduce(
       (sum, field) => sum + (field.words.some((word) => word.startsWith(start)) ? field.weight : 0),
@@ -35,7 +49,7 @@ export function relevance(entry: CatalogEntry, query: string[]): number {
   return scores.reduce((sum, score) => sum + score, 0) * (1 + Math.log(1 + entry.stars)) * (exact ? 2 : 1);
 }
 
-const entryWords = (entry: CatalogEntry) => new Set(wordsOf(`${entry.name} ${entry.repo} ${entry.summary}`));
+const entryWords = (entry: CatalogEntry) => indexOf(entry).all;
 
 const isKnownIn = (entries: readonly CatalogEntry[]) => (start: string) =>
   entries.some((entry) => [...entryWords(entry)].some((word) => word.startsWith(start)));

@@ -8,7 +8,7 @@ import {
   type UpdateStatus,
   type VersionRequest,
 } from "../../shared/installed.ts";
-import { answer, api, eventsUrl } from "./api.ts";
+import { answer, api, CATALOG_KEYS, eventsUrl } from "./api.ts";
 
 export const installedQuery = queryOptions({
   queryKey: ["installed"],
@@ -46,6 +46,10 @@ export function useProgress(): { progress: Record<string, Progress>; lost: boole
       if (!parsed.success) return;
       setProgress((known) => ({ ...known, [parsed.data.app]: parsed.data }));
       if (parsed.data.phase === "done") client.invalidateQueries({ queryKey: installedQuery.queryKey });
+    });
+    // The service answers from the catalog it has and fetches a newer one behind that
+    source.addEventListener("catalog", () => {
+      for (const queryKey of CATALOG_KEYS) client.invalidateQueries({ queryKey });
     });
     const connection = { opened: false, broken: false, timer: 0 };
     source.addEventListener("open", () => {

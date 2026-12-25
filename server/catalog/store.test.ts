@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isEstablished } from "../../shared/catalog.ts";
 import { openDatabase } from "../db/client.ts";
@@ -158,5 +161,53 @@ describe("catalog store", () => {
 
   it("counts per category", () => {
     expect(categoryCounts(loaded())).toMatchObject({ development: 2, games: 1 });
+  });
+});
+
+describe("a newer catalog", () => {
+  it("waits for another process that writes, instead of failing", async () => {
+    const file = join(mkdtempSync(join(tmpdir(), "imageladen-store-")), "a.db");
+    const db = openDatabase(file);
+    syncCatalog(db, sampleCatalog, "test");
+    const writer = `const { openDatabase } = await import(${JSON.stringify(join(import.meta.dirname, "../db/client.ts"))});
+      const db = openDatabase(${JSON.stringify(file)}).$client;
+      console.log("ready");
+      for (const end = Date.now() + 1500; Date.now() < end; Bun.sleepSync(1))
+        db.run("INSERT OR REPLACE INTO settings (key, value) VALUES ('x', '" + Date.now() + "')");`;
+    const other = Bun.spawn([process.execPath, "-e", writer], { stdout: "pipe" });
+    await other.stdout.getReader().read();
+    // Long enough between reading and writing for the other to come in between
+    const entries = Array.from({ length: 3000 }, (_, index) => ({
+      ...(sampleCatalog.entries[0] as (typeof sampleCatalog.entries)[number]),
+      id: `app-${index}`,
+    }));
+    for (const generatedAt of ["1", "2", "3", "4"])
+      expect(syncCatalog(db, { ...sampleCatalog, generatedAt, entries }, "test")).toBe(true);
+    other.kill();
+    await other.exited;
+  });
+
+  it("changes only what differs, in the table and in the full-text index", () => {
+    const db = openDatabase(":memory:");
+    syncCatalog(db, sampleCatalog, "file:///a.json");
+    const [first, second, third, ...rest] = sampleCatalog.entries;
+    if (!first || !second || !third) throw new Error("the sample is too small");
+    const entries = [
+      { ...first, stars: first.stars + 1 },
+      { ...second, summary: "Zebrastreifen everywhere" },
+      { ...third, id: "brand-new", name: "Brandneu", repo: "someone/brandneu" },
+      ...rest,
+    ];
+    const indexed = () =>
+      db.$client.query<{ id: string; rowid: number }, []>("SELECT id, rowid FROM catalog_fts").all();
+    const before = new Map(indexed().map((row) => [row.id, row.rowid]));
+    syncCatalog(db, { ...sampleCatalog, generatedAt: "2027-01-01T00:00:00Z", entries }, "file:///a.json");
+    expect(getEntry(db, first.id)?.stars).toBe(first.stars + 1);
+    expect(getEntry(db, third.id)).toBeUndefined();
+    expect(searchCatalog(db, { q: "zebrastreifen" }).entries.map((entry) => entry.id)).toEqual([second.id]);
+    expect(searchCatalog(db, { q: "brandneu" }).total).toBe(1);
+    expect(indexed()).toHaveLength(entries.length);
+    // Not written again for a star more
+    expect(indexed().find((row) => row.id === first.id)?.rowid).toBe(before.get(first.id));
   });
 });

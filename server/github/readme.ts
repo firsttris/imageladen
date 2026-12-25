@@ -2,7 +2,6 @@ import type { Readme } from "../../shared/github.ts";
 import type { GithubContext, GithubResult } from "./context.ts";
 import type { Endpoints } from "./endpoints.ts";
 import { cachedBody, cachedGet } from "./http.ts";
-import { renderReadme } from "./render.ts";
 
 /** The parts of a catalog entry that say where its README is */
 export type ReadmeSource = { repo: string; defaultBranch: string; readmePath: string | null };
@@ -26,6 +25,8 @@ export async function fetchReadme(gh: GithubContext, source: ReadmeSource): Prom
   const page = `${endpoints.web}/${source.repo}${source.readmePath ? `/blob/${branch}/${encodePath(path)}` : ""}`;
   const location = { repo: source.repo, branch, path, endpoints };
   const got = await cachedGet(url, { cache, fetcher });
+  // Loaded when a README is shown: it is most of the demo's code, and the first page needs none of it
+  const { renderReadme } = await import("./render.ts");
   if (got.ok) return { ok: true, value: { ...renderReadme(got.body, location), url: page } };
   if (got.status === 404) return { ok: true, value: { html: "", images: [], url: page } };
   const stale = cachedBody(cache, url);

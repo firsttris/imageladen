@@ -53,7 +53,7 @@ Browser (app mode)  ──REST/SSE──>  Bun service  ──>  ~/Applications,
 ```
 
 - **Start:** The `.desktop` entry starts the service and opens the interface in a window of its own: the app mode (`--app=…`) of an installed Chrome, Edge, Brave or Chromium, else of one of them as a Flatpak, otherwise a tab of the default browser (see "Settled after release 0.0.1").
-- **Lifecycle:** The service exits after 10 minutes without an open interface and without a running download.
+- **Lifecycle:** The service exits after 10 minutes without an open interface and without a running download. A second start while it runs opens a window of that service (2026-12-25): `service.json` in the data folder (mode 600) holds its port, token, process id and version, and `laden open` gets a new start code from `POST /api/open`. When the running service is another version, or gives no answer within three seconds, a new one starts beside it (`server/running.ts`).
 - **Background updates:** A systemd user timer calls `laden update` once a day.
 - **Delivery:** `bun build --compile` produces one binary, packaged as an AppImage. The app manages and updates itself that way.
 - **Security:** Bind to `127.0.0.1` only. A random token per start, checked on every request. The start URL carries a code that is exchanged for it once (`POST /api/start`, 2026-12-24), as the URL is an argument of the browser's process, which every user of the computer can read; only `laden serve` prints the token itself. Check the `Origin` header. Without this any web page could trigger installations.
@@ -160,7 +160,7 @@ Note: GitHub disables scheduled workflows after 60 days without repository activ
 
 **Paths in the catalog:** `icon` and `screenshot` are either absolute URLs or relative to `catalog.json` (`icons/bruno.webp`), so the hosting can be decided later. The service resolves them: against a remote catalog to absolute URLs, against a local file through its route `/catalog-files/`.
 
-**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts` (the catalog on GitHub Pages), and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in `~/.local/share/imageladen/`; a check that fails (no network, or no answer within 20 seconds) is tried again after ten minutes, not on every request, while the snapshot or an earlier download is used; `featured.json` is read from next to it.
+**Where the app gets the catalog:** `IMAGELADEN_CATALOG` (path or URL), later the setting `catalogUrl`, then `DEFAULT_CATALOG_URL` in `server/catalog/source.ts` (the catalog on GitHub Pages), and last the snapshot embedded in the binary. A remote catalog is checked every six hours with its ETag and kept in the database, of which only the entries that changed are written; the service answers from what it has and fetches the newer one behind that, then tells the open windows (event `catalog`), while the command line waits up to five seconds for the server's answer, and then for the catalog (2026-12-25). A check that fails (no network, or no answer within 20 seconds) is tried again after ten minutes, not on every request, while the snapshot or an earlier download is used; `featured.json` is read from next to it.
 
 **Measured (2026-12-20, local build without GitHub data)**
 - AM: 10,898 entries in `x86_64-appimages`, 10,660 with a GitHub repository (10,570 different repositories; several AM entries share one, such as `0ad` and `0ad-prerelease`).

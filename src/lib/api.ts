@@ -73,6 +73,9 @@ export const catalogQuery = (query: SearchQuery) =>
     placeholderData: (previous) => (previous?.ok ? previous : undefined),
   });
 
+/** Every answer that comes from the catalog */
+export const CATALOG_KEYS = [["catalog"], ["catalog-pages"], ["featured"], ["categories"], ["app"]];
+
 const PAGE = 50;
 
 const stringify = (query: SearchQuery) =>

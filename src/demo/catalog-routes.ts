@@ -82,7 +82,7 @@ export const catalogRoutes = (deps: DemoDeps) => {
       const source = await repoOf(c.req.param("id"));
       if (!source) return c.json(notFound, 404);
       const result = await fetchReleases(deps.github, source.repo);
-      if (result.ok) return c.json(result.value.shown(), 200);
+      if (result.ok) return c.json(await result.value.shown(), 200);
       const { body, status } = githubError(result);
       return c.json(body, status);
     })

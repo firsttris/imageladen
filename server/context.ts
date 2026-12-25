@@ -35,7 +35,7 @@ export function createContext({
   return {
     paths,
     db,
-    catalog: { db, cacheDir: paths.data, location: env.IMAGELADEN_CATALOG || undefined, snapshot, fetcher },
+    catalog: { db, location: env.IMAGELADEN_CATALOG || undefined, snapshot, fetcher },
     github: createGithubContext(db, env, fetcher),
     env,
     run,
