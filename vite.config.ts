@@ -15,11 +15,27 @@ const demoEntry = (): Plugin => ({
   transformIndexHtml: { order: "pre", handler: (html) => html.replace("/src/main.tsx", "/src/demo/main.ts") },
 });
 
+/** The demo loads the interface from its entry; named in the page, both arrive together and not one after the other */
+const preloadInterface = (): Plugin => ({
+  name: "imageladen-demo-preload",
+  transformIndexHtml: {
+    order: "post",
+    handler: (_html, { bundle = {} }) =>
+      Object.values(bundle)
+        .filter((file) => file.type === "chunk" && file.facadeModuleId?.endsWith("/src/main.tsx"))
+        .map((file) => ({
+          tag: "link",
+          attrs: { rel: "modulepreload", crossorigin: true, href: `./${file.fileName}` },
+          injectTo: "head" as const,
+        })),
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   // The demo lives in a folder of GitHub Pages, so its files are addressed relative to the page
   base: mode === "demo" ? "./" : "/",
   plugins: [
-    ...(mode === "demo" ? [demoEntry()] : []),
+    ...(mode === "demo" ? [demoEntry(), preloadInterface()] : []),
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
     tailwindcss(),

@@ -24,33 +24,24 @@ describe("catalog source", () => {
     expect(() => readCatalogFile(join(dir, "catalog.json"))).toThrow();
   });
 
-  it("downloads once, then asks with the ETag and uses the copy on 304 or without network", async () => {
-    const dir = temp();
-    const asked: (string | null)[] = [];
-    const online = async (_url: string | URL | Request, init?: RequestInit) => {
-      const etag = new Headers(init?.headers).get("if-none-match");
-      asked.push(etag);
-      return etag === '"v1"'
+  it("downloads with the ETag and answers nothing when the catalog is still the same", async () => {
+    const online = (async (_url: string, init?: RequestInit) =>
+      new Headers(init?.headers).get("if-none-match") === '"v1"'
         ? new Response(null, { status: 304 })
-        : new Response(JSON.stringify(sampleCatalog), { headers: { etag: '"v1"' } });
-    };
+        : Response.json(sampleCatalog, { headers: { etag: '"v1"' } })) as unknown as typeof fetch;
     const url = "https://catalog.example/catalog.json";
-    expect((await fetchCatalog(url, dir, online as typeof fetch)).catalog.entries.length).toBeGreaterThan(0);
-    expect((await fetchCatalog(url, dir, online as typeof fetch)).catalog.generatedAt).toBe(
-      sampleCatalog.generatedAt,
-    );
-    expect(asked).toEqual([null, '"v1"']);
-    const offline = (async () => {
-      throw new Error("offline");
-    }) as unknown as typeof fetch;
-    expect((await fetchCatalog(url, dir, offline)).base).toBe(url);
+    expect(await fetchCatalog(url, { fetcher: online })).toMatchObject({ base: url, etag: '"v1"' });
+    expect(await fetchCatalog(url, { fetcher: online, etag: '"v1"' })).toBeUndefined();
   });
 
-  it("fails without network and without a copy", async () => {
-    const offline = (async () => {
+  it("fails without network, and for an answer that is no catalog", async () => {
+    const answering = (answer: () => Response) => (async () => answer()) as unknown as typeof fetch;
+    const failing = answering(() => {
       throw new Error("offline");
-    }) as unknown as typeof fetch;
-    await expect(fetchCatalog("https://x.example/c.json", temp(), offline)).rejects.toThrow("offline");
+    });
+    await expect(fetchCatalog("https://x.example/c.json", { fetcher: failing })).rejects.toThrow("offline");
+    const odd = answering(() => Response.json({ entries: "none" }));
+    await expect(fetchCatalog("https://x.example/c.json", { fetcher: odd })).rejects.toThrow();
   });
 });
 

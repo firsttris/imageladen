@@ -36,12 +36,14 @@ export function writeAll(fd: number, data: Uint8Array, position?: number): void 
     );
 }
 
-/** Replaces a file in one step, so nothing ever reads half of it */
-export function replaceFile(file: string, data: string | Uint8Array): void {
+/** Replaces a file in one step, so nothing ever reads half of it; `mode` for one only the user may read */
+export function replaceFile(file: string, data: string | Uint8Array, mode?: number): void {
   mkdirSync(dirname(file), { recursive: true });
   const next = `${file}.new`;
   try {
-    writeFileSync(next, data);
+    // One left by a crash would keep its own mode
+    if (mode !== undefined) rmSync(next, { force: true });
+    writeFileSync(next, data, { mode });
     renameSync(next, file);
   } catch (error) {
     rmSync(next, { force: true });

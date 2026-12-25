@@ -28,8 +28,71 @@ const setMeta = (db: Db, key: string, value: string) =>
     .onConflictDoUpdate({ target: catalogMeta.key, set: { value } })
     .run();
 
+type Row = Omit<typeof catalogEntries.$inferSelect, "data">;
+
+const rowOf = (entry: CatalogEntry): Row & { data: string } => ({
+  id: entry.id,
+  name: entry.name,
+  summary: entry.summary,
+  repo: entry.repo,
+  category: entry.category,
+  stars: entry.stars,
+  lastRelease: entry.lastRelease,
+  created: entry.created ?? null,
+  data: JSON.stringify(entry),
+});
+
+/** Removes the rows of the full-text index with these ids; found by one pass, as the index does not index ids */
+function dropFromIndex(db: Db, ids: Set<string>): void {
+  const indexed = db.$client.query<{ rowid: number; id: string }, []>("SELECT rowid, id FROM catalog_fts");
+  const drop = db.$client.prepare("DELETE FROM catalog_fts WHERE rowid = ?");
+  for (const row of indexed.all().filter((row) => ids.has(row.id))) drop.run(row.rowid);
+}
+
+/** Writes the entries that differ from the stored ones: most nights only some stars do, and hardly ever a text */
+function writeChanges(db: Db, entries: CatalogEntry[]): void {
+  const stored = new Map(
+    db
+      .select()
+      .from(catalogEntries)
+      .all()
+      .map((row) => [row.id, row]),
+  );
+  const rows = entries.map(rowOf);
+  const kept = new Set(rows.map((row) => row.id));
+  const gone = [...stored.keys()].filter((id) => !kept.has(id));
+  const changed = rows.filter((row) => stored.get(row.id)?.data !== row.data);
+  const worded = changed.filter((row) => {
+    const old = stored.get(row.id);
+    return !old || old.name !== row.name || old.summary !== row.summary || old.repo !== row.repo;
+  });
+  // Prepared once: building the query anew for each of the 10,000 entries held the service up noticeably
+  const remove = db.$client.prepare("DELETE FROM catalog_entries WHERE id = ?");
+  const write = db.$client.prepare(
+    `INSERT OR REPLACE INTO catalog_entries
+      (id, name, summary, repo, category, stars, last_release, created, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const index = db.$client.prepare("INSERT INTO catalog_fts (id, name, summary, repo) VALUES (?, ?, ?, ?)");
+  const outdated = new Set([...gone, ...worded.filter((row) => stored.has(row.id)).map((row) => row.id)]);
+  if (outdated.size > 0) dropFromIndex(db, outdated);
+  for (const id of gone) remove.run(id);
+  for (const row of changed)
+    write.run(
+      row.id,
+      row.name,
+      row.summary,
+      row.repo,
+      row.category,
+      row.stars,
+      row.lastRelease,
+      row.created,
+      row.data,
+    );
+  for (const row of worded) index.run(row.id, row.name, row.summary, row.repo.replace("/", " "));
+}
+
 /**
- * Replaces the stored catalog when it is a different one; returns whether it did. The source is always
+ * Brings the stored catalog up to a different one; returns whether it was one. The source is always
  * recorded: the same catalog can come from another place (the snapshot, then its published URL), and relative
  * icons resolve against the source.
  */
@@ -38,33 +101,15 @@ export function syncCatalog(db: Db, catalog: Catalog, source: string): boolean {
     setMeta(db, "source", source);
     return false;
   }
-  const sqlite = db.$client;
-  sqlite.transaction(() => {
-    db.delete(catalogEntries).run();
-    sqlite.run("DELETE FROM catalog_fts");
-    // Prepared once: building the query anew for each of the 10,000 entries held the service up noticeably
-    const insert = db
-      .insert(catalogEntries)
-      .values({
-        id: sql.placeholder("id"),
-        name: sql.placeholder("name"),
-        summary: sql.placeholder("summary"),
-        repo: sql.placeholder("repo"),
-        category: sql.placeholder("category"),
-        stars: sql.placeholder("stars"),
-        lastRelease: sql.placeholder("lastRelease"),
-        created: sql.placeholder("created"),
-        data: sql.placeholder("data"),
-      })
-      .prepare();
-    const insertFts = sqlite.prepare("INSERT INTO catalog_fts (id, name, summary, repo) VALUES (?, ?, ?, ?)");
-    for (const entry of catalog.entries) {
-      insert.run({ ...entry, created: entry.created ?? null, data: JSON.stringify(entry) });
-      insertFts.run(entry.id, entry.name, entry.summary, entry.repo.replace("/", " "));
-    }
-    setMeta(db, "generatedAt", catalog.generatedAt);
-    setMeta(db, "source", source);
-  })();
+  // Immediate: it reads before it writes, and a write of another process in between would fail it at once, busy
+  // timeout or not
+  db.$client
+    .transaction(() => {
+      writeChanges(db, catalog.entries);
+      setMeta(db, "generatedAt", catalog.generatedAt);
+      setMeta(db, "source", source);
+    })
+    .immediate();
   return true;
 }
 

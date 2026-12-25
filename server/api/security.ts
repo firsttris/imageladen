@@ -16,16 +16,20 @@ export const randomToken = (): string =>
  * process, which every user of the computer can read for as long as the window is open; a used code is worth
  * nothing to them.
  */
-export type StartCode = { code: string; redeem: (given: string) => boolean };
+export type StartCodes = { issue: () => string; redeem: (given: string) => boolean };
 
-export function createStartCode(code: string = randomToken()): StartCode {
-  const state = { used: false };
+/** One code per window: a second `laden open` gets its own from the running service */
+export function createStartCodes(newCode: () => string = randomToken): StartCodes {
+  const open = new Set<string>();
   return {
-    code,
+    issue: () => {
+      const code = newCode();
+      open.add(code);
+      return code;
+    },
     redeem: (given) => {
-      if (state.used || !sameToken(given, code)) return false;
-      state.used = true;
-      return true;
+      const code = [...open].find((item) => sameToken(given, item));
+      return code !== undefined && open.delete(code);
     },
   };
 }

@@ -193,7 +193,7 @@ test("an update that runs can be cancelled in its row", async ({ page }) => {
   const job = { phase: "download", app: "dampfer", received: 10 * 1024 ** 2, total: 80 * 1024 ** 2 };
   await page.route("**/api/jobs", (route) => route.fulfill({ json: [job] }));
   await page.goto(`/installed?token=${token}`);
-  await expect(page.getByText("10 of 80 MB")).toBeVisible();
+  await expect(page.getByText("10 MB of 80 MB")).toBeVisible();
   await expect(page.getByRole("button", { name: "Update", exact: true })).toHaveCount(0);
   const cancelled = page.waitForRequest((request) => request.method() === "DELETE");
   await page.route("**/api/jobs/dampfer", (route) => route.fulfill({ json: { cancelled: true } }));

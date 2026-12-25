@@ -3,8 +3,13 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import type { ApiError } from "../../../shared/errors.ts";
-import { installRequestSchema, openRequestSchema, sandboxRequestSchema } from "../../../shared/installed.ts";
-import { ensureCatalog } from "../../catalog/index.ts";
+import {
+  installRequestSchema,
+  openRequestSchema,
+  type Progress,
+  sandboxRequestSchema,
+} from "../../../shared/installed.ts";
+import { ensureCatalog, onNewCatalog } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
 import { logFolder } from "../../housekeeping.ts";
 import { install, planInstall, remove } from "../../installer/index.ts";
@@ -78,8 +83,10 @@ export const installedRoutes = (ctx: Context, jobs: Jobs, hold: Hold) =>
     .get("/events", (c) =>
       streamSSE(c, async (stream) => {
         // What runs already comes first, then every change as it happens
-        const queue = jobs.current().map((progress) => JSON.stringify(progress));
-        const unsubscribe = jobs.subscribe((progress) => queue.push(JSON.stringify(progress)));
+        const progressEvent = (progress: Progress) => ({ event: "progress", data: JSON.stringify(progress) });
+        const queue = jobs.current().map(progressEvent);
+        const unsubscribe = jobs.subscribe((progress) => queue.push(progressEvent(progress)));
+        const forgetCatalog = onNewCatalog(ctx.db, () => queue.push({ event: "catalog", data: "new" }));
         // An open stream is an open interface: the service stays until it closes
         const release = hold();
         // The first comment goes out at once: the answer's headers only leave with the first bytes
@@ -87,7 +94,7 @@ export const installedRoutes = (ctx: Context, jobs: Jobs, hold: Hold) =>
         try {
           while (!stream.aborted) {
             const next = queue.shift();
-            if (next) await stream.writeSSE({ event: "progress", data: next });
+            if (next) await stream.writeSSE(next);
             else if (Date.now() - sent.at >= HEARTBEAT_MS) await stream.write(": alive\n\n");
             else {
               await stream.sleep(100);
@@ -97,6 +104,7 @@ export const installedRoutes = (ctx: Context, jobs: Jobs, hold: Hold) =>
           }
         } finally {
           unsubscribe();
+          forgetCatalog();
           release();
         }
       }),

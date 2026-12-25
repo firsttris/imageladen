@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
 import { errorText } from "@/components/error-notice";
 import { Button } from "@/components/ui/button";
-import { formatNumber } from "@/lib/format";
+import { Dialog } from "@/components/ui/dialog";
+import { formatSize } from "@/lib/format";
 import { applicationsFolder, tildePath } from "@/lib/paths";
 import { settingsQuery } from "@/lib/settings";
 import { scanQuery, useAdopt } from "@/lib/sources";
@@ -27,8 +28,7 @@ function Item({ item }: { item: ScanItem }) {
         <div className="break-all text-[13px] text-muted-foreground">{item.path}</div>
         <div className={`text-[13px] ${item.repo ? "text-success" : "text-warning"}`}>
           {whatItGets(item)}
-          {item.version && ` · ${item.version}`} ·{" "}
-          {m.size_mb({ size: formatNumber(Math.round(item.size / 1024 / 1024)) })}
+          {item.version && ` · ${item.version}`} · {formatSize(item.size)}
         </div>
         {item.duplicate && (
           <div className="text-[13px] text-muted-foreground">
@@ -54,37 +54,31 @@ function Item({ item }: { item: ScanItem }) {
 
 /** Adopting AppImages that are on disk already (PLAN.md, "Part 4: Interface" 8; no mockup) */
 export function AdoptDialog({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
   const scan = useQuery(scanQuery).data;
   const items = scan?.ok ? scan.data : [];
-  useEffect(() => dialog.current?.showModal(), []);
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      onClose={onClose}
-      className="m-auto w-[calc(100%-32px)] max-w-[680px] rounded-2xl border border-border bg-card p-7 text-foreground backdrop:bg-black/60"
-    >
-      <div className="flex flex-col gap-[18px]">
-        <h2 id={titleId} className="m-0 text-xl font-semibold">
-          {m.adopt_title()}
-        </h2>
-        <p className="m-0 text-[13px] leading-normal text-muted-foreground">{m.scan_hint()}</p>
-        {items.length === 0 ? (
-          <p className="m-0 text-muted-foreground">{m.adopt_none()}</p>
-        ) : (
-          <ul className="m-0 flex max-h-[55vh] list-none flex-col gap-2 overflow-y-auto p-0">
-            {items.map((item) => (
-              <Item key={item.path} item={item} />
-            ))}
-          </ul>
-        )}
-        <div className="flex justify-end">
-          <Button onClick={() => dialog.current?.close()}>{m.done()}</Button>
+    <Dialog width="lg" onClose={onClose}>
+      {({ titleId, close }) => (
+        <div className="flex flex-col gap-[18px]">
+          <h2 id={titleId} className="m-0 text-xl font-semibold">
+            {m.adopt_title()}
+          </h2>
+          <p className="m-0 text-[13px] leading-normal text-muted-foreground">{m.scan_hint()}</p>
+          {items.length === 0 ? (
+            <p className="m-0 text-muted-foreground">{m.adopt_none()}</p>
+          ) : (
+            <ul className="m-0 flex max-h-[55vh] list-none flex-col gap-2 overflow-y-auto p-0">
+              {items.map((item) => (
+                <Item key={item.path} item={item} />
+              ))}
+            </ul>
+          )}
+          <div className="flex justify-end">
+            <Button onClick={close}>{m.done()}</Button>
+          </div>
         </div>
-      </div>
-    </dialog>
+      )}
+    </Dialog>
   );
 }
 

@@ -1,21 +1,20 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Catalog, catalogSchema } from "../../shared/catalog.ts";
 
 /**
- * Where the catalog comes from: a URL (downloaded with ETag and kept in the data folder) or a local file.
+ * Where the catalog comes from: a URL (downloaded with ETag into the database) or a local file.
  * IMAGELADEN_CATALOG overrides the published catalog, which pages.yml puts next to the docs on GitHub Pages
  * every night (PLAN.md, "Open decisions", settled 2026-12-20).
  */
-export const DEFAULT_CATALOG_URL: string | undefined =
-  "https://firsttris.github.io/imageladen/catalog/catalog.json";
+export const DEFAULT_CATALOG_URL = "https://firsttris.github.io/imageladen/catalog/catalog.json";
 
 export type Loaded = { catalog: Catalog; base: string };
 
 /** A path or URL as a URL, so relative icons resolve against it */
 export const toLocation = (pathOrUrl: string): URL =>
-  /^https?:\/\//.test(pathOrUrl) ? new URL(pathOrUrl) : pathToFileURL(resolve(pathOrUrl));
+  isRemote(pathOrUrl) ? new URL(pathOrUrl) : pathToFileURL(resolve(pathOrUrl));
 
 export function readCatalogFile(path: string): Loaded {
   return {
@@ -24,53 +23,31 @@ export function readCatalogFile(path: string): Loaded {
   };
 }
 
-type Cached = { etag?: string; url: string };
+export type Download = {
+  /** The ETag of the catalog that is loaded already; the answer to it is `undefined` when that has not changed */
+  etag?: string;
+  signal?: AbortSignal;
+  /** The server has answered and the catalog is on its way */
+  onAnswer?: () => void;
+  fetcher?: typeof fetch;
+};
 
-const DOWNLOAD_TIMEOUT_MS = 20_000;
+export type Downloaded = Loaded & { etag?: string };
 
-/**
- * Downloads the catalog when it changed (ETag); without network the copy from the last download is used.
- * `cacheDir` keeps catalog.json and its ETag.
- */
+/** Downloads the catalog; undefined when it is still the one with this ETag */
 export async function fetchCatalog(
   url: string,
-  cacheDir: string,
-  fetcher: typeof fetch = fetch,
-): Promise<Loaded> {
-  const file = join(cacheDir, "catalog.json");
-  const metaFile = join(cacheDir, "catalog.meta.json");
-  const meta: Cached | undefined = existsSync(metaFile)
-    ? JSON.parse(readFileSync(metaFile, "utf8"))
-    : undefined;
-  const cached = meta?.url === url && existsSync(file);
-  // A network that drops the packets would otherwise hold every request that waits for the catalog
-  const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(new Error("catalog download timed out")), DOWNLOAD_TIMEOUT_MS);
-  try {
-    const res = await fetcher(url, {
-      headers: cached && meta?.etag ? { "if-none-match": meta.etag } : {},
-      signal: abort.signal,
-    });
-    if (res.status === 304 && cached) return { ...readCatalogFile(file), base: url };
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    const catalog = catalogSchema.parse(JSON.parse(text));
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
-    writeFileSync(
-      metaFile,
-      JSON.stringify({ url, etag: res.headers.get("etag") ?? undefined } satisfies Cached),
-    );
-    return { catalog, base: url };
-  } catch (error) {
-    if (cached) return { ...readCatalogFile(file), base: url };
-    throw error;
-  } finally {
-    clearTimeout(timer);
-  }
+  { etag, signal, onAnswer, fetcher = fetch }: Download = {},
+): Promise<Downloaded | undefined> {
+  const res = await fetcher(url, { headers: etag ? { "if-none-match": etag } : {}, signal });
+  onAnswer?.();
+  if (res.status === 304 && etag) return undefined;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return {
+    catalog: catalogSchema.parse(await res.json()),
+    base: url,
+    etag: res.headers.get("etag") ?? undefined,
+  };
 }
 
-export const loadCatalog = (location: string, cacheDir: string, fetcher?: typeof fetch): Promise<Loaded> =>
-  /^https?:\/\//.test(location)
-    ? fetchCatalog(location, cacheDir, fetcher)
-    : Promise.resolve(readCatalogFile(location));
+export const isRemote = (location: string): boolean => /^https?:\/\//.test(location);

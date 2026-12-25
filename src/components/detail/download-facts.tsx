@@ -3,20 +3,18 @@ import { useState } from "react";
 import { Fact } from "@/components/detail/fact";
 import { errorText } from "@/components/error-notice";
 import { downloadQuery } from "@/lib/api";
-import { formatNumber } from "@/lib/format";
+import { formatSize } from "@/lib/format";
 import { settingsQuery } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
 import type { DownloadInfo } from "../../../shared/github.ts";
-
-const megabytes = (bytes: number) => formatNumber(Math.max(1, Math.round(bytes / 1024 / 1024)));
 
 /** "142 MB", or from the smallest to the largest of several files */
 function sizeText({ files }: DownloadInfo): string {
   const sizes = files.flatMap((file) => file.size ?? []).toSorted((a, b) => a - b);
   const [smallest, largest] = [sizes[0], sizes.at(-1)];
   if (smallest === undefined || largest === undefined) return m.unknown();
-  const [from, to] = [megabytes(smallest), megabytes(largest)];
-  return m.size_mb({ size: from === to ? from : `${from}–${to}` });
+  const [from, to] = [formatSize(smallest), formatSize(largest)];
+  return from === to ? from : `${from} – ${to}`;
 }
 
 /**

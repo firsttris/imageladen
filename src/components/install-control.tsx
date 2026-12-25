@@ -8,7 +8,7 @@ import { RemoveButton } from "@/components/remove-button";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { WhatsNew } from "@/components/whats-new";
-import { formatNumber } from "@/lib/format";
+import { formatSize } from "@/lib/format";
 import { installedQuery, useCancel, useInstall, useUpdate } from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
 import { m } from "@/paraglide/messages.js";
@@ -16,14 +16,15 @@ import type { ApiError } from "../../shared/errors.ts";
 import { type InstalledApp, type Progress, pendingUpdate } from "../../shared/installed.ts";
 import { displayVersion } from "../../shared/tag.ts";
 
-const megabytes = (bytes: number) => formatNumber(Math.round(bytes / 1024 / 1024));
-
 /** The status line under the app's name while installing (mockup: Installation) */
 export function progressText(progress: Progress): string {
   switch (progress.phase) {
     case "download":
       return progress.total
-        ? m.install_downloading({ received: megabytes(progress.received), total: megabytes(progress.total) })
+        ? m.install_downloading({
+            received: formatSize(progress.received),
+            total: formatSize(progress.total),
+          })
         : m.install_starting();
     case "setup":
       return progress.step === "integrate" ? m.install_integrating() : m.install_checking();

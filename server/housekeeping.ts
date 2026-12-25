@@ -1,4 +1,14 @@
-import { closeSync, ftruncateSync, openSync, readdirSync, readSync, statSync, writeSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  ftruncateSync,
+  openSync,
+  readdirSync,
+  readSync,
+  rmSync,
+  statSync,
+  writeSync,
+} from "node:fs";
 import { join } from "node:path";
 import { desc, lt, notInArray } from "drizzle-orm";
 import type { Context } from "./context.ts";
@@ -62,11 +72,20 @@ const logsIn = (folder: string): string[] => {
 /** Long enough to go on with a large download after a week away; what is older nobody comes back to */
 const PART_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** The copy of the catalog versions up to 0.0.14 kept beside the database, which holds all of it */
+function dropCatalogCopy(folder: string): void {
+  const note = join(folder, "catalog.meta.json");
+  if (!existsSync(note)) return;
+  rmSync(join(folder, "catalog.json"), { force: true });
+  rmSync(note);
+}
+
 /** Never stands in the way of what it runs next to: what cannot be tidied up now is left for the next time */
 export function tidyUp(ctx: Context, now = Date.now(), maxEntries = CACHE_MAX_ENTRIES): void {
   try {
     pruneCache(ctx, now, maxEntries);
     for (const name of logsIn(logFolder(ctx))) trimLog(join(logFolder(ctx), name));
+    dropCatalogCopy(ctx.paths.data);
     dropOldParts(
       readSettings(ctx.db, ctx.paths.home).installFolder,
       join(ctx.paths.data, "locks"),

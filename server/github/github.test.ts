@@ -70,7 +70,7 @@ describe("fetchReleases", () => {
     if (!result.ok) throw new Error(result.code);
     expect(result.value.source).toBe("api");
     expect(result.value.releases).toHaveLength(1);
-    const [release] = result.value.shown().releases;
+    const [release] = (await result.value.shown()).releases;
     expect(release?.assets[0]?.digest).toBe("sha256:0123456789abcdef");
     expect(release?.notesHtml).toContain('href="https://github.com/usebruno/bruno/blob/v2.0.0/docs/bug.md"');
     expect(release?.notesHtml).not.toContain("script");
@@ -104,7 +104,7 @@ describe("fetchReleases", () => {
   it("renders the feed's notes only when they are shown", async () => {
     const { fetcher } = fakeFetcher({ [API]: limited, [FEED]: { body: atomFeed("a/b", ["release/1.0"]) } });
     const result = await fetchReleases(context(fetcher), "usebruno/bruno");
-    const [shown] = result.ok ? result.value.shown().releases : [];
+    const [shown] = result.ok ? (await result.value.shown()).releases : [];
     expect(shown?.notesHtml).toContain('/blob/release/1.0/docs/bug.md"');
     expect(shown?.notesHtml).not.toContain("script");
   });

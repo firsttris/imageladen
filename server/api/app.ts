@@ -19,13 +19,13 @@ import { type Restart, selfRoutes } from "./routes/self.ts";
 import { settingsRoutes } from "./routes/settings.ts";
 import { sourcesRoutes } from "./routes/sources.ts";
 import { updatesRoutes } from "./routes/updates.ts";
-import { hostGuard, originGuard, type StartCode, tokenGuard } from "./security.ts";
+import { hostGuard, originGuard, type StartCodes, tokenGuard } from "./security.ts";
 import type { StaticFiles } from "./static.ts";
 
 export type AppOptions = {
   token: string;
-  /** The code of the start URL, exchanged for the token once */
-  startCode?: StartCode;
+  /** The codes of the start URLs, each exchanged for the token once */
+  startCodes?: StartCodes;
   port: number;
   ctx: Context;
   files?: StaticFiles;
@@ -123,34 +123,47 @@ const withPolicy = (res: Response, policy: string) => {
   return res;
 };
 
+const openedSchema = z.object({ file: z.string().startsWith("/").optional() });
+const noWindow = { code: "not_found" } satisfies ApiError;
+
 export function createApp(options: AppOptions) {
-  const { token, startCode, port, ctx, files, onActivity = () => {}, hold, offered, restart } = options;
+  const { token, startCodes, port, ctx, files, onActivity = () => {}, hold, restart } = options;
+  const offered = [...(options.offered ?? [])];
   const policy = contentSecurityPolicy(githubOrigins(ctx));
-  return new Hono()
-    .get("/healthz", (c) => c.text("ok"))
-    .use("/api/*", originGuard(port))
-    .post("/api/start", zValidator("json", z.object({ code: z.string() }), invalidBody), (c) =>
-      startCode?.redeem(c.req.valid("json").code)
-        ? c.json({ token }, 200)
-        : c.json({ code: "unauthorized" } satisfies ApiError, 401),
-    )
-    .use("/api/*", tokenGuard(token))
-    .route("/api", api(ctx, onActivity, offered, restart, hold))
-    .all("/api/*", (c) => c.json({ code: "not_found" } satisfies ApiError, 404))
-    .use(`${CATALOG_FILES}*`, hostGuard(port))
-    .get(
-      `${CATALOG_FILES}*`,
-      async (c) => (await catalogFile(ctx, c.req.path.slice(CATALOG_FILES.length))) ?? c.notFound(),
-    )
-    .get("*", async (c) => {
-      const res = files && (await files(c.req.path));
-      return res ? withPolicy(res, policy) : c.notFound();
-    })
-    .onError((error, c) => {
-      // A body that is no JSON at all is the caller's mistake, like one that does not fit its schema
-      if (error instanceof HTTPException && error.status === 400)
-        return c.json({ code: "invalid_input" } satisfies ApiError, 400);
-      console.error(error);
-      return c.json({ code: "internal" } satisfies ApiError, 500);
-    });
+  return (
+    new Hono()
+      .get("/healthz", (c) => c.text("ok"))
+      .use("/api/*", originGuard(port))
+      .post("/api/start", zValidator("json", z.object({ code: z.string() }), invalidBody), (c) =>
+        startCodes?.redeem(c.req.valid("json").code)
+          ? c.json({ token }, 200)
+          : c.json({ code: "unauthorized" } satisfies ApiError, 401),
+      )
+      .use("/api/*", tokenGuard(token))
+      // A second `laden open` asks for a window of this service (server/running.ts)
+      .post("/api/open", zValidator("json", openedSchema, invalidBody), (c) => {
+        const { file } = c.req.valid("json");
+        if (file && !offered.includes(file)) offered.push(file);
+        onActivity();
+        return startCodes ? c.json({ code: startCodes.issue() }, 200) : c.json(noWindow, 404);
+      })
+      .route("/api", api(ctx, onActivity, offered, restart, hold))
+      .all("/api/*", (c) => c.json({ code: "not_found" } satisfies ApiError, 404))
+      .use(`${CATALOG_FILES}*`, hostGuard(port))
+      .get(
+        `${CATALOG_FILES}*`,
+        async (c) => (await catalogFile(ctx, c.req.path.slice(CATALOG_FILES.length))) ?? c.notFound(),
+      )
+      .get("*", async (c) => {
+        const res = files && (await files(c.req.path));
+        return res ? withPolicy(res, policy) : c.notFound();
+      })
+      .onError((error, c) => {
+        // A body that is no JSON at all is the caller's mistake, like one that does not fit its schema
+        if (error instanceof HTTPException && error.status === 400)
+          return c.json({ code: "invalid_input" } satisfies ApiError, 400);
+        console.error(error);
+        return c.json({ code: "internal" } satisfies ApiError, 500);
+      })
+  );
 }
