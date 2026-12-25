@@ -37,6 +37,8 @@ export const errorCodes = [
   "folder_unavailable",
   "self_not_set_up",
   "handler_failed",
+  /** Said by the interface itself: the service has ended or cannot be reached */
+  "service_unreachable",
   /** The demo on GitHub Pages: what needs the computer (scan, start, system settings) */
   "not_in_demo",
 ] as const;

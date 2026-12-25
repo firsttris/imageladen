@@ -85,6 +85,12 @@ export function VersionDialog({ app, onClose }: { app: InstalledApp; onClose: ()
           </div>
         </div>
         {answer && !answer.ok && <ErrorNotice error={answer.error} onRetry={() => releases.refetch()} />}
+        {!answer && <p className="m-0 text-[13px] text-muted-foreground">{m.loading()}</p>}
+        {answer?.ok && answer.data.source === "feed" && (
+          <p role="note" className="m-0 text-[13px] text-warning">
+            {m.releases_from_feed()}
+          </p>
+        )}
         <ul className="m-0 flex max-h-[50vh] list-none flex-col gap-2 overflow-y-auto p-0">
           {rows.map((row) => (
             <li

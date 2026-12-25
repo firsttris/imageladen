@@ -1,4 +1,5 @@
 import type { Endpoints } from "./endpoints.ts";
+import { decodeEscapes } from "./text.ts";
 
 /** Where a README lives, to resolve its relative links and images the way GitHub does */
 export type ReadmeLocation = { repo: string; branch: string; path: string; endpoints: Endpoints };
@@ -20,11 +21,12 @@ const encodePath = (path: string) => path.split("/").map(encodeURIComponent).joi
  * GitHub resolves a relative URL in a README against the file's page, `github.com/<repo>/blob/<branch>/<path>`,
  * so `../../releases` leads to the repository's releases. A leading slash means the repository root.
  */
-function onGithub(url: string, { repo, branch, path, endpoints }: ReadmeLocation): string {
+function onGithub(url: string, { repo, branch, path, endpoints }: ReadmeLocation): string | undefined {
   const root = `${endpoints.web}/${repo}/blob/${encodePath(branch)}/`;
+  // `parse`, not `new`: one address that is none must not cost the whole README
   return url.startsWith("/")
-    ? new URL(url.replace(/^\/+/, ""), root).href
-    : new URL(url, `${root}${encodePath(path)}`).href;
+    ? URL.parse(url.replace(/^\/+/, ""), root)?.href
+    : URL.parse(url, `${root}${encodePath(path)}`)?.href;
 }
 
 /**
@@ -43,6 +45,7 @@ export function resolveReadmeUrl(
   if (kind === "link" && (trimmed.startsWith("#") || /^mailto:/i.test(trimmed))) return trimmed;
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return undefined;
   const page = onGithub(trimmed, location);
+  if (page === undefined) return undefined;
   return kind === "image" ? (rawOfBlob(page, location) ?? page) : page.replace(/\/$/, "");
 }
 
@@ -51,31 +54,16 @@ const BADGE_HOSTS =
 const NOT_A_SCREENSHOT =
   /badge|shield|logo|icon|banner|sponsor|donat|kofi|ko-fi|paypal|patreon|liberapay|opencollective|discord|star-history|contributors|download|get-it|getit|flathub|snapcraft|appimage-?button|store|avatar|emoji|qr/i;
 
-/** A file name with its escapes decoded; a stray "%" that is no escape leaves it as it is */
-const decodeName = (name: string): string => {
-  try {
-    return decodeURIComponent(name);
-  } catch {
-    return name;
-  }
-};
-
 /**
  * Whether an image of the README can go into the gallery: no SVG (badges, logos, diagrams), no badge services,
  * nothing named like a logo or button, nothing set smaller than 200 px.
  */
 export function isGalleryImage(src: string, alt: string, width?: string, height?: string): boolean {
-  const url = (() => {
-    try {
-      return new URL(src);
-    } catch {
-      return undefined;
-    }
-  })();
+  const url = URL.parse(src);
   if (!url) return false;
   if (/\.svg$/i.test(url.pathname) || url.pathname.includes("/workflows/")) return false;
   if (BADGE_HOSTS.test(url.hostname)) return false;
-  if (NOT_A_SCREENSHOT.test(decodeName(url.pathname.split("/").pop() ?? "")) || NOT_A_SCREENSHOT.test(alt))
+  if (NOT_A_SCREENSHOT.test(decodeEscapes(url.pathname.split("/").pop() ?? "")) || NOT_A_SCREENSHOT.test(alt))
     return false;
   // Only a size in pixels (a bare number or "px") says the picture is small; a percentage scales with the page
   const tooSmall = (value?: string) =>

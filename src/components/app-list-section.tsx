@@ -1,11 +1,13 @@
-import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { type ChangeEvent, useRef } from "react";
+import { AppName } from "@/components/app-name";
 import { errorText } from "@/components/error-notice";
 import { useAppProgress } from "@/components/progress-provider";
 import { Section } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useExportApps, useImportApps } from "@/lib/app-list";
+import { installedQuery } from "@/lib/installed";
 import { m } from "@/paraglide/messages.js";
 import type { ImportStarted } from "../../shared/app-list.ts";
 import type { ApiError } from "../../shared/errors.ts";
@@ -23,11 +25,12 @@ const row = "flex justify-between gap-4 py-1.5 text-sm";
 
 function Started({ id, name }: { id: string; name: string }) {
   const progress = useAppProgress(id);
+  const installed = useQuery(installedQuery).data;
+  const app = installed?.ok ? installed.data.find((item) => item.id === id) : undefined;
   return (
     <li className={row}>
-      <Link to="/apps/$id" params={{ id }}>
-        {name}
-      </Link>
+      {/* Until the app is there nothing says whether it has a page here or a repository on GitHub */}
+      {app ? <AppName app={app} /> : <span>{name}</span>}
       <span className={`text-right ${progress?.phase === "error" ? "text-danger" : "text-muted-foreground"}`}>
         {stateText(progress)}
       </span>

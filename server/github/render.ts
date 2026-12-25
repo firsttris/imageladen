@@ -1,5 +1,6 @@
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { anchorId, withHeadingAnchors } from "./anchors.ts";
 import { pictureWidths } from "./picture-width.ts";
 import { isGalleryImage, type ReadmeLocation, resolveReadmeUrl } from "./readme-urls.ts";
 
@@ -17,12 +18,15 @@ const escapeHtml = (text: string) =>
  */
 export function renderReadme(text: string, location: ReadmeLocation): Rendered {
   const isMarkdown = MARKDOWN.test(location.path) || !/\.[a-z]+$/i.test(location.path);
-  return sanitize(isMarkdown ? markdown(text) : `<pre>${escapeHtml(text)}</pre>`, location, README_TOP);
+  return sanitize(isMarkdown ? markdown(text) : `<pre>${escapeHtml(text)}</pre>`, location, {
+    top: README_TOP,
+    anchored: true,
+  });
 }
 
 /** Release notes: Markdown from the API, HTML from the Atom feed; relative links resolve against the tag */
 export const renderNotes = (text: string, format: "markdown" | "html", location: ReadmeLocation): string =>
-  sanitize(format === "markdown" ? markdown(text) : text, location, NOTES_TOP).html;
+  sanitize(format === "markdown" ? markdown(text) : text, location, { top: NOTES_TOP }).html;
 
 /**
  * The page has its own h1 (the app's name), a release its h2; a README's or a note's top heading goes one level
@@ -98,7 +102,14 @@ function picture(
 
 const markdown = (text: string) => marked.parse(text, { gfm: true, async: false }) as string;
 
-function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered {
+type Options = {
+  /** The level of the top heading */
+  top: number;
+  /** Whether links to its own headings lead there; release notes stand several to a page, so theirs go nowhere */
+  anchored?: boolean;
+};
+
+function sanitize(raw: string, location: ReadmeLocation, { top, anchored = false }: Options): Rendered {
   const images: Rendered["images"] = [];
   const heading = headingShift(raw, top);
   const headings = Object.fromEntries(
@@ -128,6 +139,7 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
       "input",
     ],
     allowedAttributes: {
+      ...(anchored ? { "*": ["id"] } : {}),
       a: ["href", "title", "target", "rel"],
       img: ["src", "alt", "title", "width", "height", "align", "loading", "style"],
       source: ["srcset", "media", "type"],
@@ -150,11 +162,14 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
     transformTags: {
       ...headings,
       a: (tagName, attribs) => {
-        const href = attribs.href ? resolveReadmeUrl(attribs.href, "link", location) : undefined;
-        const external = href !== undefined && !href.startsWith("#");
+        const target = attribs.href ? resolveReadmeUrl(attribs.href, "link", location) : undefined;
+        const external = target !== undefined && !target.startsWith("#");
+        const href = external || !target ? target : anchored ? `#${anchorId(target.slice(1))}` : undefined;
+        const id = attribs.id ?? attribs.name;
         return {
           tagName,
           attribs: {
+            ...(id ? { id } : {}),
             ...(attribs.title ? { title: attribs.title } : {}),
             ...(href ? { href } : {}),
             ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
@@ -168,8 +183,13 @@ function sanitize(raw: string, location: ReadmeLocation, top: number): Rendered 
         return { tagName, attribs: { ...attribs, ...(srcset ? { srcset } : { srcset: "" }) } };
       },
       input: (tagName, attribs) => ({ tagName, attribs: { ...attribs, disabled: "" } }),
+      // After the transform of the tag itself
+      "*": (tagName, { id, ...attribs }) => ({
+        tagName,
+        attribs: id ? { ...attribs, id: anchorId(id) } : attribs,
+      }),
     },
     exclusiveFilter: (frame) => frame.tag === "input" && frame.attribs.type !== "checkbox",
   });
-  return { html, images: images.slice(0, MAX_GALLERY) };
+  return { html: anchored ? withHeadingAnchors(html) : html, images: images.slice(0, MAX_GALLERY) };
 }

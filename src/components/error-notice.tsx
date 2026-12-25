@@ -48,6 +48,7 @@ const TEXT: Record<ErrorCode, (params: Params) => string> = {
   fuse_missing: m.error_fuse_missing,
   open_failed: m.error_open_failed,
   sandbox_unavailable: m.error_sandbox_unavailable,
+  service_unreachable: m.error_service_unreachable,
   not_in_demo: m.error_not_in_demo,
   folder_unavailable: (params) => m.error_folder_unavailable({ folder: String(params?.folder ?? "") }),
 };

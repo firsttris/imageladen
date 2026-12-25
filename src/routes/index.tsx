@@ -1,18 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { type KeyboardEvent, useEffect, useState } from "react";
 import { z } from "zod";
 import { AppCard } from "@/components/app-card";
 import { AppIcon } from "@/components/app-icon";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
 import { HandlerHint } from "@/components/handler-hint";
-import { SearchBox } from "@/components/search-box";
 import { useWidth } from "@/components/use-width";
 import { catalogQuery, type Featured, featuredQuery, readmeQuery } from "@/lib/api";
 import { heroPicture, onePerRepo } from "@/lib/discover";
 import { formatRelative, localized } from "@/lib/format";
 import { CARD_HEIGHT, cardsThatFit, columnsFor } from "@/lib/layout";
+import { usePageTitle } from "@/lib/page-title";
 import { m } from "@/paraglide/messages.js";
 import type { CatalogEntry } from "../../shared/catalog.ts";
 
@@ -30,14 +30,14 @@ const CARD_TONES = [
   },
 ];
 
-/** The hero card's picture: the README's first or the catalog's screenshot, undefined until known or when it fails */
+/** The hero card's picture: the README's first or the catalog's screenshot, `pending` until known, undefined when it fails */
 function useHeroPicture(entry: CatalogEntry) {
   const readme = useQuery(readmeQuery(entry.id));
   const [failed, setFailed] = useState(false);
   const picture = readme.isPending
     ? undefined
     : heroPicture(readme.data?.ok ? readme.data.data.images : [], entry);
-  return { picture: failed ? undefined : picture, fail: () => setFailed(true) };
+  return { pending: readme.isPending, picture: failed ? undefined : picture, fail: () => setFailed(true) };
 }
 
 function AppOfTheWeek({ featured }: { featured: Featured }) {
@@ -45,9 +45,13 @@ function AppOfTheWeek({ featured }: { featured: Featured }) {
   return entry ? <Hero entry={entry} text={entry.summary} /> : null;
 }
 
-/** With a picture the icon sits above the name and the picture fills the right; without one a large icon does */
+/**
+ * With a picture the icon sits above the name and the picture fills the right; without one a large icon does. Until
+ * it is known the card keeps the picture's place free, so the text does not jump when it comes.
+ */
 function Hero({ entry, text }: { entry: CatalogEntry; text: string }) {
-  const { picture, fail } = useHeroPicture(entry);
+  const { pending, picture, fail } = useHeroPicture(entry);
+  const wide = pending || picture !== undefined;
   return (
     <Link
       to="/apps/$id"
@@ -55,7 +59,7 @@ function Hero({ entry, text }: { entry: CatalogEntry; text: string }) {
       className="flex min-h-[300px] min-w-0 flex-[2_1_480px] items-center gap-8 overflow-hidden rounded-[20px] bg-[radial-gradient(120%_140%_at_100%_0%,#4338ca_0%,#1e1b4b_55%)] px-8 text-[#fafafa] hover:text-[#fafafa]"
     >
       <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-3 py-8">
-        {picture && <AppIcon id={entry.id} name={entry.name} icon={entry.icon} size="md" />}
+        {wide && <AppIcon id={entry.id} name={entry.name} icon={entry.icon} size="md" />}
         <div className="pt-2 text-xs font-semibold tracking-[0.08em] text-[#c7d2fe] uppercase">
           {m.app_of_the_week()}
         </div>
@@ -63,15 +67,17 @@ function Hero({ entry, text }: { entry: CatalogEntry; text: string }) {
         <p className="m-0 text-base leading-normal text-[#e0e7ff]">{text}</p>
         <div className="pt-2 text-[13px] text-[#c7d2fe]">{categoryName[entry.category]()}</div>
       </div>
-      {picture ? (
+      {wide ? (
         <div className="relative hidden min-h-[240px] flex-[1.3_1_0] self-stretch md:block">
-          <img
-            src={picture}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={fail}
-            className="absolute inset-x-0 top-8 h-full w-full rounded-t-xl object-cover object-top-left shadow-2xl ring-1 ring-white/10"
-          />
+          {picture && (
+            <img
+              src={picture}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={fail}
+              className="absolute inset-x-0 top-8 h-full w-full rounded-t-xl object-cover object-top-left shadow-2xl ring-1 ring-white/10"
+            />
+          )}
         </div>
       ) : (
         <div className="hidden flex-none md:block">
@@ -158,6 +164,14 @@ const LISTS = {
 } as const;
 type List = keyof typeof LISTS;
 const LIST_KEYS = Object.keys(LISTS) as List[];
+const tabId = (list: List) => `list-${list}`;
+
+/** The list an arrow key, Home or End leads to from the current one, around the ends */
+function listAfter(list: List, key: string): List | undefined {
+  const at = LIST_KEYS.indexOf(list);
+  const target = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[key];
+  return target === undefined ? undefined : LIST_KEYS.at(target % LIST_KEYS.length);
+}
 
 function Lists() {
   const [list, setList] = useState<List>("trending");
@@ -171,19 +185,31 @@ function Lists() {
   const featured = useQuery(featuredQuery);
   const queries = [answer, featured];
   const failed = queries.map((query) => query.data).find((data) => data && !data.ok);
+  const onArrow = (event: KeyboardEvent) => {
+    // Alt and the left arrow go back
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const next = listAfter(list, event.key);
+    if (!next) return;
+    event.preventDefault();
+    setList(next);
+    document.getElementById(tabId(next))?.focus();
+  };
   const retry = () => {
     for (const query of queries) if (query.data && !query.data.ok) query.refetch();
   };
   return (
     <section className="flex flex-col items-center gap-4">
       <h2 className="sr-only">{LISTS[list].label()}</h2>
-      <div role="tablist" className="flex rounded-full bg-card p-1">
+      <div role="tablist" className="flex rounded-full bg-card p-1" onKeyDown={onArrow}>
         {LIST_KEYS.map((key) => (
           <button
             key={key}
             type="button"
             role="tab"
+            id={tabId(key)}
             aria-selected={key === list}
+            // One stop for the tab key; the arrow keys move between the tabs (WAI-ARIA, "Tabs pattern")
+            tabIndex={key === list ? 0 : -1}
             onClick={() => setList(key)}
             className={`rounded-full px-3.5 py-1.5 text-sm min-[780px]:px-5 font-semibold ${key === list ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
@@ -192,7 +218,7 @@ function Lists() {
         ))}
       </div>
       {failed && !failed.ok && <ErrorNotice error={failed.error} onRetry={retry} />}
-      <div role="tabpanel" className="w-full">
+      <div role="tabpanel" aria-labelledby={tabId(list)} className="w-full">
         <ol
           ref={setGrid}
           className="m-0 grid list-none gap-3 p-0"
@@ -203,7 +229,10 @@ function Lists() {
         >
           {entries.map((entry, index) => (
             <li key={entry.id}>
-              <AppCard entry={entry} meta={LISTS[list].meta(entry, index)} />
+              <AppCard
+                entry={entry}
+                meta={answer.isPlaceholderData ? undefined : LISTS[list].meta(entry, index)}
+              />
             </li>
           ))}
         </ol>
@@ -245,13 +274,25 @@ const CatalogCredit = () => {
   );
 };
 
+/** The place of the app of the week and the collections while they load, so the lists below do not jump */
+const FeaturedPlaceholder = () => (
+  <div aria-hidden="true" className="flex flex-wrap gap-4">
+    <div className="min-h-[300px] flex-[2_1_480px] rounded-[20px] bg-card" />
+    <div className="flex flex-[1_1_260px] flex-col gap-4">
+      <div className="min-h-[110px] flex-auto rounded-[20px] bg-card" />
+      <div className="min-h-[110px] flex-auto rounded-[20px] bg-card" />
+    </div>
+  </div>
+);
+
 function Discover() {
   const featured = useQuery(featuredQuery);
+  usePageTitle(undefined);
   return (
     <>
       <h1 className="sr-only">{m.discover_title()}</h1>
-      <SearchBox />
       <HandlerHint />
+      {featured.isPending && <FeaturedPlaceholder />}
       {featured.data?.ok && (
         <div className="flex flex-wrap gap-4">
           <AppOfTheWeek featured={featured.data.data} />

@@ -25,6 +25,17 @@ declare module "@tanstack/react-router" {
   }
 }
 
+/**
+ * Fetches the code of the pages not open yet, once the first one is shown: a page then opens at once, and still
+ * does when the service has ended meanwhile.
+ */
+const PRELOAD_AFTER_MS = 1000;
+const preloadPages = (router: ReturnType<typeof makeRouter>) =>
+  setTimeout(() => {
+    for (const route of Object.values(router.routesById))
+      router.loadRouteChunk(route)?.catch(() => undefined);
+  }, PRELOAD_AFTER_MS);
+
 const appearance = applyStoredAppearance();
 
 const root = document.getElementById("root");
@@ -41,5 +52,6 @@ if (root) {
         </QueryClientProvider>
       </StrictMode>,
     );
+    preloadPages(router);
   });
 }

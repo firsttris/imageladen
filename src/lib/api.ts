@@ -22,11 +22,22 @@ export type Answer<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 export async function answer<T>(
   response: Promise<{ ok: boolean; json(): Promise<unknown> }>,
 ): Promise<Answer<T>> {
-  const res = await response;
+  // Rejected: no connection, so the service has ended
+  const res = await response.catch(() => undefined);
+  if (!res) return { ok: false, error: { code: "service_unreachable" } };
   if (res.ok) return { ok: true, data: (await res.json()) as T };
   const parsed = apiErrorSchema.safeParse(await res.json().catch(() => undefined));
   return { ok: false, error: parsed.success ? parsed.data : { code: "internal" } };
 }
+
+const MINUTE = 60 * 1000;
+
+/** An answer stays fresh for a while; an error is asked for again by the next page that needs it */
+export const freshFor = (ms: number) => (query: { state: { data?: Answer<unknown> } }) =>
+  query.state.data?.ok ? ms : 0;
+
+/** The service refreshes the catalog once a day */
+const CATALOG_FRESH = 60 * MINUTE;
 
 export const versionQuery = queryOptions({
   queryKey: ["version"],
@@ -44,17 +55,22 @@ export type Featured = {
 export const featuredQuery = queryOptions({
   queryKey: ["featured"],
   queryFn: () => answer<Featured>(api.featured.$get()),
+  staleTime: freshFor(CATALOG_FRESH),
 });
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
   queryFn: () => answer<Record<string, number>>(api.categories.$get()),
+  staleTime: freshFor(CATALOG_FRESH),
 });
 
 export const catalogQuery = (query: SearchQuery) =>
   queryOptions({
     queryKey: ["catalog", query],
     queryFn: () => answer<SearchResult>(api.catalog.$get({ query: stringify(query) })),
+    staleTime: freshFor(CATALOG_FRESH),
+    // Not an error: it was the answer to another question
+    placeholderData: (previous) => (previous?.ok ? previous : undefined),
   });
 
 const PAGE = 50;
@@ -75,6 +91,9 @@ export const catalogPagesQuery = (query: Omit<SearchQuery, "limit" | "offset">) 
       answer<SearchResult>(
         api.catalog.$get({ query: stringify({ ...query, limit: PAGE, offset: pageParam }) }),
       ),
+    staleTime: (query) => (query.state.data?.pages.every((page) => page.ok) ? CATALOG_FRESH : 0),
+    // The apps shown stay until the next search has its answer, instead of an empty page in between; an error does not
+    placeholderData: (previous) => (previous?.pages.every((page) => page.ok) ? previous : undefined),
     getNextPageParam: (last, pages) => {
       if (!last.ok) return undefined;
       const loaded = pages.reduce((sum, page) => sum + (page.ok ? page.data.entries.length : 0), 0);
@@ -92,7 +111,7 @@ export const readmeQuery = (id: string) =>
   queryOptions({
     queryKey: ["readme", id],
     queryFn: () => answer<Readme>(api.apps[":id"].readme.$get({ param: { id } })),
-    staleTime: 10 * 60 * 1000,
+    staleTime: freshFor(10 * MINUTE),
   });
 
 /** Size and checksum of what installing would download; costs an API request like the releases */
@@ -106,7 +125,7 @@ export const releasesQuery = (id: string) =>
   queryOptions({
     queryKey: ["releases", id],
     queryFn: () => answer<ReleasesResult>(api.apps[":id"].releases.$get({ param: { id } })),
-    staleTime: 10 * 60 * 1000,
+    staleTime: freshFor(10 * MINUTE),
   });
 
 /** The Server-Sent Events of the service; EventSource cannot send headers, so the token goes in the query */

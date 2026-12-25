@@ -5,13 +5,15 @@ import { BackLink } from "@/components/back-link";
 import { ErrorNotice } from "@/components/error-notice";
 import { featuredQuery } from "@/lib/api";
 import { localized } from "@/lib/format";
+import { usePageTitle } from "@/lib/page-title";
 import { m } from "@/paraglide/messages.js";
 
 function Collection() {
   const { id } = Route.useParams();
   const featured = useQuery(featuredQuery).data;
+  const collection = (featured?.ok ? featured.data.collections : []).find((item) => item.id === id);
+  usePageTitle(collection && localized(collection.title));
   if (featured && !featured.ok) return <ErrorNotice error={featured.error} />;
-  const collection = featured?.data.collections.find((item) => item.id === id);
   if (featured && !collection) return <ErrorNotice error={{ code: "not_found" }} />;
   if (!featured || !collection) return <p className="text-muted-foreground">{m.loading()}</p>;
   const apps = collection.apps.flatMap((appId) => featured.data.apps.find((app) => app.id === appId) ?? []);

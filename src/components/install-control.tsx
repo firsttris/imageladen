@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { AssetChoice } from "@/components/asset-choice";
 import { errorText } from "@/components/error-notice";
 import { OpenButton } from "@/components/open-button";
@@ -74,8 +75,13 @@ export function InstallControl({ id }: { id: string }) {
   const start = useJobStart(progress);
   // From the click on: the service looks up the release before the download's first event
   const waiting = start.waiting || install.isPending || update.isPending;
-  const running = !waiting && progress && (progress.phase === "download" || progress.phase === "setup");
+  const running = !waiting && (progress?.phase === "download" || progress?.phase === "setup");
   const failed = progress?.phase === "error";
+  // A refusal is old news once another job of the app runs, such as one of "Update all"
+  const { reset } = job;
+  useEffect(() => {
+    if (running && refused) reset();
+  }, [running, refused, reset]);
   // A refusal of this click outranks how an earlier job of the app ended
   // A finished job is news until the app is removed or a newer version waits
   const ended = progress?.phase === "done" && (!app || pendingUpdate(app) !== undefined);
@@ -92,9 +98,15 @@ export function InstallControl({ id }: { id: string }) {
         <Button variant="outline" onClick={() => cancel.mutate(id)}>
           {m.install_cancel()}
         </Button>
-      ) : app && !failed && !waiting && !refused ? (
+      ) : app ? (
+        // Whatever went wrong with an update, the installed version still opens
         <div className="flex flex-wrap justify-end gap-2.5">
-          {pendingUpdate(app) && <Button onClick={() => run()}>{m.update()}</Button>}
+          {(pendingUpdate(app) || waiting) && (
+            <Button onClick={() => run()} disabled={waiting} aria-busy={waiting}>
+              {waiting && <Spinner />}
+              {m.update()}
+            </Button>
+          )}
           <OpenButton id={id} variant={pendingUpdate(app) ? "outline" : "primary"} />
           <RemoveButton app={app} size="md" />
         </div>

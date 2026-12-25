@@ -24,19 +24,22 @@ const jobsQuery = queryOptions({
   },
 });
 
+/** The browser connects again by itself after about three seconds; only what lasts longer is worth a notice */
+const LOST_AFTER_MS = 5000;
+
 /**
  * The progress of every install, live: what runs already, then each event of the service. A finished install
- * refreshes the list of installed apps.
+ * refreshes the list of installed apps. `lost` while the connection is gone; once it is back everything shown is
+ * read again, as the events of the time between are missing.
  */
-export function useProgress(): Record<string, Progress> {
+export function useProgress(): { progress: Record<string, Progress>; lost: boolean } {
   const client = useQueryClient();
   const [progress, setProgress] = useState<Record<string, Progress>>({});
+  const [lost, setLost] = useState(false);
   useEffect(() => {
-    client
-      .fetchQuery(jobsQuery)
-      .then((jobs) =>
-        setProgress((known) => ({ ...Object.fromEntries(jobs.map((job) => [job.app, job])), ...known })),
-      );
+    const readJobs = async () =>
+      Object.fromEntries((await client.fetchQuery(jobsQuery)).map((job) => [job.app, job]));
+    readJobs().then((jobs) => setProgress((known) => ({ ...jobs, ...known })));
     const source = new EventSource(eventsUrl());
     source.addEventListener("progress", (event) => {
       const parsed = progressSchema.safeParse(JSON.parse((event as MessageEvent).data));
@@ -44,9 +47,29 @@ export function useProgress(): Record<string, Progress> {
       setProgress((known) => ({ ...known, [parsed.data.app]: parsed.data }));
       if (parsed.data.phase === "done") client.invalidateQueries({ queryKey: installedQuery.queryKey });
     });
-    return () => source.close();
+    const connection = { opened: false, broken: false, timer: 0 };
+    source.addEventListener("open", () => {
+      window.clearTimeout(connection.timer);
+      setLost(false);
+      if (connection.broken) {
+        client.invalidateQueries();
+        readJobs().then(setProgress);
+      }
+      Object.assign(connection, { opened: true, broken: false });
+    });
+    source.addEventListener("error", () => {
+      // Refused from the start: the window's key is not valid, which the page's own requests say
+      if (!connection.opened && source.readyState === EventSource.CLOSED) return;
+      if (connection.broken) return;
+      connection.broken = true;
+      connection.timer = window.setTimeout(() => setLost(true), LOST_AFTER_MS);
+    });
+    return () => {
+      window.clearTimeout(connection.timer);
+      source.close();
+    };
   }, [client]);
-  return progress;
+  return { progress, lost };
 }
 
 /** An install job that started; `recognised` when an adopted app turned out to be this repository's release */

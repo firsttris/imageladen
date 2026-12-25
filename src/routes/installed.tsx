@@ -4,13 +4,14 @@ import { Eraser, History, Shield, ShieldOff, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ScanBanner } from "@/components/adopt-dialog";
+import { AppName } from "@/components/app-name";
 import { AssetChoice } from "@/components/asset-choice";
 import { ErrorNotice, errorText } from "@/components/error-notice";
 import { progressText } from "@/components/install-control";
 import { InstalledIcon } from "@/components/installed-icon";
 import { modeOptions } from "@/components/mode";
 import { OpenButton } from "@/components/open-button";
-import { useAppProgress } from "@/components/progress-provider";
+import { useAppProgress, useServiceLost } from "@/components/progress-provider";
 import { RemoveConfirm } from "@/components/remove-button";
 import { Button } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
@@ -30,6 +31,7 @@ import {
   useUpdateAll,
 } from "@/lib/installed";
 import { useJobStart } from "@/lib/job-start";
+import { usePageTitle } from "@/lib/page-title";
 import { m } from "@/paraglide/messages.js";
 import type { ApiError } from "../../shared/errors.ts";
 import {
@@ -81,30 +83,12 @@ function ModeSelect({ app }: { app: InstalledApp }) {
   );
 }
 
-/** A catalog app links to its page, an app added from GitHub to its repository, an adopted one to nothing */
-function AppName({ app }: { app: InstalledApp }) {
-  const className = "text-[15px] font-semibold text-foreground";
-  if (app.source === "catalog")
-    return (
-      <Link to="/apps/$id" params={{ id: app.id }} className={className}>
-        {app.name}
-      </Link>
-    );
-  if (app.repo === "") return <span className={className}>{app.name}</span>;
-  return (
-    <a
-      href={`https://github.com/${app.repo}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={className}
-    >
-      {app.name}
-    </a>
-  );
-}
+const isRunning = (progress: Progress | undefined) =>
+  progress?.phase === "download" || progress?.phase === "setup";
 
-/** The status line under the name: a refusal, the wait for the job, its progress or error, else the status */
+/** The status line under the name: a running job, a refusal, the wait for the job, its error, else the status */
 function rowText(app: InstalledApp, progress: Progress | undefined, waiting: boolean, refused?: ApiError) {
+  if (progress && isRunning(progress)) return { text: progressText(progress), tone: "text-muted-foreground" };
   if (refused) return { text: errorText(refused), tone: "text-danger" };
   if (waiting) return { text: m.update_looking_up(), tone: "text-muted-foreground" };
   if (progress && progress.phase !== "done")
@@ -175,13 +159,23 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   const sandbox = useSetSandbox();
   const progress = useAppProgress(app.id);
   const start = useJobStart(progress);
-  const running = progress?.phase === "download" || progress?.phase === "setup";
+  const running = isRunning(progress);
   // From the click on: the service looks up the newest release before the download's first event
   const busy = start.waiting || update.isPending;
   const refused = refusal(update.data) ?? refusal(dropOld.data) ?? refusal(sandbox.data);
   const status = rowText(app, progress, busy, refused);
+  // What an action before was refused for says nothing about the next one. One still on its way stays: reset, its
+  // answer would reach nobody and the row would wait for it forever
+  const forget = () => {
+    for (const action of [update, dropOld, sandbox]) if (!action.isPending) action.reset();
+  };
+  // Nor is it news once another job of the app runs, such as one of "Update all"
+  useEffect(() => {
+    if (running && refused) forget();
+  });
   // `asset`: the file chosen when the release has several for this machine (`AssetChoice`)
   const run = (asset?: string) => {
+    forget();
     start.begin();
     update.mutate({ id: app.id, asset }, { onSettled: start.settle });
   };
@@ -189,7 +183,7 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
     <li className="flex flex-wrap items-center gap-4 border-b border-border py-4">
       <InstalledIcon app={app} />
       <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
-        <AppName app={app} />
+        <AppName app={app} className="text-[15px] font-semibold text-foreground" />
         <div aria-live="polite" className={`text-[13px] ${status.tone}`}>
           {status.text}
         </div>
@@ -227,8 +221,14 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
             <RowMenu
               app={app}
               onSwitch={onSwitch}
-              onDropOld={() => dropOld.mutate(app.id)}
-              onSandbox={() => sandbox.mutate({ id: app.id, on: !app.sandbox })}
+              onDropOld={() => {
+                forget();
+                dropOld.mutate(app.id);
+              }}
+              onSandbox={() => {
+                forget();
+                sandbox.mutate({ id: app.id, on: !app.sandbox });
+              }}
               onRemove={() => setRemoving(true)}
             />
           </>
@@ -239,11 +239,28 @@ function Row({ app, onSwitch }: { app: InstalledApp; onSwitch: () => void }) {
   );
 }
 
+/** The apps the last check got no answer for, with the reason of the first: "up to date" is not known for them */
+function Unchecked({ check, apps }: { check: ReturnType<typeof useCheckUpdates>; apps: InstalledApp[] }) {
+  const answer = check.data;
+  if (!answer || check.isPending) return null;
+  if (!answer.ok) return <ErrorNotice error={answer.error} onRetry={() => check.mutate(true)} />;
+  const failed = answer.data.filter((status) => status.error);
+  const [first] = failed;
+  if (!first) return null;
+  const names = failed.map((status) => apps.find((app) => app.id === status.app)?.name ?? status.app);
+  return (
+    <p role="status" className="m-0 text-[13px] text-warning">
+      {m.updates_unchecked({ names: names.join(", "), reason: errorText({ code: first.error } as ApiError) })}
+    </p>
+  );
+}
+
 /** The oldest check among the apps: what "last checked" can promise for all of them */
 const lastChecked = (apps: InstalledApp[]) =>
   apps.every((app) => app.checkedAt) ? apps.map((app) => app.checkedAt ?? "").sort()[0] : undefined;
 
 function Installed() {
+  usePageTitle(m.installed_title());
   const installed = useQuery(installedQuery);
   const check = useCheckUpdates();
   const updateAll = useUpdateAll();
@@ -251,7 +268,15 @@ function Installed() {
   const { mutate } = check;
   // Opening the page checks; the service answers from the last check when it is younger than a day
   const forced = Route.useSearch().check === 1;
-  useEffect(() => mutate(forced), [mutate, forced]);
+  // Without the service there is no answer; once it is back the page asks again
+  const lost = useServiceLost();
+  useEffect(() => {
+    if (!lost) mutate(forced);
+  }, [mutate, forced, lost]);
+  const retry = () => {
+    installed.refetch();
+    check.mutate(forced);
+  };
   const answer = installed.data;
   const apps = answer?.ok ? answer.data : [];
   const due = apps.filter((app) => pendingUpdate(app) !== undefined);
@@ -285,7 +310,8 @@ function Installed() {
           </div>
         )}
       </div>
-      {answer && !answer.ok && <ErrorNotice error={answer.error} onRetry={() => installed.refetch()} />}
+      {answer && !answer.ok && <ErrorNotice error={answer.error} onRetry={retry} />}
+      {answer?.ok && <Unchecked check={check} apps={apps} />}
       {answer?.ok && apps.length === 0 && (
         <p className="text-muted-foreground">
           {m.installed_empty()} <Link to="/">{m.nav_discover()}</Link>

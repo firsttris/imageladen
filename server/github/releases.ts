@@ -4,7 +4,7 @@ import { apiGet, failureOf } from "./api.ts";
 import type { GithubContext, GithubFailure, GithubResult } from "./context.ts";
 import { cachedBody, cachedGet } from "./http.ts";
 import { renderNotes } from "./render.ts";
-import { decode, field, htmlToText } from "./text.ts";
+import { decode, decodeEscapes, field, htmlToText } from "./text.ts";
 
 /** Releases per page of "List releases"; the install flow reads the first page, a digest search a few more */
 export const PER_PAGE = 20;
@@ -81,7 +81,7 @@ export function parseFeed(xml: string): FeedRelease[] {
       /<link[^>]*href="([^"]+)"/.exec(entry)?.[1];
     const tagPart = href ? decode(href).split("/releases/tag/")[1] : undefined;
     if (!href || !tagPart) return [];
-    const tag = decodeURIComponent(tagPart);
+    const tag = decodeEscapes(tagPart);
     const html = decode(field(entry, "content") ?? "");
     return [
       {

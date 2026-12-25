@@ -155,6 +155,7 @@
   "whats_new": "Was ist neu?",
   "whats_new_in": "Neu in {name}",
   "notes_empty": "Zu diesem Release gibt es keine Notizen.",
+  "updates_unchecked": "Nicht auf Updates geprüft: {names}. {reason}",
   "updates_check": "Nach Updates suchen",
   "installed_checked": [
     {
@@ -390,12 +391,13 @@
   "self_updating": "Wird aktualisiert …",
   "self_restart": "Neu starten mit {version}",
   "self_restarting": "Imageladen startet in einem neuen Fenster neu.",
+  "error_service_unreachable": "Der Dienst von Imageladen antwortet nicht. Schließ dieses Fenster und öffne Imageladen neu.",
   "error_not_in_demo": "Dafür braucht es Imageladen auf deinem Rechner; die Demo kann das nicht.",
   "demo_label": "Demo",
-  "demo_text": "Das ist eine Demo im Browser. Installieren lädt die AppImage herunter; zum Einrichten und Aktualisieren der Apps hol dir Imageladen.",
+  "demo_text": "Das ist eine Demo im Browser. Installieren lädt das AppImage herunter; zum Einrichten und Aktualisieren der Apps hol dir Imageladen.",
   "demo_get": "Imageladen herunterladen",
   "nav_docs": "Dokumentation",
-  "demo_short": "Demo im Browser: Installieren lädt die AppImage herunter.",
+  "demo_short": "Demo im Browser: Installieren lädt das AppImage herunter.",
   "menu_open": "Menü öffnen",
   "menu_close": "Menü schließen"
 }
