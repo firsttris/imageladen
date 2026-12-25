@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Asset, Release } from "../../shared/github.ts";
 import type { InstalledApp } from "../../shared/installed.ts";
+import { hasRoom } from "../files.ts";
 import type { Fetcher } from "../github/http.ts";
 import { deltaDownload, deltaPartOf } from "./delta/index.ts";
-import { type DownloadResult, download } from "./download.ts";
+import { type DownloadOptions, type DownloadResult, download, partSize } from "./download.ts";
 
 type Wanted = { id: string; asset: Asset; release: Release; file: string };
 
@@ -25,17 +26,36 @@ function deltaOf({ id, asset, release, file }: Wanted, installed: InstalledApp |
   return { old: old.file, url: asset.url, controlUrl: control.url, file, part, size: asset.size, digest };
 }
 
+const RETRIES = 5;
+const PAUSE_MS = 1000;
+
+/** Goes on where a connection broke off, as long as each try brings something: Wi-Fi comes back, no network does not */
+async function downloadOn(options: DownloadOptions, tries = RETRIES, before = 0): Promise<DownloadResult> {
+  const result = await download(options);
+  if (result.ok || result.code !== "download_interrupted" || result.status !== undefined) return result;
+  if (tries === 0 || result.received <= before || options.signal?.aborted) return result;
+  await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+  return downloadOn(options, tries - 1, result.received);
+}
+
 /** The file of a release: only what the installed version lacks when that is possible, else all of it */
 export async function fetchFile(
   wanted: Wanted,
   installed: InstalledApp | undefined,
   { fetcher = fetch, ...options }: Options,
 ): Promise<DownloadResult> {
+  const { asset, file } = wanted;
+  const part = partSize(`${file}.part`, asset.url);
+  if (asset.size !== null && !hasRoom(dirname(file), asset.size - part))
+    return { ok: false, code: "disk_full" };
   const delta = deltaOf(wanted, installed);
   const result = delta && (await deltaDownload({ ...delta, ...options, fetcher }));
   if (result) return { ok: true, ...result };
   if (options.signal?.aborted)
     return { ok: false, code: "download_interrupted", received: 0, reason: "cancelled" };
-  const { asset, file } = wanted;
-  return download({ url: asset.url, file, digest: asset.digest, ...options, fetcher });
+  return downloadOn(
+    { url: asset.url, file, digest: asset.digest, size: asset.size, ...options, fetcher },
+    RETRIES,
+    part,
+  );
 }

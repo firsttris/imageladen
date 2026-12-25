@@ -1,6 +1,7 @@
-import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { InstalledApp } from "../../../shared/installed.ts";
+import { replaceFile } from "../../files.ts";
 import type { Paths } from "../../paths.ts";
 import type { Runner } from "../../system.ts";
 import { launcherScript } from "./launcher.ts";
@@ -10,12 +11,12 @@ import { launcherScript } from "./launcher.ts";
  * it sees. The home folder stays when the app is removed or let out again, as it holds the app's data.
  */
 const folderOf = (paths: Paths, id: string) => join(paths.data, "sandbox", id);
-const launcherOf = (paths: Paths, id: string) => join(folderOf(paths, id), "start");
+export const launcherOf = (paths: Paths, id: string) => join(folderOf(paths, id), "start");
 
 export function writeLauncher(paths: Paths, app: { id: string; name: string; file: string }): string {
   const launcher = launcherOf(paths, app.id);
   mkdirSync(folderOf(paths, app.id), { recursive: true, mode: 0o700 });
-  writeFileSync(launcher, launcherScript({ ...app, home: folderOf(paths, app.id) }));
+  replaceFile(launcher, launcherScript({ ...app, home: folderOf(paths, app.id) }));
   chmodSync(launcher, 0o755);
   return launcher;
 }
@@ -23,10 +24,11 @@ export function writeLauncher(paths: Paths, app: { id: string; name: string; fil
 export const removeLauncher = (paths: Paths, id: string): void =>
   rmSync(launcherOf(paths, id), { force: true });
 
-/** Takes an app's own home folder along when its id changes */
-export function moveSandbox(paths: Paths, from: string, to: string): void {
-  if (existsSync(folderOf(paths, from)) && !existsSync(folderOf(paths, to)))
-    renameSync(folderOf(paths, from), folderOf(paths, to));
+/** Takes an app's own home folder along when its id changes; false when there is none, or one in its place */
+export function moveSandbox(paths: Paths, from: string, to: string): boolean {
+  if (!existsSync(folderOf(paths, from)) || existsSync(folderOf(paths, to))) return false;
+  renameSync(folderOf(paths, from), folderOf(paths, to));
+  return true;
 }
 
 /** What starts an app: its file, or for a restricted one the script; never the file in its place */

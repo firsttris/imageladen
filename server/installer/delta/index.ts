@@ -1,17 +1,11 @@
-import {
-  closeSync,
-  ftruncateSync,
-  openSync,
-  readSync,
-  renameSync,
-  rmSync,
-  statSync,
-  writeSync,
-} from "node:fs";
+import { closeSync, fsync, ftruncateSync, openSync, readSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { inPool } from "../../../shared/pool.ts";
+import { writeAll } from "../../files.ts";
 import type { Fetcher } from "../../github/http.ts";
 import { sha256 } from "../sha256.ts";
+import { STALL_MS, watchStall } from "../stall.ts";
 import { type Control, maxControlSize, parseControl } from "./control.ts";
 import { findBlocks, type Source } from "./match.ts";
 
@@ -74,7 +68,12 @@ async function fetchControl({
   fetcher,
   signal,
 }: DeltaOptions): Promise<Control | undefined> {
-  const res = await fetcher(controlUrl, { headers: userAgent, redirect: "follow", signal });
+  const timeout = AbortSignal.timeout(STALL_MS);
+  const res = await fetcher(controlUrl, {
+    headers: userAgent,
+    redirect: "follow",
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
   if (!res.ok || !res.body) {
     await res.body?.cancel();
     return undefined;
@@ -119,7 +118,7 @@ async function copyFound(found: Float64Array, { blockSize, length }: Control, ol
     if (source !== -1) {
       const to = Math.min(length, end * blockSize);
       const data = old.read(source, to - start * blockSize);
-      writeSync(out, data, 0, data.length, start * blockSize);
+      writeAll(out, data, start * blockSize);
       copied += data.length;
     }
     start = end;
@@ -136,10 +135,10 @@ async function fetchRanges(ranges: Range[], out: number, options: DeltaOptions) 
   const total = ranges.reduce((sum, { from, to }) => sum + to - from, 0);
   const progress = { received: 0 };
   const stop = new AbortController();
-  const stopped = signal ? AbortSignal.any([signal, stop.signal]) : stop.signal;
+  const stall = watchStall(signal ? AbortSignal.any([signal, stop.signal]) : stop.signal);
   const fetchOne = async ({ from, to }: Range) => {
     const headers = { ...userAgent, range: `bytes=${from}-${to - 1}` };
-    const res = await fetcher(url, { headers, redirect: "follow", signal: stopped });
+    const res = await fetcher(url, { headers, redirect: "follow", signal: stall.signal });
     if (res.status !== 206 || !res.body) {
       await res.body?.cancel();
       throw new Error(`HTTP ${res.status}`);
@@ -148,7 +147,8 @@ async function fetchRanges(ranges: Range[], out: number, options: DeltaOptions) 
     let at = from;
     for await (const chunk of res.body) {
       if (at + chunk.byteLength > to) throw new Error("more than asked for");
-      writeSync(out, chunk, 0, chunk.byteLength, at);
+      stall.alive();
+      writeAll(out, chunk, at);
       at += chunk.byteLength;
       progress.received += chunk.byteLength;
       onProgress?.(progress.received, total);
@@ -166,6 +166,7 @@ async function fetchRanges(ranges: Range[], out: number, options: DeltaOptions) 
       },
     ),
   );
+  stall.stop();
   const [error] = failed.filter((item) => item !== undefined);
   if (error) throw error;
 }
@@ -184,6 +185,7 @@ async function assemble(options: DeltaOptions, oldFd: number, part: string): Pro
     ftruncateSync(out, control.length);
     await copyFound(found, control, old, out);
     await fetchRanges(ranges, out, options);
+    await promisify(fsync)(out);
   } finally {
     closeSync(out);
   }

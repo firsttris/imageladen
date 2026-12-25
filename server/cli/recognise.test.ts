@@ -92,7 +92,7 @@ describe("installing a repository whose release is adopted already", () => {
     ]);
     expect(existsSync(old)).toBe(true);
     expect(app.versions.find((v: { version: string }) => v.version === "windows-v3.3.0").file).toBe(
-      join(home, "Applications", "god-of-war-iii-remastered", "windows-v3.3.0.AppImage"),
+      join(home, "Applications", "god-of-war-iii-remastered", "v3.3.0.AppImage"),
     );
     expect(await run("list", "--json")).toBe(0);
     expect(json()).toHaveLength(1);

@@ -4,7 +4,7 @@ import { SELF } from "../../../shared/self.ts";
 import { getEntry } from "../../catalog/index.ts";
 import type { Context } from "../../context.ts";
 import { getInstalled, recordActivation, setSandboxed } from "../../registry/index.ts";
-import { type Failure, fail } from "../index.ts";
+import { diskFull, type Failure, fail } from "../index.ts";
 import { acquireLock } from "../lock.ts";
 import { setUp } from "../set-up.ts";
 import { sandboxWorks } from "./index.ts";
@@ -23,9 +23,17 @@ export async function setSandbox(ctx: Context, id: string, on: boolean): Promise
     if (!on) setSandboxed(ctx.db, id, false);
     const category = getEntry(ctx.db, id)?.category ?? "other";
     const target = { id, name: app.name, category, version: active.version, file: active.file, sandbox: on };
-    const { integration } = await setUp(ctx, target, () => {});
-    recordActivation(ctx.db, id, active.version, integration);
-    return setSandboxed(ctx.db, id, on);
+    return await setUp(
+      ctx,
+      target,
+      () => {},
+      ({ integration }) => {
+        recordActivation(ctx.db, id, active.version, integration);
+        return setSandboxed(ctx.db, id, on);
+      },
+    );
+  } catch (error) {
+    return diskFull(error);
   } finally {
     lock.release();
   }

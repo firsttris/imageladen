@@ -126,6 +126,23 @@ describe("lock", () => {
     expect(readdirSync(dir).sort()).toEqual(["live.lock"]);
   });
 
+  it("is not fooled by a number that belongs to another process now", () => {
+    const dir = temp();
+    const put = (name: string, text: string) => writeFileSync(join(dir, `${name}.lock`), text);
+    const parent = readFileSync(`/proc/${process.ppid}/stat`, "utf8").split(") ").at(-1)?.split(" ")[19];
+    const boot = readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim();
+    put("live", `${process.ppid} ${parent} ${boot}`);
+    expect(acquireLock(dir, "live")).toBeUndefined();
+    put("later", `${process.ppid} 1 ${boot}`);
+    expect(acquireLock(dir, "later")).toBeDefined();
+    put("restarted", `${process.ppid} ${parent} another-boot`);
+    expect(acquireLock(dir, "restarted")).toBeDefined();
+    // Written by an earlier version, before the computer started
+    put("old", String(process.ppid));
+    utimesSync(join(dir, "old.lock"), new Date(0), new Date(0));
+    expect(acquireLock(dir, "old")).toBeDefined();
+  });
+
   it("does not take over a lock that was just created and has no holder written yet", () => {
     // Another process between `openSync(file, "wx")` and `writeSync(fd, pid)`: the file exists but is empty
     const dir = temp();

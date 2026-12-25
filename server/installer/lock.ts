@@ -9,15 +9,32 @@ import {
   statSync,
   writeSync,
 } from "node:fs";
+import { uptime } from "node:os";
 import { join } from "node:path";
 
 /**
  * One lock file per app, so the service and the command line never change the same app at once (PLAN.md,
- * "Rules that make it usable for agents"). It holds the process id; a lock whose process is gone is taken over.
+ * "Rules that make it usable for agents"). It names the process; a lock whose process is gone is taken over.
  */
 export type Lock = { release: () => void };
 
-const alive = (pid: number) => {
+const readOr = (file: string): string | undefined => {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return undefined;
+  }
+};
+
+const bootId = () => readOr("/proc/sys/kernel/random/boot_id")?.trim() ?? "";
+
+/** When a process started, in ticks since the boot: field 22 of its `stat`, counted behind the name (proc(5)) */
+const startOf = (pid: number) => readOr(`/proc/${pid}/stat`)?.split(") ").at(-1)?.split(" ")[19] ?? "";
+
+/** What names a process for good: its number alone soon belongs to another, after a restart above all */
+const holderText = (pid: number) => [pid, startOf(pid), bootId()].join(" ");
+
+const exists = (pid: number) => {
   try {
     process.kill(pid, 0);
     return true;
@@ -26,14 +43,26 @@ const alive = (pid: number) => {
   }
 };
 
-const holderOf = (file: string) => {
+type Holder = { pid: number; start?: string; boot?: string };
+
+const holderOf = (file: string): Holder | undefined => {
+  const [number, start, boot] = readOr(file)?.split(" ") ?? [];
+  const pid = Number(number);
+  return Number.isInteger(pid) && pid > 0 ? { pid, start, boot } : undefined;
+};
+
+/** Made before the computer started: whoever made it is gone, whatever runs under its number now */
+const beforeBoot = (file: string) => {
   try {
-    const holder = Number(readFileSync(file, "utf8"));
-    return Number.isInteger(holder) && holder > 0 ? holder : undefined;
+    return statSync(file).mtimeMs < Date.now() - uptime() * 1000;
   } catch {
-    return undefined;
+    return false;
   }
 };
+
+/** The process that made the lock still runs; a lock of versions before 0.0.15 holds only the number */
+const alive = (file: string, { pid, start, boot }: Holder) =>
+  start ? boot === bootId() && start === startOf(pid) : !beforeBoot(file) && exists(pid);
 
 /** How long a lock without a holder written is taken as one being made, not as left by a crash */
 const UNWRITTEN_GRACE_MS = 10_000;
@@ -52,7 +81,7 @@ const young = (file: string) => {
  */
 const held = (file: string) => {
   const holder = holderOf(file);
-  return holder === undefined ? young(file) : alive(holder);
+  return holder === undefined ? young(file) : alive(file, holder);
 };
 
 /**
@@ -87,8 +116,13 @@ export function acquireLock(dir: string, id: string, pid = process.pid): Lock | 
   for (const attempt of [1, 2]) {
     try {
       const fd = openSync(file, "wx");
-      writeSync(fd, String(pid));
-      closeSync(fd);
+      try {
+        writeSync(fd, holderText(pid));
+      } catch {
+        // A full disk: removing an app must work then above all, and an empty lock holds for ten seconds
+      } finally {
+        closeSync(fd);
+      }
       return { release: () => rmSync(file, { force: true }) };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST" || attempt === 2) return undefined;

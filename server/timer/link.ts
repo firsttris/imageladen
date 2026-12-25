@@ -1,17 +1,9 @@
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readlinkSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { InstalledApp } from "../../shared/installed.ts";
 import { SELF } from "../../shared/self.ts";
 import type { Context } from "../context.ts";
+import { replaceFile } from "../files.ts";
 import { canonical } from "../paths.ts";
 import { windowClass, withWindowClass } from "../window.ts";
 import { installTimer, selfCommand, timerInstalled } from "./index.ts";
@@ -77,7 +69,7 @@ function markWindow(desktopFile: string, env: Record<string, string | undefined>
   if (!name || !existsSync(desktopFile)) return;
   const entry = readFileSync(desktopFile, "utf8");
   const marked = withWindowClass(entry, name);
-  if (marked !== entry) writeFileSync(desktopFile, marked);
+  if (marked !== entry) replaceFile(desktopFile, marked);
 }
 
 export function followSelf(ctx: Context, app: InstalledApp): void {

@@ -3,6 +3,7 @@ import { existsSync, lstatSync, mkdtempSync, readFileSync, readlinkSync, rmSync 
 import { join, posix } from "node:path";
 import { elfEnd, withFile } from "../appimage/elf.ts";
 import { type Files, openSquashfs } from "../appimage/squashfs.ts";
+import { hasRoom } from "../files.ts";
 import { entryValue, parseDesktop } from "./desktop.ts";
 
 /**
@@ -161,6 +162,9 @@ const readImage = (file: string): Extracted | undefined =>
 export const extract = async (file: string, workDir: string, timeoutMs = 30_000): Promise<Extracted> =>
   readImage(file) ?? (await extractByRunning(file, workDir, timeoutMs));
 
+/** An extraction that ends with less than this has probably been cut off */
+const ROOM_LEFT = 64 * 1024;
+
 async function extractByRunning(file: string, workDir: string, timeoutMs: number): Promise<Extracted> {
   const dir = mkdtempSync(join(workDir, "extract-"));
   try {
@@ -176,6 +180,8 @@ async function extractByRunning(file: string, workDir: string, timeoutMs: number
       if (pattern) await run(pattern);
     const candidates = iconCandidates(named, base);
     for (const path of candidates.filter((item) => !item.includes("/"))) await followLinks(root, path, run);
+    // Without room the AppImage writes half of its icon and may not say so
+    if (!hasRoom(workDir, ROOM_LEFT)) throw Object.assign(new Error("no space left"), { code: "ENOSPC" });
     return { desktop, icon: pickIcon((path) => readInside(root, path), candidates) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
