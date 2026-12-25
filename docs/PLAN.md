@@ -423,6 +423,14 @@ Screens as in the mockup:
 
 A GitHub link pasted into the search opens the "Add from GitHub" dialog directly.
 
+**The search field** belongs to the layout, not to Discover and the search screen (2026-12-25, `src/components/search-box.tsx`): the first letters lead from one to the other, and a field of each page lost the focus and the letters typed meanwhile. The apps shown stay until the next answer is there. Catalog answers are used again for an hour, errors never.
+
+**The service gone** (2026-12-25): a request without a connection is the error `service_unreachable`, which only the interface says; when the event stream stays away for five seconds a notice stands above every page, and once it is back everything shown is read again. The code of all pages is loaded a second after the start, so a page still opens then.
+
+**An installed app** always offers *Open* and *Remove*, whatever went wrong with an update; the reason stands in the status line. Apps an update check got no answer for are named on *Installed* with the reason (2026-12-25).
+
+**Links within a README** lead to its headings: ids as GitHub makes them, with `readme-` before (`server/github/anchors.ts`), followed without changing the address, as the demo keeps its page after `#`.
+
 Scroll bars are slim and rounded, without a track or arrow buttons, in light and dark (2026-12-23, at the user's request; `src/styles.css`).
 
 The sidebar stays in the window while the page scrolls past it (2026-12-21, at the user's request: in a long category "Add from GitHub" at its bottom moved away with every page that loaded). It is as high as the window and sticky (`position: sticky`), so the window stays the one scroll container and the virtual lists, the reset to the top on a new page and the restored position on Back and Forward (`scrollRestoration` of TanStack Router) keep working on it (a list left for an app keeps its measured rows and width, so Back shows the same apps, not only the same offset); when the sidebar is higher than the window, only its category list scrolls, the links above it and "Add from GitHub" and Settings below it stay. Below 780 px wide (a phone, a window on half a laptop screen) a bar at the top holds the name and a menu button; the sidebar opens from it as a drawer over the page, closes on every navigation (the link of the page already open included), with Escape, a tap beside it and when the window grows past 780 px, and the page behind holds still while it is open (decided 2026-12-21: before, the whole sidebar came first and the page started screens further down). `e2e/mobile.spec.ts` checks this on a phone-sized window, and that no page is wider than it (Discover also at 360 px, the narrowest common phone).

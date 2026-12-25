@@ -155,6 +155,7 @@
   "whats_new": "What's new",
   "whats_new_in": "What's new in {name}",
   "notes_empty": "This release came without notes.",
+  "updates_unchecked": "Not checked for updates: {names}. {reason}",
   "updates_check": "Check for updates",
   "installed_checked": [
     {
@@ -390,6 +391,7 @@
   "self_updating": "Updating …",
   "self_restart": "Restart to use {version}",
   "self_restarting": "Imageladen restarts in a new window.",
+  "error_service_unreachable": "Imageladen's service does not answer. Close this window and open Imageladen again.",
   "error_not_in_demo": "This needs Imageladen on your computer; the demo cannot do it.",
   "demo_label": "Demo",
   "demo_text": "This is a demo in your browser. Install downloads the AppImage; to set apps up and keep them updated, get Imageladen.",

@@ -8,6 +8,7 @@ import { modeOptions } from "@/components/mode";
 import { Section } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { usePageTitle } from "@/lib/page-title";
 import { applicationsFolder, folderToAdd, tildePath, typedFolder } from "@/lib/paths";
 import { type SavedSettings, settingsQuery, useSaveSettings } from "@/lib/settings";
 import { m } from "@/paraglide/messages.js";
@@ -33,7 +34,8 @@ function TokenSection({ token }: { token: Settings["githubToken"] }) {
   const save = useSaveSettings();
   const [value, setValue] = useState("");
   const id = useId();
-  const submit = () => save.mutate({ githubToken: value.trim() }, { onSuccess: () => setValue("") });
+  const submit = () =>
+    save.mutate({ githubToken: value.trim() }, { onSuccess: (answer) => answer.ok && setValue("") });
   return (
     <Section title={m.settings_token()} hint={m.settings_token_hint()}>
       {token.fromEnvironment && <p className="m-0 text-sm">{m.settings_token_env()}</p>}
@@ -162,7 +164,11 @@ function FoldersSection({ folders, home }: { folders: string[]; home: string }) 
         className="flex max-w-[640px] flex-wrap items-center gap-2.5"
         onSubmit={(event) => {
           event.preventDefault();
-          if (adding) save.mutate({ scanFolders: [...shown, adding] }, { onSuccess: () => setTyped("") });
+          if (adding)
+            save.mutate(
+              { scanFolders: [...shown, adding] },
+              { onSuccess: (answer) => answer.ok && setTyped("") },
+            );
         }}
       >
         <label htmlFor={id} className="sr-only">
@@ -261,6 +267,7 @@ function AppearanceSection({ language, theme }: Pick<Settings, "language" | "the
 }
 
 function SettingsPage() {
+  usePageTitle(m.nav_settings());
   const query = useQuery(settingsQuery);
   const answer = query.data;
   return (

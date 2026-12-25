@@ -8,12 +8,12 @@ import { AppRow } from "@/components/app-row";
 import { categoryName } from "@/components/category";
 import { ErrorNotice } from "@/components/error-notice";
 import { EstablishedToggle, useEstablished } from "@/components/established-toggle";
-import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
 import { useWidth } from "@/components/use-width";
 import { useView, ViewToggle } from "@/components/view-toggle";
 import { catalogPagesQuery } from "@/lib/api";
 import { columnsFor, rowsOf, type View } from "@/lib/layout";
+import { usePageTitle } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import { categorySchema, type Sort, sortSchema, sorts } from "../../shared/catalog.ts";
@@ -101,10 +101,10 @@ function Results({ query, view, onShowAll }: ResultsProps) {
   );
   const items = virtualizer.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
+  const { hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage } = pages;
   useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && last >= rows.length - 4) fetchNextPage();
-  }, [last, rows.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (hasNextPage && !isPlaceholderData && !isFetchingNextPage && last >= rows.length - 4) fetchNextPage();
+  }, [last, rows.length, hasNextPage, isPlaceholderData, isFetchingNextPage, fetchNextPage]);
   const first = pages.data?.pages[0];
   if (first && !first.ok) return <ErrorNotice error={first.error} onRetry={() => pages.refetch()} />;
   if (first?.ok && first.data.total === 0)
@@ -151,6 +151,9 @@ function Results({ query, view, onShowAll }: ResultsProps) {
   );
 }
 
+/** Keeps the line's height while the shown apps are still those of the search before */
+const NBSP = "\u00a0";
+
 function Browse() {
   const query = Route.useSearch();
   const [view, setView] = useView();
@@ -163,17 +166,20 @@ function Browse() {
   // A mistyped text is searched as what it means; the line below the title says so
   const corrected = first?.ok ? first.data.corrected : undefined;
   const searched = corrected ?? query.q;
+  const resultText = [
+    searched ? m.results_for({ count: total ?? 0, query: searched }) : m.results({ count: total ?? 0 }),
+    ...(corrected ? [m.results_instead_of({ query: query.q ?? "" })] : []),
+  ].join(" ");
   const title = query.category ? categoryName[query.category]() : query.q ? m.search_title() : m.all_apps();
+  usePageTitle(query.q && query.category ? `${query.q} · ${title}` : (query.q ?? title));
   return (
     <>
-      <SearchBox value={query.q} category={query.category} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="m-0 text-[28px] font-semibold">{title}</h1>
           {total !== undefined && (
             <p aria-live="polite" className="m-0 text-muted-foreground">
-              {searched ? m.results_for({ count: total, query: searched }) : m.results({ count: total })}
-              {corrected && ` ${m.results_instead_of({ query: query.q ?? "" })}`}
+              {pages.isPlaceholderData ? NBSP : resultText}
             </p>
           )}
         </div>

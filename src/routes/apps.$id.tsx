@@ -9,6 +9,7 @@ import { ReadmeView } from "@/components/detail/readme";
 import { ReleasesView } from "@/components/detail/releases";
 import { ErrorNotice } from "@/components/error-notice";
 import { appQuery, readmeQuery, releasesQuery } from "@/lib/api";
+import { usePageTitle } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -46,6 +47,7 @@ function Detail() {
   const app = useQuery(appQuery(id));
   const readme = useQuery(readmeQuery(id));
   const releases = useQuery({ ...releasesQuery(id), enabled: tab === "releases" });
+  usePageTitle(app.data?.ok ? app.data.data.name : undefined);
   const back = <BackLink />;
   if (!app.data) return back;
   if (!app.data.ok)

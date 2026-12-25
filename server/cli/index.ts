@@ -71,6 +71,16 @@ examples:
   laden open
   laden open ~/Downloads/Some-App-1.2.0-x86_64.AppImage`;
 
+export const serveHelp = `usage: laden serve [--port <n>] [--token <t>] [--no-exit]
+
+Starts only the service on 127.0.0.1 and prints the address of the interface, with the token it asks for.
+--port is 47800 by default, 0 takes any free one; --token sets the token instead of a random one. The service
+ends by itself a while after the interface is closed, unless --no-exit is given.
+
+examples:
+  laden serve
+  laden serve --port 47900 --no-exit`;
+
 const HELP: Record<string, string> = {
   search: searchHelp,
   info: infoHelp,
@@ -91,6 +101,7 @@ const HELP: Record<string, string> = {
   settings: settingsHelp,
   setup: setupHelp,
   open: openHelp,
+  serve: serveHelp,
 };
 
 type Values = ReturnType<typeof parseOptions>["values"];

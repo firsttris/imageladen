@@ -174,9 +174,18 @@ function AddDialog({ initialUrl, onClose }: { initialUrl: string; onClose: () =>
           <div className="flex flex-wrap gap-2">
             <input
               id={inputId}
-              type="url"
+              // Not `url`, whose check refuses the short forms the service takes (owner/repo, github.com/owner/repo)
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
               value={url}
-              onChange={(event) => setUrl(event.target.value)}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                // What was found belongs to the link before
+                preview.reset();
+                install.reset();
+              }}
               className="h-11 min-w-0 flex-[1_1_280px] rounded-lg border border-muted bg-background px-3.5 text-foreground"
             />
             <Button type="submit" variant="outline" disabled={preview.isPending || url.trim() === ""}>

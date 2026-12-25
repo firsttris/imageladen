@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isGalleryImage, resolveReadmeUrl } from "./readme-urls.ts";
 import { renderNotes, renderReadme } from "./render.ts";
+import { decode } from "./text.ts";
 
 const endpoints = {
   api: "https://api.github.com",
@@ -164,9 +165,9 @@ describe("renderReadme", () => {
 describe("heading levels", () => {
   it("puts a README's top heading at h2 and keeps the distances", () => {
     const { html } = renderReadme("# Title\n\n## Part\n\n#### Deep", at());
-    expect(html).toContain("<h2>Title</h2>");
-    expect(html).toContain("<h3>Part</h3>");
-    expect(html).toContain("<h5>Deep</h5>");
+    expect(html).toContain('<h2 id="readme-title">Title</h2>');
+    expect(html).toContain('<h3 id="readme-part">Part</h3>');
+    expect(html).toContain('<h5 id="readme-deep">Deep</h5>');
   });
 
   it("puts release notes that start at h2 at h3", () => {
@@ -176,6 +177,41 @@ describe("heading levels", () => {
   });
 
   it("never goes past h6", () => {
-    expect(renderReadme("<h1>a</h1><h6>b</h6>", at()).html).toContain("<h6>b</h6>");
+    expect(renderReadme("<h1>a</h1><h6>b</h6>", at()).html).toContain('<h6 id="readme-b">b</h6>');
   });
+});
+
+describe("links within a README", () => {
+  it("lead to its headings, numbered when a text comes twice, and to its own anchors", () => {
+    const { html } = renderReadme(
+      '# My App!\n\n[one](#Set-up) [two](#set-up-1) [top](#TOP)\n\n<a name="top"></a>\n\n## Set up\n\n## Set `up`\n\n## Größe & Maß',
+      at(),
+    );
+    for (const id of ["readme-my-app", "readme-set-up", "readme-set-up-1", "readme-top", "readme-größe--maß"])
+      expect(html).toContain(`id="${id}"`);
+    for (const id of ["readme-set-up", "readme-set-up-1", "readme-top"])
+      expect(html).toContain(`href="#${id}"`);
+  });
+
+  it("lead to the right heading whatever the sanitizer drops, and past a heading's own id", () => {
+    const { html } = renderReadme(
+      '<iframe src="https://x.example" />\n\n# One\n\n<select><option><h2>No</h2></option></select>\n\n<h2 id="own">Install <b>it</b></h2>\n\n## Last',
+      at(),
+    );
+    expect(html).toContain('<h2 id="readme-one">One</h2>');
+    expect(html).toContain('<h3 id="readme-own"><a id="readme-install-it"></a>Install');
+    expect(html).toContain('<h3 id="readme-last">Last</h3>');
+  });
+
+  it("go nowhere in release notes, which stand several to a page", () => {
+    const html = renderNotes("## Changes\n\n[there](#changes)", "markdown", at());
+    expect(html).not.toContain("id=");
+    expect(html).not.toContain("href=");
+  });
+});
+
+it("drops an address that is none and keeps the rest of the README", () => {
+  const { html } = renderReadme("[bad](//[) [worse](http:///x[) ![x](%zz/a.png)\n\n&#99999999999; end", at());
+  expect(html).toContain("end");
+  expect(decode("&#99999999999;&#x110000;")).toBe("\ufffd\ufffd");
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { parseArgs } from "node:util";
 import type { StaticFiles } from "./api/static.ts";
-import { runCli } from "./cli/index.ts";
+import { runCli, serveHelp } from "./cli/index.ts";
 import { print, processIo, usage } from "./cli/output.ts";
 import { createContext } from "./context.ts";
 import { openInterface } from "./open.ts";
@@ -14,27 +14,48 @@ import { DEFAULT_PORT, serve } from "./serve.ts";
  */
 export type Embedded = { files?: StaticFiles; snapshot?: string };
 
-/** The options of `laden open`; a message when they are wrong */
-function parseOpen(args: string[]) {
+/** What a parser of options returns; its message when they are wrong */
+function parsed<T>(parse: () => T): T | string {
   try {
-    return parseArgs({
-      args,
-      allowPositionals: true,
-      options: { updates: { type: "boolean" }, installed: { type: "boolean" } },
-    });
+    return parse();
   } catch (error) {
     return (error as Error).message;
   }
 }
 
-export async function main(argv: string[], embedded: Embedded = {}): Promise<void> {
-  if (argv[0] === "serve") {
+const parseOpen = (args: string[]) =>
+  parsed(() =>
+    parseArgs({
+      args,
+      allowPositionals: true,
+      options: { updates: { type: "boolean" }, installed: { type: "boolean" } },
+    }),
+  );
+
+const PORT = /^\d{1,5}$/;
+
+const parseServe = (args: string[]) =>
+  parsed(() => {
     const { values } = parseArgs({
-      args: argv.slice(1),
+      args,
       options: { port: { type: "string" }, token: { type: "string" }, "no-exit": { type: "boolean" } },
     });
+    const port = values.port ?? String(DEFAULT_PORT);
+    if (!PORT.test(port) || Number(port) > 65535) throw new Error(`not a port: ${port}`);
+    return { ...values, port: Number(port) };
+  });
+
+const refuse = (message: string) => {
+  process.exitCode = print(processIo, false, usage(message));
+};
+
+export async function main(argv: string[], embedded: Embedded = {}): Promise<void> {
+  const help = argv.includes("--help") || argv.includes("-h");
+  if (argv[0] === "serve" && !help) {
+    const values = parseServe(argv.slice(1));
+    if (typeof values === "string") return refuse(`${values}\n\n${serveHelp}`);
     const url = serve({
-      port: Number(values.port ?? DEFAULT_PORT),
+      port: values.port,
       token: values.token,
       exitWhenIdle: !values["no-exit"],
       files: embedded.files,
@@ -44,14 +65,10 @@ export async function main(argv: string[], embedded: Embedded = {}): Promise<voi
     return;
   }
   // The AppImage started without a command (start menu, double click) opens the interface, as `laden open` does
-  const help = argv.includes("--help") || argv.includes("-h");
   if ((argv[0] === "open" && !help) || (argv.length === 0 && ownImage(process.env))) {
-    const parsed = parseOpen(argv.slice(1));
-    if (typeof parsed === "string") {
-      process.exitCode = print(processIo, false, usage(parsed));
-      return;
-    }
-    const { values, positionals } = parsed;
+    const options = parseOpen(argv.slice(1));
+    if (typeof options === "string") return refuse(options);
+    const { values, positionals } = options;
     const page = values.updates ? "updates" : values.installed ? "installed" : "start";
     const ctx = createContext({ snapshot: embedded.snapshot });
     await openInterface({ ctx, io: processIo, file: positionals[0], page, files: embedded.files });

@@ -1,34 +1,57 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { useAddFromGithub } from "@/components/add-github";
 import { isGithubLink, pastedLink } from "@/lib/links";
 import { m } from "@/paraglide/messages.js";
+import { categorySchema } from "../../shared/catalog.ts";
 
-/** The search field; typing leads to the category and search screen, keeping the chosen category */
-export function SearchBox({ value = "", category }: { value?: string; category?: string }) {
+/** The pages with the search field */
+const SEARCH_PAGES = ["/", "/browse"];
+
+/**
+ * The search field of Discover and the category and search screen; typing leads to the latter, keeping the chosen
+ * category. The layout shows it, not the pages: as one field that stays through the change of page, it keeps the
+ * focus and the letters typed meanwhile.
+ */
+export function SearchBox() {
+  const page = useRouterState({ select: (state) => state.location.pathname });
+  return SEARCH_PAGES.includes(page) ? <Field /> : null;
+}
+
+const textOf = (value: unknown) => (typeof value === "string" ? value : "");
+
+function Field() {
   const navigate = useNavigate();
   const addFromGithub = useAddFromGithub();
+  // As texts, so the field renders again only when one of them changes
+  const value = useRouterState({ select: ({ location }) => textOf(location.search.q) });
+  const inAddress = useRouterState({ select: ({ location }) => textOf(location.search.category) });
+  const category = categorySchema.safeParse(inAddress).data;
   const [text, setText] = useState(value);
+  // The page and category: following a link to another one drops what was typed but not searched
+  const place = `${useRouterState({ select: ({ location }) => location.pathname })} ${inAddress}`;
+  // The text this field put into the address: its arrival there must not undo what was typed since
+  const sent = useRef<string>(undefined);
   const open = (link: string) => {
     addFromGithub(link.trim());
     setText(value);
   };
-  useEffect(() => setText(value), [value]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change of place counts as well
+  useEffect(() => {
+    if (sent.current !== value) setText(value);
+    sent.current = undefined;
+  }, [value, place]);
   useEffect(() => {
     if (text === value || isGithubLink(text)) return;
-    const timer = setTimeout(
-      () =>
-        navigate({
-          to: "/browse",
-          search: (previous) => ({
-            ...previous,
-            q: text === "" ? undefined : text,
-            category: category as never,
-          }),
-          replace: value !== "",
-        }),
-      250,
-    );
+    const timer = setTimeout(() => {
+      sent.current = text;
+      navigate({
+        to: "/browse",
+        search: (previous) => ({ ...previous, q: text === "" ? undefined : text, category }),
+        // One entry for the whole search: Back leads to the page or category it began on
+        replace: value !== "",
+      });
+    }, 250);
     return () => clearTimeout(timer);
   }, [text, value, category, navigate]);
   return (
