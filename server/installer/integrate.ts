@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
+import { replaceFile } from "../files.ts";
 import { desktopFileOf, type Paths } from "../paths.ts";
 import { desktopEntry } from "./desktop.ts";
 import { type Extracted, iconFolder } from "./extract.ts";
@@ -22,20 +22,17 @@ export type IntegrateOptions = {
   extracted: Extracted;
 };
 
-/** Writes the icon and the entry; an older icon of the app in another size is removed first */
-export function integrate(options: IntegrateOptions, previousIcons: string[] = []): Integration {
+/** Where the icon of an AppImage goes: one file at most, in the folder of its size */
+export const iconFilesOf = (paths: Paths, id: string, { icon }: Extracted): string[] =>
+  icon ? [join(paths.icons, iconFolder(icon), "apps", `imageladen-${id}.${icon.kind}`)] : [];
+
+/** Writes the icon and the entry; an older icon in another size is the caller's to remove, after its record */
+export function integrate(options: IntegrateOptions): Integration {
   const { paths, id, extracted } = options;
-  for (const icon of previousIcons) rmSync(icon, { force: true });
-  const iconFiles = extracted.icon
-    ? [join(paths.icons, iconFolder(extracted.icon), "apps", `imageladen-${id}.${extracted.icon.kind}`)]
-    : [];
-  for (const iconFile of iconFiles) {
-    mkdirSync(dirname(iconFile), { recursive: true });
-    if (extracted.icon) writeFileSync(iconFile, extracted.icon.data);
-  }
+  const iconFiles = iconFilesOf(paths, id, extracted);
+  for (const iconFile of iconFiles) if (extracted.icon) replaceFile(iconFile, extracted.icon.data);
   const desktopFile = desktopFileOf(paths, id);
-  mkdirSync(paths.desktopEntries, { recursive: true });
-  writeFileSync(
+  replaceFile(
     desktopFile,
     desktopEntry(extracted.desktop, {
       ...options,

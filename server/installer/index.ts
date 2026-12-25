@@ -1,10 +1,9 @@
-import { existsSync, readdirSync, rmdirSync, rmSync } from "node:fs";
+import { existsSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { Candidate } from "../../shared/errors.ts";
 import type { Release } from "../../shared/github.ts";
 import { type InstalledApp, type Progress, pinnedVersion } from "../../shared/installed.ts";
-import { SELF } from "../../shared/self.ts";
 import { displayVersion } from "../../shared/tag.ts";
 import {
   type Arch,
@@ -16,27 +15,27 @@ import {
 } from "../assets/index.ts";
 import { type AppRef, getEntry, lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
+import { isDiskFull } from "../files.ts";
 import { fetchReleases } from "../github/index.ts";
+import { canonical } from "../paths.ts";
 import {
-  attachRepo,
   getInstalled,
   recordActivation,
   recordInstall,
-  removeRecord,
   setAssetChoice,
   setPinned,
 } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
-import { followSelf, unlinkSelf } from "../timer/link.ts";
-import { deltaPartOf } from "./delta/index.ts";
+import { followSelf } from "../timer/link.ts";
+import { attach } from "./attach.ts";
 import { fetchFile } from "./fetch-file.ts";
 import { appFolder, makeFolder } from "./folder.ts";
-import { refreshMenus } from "./integrate.ts";
 import { acquireLock } from "./lock.ts";
 import { chooseName } from "./name.ts";
+import { dropParts } from "./parts.ts";
 import { type Recognised, recogniseLocal } from "./recognise.ts";
-import { moveSandbox, removeLauncher } from "./sandbox/index.ts";
 import { setUp } from "./set-up.ts";
+import { sha256 } from "./sha256.ts";
 
 /**
  * Installing and removing apps (PLAN.md, module `installer`), shared by the service and the command line.
@@ -51,6 +50,7 @@ export type Failure = {
   candidates?: Candidate[];
 };
 
+export { filesOf, remove } from "./remove.ts";
 export { setUp } from "./set-up.ts";
 export type { Candidate };
 
@@ -90,6 +90,12 @@ export const fail = (code: string, params?: Failure["params"], candidates?: Cand
   ...(candidates ? { candidates } : {}),
 });
 
+/** For a `catch`: a full disk is the user's to solve and gets its code, anything else is thrown on */
+export function diskFull(error: unknown): Failure {
+  if (isDiskFull(error)) return fail("disk_full");
+  throw error;
+}
+
 /** `owner/repo`, a GitHub link or a catalog id, as one reference */
 export function parseAppRef(text: string): string {
   const link =
@@ -105,15 +111,23 @@ export const versionFile = (version: string) => `${version.replace(/[^A-Za-z0-9.
 /**
  * Where a version of an app goes: named by the version its tag shows (`windows-v3.3.0` → `v3.3.0.AppImage`), or by
  * the whole tag when another version of the app already holds that file (`linux-v3.3.0` next to `windows-v3.3.0`),
- * else by the whole tag and a number (`v3.3.0_2` when `linux-v3.3.0` took `v3.3.0.AppImage` first)
+ * else by the whole tag and a number (`v3.3.0_2` when `linux-v3.3.0` took `v3.3.0.AppImage` first). `own` is a file
+ * about to go there, which may lie in its place already
  */
-export function versionPath(ctx: Context, id: string, tag: string): string {
+export function versionPath(ctx: Context, id: string, tag: string, own?: string): string {
   const folder = appFolder(ctx, id);
-  const others = (getInstalled(ctx.db, id)?.versions ?? []).filter((item) => item.version !== tag);
-  const free = (name: string) => !others.some((item) => item.file === join(folder, name));
+  const versions = getInstalled(ctx.db, id)?.versions ?? [];
+  const holder = (file: string) => versions.find((item) => item.file === file);
+  const free = (name: string) => {
+    const file = join(folder, name);
+    if (own !== undefined && canonical(own) === canonical(file)) return true;
+    // A file nobody recorded was put there by the user; it is not ours to replace
+    return holder(file) ? holder(file)?.version === tag : !existsSync(file);
+  };
   const whole = versionFile(tag);
-  // One more name than there are other versions: one of them is free
-  const numbered = others.map((_, index) => whole.replace(/\.AppImage$/, `_${index + 2}.AppImage`));
+  const numbered = Array.from({ length: versions.length + 100 }, (_, index) =>
+    whole.replace(/\.AppImage$/, `_${index + 2}.AppImage`),
+  );
   const name = [versionFile(displayVersion(tag)), whole, ...numbered].find(free);
   return join(folder, name ?? whole);
 }
@@ -151,7 +165,7 @@ export async function planInstall(
   const recognised = await recogniseLocal(ctx, app, releases.value.releases);
   if (!recognised) return plan;
   // The app's files stay in the folder the local app has
-  const file = join(appFolder(ctx, recognised.app), versionFile(plan.release.tag));
+  const file = versionPath(ctx, recognised.app, plan.release.tag);
   const { id, name, source } = recognised;
   return { ...plan, id, name, source, file, recognised };
 }
@@ -221,11 +235,14 @@ export async function activate(
   try {
     const category = getEntry(ctx.db, id)?.category ?? "other";
     const target = { id, name: app.name, category, version, file: onDisk.file };
-    const { integration } = await setUp(ctx, target, onProgress);
-    const result = recordActivation(ctx.db, id, version, integration);
+    const result = await setUp(ctx, target, onProgress, ({ integration }) =>
+      recordActivation(ctx.db, id, version, integration),
+    );
     followSelf(ctx, result);
     onProgress({ phase: "done", app: id, version });
     return result;
+  } catch (error) {
+    return diskFull(error);
   } finally {
     lock.release();
   }
@@ -253,48 +270,12 @@ export async function install(
   return pinnedVersion(result) === plan.release.tag ? result : setPinned(ctx.db, plan.id, plan.release.tag);
 }
 
-/**
- * Takes a local app under the repository its file was recognised in (PLAN.md, "Recognising an AppImage by its
- * digest"). When it becomes a catalog app its id changes, so its entry and icon are written again under the new
- * one; the install that follows then updates it like any app.
- */
-async function attach(
-  ctx: Context,
-  recognised: Recognised,
-  onProgress: (progress: Progress) => void = () => {},
-): Promise<InstalledApp | Failure> {
-  const ids = [...new Set([recognised.app, recognised.id])];
-  const locks = ids.map((id) => acquireLock(join(ctx.paths.data, "locks"), id));
-  try {
-    const busy = ids.find((_, index) => !locks[index]);
-    if (busy) return fail("busy", { app: busy });
-    const app = getInstalled(ctx.db, recognised.app);
-    if (app?.repo !== "" || !app.versions.some((item) => item.version === recognised.version))
-      return fail("not_installed", { app: recognised.app });
-    const attached = attachRepo(ctx.db, { ...recognised, from: recognised.app });
-    const active = attached.versions.find((item) => item.version === attached.activeVersion);
-    if (recognised.app === recognised.id || !active) return attached;
-    moveSandbox(ctx.paths, recognised.app, recognised.id);
-    for (const file of [app.desktopFile, ...app.iconFiles]) rmSync(file, { force: true });
-    const category = getEntry(ctx.db, attached.id)?.category ?? "other";
-    const target = { id: attached.id, name: attached.name, category };
-    const { integration } = await setUp(
-      ctx,
-      { ...target, version: active.version, file: active.file },
-      onProgress,
-    );
-    return recordActivation(ctx.db, attached.id, active.version, integration);
-  } finally {
-    for (const lock of locks) lock?.release();
-  }
-}
-
 async function installPlan(
   ctx: Context,
   plan: Plan,
   options: InstallOptions,
 ): Promise<InstalledApp | Failure> {
-  const { onProgress = () => {}, signal } = options;
+  const { onProgress = () => {} } = options;
   const installed = getInstalled(ctx.db, plan.id);
   const same = installed?.versions.find((version) => version.version === plan.release.tag);
   if (installed && same && existsSync(same.file)) {
@@ -306,77 +287,67 @@ async function installPlan(
   const lock = acquireLock(join(ctx.paths.data, "locks"), plan.id);
   if (!lock) return fail("busy", { app: plan.id });
   try {
-    if (!makeFolder(dirname(plan.file))) return fail("folder_unavailable", { folder: dirname(plan.file) });
-    const report = (received: number, total: number | null) =>
-      onProgress({ phase: "download", app: plan.id, received, total: total ?? plan.asset.size });
-    const result = await fetchFile(plan, installed, {
-      fetcher: ctx.github.fetcher,
-      signal,
-      onProgress: report,
-    });
-    if (!result.ok) {
-      if (signal?.aborted) return fail("cancelled", { app: plan.id });
-      const { ok: _ok, code, ...params } = result;
-      return fail(code, params as Failure["params"]);
-    }
-    const { id, name, category, file } = plan;
-    const { integration, entryName } = await setUp(
-      ctx,
-      { id, name, category, file, version: plan.release.tag },
-      onProgress,
-    );
-    const app = recordInstall(ctx.db, {
-      id: plan.id,
-      name: chooseName(installed?.name, entryName, plan.name),
-      repo: plan.repo,
-      source: plan.source,
-      mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
-      latest: plan.latest,
-      ...integration,
-      version: {
-        version: plan.release.tag,
-        file: plan.file,
-        asset: plan.asset.name,
-        size: result.size,
-        digest: result.digest,
-      },
-    });
-    followSelf(ctx, app);
-    onProgress({ phase: "done", app: plan.id, version: plan.release.tag });
-    return app;
+    return await downloadAndSetUp(ctx, plan, options);
+  } catch (error) {
+    return diskFull(error);
   } finally {
     lock.release();
   }
 }
 
-/** The files a removal deletes: every version, the entry and the icons */
-export const filesOf = (app: InstalledApp) => [
-  ...app.versions.map((version) => version.file),
-  app.desktopFile,
-  ...app.iconFiles,
-];
+/** The file of an install that was killed before its record: whole, and nothing knows of it */
+async function leftBehind(ctx: Context, { id, release, asset, file }: Plan): Promise<string | undefined> {
+  const left = join(dirname(file), versionFile(displayVersion(release.tag)));
+  if (left === file || !asset.digest || !existsSync(left) || statSync(left).size !== asset.size)
+    return undefined;
+  if (getInstalled(ctx.db, id)?.versions.some((version) => version.file === left)) return undefined;
+  return (await sha256(left)) === asset.digest.toLowerCase() ? left : undefined;
+}
 
-/** Removes an app: its files, its entry, its icons and its record. The app's folder goes when it is empty */
-export function remove(ctx: Context, id: string): InstalledApp | Failure {
-  const app = getInstalled(ctx.db, id);
-  if (!app) return fail("not_installed", { app: id });
-  const lock = acquireLock(join(ctx.paths.data, "locks"), id);
-  if (!lock) return fail("busy", { app: id });
+async function downloadAndSetUp(ctx: Context, plan: Plan, options: InstallOptions) {
+  const { onProgress = () => {}, signal } = options;
+  const installed = getInstalled(ctx.db, plan.id);
+  const folder = dirname(plan.file);
+  if (!makeFolder(folder)) return fail("folder_unavailable", { folder });
+  const report = (received: number, total: number | null) =>
+    onProgress({ phase: "download", app: plan.id, received, total: total ?? plan.asset.size });
+  const left = await leftBehind(ctx, plan);
+  const file = left ?? plan.file;
+  const result = left
+    ? { ok: true as const, size: statSync(left).size, digest: plan.asset.digest?.toLowerCase() ?? "" }
+    : await fetchFile(plan, installed, {
+        fetcher: ctx.github.fetcher,
+        signal,
+        onProgress: report,
+      });
+  if (!result.ok) {
+    if (signal?.aborted) return fail("cancelled", { app: plan.id });
+    const { ok: _ok, code, ...params } = result;
+    return fail(code, params as Failure["params"]);
+  }
+  const { id, name, category } = plan;
+  const version = plan.release.tag;
   try {
-    const folders = new Set(app.versions.map((version) => dirname(version.file)));
-    for (const file of filesOf(app)) rmSync(file, { force: true });
-    for (const version of app.versions)
-      for (const leftover of [`${version.file}.part`, `${version.file}.part.from`])
-        rmSync(leftover, { force: true });
-    for (const folder of folders) rmSync(deltaPartOf(folder, id), { force: true });
-    for (const folder of folders)
-      if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
-    removeLauncher(ctx.paths, id);
-    removeRecord(ctx.db, id);
-    if (id === SELF.id) unlinkSelf(ctx);
-    refreshMenus(ctx.paths);
+    const app = await setUp(ctx, { id, name, category, file, version }, onProgress, (done) =>
+      recordInstall(ctx.db, {
+        id,
+        name: chooseName(installed?.name, done.entryName, plan.name),
+        repo: plan.repo,
+        source: plan.source,
+        mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
+        latest: plan.latest,
+        ...done.integration,
+        version: { version, file, asset: plan.asset.name, size: result.size, digest: result.digest },
+      }),
+    );
+    followSelf(ctx, app);
+    // Of versions that were never finished: this one is newer, or wanted instead
+    dropParts(folder);
+    onProgress({ phase: "done", app: id, version });
     return app;
-  } finally {
-    lock.release();
+  } catch (error) {
+    if (!left && !getInstalled(ctx.db, id)?.versions.some((item) => item.file === file))
+      rmSync(file, { force: true });
+    throw error;
   }
 }

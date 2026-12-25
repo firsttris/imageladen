@@ -1,17 +1,19 @@
-import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { Category } from "../../shared/catalog.ts";
 import type { InstalledApp, Progress } from "../../shared/installed.ts";
 import { findByRepo, getEntry } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
+import { moveFile } from "../files.ts";
 import { entryValue, parseDesktop } from "../installer/desktop.ts";
 import { extract } from "../installer/extract.ts";
 import { makeFolder } from "../installer/folder.ts";
-import { type Failure, fail, parseAppRef, repoId, setUp, versionPath } from "../installer/index.ts";
+import { diskFull, type Failure, fail, parseAppRef, repoId, setUp, versionPath } from "../installer/index.ts";
 import { acquireLock } from "../installer/lock.ts";
 import { chooseName, titleOf } from "../installer/name.ts";
 import { releaseOfDigest } from "../installer/recognise.ts";
 import { sha256 } from "../installer/sha256.ts";
+import { canonical } from "../paths.ts";
 import { getInstalled, recordInstall } from "../registry/index.ts";
 import { readSettings } from "../settings/index.ts";
 import { installedTwin } from "./duplicates.ts";
@@ -45,6 +47,8 @@ export type AdoptPlan = {
    * digest names it better (PLAN.md, "Recognising an AppImage by its digest")
    */
   guessed?: boolean;
+  /** The place it goes to, where that is not the app's to choose (Imageladen itself) */
+  target?: string;
 };
 
 export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}): AdoptPlan | Failure {
@@ -76,17 +80,6 @@ export function planAdopt(ctx: Context, path: string, options: AdoptOptions = {}
   };
 }
 
-/** Moves a file, also across file systems */
-function move(from: string, to: string): void {
-  try {
-    renameSync(from, to);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EXDEV") throw error;
-    copyFileSync(from, to);
-    rmSync(from);
-  }
-}
-
 /** The version the AppImage's own entry names (`X-AppImage-Version`), for a file name without one */
 async function embeddedVersion(ctx: Context, path: string): Promise<string | undefined> {
   const workDir = join(ctx.paths.data, "tmp");
@@ -103,6 +96,31 @@ async function versionOf(ctx: Context, plan: AdoptPlan, digest: string): Promise
   if (plan.version !== null && !plan.guessed) return plan.version;
   const release = plan.repo ? await releaseOfDigest(ctx, plan.repo, digest) : undefined;
   return release?.tag ?? plan.version ?? (await embeddedVersion(ctx, plan.path));
+}
+
+type Placed = AdoptPlan & { version: string; file: string; digest: string };
+
+/** The app's entry and record for a file in its place */
+async function record(
+  ctx: Context,
+  { id, name, category, version, file, digest, ...plan }: Placed,
+  installed: InstalledApp | undefined,
+  onProgress: (progress: Progress) => void,
+): Promise<InstalledApp> {
+  const target = { id, name: installed?.name ?? name, category, version, file };
+  const app = await setUp(ctx, target, onProgress, ({ integration, entryName }) =>
+    recordInstall(ctx.db, {
+      id,
+      name: chooseName(installed?.name, entryName, name),
+      repo: plan.repo,
+      source: plan.source,
+      mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
+      ...integration,
+      version: { version, file, asset: basename(plan.path), size: statSync(file).size, digest },
+    }),
+  );
+  onProgress({ phase: "done", app: id, version });
+  return app;
 }
 
 export async function adopt(
@@ -130,29 +148,22 @@ export async function adopt(
         version: twin.version,
         path: plan.path,
       });
-    const file = versionPath(ctx, plan.id, version);
+    const file = plan.target ?? versionPath(ctx, plan.id, version, plan.path);
     if (!makeFolder(dirname(file))) return fail("folder_unavailable", { folder: dirname(file) });
-    if (plan.path !== file) move(plan.path, file);
-    const { id, category } = plan;
-    const name = installed?.name ?? plan.name;
-    const { integration, entryName } = await setUp(ctx, { id, name, category, version, file }, onProgress);
-    const app = recordInstall(ctx.db, {
-      id,
-      name: chooseName(installed?.name, entryName, plan.name),
-      repo: plan.repo,
-      source: plan.source,
-      mode: readSettings(ctx.db, ctx.paths.home).defaultMode,
-      ...integration,
-      version: {
-        version,
-        file,
-        asset: basename(plan.path),
-        size: statSync(file).size,
-        digest,
-      },
-    });
-    onProgress({ phase: "done", app: id, version });
-    return app;
+    // In its place already, maybe under another name of the same folder
+    const moves = canonical(plan.path) !== canonical(file);
+    const moved = moves ? await moveFile(plan.path, file) : undefined;
+    if (moved === "gone") return fail("not_found", { app: plan.path });
+    try {
+      return await record(ctx, { ...plan, version, file, digest }, installed, onProgress);
+    } catch (error) {
+      if (moved === "copied") rmSync(file, { force: true });
+      // Back to where the user had it, unless something else is there by now
+      if (moved === "moved" && !existsSync(plan.path)) await moveFile(file, plan.path);
+      throw error;
+    }
+  } catch (error) {
+    return diskFull(error);
   } finally {
     lock.release();
   }

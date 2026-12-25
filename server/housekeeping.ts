@@ -3,9 +3,12 @@ import { join } from "node:path";
 import { desc, lt, notInArray } from "drizzle-orm";
 import type { Context } from "./context.ts";
 import { httpCache } from "./db/schema.ts";
+import { dropOldParts } from "./installer/parts.ts";
+import { readSettings } from "./settings/index.ts";
 
 /**
- * What would otherwise grow for good: GitHub's answers in the database and the output of started apps. Runs when
+ * What would otherwise grow for good: GitHub's answers in the database, the output of started apps and
+ * downloads nobody went on with. Runs when
  * the service starts and with the daily check (PLAN.md, "Layout on disk").
  */
 
@@ -56,11 +59,19 @@ const logsIn = (folder: string): string[] => {
   }
 };
 
+/** Long enough to go on with a large download after a week away; what is older nobody comes back to */
+const PART_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 /** Never stands in the way of what it runs next to: what cannot be tidied up now is left for the next time */
 export function tidyUp(ctx: Context, now = Date.now(), maxEntries = CACHE_MAX_ENTRIES): void {
   try {
     pruneCache(ctx, now, maxEntries);
     for (const name of logsIn(logFolder(ctx))) trimLog(join(logFolder(ctx), name));
+    dropOldParts(
+      readSettings(ctx.db, ctx.paths.home).installFolder,
+      join(ctx.paths.data, "locks"),
+      now - PART_MAX_AGE_MS,
+    );
   } catch (error) {
     console.error(`tidying up: ${(error as Error).message}`);
   }
