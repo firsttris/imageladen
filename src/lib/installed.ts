@@ -40,10 +40,13 @@ export function useProgress(): { progress: Record<string, Progress>; lost: boole
     const readJobs = async () =>
       Object.fromEntries((await client.fetchQuery(jobsQuery)).map((job) => [job.app, job]));
     readJobs().then((jobs) => setProgress((known) => ({ ...jobs, ...known })));
+    // The jobs read after a reconnect may be older than an event that came meanwhile: the event counts
+    const heard = new Map<string, Progress>();
     const source = new EventSource(eventsUrl());
     source.addEventListener("progress", (event) => {
       const parsed = progressSchema.safeParse(JSON.parse((event as MessageEvent).data));
       if (!parsed.success) return;
+      heard.set(parsed.data.app, parsed.data);
       setProgress((known) => ({ ...known, [parsed.data.app]: parsed.data }));
       if (parsed.data.phase === "done") client.invalidateQueries({ queryKey: installedQuery.queryKey });
     });
@@ -56,8 +59,9 @@ export function useProgress(): { progress: Record<string, Progress>; lost: boole
       window.clearTimeout(connection.timer);
       setLost(false);
       if (connection.broken) {
+        heard.clear();
         client.invalidateQueries();
-        readJobs().then(setProgress);
+        readJobs().then((jobs) => setProgress({ ...jobs, ...Object.fromEntries(heard) }));
       }
       Object.assign(connection, { opened: true, broken: false });
     });

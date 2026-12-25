@@ -41,6 +41,11 @@ test("shows only the version when the running one is the newest", async ({ page 
 });
 
 test("says so when the update of Imageladen fails in the background", async ({ page }) => {
+  // The jobs read after a reconnect answer later than the event, with what was true before it
+  await page.route(/\/api\/jobs$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await route.fulfill({ json: [] });
+  });
   await selfAnswers(page, { running: "v1.0.0", installed: "v1.0.0", update: "v1.1.0" });
   let requested = false;
   await page.route(/\/api\/installed\/imageladen\/update$/, (route) => {
@@ -55,5 +60,12 @@ test("says so when the update of Imageladen fails in the background", async ({ p
   });
   await page.goto(`/?token=${token}`);
   await nav(page).getByRole("button", { name: "Update to v1.1.0" }).click();
-  await expect(nav(page).getByRole("alert")).toHaveText(/The download was interrupted/);
+  const alert = nav(page).getByRole("alert");
+  await expect(alert).toHaveText(/The download was interrupted/);
+  // And it stays: an older answer does not take it away again
+  const seen = await alert.evaluate(async (element) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return element.isConnected;
+  });
+  expect(seen).toBe(true);
 });
