@@ -1,87 +1,91 @@
 ---
 description: >-
-  Using Imageladen: browse and search the catalog, read an app's README, install it, open it, add any GitHub
-  project with an AppImage and adopt AppImages you downloaded before.
+  Find and install AppImages with Imageladen, add any GitHub project, adopt the ones you already downloaded and
+  restrict an app's access to your files.
 ---
 
 # Using Imageladen
 
+Find an app, read about it, install it with one click. Apps outside the catalog and AppImages you already have
+work too.
+
 ## Discover and search
 
-*Discover* shows the app of the week, two collections that change every week and, as tabs, the trending, popular, new and updated apps,
-each with what it does, its category and its stars; the categories on the left list everything in a category, as a grid of cards or as a list (the toggle beside the sort). Type into the search (`/` or Ctrl+K leads there from every page) to look through names, descriptions and repositories (a slip such as "obsidain" and common German words such as "Musik" find their apps too); it runs on
-your computer, so it is instant.
+*Discover* shows the app of the week, two collections that change weekly, and tabs for trending, popular, new and
+updated apps. A category on the left lists all its apps, as cards or as a list (toggle beside the sort).
+
+To search, press `/` or Ctrl+K on any page. Names, descriptions and repositories are searched on your computer,
+so results are instant; a typo ("obsidain") or a common German word ("Musik") still finds the app.
 
 ## The detail page
 
-An app's page shows its project's README straight from GitHub, with the README's pictures as screenshots;
-click one to see it large, and use the arrows or the arrow keys to go through them. The
-facts on the right help you judge an app: where it comes from, its stars on GitHub, its last release and its
-license, and, on *Look up the size*, how large the download is and whether GitHub publishes a checksum for it.
-With a GitHub token in the settings the size shows by itself. *Unofficial* marks apps not made by those whose service or
-app they are for. The tab *Releases* lists every release with its notes and files.
+The description is the project's README from GitHub. Click a picture to see it large; arrows and arrow keys move
+on. The facts on the right help you judge the app:
+
+- where it comes from, its GitHub stars, last release and license;
+- the download size and whether GitHub publishes a checksum (*Look up the size*; with a GitHub token it shows by
+  itself);
+- *Unofficial*: not made by those whose service or app it is for.
+
+The tab *Releases* lists the newest 20 releases with their notes.
 
 ![The detail page of an app](screenshot-detail.png#only-light){ width="1440" height="900" loading="lazy" }
 ![The detail page of an app](screenshot-detail-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 
 ## Installing and opening
 
-*Install* downloads the AppImage for your machine from the newest release, checks it against the checksum GitHub
-publishes, and adds the app to your start menu with its own icon. The progress shows in the button; you can
-cancel it, and an interrupted download continues where it stopped.
+*Install* downloads the AppImage for your machine from the newest release, checks it against GitHub's checksum
+and adds a start menu entry with the app's icon. You can cancel, and an interrupted download continues where it
+stopped.
 
-When a release offers more than one AppImage for your machine, *Install* asks which file to take, with the size
-of each; on the command line, `--asset` settles it. Imageladen remembers the choice for the app's updates.
+If a release has several AppImages for your machine, *Install* asks which one (on the command line: `--asset`)
+and remembers it for updates.
 
-*Open* starts the app; it also appears in your start menu like any other application. An installed app's page also
-updates and removes it, and it is marked *Installed* wherever the catalog lists it.
+Start the app with *Open* or from your start menu. Its page also updates and removes it.
 
 ## Restricting an app
 
-An AppImage may do what you may do: read and change all of your files. *Restrict access to files* in the app's menu on
-the *Installed* page (or `laden sandbox <id> on`) starts it with a home folder of its own instead. Of your files it then
-sees only *Downloads* and those you open with it; it keeps network, screen, sound and the graphics card. It applies
-from the app's next start, from the start menu as from Imageladen.
+An AppImage may read and change all your files, like you. To limit that, choose *Restrict access to files* in the
+app's menu on the *Installed* page (or run `laden sandbox <id> on`). From its next start, however you start it,
+the app has a home folder of its own.
 
-- It needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`), which most distributions have as the
-  package `bubblewrap`. Ubuntu since 24.04 may not let it work; Imageladen then says so and changes nothing.
-- The app starts as if new, as its settings are in its own folder, `~/.local/share/imageladen/sandbox/<id>/home`. The
-  folder stays when you allow the access again or remove the app; delete it yourself when you don't need it.
+- It sees only *Downloads* and the files you open with it; network, screen, sound and graphics card stay.
+- It needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`, usually the package `bubblewrap`).
+  Ubuntu since 24.04 may not let it work; Imageladen then says so and changes nothing.
+- The app starts as if new: its settings are in `~/.local/share/imageladen/sandbox/<id>/home`. The folder stays
+  when you lift the restriction or remove the app; delete it yourself.
 - Notifications, tray icons and logins through the browser may not work, and the app starts more slowly.
-- It protects your files and is no complete isolation: under X11 every app can read the keyboard and other windows.
+
+> [!WARNING]
+> This protects your files but is no complete isolation: under X11 every app can read the keyboard and other
+> windows.
 
 ## Add from GitHub
 
-Not every AppImage is in the catalog. *+ Add from GitHub* (or pasting a GitHub link into the search) checks a
-repository's newest release for an AppImage and shows what it found: the files for your machine, the stars and
-whether the project has a README. An app added this way updates like a catalog app.
-
-When you adopted one of the repository's releases before, without a repository, Imageladen recognises the file
-by its SHA-256, which GitHub publishes for every release file (also when the file has been renamed since). It
-then installs no second app: the adopted one gets the repository, its file is named after its release, and the
-newest release comes as an update, with the old version kept on disk to switch back to. The dialog says so.
-
-![Add from GitHub](screenshot-add-github.png#only-light){ width="1440" height="900" loading="lazy" }
-![Add from GitHub](screenshot-add-github-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+For apps outside the catalog, click *+ Add from GitHub* or paste a GitHub link into the search. You see the
+AppImages of the newest release, the stars and whether there is a README. Such an app updates like any other.
 
 > [!WARNING]
 > An app from outside the catalog has been checked by nobody. Install only what you trust.
 
+Did you adopt one of its releases before, without a repository? Imageladen recognises the file by its SHA-256,
+even if renamed, and says so. Instead of installing a second app, it connects the adopted one to the repository;
+the newest release comes as an update, and the old version stays on disk.
+
+![Add from GitHub](screenshot-add-github.png#only-light){ width="1440" height="900" loading="lazy" }
+![Add from GitHub](screenshot-add-github-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+
 ## Adopting AppImages you already have
 
-AppImages in `~/Applications`, `~/AppImages`, `~/Downloads` and the folders you add in the settings that Imageladen does not manage yet show up on the *Installed*
-page. *Review and adopt* takes them under management: each moves to `~/Applications/<app>/`, gets a start menu
-entry and, when its repository is known (from the update information inside the AppImage or the catalog),
-updates. With a known repository the version is the release whose file has the same SHA-256, where GitHub
-lists one, else the version in the file name or inside the AppImage. Which folders are looked at is a
-[setting](settings.md).
+The *Installed* page finds unmanaged AppImages in `~/Applications`, `~/AppImages`, `~/Downloads` and
+[folders you add](settings.md#folders-to-scan). *Review and adopt* moves each to `<install folder>/<app>/` and
+adds a start menu entry.
 
-A file whose end is missing, as after a download that broke off, is marked and cannot be adopted: download it again.
+- **Updates** work when the repository is known, from the AppImage's update information or the catalog.
+- **Version:** the release with the same SHA-256, else taken from the file name or the AppImage.
+- **Incomplete files** (broken download) are marked and cannot be adopted: download them again.
+- **Copies** of an installed app (same SHA-256, for example in Gear Lever's folder) are marked and left where
+  they are, for you to delete.
 
-A file that is the same as an installed app (same SHA-256, for example a second copy under another name in
-Gear Lever's folder) is not adopted a second time: the dialog marks it, and it stays where it is for you to
-delete.
-
-You can also open any AppImage with Imageladen from your file manager (*Open with*): the adopt dialog opens for
-it. To make that what a double click does, switch on [Open AppImages with Imageladen](settings.md#opening-appimage-files);
-Discover asks once.
+You can also open any AppImage with *Open with* → Imageladen in your file manager. For a double click to do that,
+switch on [Open AppImages with Imageladen](settings.md#opening-appimage-files); *Discover* asks once.
