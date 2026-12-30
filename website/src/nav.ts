@@ -6,6 +6,7 @@ import type { Nav } from "@speicherstadt/docs";
  */
 export const nav: Nav = [
   ["index", "Home", "Start"],
+  ["overview", "Overview", "Übersicht"],
   ["install", "Install", "Installieren"],
   ["using", "Using Imageladen", "Imageladen benutzen"],
   ["updates", "Updates and versions", "Updates und Versionen"],
