@@ -43,7 +43,7 @@ itself always stays in `~/Applications/imageladen/`.
 ## Folders to scan
 
 Imageladen looks for AppImages directly in these folders (`~/AppImages` is where Gear Lever keeps them), and
-always in `~/Applications` and the install folder, including their subfolders. Remove a folder with its button, or
+always in `~/Applications`, the install folder and the folders directly inside those two. Remove a folder with its button, or
 type a path and add it. *Installed* says where it looked.
 
 ## Your apps on another computer

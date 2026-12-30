@@ -72,7 +72,7 @@ The site is built from `docs/` in `website/` with [Astro Starlight](https://star
 cd website
 bun install
 bun run dev
-bun run build && bun run check:dist   # what pull requests check
+bun run build && bun run typecheck && bun run check:dist   # what pull requests check
 ```
 
 ## Releases
