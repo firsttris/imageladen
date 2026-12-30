@@ -70,7 +70,7 @@ dir überlassen. Ein Update ersetzt nie die laufende Datei; die neue Version lie
 
 ## Zurück zur Version, die funktioniert hat { #back-to-the-version-that-worked }
 
-Die vorherige Version bleibt auf der Platte, der Wechsel zurück dauert eine Sekunde. Jedes ältere Release ist einen
+Die vorherige Version bleibt auf der Platte, der Wechsel zurück dauert eine Sekunde. Die neuesten 20 Releases sind einen
 Klick entfernt, und ein Pin hält eine App auf ihrer Version, bis du ihn löst.
 
 [Version wechseln und pinnen](../updates.md#switching-version-and-pinning)

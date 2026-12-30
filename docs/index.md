@@ -70,7 +70,7 @@ you. An update never replaces the running file; the new version goes next to it.
 
 ## Back to the version that worked
 
-The previous version stays on disk, so switching back takes a second. Any older release is one click away, and a
+The previous version stays on disk, so switching back takes a second. The newest 20 releases are one click away, and a
 pin keeps an app on a version until you lift it.
 
 [Switching and pinning](updates.md#switching-version-and-pinning)
