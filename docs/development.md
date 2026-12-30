@@ -62,11 +62,14 @@ it with `appstreamcli validate --no-net` (`bun run test` does so where `appstrea
 
 The pictures in the README and on this site come from `bun run docs:screenshots`, taken against the test
 service with made-up apps, whose icons and pictures are drawn as SVG in `e2e/showcase/`. After a change to the look, run **Actions → Update screenshots**. This site is
-built with [Zensical](https://zensical.org):
+built from `docs/` in `website/` with
+[Astro Starlight](https://starlight.astro.build) and [@speicherstadt/docs](https://github.com/Speicherstadt/bausteine):
 
 ```bash
-pip install -r requirements-docs.txt
-zensical serve
+cd website
+bun install
+bun run dev
+bun run build && bun run check:dist   # what pull requests check
 ```
 
 ## Releases

@@ -20,7 +20,7 @@ projects' GitHub releases, for your user only, no root needed.
 [![Release](https://img.shields.io/github/v/release/firsttris/imageladen?logo=github&label=release)](https://github.com/firsttris/imageladen/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 [![Demo](https://img.shields.io/badge/Demo-in%20the%20browser-2563eb)](https://firsttris.github.io/imageladen/)
-[![Docs](https://img.shields.io/badge/Docs-firsttris.github.io-18181b?logo=materialformkdocs&logoColor=white)](https://firsttris.github.io/imageladen/docs/)
+[![Docs](https://img.shields.io/badge/Docs-firsttris.github.io-18181b?logo=astro&logoColor=white)](https://firsttris.github.io/imageladen/docs/)
 ![Linux x86_64 · aarch64](https://img.shields.io/badge/Linux-x86__64%20%C2%B7%20aarch64-fcc624?logo=linux&logoColor=black)
 
 [Live demo](https://firsttris.github.io/imageladen/) •

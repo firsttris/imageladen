@@ -8,12 +8,17 @@ acceptance criteria per step. Read the parts that touch the change before starti
 translation). Keep `docs/PLAN.md` current: a decision the plan leaves open, or a change to what it
 says, is written into it in the same pull request. The "Open decisions" at its end are the user's.
 
+The website is built from `docs/` by `website/`. Write as much as needed and as little as possible; the start page
+and the overview exist in English and German (`docs/de/`) and change together. Every change to Markdown gets a review
+with the skill `.agents/skills/docs-review`.
+
 ## Reference implementations
 
 Base details on the sources, not on memory: the AppImage specification
 (<https://github.com/AppImage/AppImageSpec>), the Desktop Entry Specification, the catalog sources
 `ivan-hc/AM` and `AppImage/appimage.github.io`, and the GitHub REST and GraphQL docs. For the README
-and the documentation site (Zensical on GitHub Pages): `Speicherstadt/haben`. Clone them
+and the documentation site (`website/`, `@speicherstadt/docs` from `Speicherstadt/bausteine` on GitHub Pages):
+`Speicherstadt/haben`. Clone them
 shallowly (`git clone --depth 1`) into the scratchpad and name the source file in comments and
 commit messages where it settles a detail.
 

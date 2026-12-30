@@ -11,5 +11,5 @@ catalog/.cache/
 .env
 dist-bin/
 dist-appimage/
-site/
+website/.astro/
 dist-demo/

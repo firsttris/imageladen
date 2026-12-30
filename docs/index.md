@@ -20,7 +20,7 @@ hide:
 <p class="showcase-claim">Imageladen finds AppImages, shows the project's own README, installs with one click and
 keeps every app up to date. Straight from the projects' GitHub releases, for your user only, no root needed.</p>
 
-[Install](install.md){ .md-button .md-button--primary } [Try the demo](../){ .md-button } [Source on GitHub](https://github.com/firsttris/imageladen){ .md-button }
+[Install](install.md){ .md-button .md-button--primary } [Try the demo](https://firsttris.github.io/imageladen/){ .md-button } [Source on GitHub](https://github.com/firsttris/imageladen){ .md-button }
 
 </div>
 
@@ -112,6 +112,6 @@ Apps go to `~/Applications`, entries to your start menu. No root, no account; a 
 <div markdown>
 **Only GitHub**
 
-Imageladen talks to GitHub and its catalog, nothing else. No tracking.
+Imageladen itself talks only to GitHub, where its catalog lives too. A README's pictures can come from other sites. No tracking.
 </div>
 </div>
