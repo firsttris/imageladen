@@ -2,7 +2,7 @@
 title: An app store for AppImages
 description: >-
   Imageladen finds, installs and updates AppImages on Linux: a catalog with the projects' READMEs, one-click
-  installs with a start menu entry, automatic updates and every older version one click away.
+  installs with a start menu entry, automatic updates and the newest 20 releases one click away.
 hide:
   - navigation
   - toc

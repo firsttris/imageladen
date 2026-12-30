@@ -2,7 +2,7 @@
 title: Ein App-Store für AppImages
 description: >-
   Imageladen findet, installiert und aktualisiert AppImages unter Linux: ein Katalog mit den READMEs der Projekte,
-  Installation mit einem Klick samt Startmenü-Eintrag, automatische Updates und jede ältere Version einen Klick entfernt.
+  Installation mit einem Klick samt Startmenü-Eintrag, automatische Updates und die neuesten 20 Releases einen Klick entfernt.
 hide:
   - navigation
   - toc
