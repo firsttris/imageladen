@@ -1,12 +1,12 @@
 ---
 description: >-
-  The settings of Imageladen: a GitHub token, the update mode of new apps, the install folder, the folders to scan for AppImages,
-  notifications, the daily update check, the own window, language and colours, and opening AppImage files; in the interface and with laden settings.
+  All Imageladen settings with their defaults and laden commands: GitHub token, folders, updates, notifications,
+  window, language.
 ---
 
 # Settings
 
-The settings page is linked at the bottom of the navigation; `laden settings` shows and changes the same values.
+Open the settings at the bottom of the navigation, or use `laden settings` to show and change the same values.
 
 ![Settings](screenshot-settings.png#only-light){ width="1440" height="900" loading="lazy" }
 ![Settings](screenshot-settings-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
@@ -26,41 +26,44 @@ The settings page is linked at the bottom of the navigation; `laden settings` sh
 
 ## GitHub token
 
-Optional. A token raises GitHub's limit from 60 to 5,000 requests an hour, which matters with many installed
-apps. A [fine-grained token](https://github.com/settings/personal-access-tokens/new) with read access to public
-repositories and no other permission is enough. Imageladen stores it on your computer and never shows it again;
-`IMAGELADEN_GITHUB_TOKEN` in the environment takes precedence over it.
-A token GitHub does not accept is not stored. When a stored one expires or is revoked, the settings say so, and
-Imageladen goes on without it.
+Optional. It raises GitHub's limit from 60 to 5,000 requests an hour, which matters with many apps. A
+[fine-grained token](https://github.com/settings/personal-access-tokens/new) with read access to public
+repositories and no other permission is enough.
+
+- It stays on your computer and is never shown again.
+- `IMAGELADEN_GITHUB_TOKEN` in the environment takes precedence.
+- A token GitHub rejects is not stored. If it later expires or is revoked, the settings say so and Imageladen
+  goes on without it.
 
 ## Install folder
 
-New apps go here, each into a folder of its own (`~/Applications/<app>/` by default). Apps already installed
-stay where they are, also when they update; Imageladen itself always stays in `~/Applications/imageladen/`.
+New apps go here, each in its own folder. Installed apps stay where they are, also when updating; Imageladen
+itself always stays in `~/Applications/imageladen/`.
 
 ## Folders to scan
 
-Besides `~/Applications`, which is always looked at, Imageladen looks for AppImages at the top level of these
-folders: `~/AppImages`, where Gear Lever keeps them, and `~/Downloads` to begin with. Remove a folder with its
-button, or type a path such as `~/Software` and add it. *Installed* says where it looked and links here.
+Imageladen looks for AppImages directly in these folders (`~/AppImages` is where Gear Lever keeps them), and
+always in `~/Applications` and the install folder, including their subfolders. Remove a folder with its button, or
+type a path and add it. *Installed* says where it looked.
 
 ## Your apps on another computer
 
-*Save list* writes the list of your apps to a file, *Load list* on another computer installs the ones missing there,
-each with its update mode and pin. The apps' own data is not part of it, and neither are apps for which no repository
-is known. On the command line: `laden export my-apps.json` and `laden import my-apps.json`.
+*Save list* writes your apps to a file; *Load list* on the other computer installs the missing ones, with update
+mode and pin. On the command line: `laden export my-apps.json` and `laden import my-apps.json`.
+
+The apps' own data is not included, nor are apps without a known repository.
 
 ## Own window
 
-Imageladen opens in a window of its own through the app mode of Chrome, Chromium, Edge or Brave, installed or as a
-Flatpak, with a browser profile of its own. Without one of them, or with this setting off, it opens as a tab of
-your default browser. The change applies from the next start.
+Imageladen uses the app mode of Chrome, Chromium, Edge or Brave (installed or Flatpak), with its own browser
+profile. Without one, or with this off, it opens as a tab of your default browser. Applies from the next start.
 
 ## Opening AppImage files
 
-Imageladen is always listed under *Open with* for AppImage files. With this setting on it is also what a double
-click opens: the adopt dialog for that file. It puts Imageladen first for both AppImage types in
-`~/.config/mimeapps.list` (and in your desktop's own list, such as `kde-mimeapps.list`, when that one names them),
-and keeps the app chosen before behind it; switching off takes Imageladen out again, and that app opens AppImages
-as before. Discover asks once; the switch appears once Imageladen has been started from its AppImage.
+Imageladen is always under *Open with* for AppImages. With this on, a double click opens it too, showing the
+adopt dialog for that file.
 
+- It becomes the first app for both AppImage types in `~/.config/mimeapps.list` (and in your desktop's own list,
+  such as `kde-mimeapps.list`, if that names them).
+- Switching off gives AppImages back to the app used before.
+- The switch appears once Imageladen has been started from its AppImage; *Discover* asks once.
