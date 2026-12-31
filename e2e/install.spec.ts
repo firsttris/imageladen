@@ -289,6 +289,7 @@ test("adopt an AppImage found in the downloads", async ({ page }) => {
   await page.getByRole("button", { name: "Review and adopt" }).click();
   const dialog = page.getByRole("dialog", { name: "Adopt AppImages" });
   await expect(dialog.getByText("No repository known, gets no updates")).toBeVisible();
+  await expect(dialog.getByText("Adopted, they get a start menu entry")).toBeVisible();
   expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
   await dialog.getByRole("button", { name: "Adopt werkzeug.AppImage" }).click();
   await expect(dialog.getByText("Nothing left to adopt.")).toBeVisible();
@@ -318,6 +319,9 @@ test("files that cannot be adopted are still listed, without an adopt button", a
   await expect(dialog.getByText("Incomplete: the end of the file is missing.")).toBeVisible();
   await expect(dialog.getByText("Same file as the installed Dampfer v1.0.0")).toBeVisible();
   await expect(dialog.getByRole("button", { name: /^Adopt / })).toHaveCount(0);
+  await expect(dialog.getByText("Adopted, they get a start menu entry")).toHaveCount(0);
+  const incomplete = dialog.getByRole("listitem").filter({ hasText: "halb.AppImage" });
+  await expect(incomplete.getByText("No repository known")).toHaveCount(0);
 });
 
 test("an app is restricted from its menu, and a refusal shows in its row", async ({ page }) => {
