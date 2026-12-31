@@ -289,12 +289,39 @@ test("adopt an AppImage found in the downloads", async ({ page }) => {
   await page.getByRole("button", { name: "Review and adopt" }).click();
   const dialog = page.getByRole("dialog", { name: "Adopt AppImages" });
   await expect(dialog.getByText("No repository known, gets no updates")).toBeVisible();
+  await expect(dialog.getByText("Adopted, they get a start menu entry")).toBeVisible();
   expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations).toEqual([]);
   await dialog.getByRole("button", { name: "Adopt werkzeug.AppImage" }).click();
   await expect(dialog.getByText("Nothing left to adopt.")).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText("Werkzeug", { exact: true })).toBeVisible();
   await expect(page.getByText("1 AppImage found")).toHaveCount(0);
+});
+
+test("files that cannot be adopted are still listed, without an adopt button", async ({ page }) => {
+  const file = {
+    ...{ size: 10, modifiedAt: "2026-12-01", updateInfo: null, repo: null, app: null, version: null },
+    ...{ duplicate: null, incomplete: false },
+  };
+  const items = [
+    { ...file, path: "/home/u/Downloads/halb.AppImage", name: "halb.AppImage", incomplete: true },
+    {
+      ...{ ...file, path: "/home/u/Downloads/kopie.AppImage", name: "kopie.AppImage" },
+      duplicate: { app: "dampfer", name: "Dampfer", version: "v1.0.0" },
+    },
+  ];
+  await page.route("**/api/scan", (route) => route.fulfill({ json: items }));
+  await page.goto(`/installed?token=${token}`);
+  await expect(page.getByText("2 AppImages found that cannot be adopted.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review and adopt" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show files" }).click();
+  const dialog = page.getByRole("dialog", { name: "Adopt AppImages" });
+  await expect(dialog.getByText("Incomplete: the end of the file is missing.")).toBeVisible();
+  await expect(dialog.getByText("Same file as the installed Dampfer v1.0.0")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^Adopt / })).toHaveCount(0);
+  await expect(dialog.getByText("Adopted, they get a start menu entry")).toHaveCount(0);
+  const incomplete = dialog.getByRole("listitem").filter({ hasText: "halb.AppImage" });
+  await expect(incomplete.getByText("No repository known")).toHaveCount(0);
 });
 
 test("an app is restricted from its menu, and a refusal shows in its row", async ({ page }) => {

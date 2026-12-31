@@ -11,12 +11,17 @@ import { scanQuery, useAdopt } from "@/lib/sources";
 import { m } from "@/paraglide/messages.js";
 import type { ScanItem } from "../../shared/scan.ts";
 
+/** Nothing for an incomplete file without a known source: it is not adopted, so what it would get does not matter */
 const whatItGets = (item: ScanItem) =>
   item.app
     ? m.adopt_catalog({ name: item.app.name })
     : item.repo
       ? m.adopt_repo({ repo: item.repo })
-      : m.adopt_local();
+      : item.incomplete
+        ? undefined
+        : m.adopt_local();
+
+const canBeAdopted = (item: ScanItem) => !item.duplicate && !item.incomplete;
 
 function Item({ item }: { item: ScanItem }) {
   const adopt = useAdopt();
@@ -27,8 +32,7 @@ function Item({ item }: { item: ScanItem }) {
         <div className="break-all font-semibold">{item.name}</div>
         <div className="break-all text-[13px] text-muted-foreground">{item.path}</div>
         <div className={`text-[13px] ${item.repo ? "text-success" : "text-warning"}`}>
-          {whatItGets(item)}
-          {item.version && ` · ${item.version}`} · {formatSize(item.size)}
+          {[whatItGets(item), item.version, formatSize(item.size)].filter(Boolean).join(" · ")}
         </div>
         {item.duplicate && (
           <div className="text-[13px] text-muted-foreground">
@@ -38,7 +42,7 @@ function Item({ item }: { item: ScanItem }) {
         {item.incomplete && <div className="text-[13px] text-warning">{m.adopt_incomplete()}</div>}
         {refused && <div className="text-[13px] text-danger">{errorText(refused)}</div>}
       </div>
-      {!item.duplicate && !item.incomplete && (
+      {canBeAdopted(item) && (
         <Button
           variant="outline"
           size="sm"
@@ -64,7 +68,9 @@ export function AdoptDialog({ onClose }: { onClose: () => void }) {
           <h2 id={titleId} className="m-0 text-xl font-semibold">
             {m.adopt_title()}
           </h2>
-          <p className="m-0 text-[13px] leading-normal text-muted-foreground">{m.scan_hint()}</p>
+          {items.some(canBeAdopted) && (
+            <p className="m-0 text-[13px] leading-normal text-muted-foreground">{m.scan_hint()}</p>
+          )}
           {items.length === 0 ? (
             <p className="m-0 text-muted-foreground">{m.adopt_none()}</p>
           ) : (
@@ -102,13 +108,14 @@ function ScanFolders() {
 }
 
 /**
- * On "Installed": the AppImages the scan found, or, when it found none, a quiet line that says where it looked,
- * so a folder it does not know can be added.
+ * On "Installed": the AppImages the scan found, or, when none can be adopted, a quiet line that says where it
+ * looked, so a folder it does not know can be added.
  */
 export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
   const scan = useQuery(scanQuery).data;
   // An incomplete file, like a copy of an installed app, is listed in the dialog, but is nothing left to adopt
-  const count = scan?.ok ? scan.data.filter((item) => !item.duplicate && !item.incomplete).length : 0;
+  const count = scan?.ok ? scan.data.filter(canBeAdopted).length : 0;
+  const blocked = scan?.ok ? scan.data.length - count : 0;
   const [open, setOpen] = useState(startOpen);
   return (
     <>
@@ -127,7 +134,17 @@ export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
       ) : (
         scan?.ok && (
           <p className="m-0 text-[13px] text-muted-foreground">
-            {m.scan_none()} <ScanFolders />
+            {blocked > 0 ? m.scan_blocked({ count: blocked }) : m.scan_none()}{" "}
+            {blocked > 0 && (
+              <button
+                type="button"
+                className="mr-1 cursor-pointer text-accent underline underline-offset-2"
+                onClick={() => setOpen(true)}
+              >
+                {m.scan_show()}
+              </button>
+            )}{" "}
+            <ScanFolders />
           </p>
         )
       )}

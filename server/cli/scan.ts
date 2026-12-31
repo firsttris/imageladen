@@ -10,8 +10,9 @@ import { type Io, type Outcome, success, usage } from "./output.ts";
 
 export const scanHelp = `usage: laden scan [--json]
 
-Lists the AppImages in ~/Downloads and ~/Applications that Imageladen does not manage yet, with the repository
-their update information or the catalog names.
+Lists the AppImages in ~/Applications, ~/AppImages, ~/Downloads and the folders you added (scan-folders in
+\`laden settings\`) that Imageladen does not manage yet, with the repository their update information or the
+catalog names.
 
 examples:
   laden scan

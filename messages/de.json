@@ -268,7 +268,18 @@
       }
     }
   ],
+  "scan_blocked": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} AppImage gefunden, das nicht übernommen werden kann.",
+        "many=other": "{n} AppImages gefunden, die nicht übernommen werden können."
+      }
+    }
+  ],
   "scan_hint": "Beim Übernehmen bekommen sie einen Startmenü-Eintrag und, wenn das Repo erkannt wird, Updates.",
+  "scan_show": "Dateien ansehen",
   "scan_review": "Ansehen und übernehmen",
   "adopt_title": "AppImages übernehmen",
   "adopt_catalog": "Katalog-App {name}",
