@@ -102,13 +102,14 @@ function ScanFolders() {
 }
 
 /**
- * On "Installed": the AppImages the scan found, or, when it found none, a quiet line that says where it looked,
- * so a folder it does not know can be added.
+ * On "Installed": the AppImages the scan found, or, when none can be adopted, a quiet line that says where it
+ * looked, so a folder it does not know can be added.
  */
 export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
   const scan = useQuery(scanQuery).data;
   // An incomplete file, like a copy of an installed app, is listed in the dialog, but is nothing left to adopt
   const count = scan?.ok ? scan.data.filter((item) => !item.duplicate && !item.incomplete).length : 0;
+  const blocked = scan?.ok ? scan.data.length - count : 0;
   const [open, setOpen] = useState(startOpen);
   return (
     <>
@@ -127,7 +128,17 @@ export function ScanBanner({ startOpen = false }: { startOpen?: boolean }) {
       ) : (
         scan?.ok && (
           <p className="m-0 text-[13px] text-muted-foreground">
-            {m.scan_none()} <ScanFolders />
+            {blocked > 0 ? m.scan_blocked({ count: blocked }) : m.scan_none()}{" "}
+            {blocked > 0 && (
+              <button
+                type="button"
+                className="mr-1 cursor-pointer text-accent underline underline-offset-2"
+                onClick={() => setOpen(true)}
+              >
+                {m.scan_show()}
+              </button>
+            )}{" "}
+            <ScanFolders />
           </p>
         )
       )}

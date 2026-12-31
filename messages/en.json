@@ -268,7 +268,18 @@
       }
     }
   ],
+  "scan_blocked": [
+    {
+      "declarations": ["input count", "local n = count: number", "local many = count: plural"],
+      "selectors": ["many"],
+      "match": {
+        "many=one": "{n} AppImage found that cannot be adopted.",
+        "many=other": "{n} AppImages found that cannot be adopted."
+      }
+    }
+  ],
   "scan_hint": "Adopted, they get a start menu entry and, when the repository is known, updates.",
+  "scan_show": "Show files",
   "scan_review": "Review and adopt",
   "adopt_title": "Adopt AppImages",
   "adopt_catalog": "Catalog app {name}",
