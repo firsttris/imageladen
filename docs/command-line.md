@@ -1,13 +1,12 @@
 ---
 description: >-
-  The command line of Imageladen, laden: every command, --json output, fixed exit codes and no prompts, so
-  scripts and AI agents can find, install and update AppImages.
+  The command laden: every command, --json output, fixed exit codes and no prompts, for scripts and AI agents.
 ---
 
 # Command line and agents
 
-The AppImage is also a command line. After the first start it is on your PATH as `laden` (a link in
-`~/.local/bin` to the active version). The commands work on their own; no service needs to run.
+Everything the interface does, `laden` does too, without a running service. It is on your PATH after the first
+start (a link in `~/.local/bin` to the active version).
 
 ```bash
 laden search <text> [--category <key>] [--sort trending|popular|new|updated|name] [--established] [--limit n]
@@ -33,18 +32,18 @@ laden open [<file>] [--installed | --updates]   # start the service and open the
 laden serve [--port n]               # the service only
 ```
 
-`laden <command> --help` explains a command with examples. For coding agents, [SKILL.md](https://github.com/firsttris/imageladen/blob/main/SKILL.md)
-describes the commands and the typical flows as an Agent Skill.
+`laden <command> --help` shows examples. For coding agents,
+[SKILL.md](https://github.com/firsttris/imageladen/blob/main/SKILL.md) describes commands and typical flows as an
+Agent Skill.
 
 ## Rules that make it usable for agents
 
-- `--json` on every command prints exactly one JSON document on stdout, with the same fields as the interface's
-  API. Progress and hints go to stderr.
-- It never asks. Anything ambiguous ends with an error and the options, for example several AppImages in a
-  release; `--asset` settles it (`install`, `update <id>`, `version`), and later updates of that app take the
-  same kind of file.
-- `--dry-run` on `install`, `update`, `remove` and `adopt` shows what would happen.
-- A lock per app keeps the command line and the interface from changing the same app at once.
+- `--json` (every command except `open` and `serve`) prints one JSON document on stdout. Progress and hints go to
+  stderr.
+- It never asks. An ambiguous case ends with an error that lists the options, such as several AppImages in a
+  release; `--asset` settles it (`install`, `update <id>`, `version`), also for later updates.
+- `--dry-run` on `install`, `update`, `remove`, `adopt`, `clean` and `import` shows what would happen.
+- A lock per app keeps command line and interface from changing it at once.
 
 | Exit code | Meaning |
 |---|---|
@@ -55,7 +54,7 @@ describes the commands and the typical flows as an Agent Skill.
 | 4 | ambiguous, see the options in the error |
 | 5 | network, or GitHub's rate limit (see [the token](settings.md#github-token)) |
 
-Errors carry a code, the same as in the interface, for example:
+Errors carry a code, the same as in the interface:
 
 ```json
 {"error":{"code":"ambiguous_asset","message":"…","version":"v1.0","candidates":[{"name":"App-1.0-x86_64.AppImage","size":98765432},{"name":"App-1.0-x86_64-lite.AppImage","size":54321098}]}}

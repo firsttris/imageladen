@@ -20,7 +20,7 @@ projects' GitHub releases, for your user only, no root needed.
 [![Release](https://img.shields.io/github/v/release/firsttris/imageladen?logo=github&label=release)](https://github.com/firsttris/imageladen/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 [![Demo](https://img.shields.io/badge/Demo-in%20the%20browser-2563eb)](https://firsttris.github.io/imageladen/)
-[![Docs](https://img.shields.io/badge/Docs-firsttris.github.io-18181b?logo=materialformkdocs&logoColor=white)](https://firsttris.github.io/imageladen/docs/)
+[![Docs](https://img.shields.io/badge/Docs-firsttris.github.io-18181b?logo=astro&logoColor=white)](https://firsttris.github.io/imageladen/docs/)
 ![Linux x86_64 · aarch64](https://img.shields.io/badge/Linux-x86__64%20%C2%B7%20aarch64-fcc624?logo=linux&logoColor=black)
 
 [Live demo](https://firsttris.github.io/imageladen/) •
@@ -59,15 +59,15 @@ Short per area; the details are on the linked page of the [documentation](https:
 | Area | What Imageladen does |
 |---|---|
 | 🔎 [Discover and search](https://firsttris.github.io/imageladen/docs/using.html#discover-and-search) | App of the week, collections, top charts, categories; a full-text search that runs on your machine |
-| 📖 [Detail page](https://firsttris.github.io/imageladen/docs/using.html#the-detail-page) | The project's README with its pictures, stars, last release, license, and every release with its files |
+| 📖 [Detail page](https://firsttris.github.io/imageladen/docs/using.html#the-detail-page) | The project's README with its pictures, stars, last release, license, and the newest 20 releases with their notes |
 | ⬇️ [Install](https://firsttris.github.io/imageladen/docs/using.html#installing-and-opening) | One click: the right file for your architecture, checked against GitHub's SHA-256 digest where it has one, a start menu entry with the app's own icon and actions; downloads resume |
 | 🔄 [Updates](https://firsttris.github.io/imageladen/docs/updates.html#update-modes) | Per app: install automatically, only notify, or leave alone; a daily check as a systemd user timer, with a desktop notification; only the changed parts are downloaded where the project publishes a `.zsync` file |
-| ⏪ [Versions](https://firsttris.github.io/imageladen/docs/updates.html#switching-version-and-pinning) | The previous version stays on disk, any older release is one click away, a pin keeps an app where it is |
+| ⏪ [Versions](https://firsttris.github.io/imageladen/docs/updates.html#switching-version-and-pinning) | The previous version stays on disk, the newest 20 releases are one click away, a pin keeps an app where it is |
 | 🔗 [Add from GitHub](https://firsttris.github.io/imageladen/docs/using.html#add-from-github) | Paste or drop a repository link to install any project that releases an AppImage, also outside the catalog |
 | 📂 [Adopt](https://firsttris.github.io/imageladen/docs/using.html#adopting-appimages-you-already-have) | AppImages already in `~/Applications`, `~/AppImages` (Gear Lever), `~/Downloads` or folders you add taken under management, with updates where the repository is known and recognised by their SHA-256, so nothing is managed twice; or double-click one, with Imageladen as the default for AppImage files |
 | 🛡️ [Restrict an app](https://firsttris.github.io/imageladen/docs/using.html#restricting-an-app) | If you want: start an app with a home folder of its own, without access to your files except Downloads (needs bubblewrap) |
 | 🧳 [Another computer](https://firsttris.github.io/imageladen/docs/settings.html#your-apps-on-another-computer) | Save the list of your apps as a file and load it on another computer, which installs the same ones with their update mode and pin |
-| ⌨️ [Command line](https://firsttris.github.io/imageladen/docs/command-line.html) | `laden search`, `install`, `update`, `version`, `adopt` and more, `--json` on every command, `--dry-run`, never a prompt |
+| ⌨️ [Command line](https://firsttris.github.io/imageladen/docs/command-line.html) | `laden search`, `install`, `update`, `version`, `adopt` and more, `--json` for scripts and agents, `--dry-run`, never a prompt |
 
 Also: [GitHub token](https://firsttris.github.io/imageladen/docs/settings.html#github-token) for 5,000 instead of 60 requests an hour,
 [folders to scan](https://firsttris.github.io/imageladen/docs/settings.html#folders-to-scan), a [fallback](https://firsttris.github.io/imageladen/docs/troubleshooting.html#an-app-does-not-start) that

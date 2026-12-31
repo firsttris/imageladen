@@ -2,7 +2,7 @@
 title: An app store for AppImages
 description: >-
   Imageladen finds, installs and updates AppImages on Linux: a catalog with the projects' READMEs, one-click
-  installs with a start menu entry, automatic updates and every older version one click away.
+  installs with a start menu entry, automatic updates and the newest 20 releases one click away.
 hide:
   - navigation
   - toc
@@ -20,7 +20,7 @@ hide:
 <p class="showcase-claim">Imageladen finds AppImages, shows the project's own README, installs with one click and
 keeps every app up to date. Straight from the projects' GitHub releases, for your user only, no root needed.</p>
 
-[Install](install.md){ .md-button .md-button--primary } [Try the demo](../){ .md-button } [Source on GitHub](https://github.com/firsttris/imageladen){ .md-button }
+[Install](install.md){ .md-button .md-button--primary } [Try the demo](https://firsttris.github.io/imageladen/){ .md-button } [Source on GitHub](https://github.com/firsttris/imageladen){ .md-button }
 
 </div>
 
@@ -70,7 +70,7 @@ you. An update never replaces the running file; the new version goes next to it.
 
 ## Back to the version that worked
 
-The previous version stays on disk, so switching back takes a second. Any older release is one click away, and a
+The previous version stays on disk, so switching back takes a second. The newest 20 releases are one click away, and a
 pin keeps an app on a version until you lift it.
 
 [Switching and pinning](updates.md#switching-version-and-pinning)
@@ -112,6 +112,6 @@ Apps go to `~/Applications`, entries to your start menu. No root, no account; a 
 <div markdown>
 **Only GitHub**
 
-Imageladen talks to GitHub and its catalog, nothing else. No tracking.
+Imageladen itself talks only to GitHub, where its catalog lives too. A README's pictures can come from other sites. No tracking.
 </div>
 </div>

@@ -1,2 +1,0 @@
-# The documentation site (mkdocs.yml, .github/workflows/docs.yml), built with Zensical
-zensical==0.1.4
