@@ -55,6 +55,12 @@ describe("a repository outside the catalog", () => {
 });
 
 describe("laden scan and adopt", () => {
+  it("names the folders it looks in", async () => {
+    const { run, out } = withNotes();
+    expect(await run("scan", "--help")).toBe(0);
+    expect(out.join("\n")).toContain("~/AppImages, ~/Downloads and the folders you added");
+  });
+
   it("finds a downloaded catalog app, adopts it under its catalog id and updates it", async () => {
     const { run, json, put, home } = withNotes();
     const file = put("Kapitaen-v1.1.0-x86_64.AppImage", ownBuild);
