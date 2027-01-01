@@ -22,7 +22,7 @@ import {
 } from "../assets/index.ts";
 import { lookupApp } from "../catalog/index.ts";
 import type { Context } from "../context.ts";
-import { fetchFeed, fetchReleases, type ReleaseOptions } from "../github/index.ts";
+import { fetchFeed, fetchReleases, isJumbled, type ReleaseOptions } from "../github/index.ts";
 import {
   activate,
   type Failure,
@@ -86,14 +86,16 @@ async function newest(
   const followed = releaseTag(app.activeVersion);
   // The feed says nothing of the files, and only they tell the builds of a rolling release apart
   const rolling = isRolling(followed);
-  const [top] = ctx.github.token() || rolling ? [] : ((await fetchFeed(ctx.github, app.repo, options)) ?? []);
+  const feed = ctx.github.token() || rolling ? [] : ((await fetchFeed(ctx.github, app.repo, options)) ?? []);
+  // Nor is the first entry the newest in every feed
+  const [top] = isJumbled(feed) ? [] : feed;
   if (top && sameTag(top.tag, app.activeVersion)) return { latest: app.activeVersion, newer: false };
   const result = await fetchReleases(ctx.github, app.repo, { ...options, tag: top?.tag });
   if (!result.ok) return githubFailure(result);
   // GitHub could not be asked: "up to date" would be a guess
   if (result.value.stale) return githubFailure(result.value.stale);
   const { releases, source } = result.value;
-  if (rolling && source === "feed") return fail("rate_limited");
+  if (source === "feed" && (rolling || isJumbled(releases))) return fail("rate_limited");
   if (rolling && result.value.unconfirmed) return githubFailure(result.value.unconfirmed);
   const pattern = appRefOf(ctx, app)?.entry?.assetPattern;
   const build = rolling ? newerBuild(app, releases, pattern) : undefined;

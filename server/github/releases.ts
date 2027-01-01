@@ -11,10 +11,13 @@ export const PER_PAGE = 20;
 const releasesUrl = (gh: GithubContext, repo: string, page = 1) =>
   `${gh.endpoints.api}/repos/${repo}/releases?per_page=${PER_PAGE}${page > 1 ? `&page=${page}` : ""}`;
 
+const latestUrl = (gh: GithubContext, repo: string) => `${gh.endpoints.api}/repos/${repo}/releases/latest`;
+
 /** The fields of GitHub's release object that Imageladen reads (REST "List releases") */
 const apiReleaseSchema = z.object({
   tag_name: z.string(),
   name: z.string().nullable(),
+  created_at: z.string().optional(),
   published_at: z.string().nullable(),
   prerelease: z.boolean(),
   draft: z.boolean(),
@@ -65,6 +68,31 @@ export function parseApiReleases(body: string): Release[] | undefined {
       })),
     }));
 }
+
+/**
+ * Whether the order of "List releases" says nothing. GitHub sorts by `created_at`, the date of the tagged commit;
+ * where every build tags the same commit (RPCS3/rpcs3-binaries-linux), it is the order of the tags' names, and the
+ * newest release may be on any page.
+ */
+const isUnordered = (body: string): boolean => {
+  const parsed = apiReleasesSchema.safeParse(JSON.parse(body));
+  const dates = parsed.success ? parsed.data.map((release) => release.created_at) : [];
+  return dates.length > 1 && dates[0] !== undefined && dates.every((date) => date === dates[0]);
+};
+
+const byDate = (a: Release, b: Release) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
+
+/** The list newest first: with the release GitHub calls the latest, when the order of the list says nothing */
+const inOrder = (releases: Release[], latest: Release[] | undefined): Release[] => {
+  const listed = new Set(releases.map((release) => release.tag));
+  return [...(latest ?? []).filter((release) => !listed.has(release.tag)), ...releases].sort(byDate);
+};
+
+/** The same for a feed, which has no such date: several entries are newer than the one above them */
+const MOVED = 3;
+export const isJumbled = (feed: Release[]): boolean =>
+  feed.filter((entry, i) => i > 0 && (entry.publishedAt ?? "") > (feed[i - 1]?.publishedAt ?? "")).length >=
+  MOVED;
 
 /** The feed has its notes as HTML */
 type FeedRelease = Release & { html: string };
@@ -195,7 +223,27 @@ const isCurrent = (last: Release[], listed: Release[]): boolean => {
 };
 
 /**
- * The releases of a repository: one API request with ETag, none within five minutes of the last. When the rate
+ * The releases of an API answer, newest first. `cached` takes the latest release from the last answer, too.
+ * Undefined when the list cannot be read, or needs the latest release and that cannot be had.
+ */
+async function ordered(
+  gh: GithubContext,
+  repo: string,
+  body: string,
+  { cached = false } = {},
+): Promise<Release[] | undefined> {
+  const releases = parseApiReleases(body);
+  if (!releases || !isUnordered(body)) return releases;
+  const url = latestUrl(gh, repo);
+  const got = cached ? undefined : await apiGet(gh, url);
+  // 404: there are only pre-releases
+  if (got && !got.ok && got.status === 404) return inOrder(releases, undefined);
+  const latest = got?.ok ? got.body : cachedBody(gh.cache, url);
+  return latest === undefined ? undefined : inOrder(releases, parseApiReleases(`[${latest}]`));
+}
+
+/**
+ * The releases of a repository: one API request with ETag (two when the order of the list says nothing), none within five minutes of the last. When the rate
  * limit is used up, or GitHub cannot be reached, the Atom feed stands in, or the last API answer, which has the
  * files, as long as the feed names no newer release (PLAN.md, "Handling the GitHub rate limit").
  */
@@ -205,17 +253,17 @@ export async function fetchReleases(
   { maxAgeMs = FRESH_MS, tag }: ReleaseOptions = {},
 ): Promise<GithubResult<FetchedReleases>> {
   const url = releasesUrl(gh, repo);
-  const fresh = parseApiReleases(freshBody(gh, url, maxAgeMs) ?? "");
+  const fresh = await ordered(gh, repo, freshBody(gh, url, maxAgeMs) ?? "", { cached: true });
   if (fresh && (tag === undefined || fresh.some((release) => release.tag === tag)))
     return { ok: true, value: fromApi(gh, repo, fresh) };
   const got = await apiGet(gh, url);
   if (got.ok) {
-    const releases = parseApiReleases(got.body);
+    const releases = await ordered(gh, repo, got.body);
     if (releases) return { ok: true, value: fromApi(gh, repo, releases) };
     return { ok: false, code: "github_unavailable", reason: "unexpected answer from the GitHub API" };
   }
   if (got.status === 404) return { ok: false, code: "not_found" };
-  const last = parseApiReleases(cachedBody(gh.cache, url) ?? "");
+  const last = await ordered(gh, repo, cachedBody(gh.cache, url) ?? "", { cached: true });
   const feed = await cachedGet(feedUrl(gh, repo), { cache: gh.cache, fetcher: gh.fetcher });
   if (feed.ok) {
     const listed = parseFeed(feed.body);
