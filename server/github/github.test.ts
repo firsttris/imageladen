@@ -3,7 +3,7 @@ import { openDatabase } from "../db/client.ts";
 import { createGithubContext } from "./context.ts";
 import type { Fetcher } from "./http.ts";
 import { fetchReadme } from "./readme.ts";
-import { fetchReleases, parseFeed } from "./releases.ts";
+import { fetchReleases, isJumbled, parseFeed } from "./releases.ts";
 import { apiRelease, atomFeed, fakeFetcher, type Route } from "./testing.ts";
 
 const RAW = "https://raw.githubusercontent.com";
@@ -189,6 +189,44 @@ describe("fetchReleases", () => {
   it("is not found for a repository GitHub does not know", async () => {
     const { fetcher } = fakeFetcher({});
     expect(await fetchReleases(context(fetcher), "nobody/nothing")).toEqual({ ok: false, code: "not_found" });
+  });
+});
+
+// RPCS3/rpcs3-binaries-linux, 2027-01-01: every release tags the same commit, so the list is sorted by tag name
+describe("fetchReleases in a list without an order", () => {
+  const LATEST = "https://api.github.com/repos/usebruno/bruno/releases/latest";
+  const build = (tag: string, published_at: string) =>
+    apiRelease(tag, { created_at: "2018-12-31T15:28:29Z", published_at });
+  const body = JSON.stringify([
+    build("build-fff0", "2021-09-24T18:37:11Z"),
+    build("build-ffeb", "2025-09-19T08:54:45Z"),
+    build("build-ffea", "2020-10-08T16:20:36Z"),
+  ]);
+  const latest = JSON.stringify(build("build-cf7c", "2027-01-01T12:33:55Z"));
+  const inOrder = ["build-cf7c", "build-ffeb", "build-fff0", "build-ffea"];
+  const tags = (result: Awaited<ReturnType<typeof fetchReleases>>) =>
+    result.ok ? result.value.releases.map((release) => release.tag) : result.code;
+
+  it("asks for the latest release and sorts by date, from the cache too", async () => {
+    const { fetcher, calls } = fakeFetcher({ [API]: { body }, [LATEST]: { body: latest } });
+    const gh = context(fetcher);
+    expect(tags(await fetchReleases(gh, "usebruno/bruno"))).toEqual(inOrder);
+    expect(tags(await fetchReleases(gh, "usebruno/bruno"))).toEqual(inOrder);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("goes by date alone when there are only pre-releases, and gives up when GitHub does not answer", async () => {
+    const only = context(fakeFetcher({ [API]: { body } }).fetcher);
+    expect(tags(await fetchReleases(only, "usebruno/bruno"))).toEqual(inOrder.slice(1));
+    const broken = context(fakeFetcher({ [API]: { body }, [LATEST]: { status: 500 } }).fetcher);
+    expect(tags(await fetchReleases(broken, "usebruno/bruno"))).toBe("github_unavailable");
+  });
+
+  it("tells a jumbled feed from one with an old release edited later", () => {
+    const feed = (...dates: string[]) =>
+      dates.map((publishedAt) => ({ publishedAt }) as Parameters<typeof isJumbled>[0][number]);
+    expect(isJumbled(feed("2021", "2025", "2020", "2022", "2020", "2026"))).toBe(true);
+    expect(isJumbled(feed("2026", "2025", "2027", "2023"))).toBe(false);
   });
 });
 
